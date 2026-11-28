@@ -1,0 +1,23 @@
+{
+  "chat": {
+    "bubbleLabel": "Chat with support",
+    "title": "Live support",
+    "greeting": "Hi! I'm TBM Group's AI assistant. How can I help you today?",
+    "placeholder": "Type your message...",
+    "send": "Send",
+    "close": "Close chat",
+    "sending": "Replying..."
+  },
+  "leadForm": {
+    "title": "Request a call back",
+    "description": "Leave your phone number and our sales team will call you back shortly.",
+    "name": "Full name",
+    "phone": "Phone number",
+    "email": "Email (optional)",
+    "message": "Message (optional)",
+    "submit": "Request a call",
+    "submitting": "Submitting...",
+    "success": "Thanks! We'll call you back soon.",
+    "error": "Something went wrong, please try again."
+  }
+}

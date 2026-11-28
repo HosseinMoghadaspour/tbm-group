@@ -1,0 +1,58 @@
+npm warn Unknown project config "enable-pre-post-scripts". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> website@1.0.0 dev
+> cross-env NODE_OPTIONS=--no-deprecation next dev
+
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.105:3000
+- Environments: .env
+✓ Ready in 1118ms
+✓ Running next.config.ts took 107ms
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+- Experiments (use with caution):
+  ⨯ turbopackServerFastRefresh
+
+✓ Generated AGENTS.md for AI agents. Set `agentRules: false` in next.config to disable.
+○ Compiling /[locale] ...
+[⣷] Pulling schema from database...
+[2K[1G[⣯] Pulling schema from database...
+[2K[1G[⣟] Pulling schema from database...
+[2K[1G[⡿] Pulling schema from database...
+[2K[1G[⢿] Pulling schema from database...
+[2K[1G[⣻] Pulling schema from database...
+[2K[1G[⣽] Pulling schema from database...
+[2K[1G[⣷] Pulling schema from database...
+[2K[1G[⣯] Pulling schema from database...
+[2K[1G[⣟] Pulling schema from database...
+[2K[1G[✓] Pulling schema from database...
+[00:14:55] [33mWARN[39m: [36mNo email adapter provided. Email will be written to console. More info at https://payloadcms.com/docs/email/overview.[39m
+ GET /fa 200 in 17.6s (next.js: 4.8s, proxy.ts: 83ms, generate-params: 5.9s, application-code: 6.8s)
+ GET /en 200 in 187ms (next.js: 26ms, proxy.ts: 8ms, generate-params: 10ms, application-code: 143ms)
+ GET /ar 200 in 140ms (next.js: 11ms, proxy.ts: 6ms, generate-params: 0.1ms, application-code: 123ms)
+○ Compiling /admin/[[...segments]] ...
+ GET /admin 200 in 7.7s (next.js: 6.8s, application-code: 876ms)
+ GET /fa 200 in 215ms (next.js: 23ms, proxy.ts: 6ms, generate-params: 8ms, application-code: 178ms)
+ GET /fa 200 in 124ms (next.js: 12ms, proxy.ts: 6ms, generate-params: 0.0ms, application-code: 107ms)
+ GET /en 200 in 239ms (next.js: 11ms, proxy.ts: 6ms, generate-params: 7ms, application-code: 215ms)
+ GET /api/users/me 200 in 6.9s (next.js: 6.8s, application-code: 124ms)
+ GET /api/users/me 200 in 27ms (next.js: 13ms, application-code: 14ms)
+ GET /fa 200 in 202ms (next.js: 23ms, proxy.ts: 7ms, generate-params: 9ms, application-code: 164ms)
+ GET /api/users/me 200 in 37ms (next.js: 16ms, application-code: 21ms)
+ GET /api/users/me 200 in 17ms (next.js: 2ms, application-code: 15ms)
+ GET /ar 200 in 184ms (next.js: 15ms, proxy.ts: 7ms, generate-params: 7ms, application-code: 155ms)
+ GET /api/users/me 200 in 32ms (next.js: 11ms, application-code: 21ms)
+ GET /api/users/me 200 in 18ms (next.js: 2ms, application-code: 15ms)
+ GET /admin 200 in 278ms (next.js: 10ms, application-code: 267ms)
+ GET /api/users/me 200 in 33ms (next.js: 13ms, application-code: 20ms)
+ GET /admin/login 200 in 291ms (next.js: 3ms, application-code: 288ms)
+ GET /admin/login 200 in 152ms (next.js: 4ms, application-code: 148ms)
+ GET /admin/create-first-user 200 in 348ms (next.js: 5ms, application-code: 343ms)
+ GET /admin/create-first-user 200 in 157ms (next.js: 5ms, application-code: 151ms)
+ GET /ar 200 in 137ms (next.js: 11ms, proxy.ts: 10ms, generate-params: 8ms, application-code: 109ms)
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\C:\\Users\\as\\Desktop\\tbm-group\\.git\\objects\\29\\tmp_obj_LTQiCL").

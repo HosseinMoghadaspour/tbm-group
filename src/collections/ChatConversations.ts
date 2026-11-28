@@ -1,0 +1,67 @@
+import type { CollectionConfig } from 'payload'
+
+import { authenticated } from '../access/authenticated'
+
+export const ChatConversations: CollectionConfig = {
+  slug: 'chat-conversations',
+  admin: {
+    useAsTitle: 'sessionId',
+    defaultColumns: ['sessionId', 'locale', 'updatedAt'],
+    description: 'Transcripts logged from the AI support widget, for review by the team.',
+  },
+  access: {
+    // The chat API writes these with the local API (overrideAccess: true),
+    // so the public create endpoint stays locked down; only admins can browse them.
+    create: authenticated,
+    read: authenticated,
+    update: authenticated,
+    delete: authenticated,
+  },
+  fields: [
+    {
+      name: 'sessionId',
+      type: 'text',
+      required: true,
+      unique: true,
+    },
+    {
+      name: 'locale',
+      type: 'select',
+      options: [
+        { label: 'فارسی', value: 'fa' },
+        { label: 'English', value: 'en' },
+        { label: 'العربية', value: 'ar' },
+      ],
+      defaultValue: 'fa',
+    },
+    {
+      name: 'aiSummary',
+      type: 'textarea',
+      admin: {
+        position: 'sidebar',
+        description: 'Generated in the background by the BullMQ worker after each reply.',
+        readOnly: true,
+      },
+    },
+    {
+      name: 'messages',
+      type: 'array',
+      fields: [
+        {
+          name: 'role',
+          type: 'select',
+          required: true,
+          options: [
+            { label: 'User', value: 'user' },
+            { label: 'Assistant', value: 'assistant' },
+          ],
+        },
+        {
+          name: 'content',
+          type: 'textarea',
+          required: true,
+        },
+      ],
+    },
+  ],
+}
