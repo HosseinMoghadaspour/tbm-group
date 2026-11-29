@@ -1,0 +1,5 @@
+.root { display: contents; }
+
+@media (prefers-reduced-motion: reduce) {
+  .root { scroll-behavior: auto; }
+}

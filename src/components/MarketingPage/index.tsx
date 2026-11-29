@@ -118,7 +118,7 @@ export function MarketingPage({ locale, path, data }: { locale: Locale; path: st
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
 
-      <section className={styles.hero}>
+      <section className={styles.hero} data-motion="reveal">
         <Image src={data.image} alt={data.title} fill priority sizes="100vw" quality={85} className={styles.heroImage} />
         <div className={styles.heroShade} />
         <div className={styles.heroInner}>
@@ -128,9 +128,9 @@ export function MarketingPage({ locale, path, data }: { locale: Locale; path: st
             <span>{data.eyebrow}</span>
           </nav>
           <p className={styles.eyebrow}>{data.eyebrow}</p>
-          <h1>{data.title}</h1>
-          <p className={styles.heroIntro}>{data.intro}</p>
-          <div className={styles.heroActions}>
+          <h1 data-motion="hero">{data.title}</h1>
+          <p className={styles.heroIntro} data-motion="hero">{data.intro}</p>
+          <div className={styles.heroActions} data-motion="hero">
             <Link href={path === '/products' ? '/contact#contact-form' : '/contact#contact-form'} className={styles.primaryButton}>
               {data.primaryCta}<ArrowUpLeft size={17} />
             </Link>
@@ -146,7 +146,7 @@ export function MarketingPage({ locale, path, data }: { locale: Locale; path: st
         </div>
       </section>
 
-      <section className={styles.introSection}>
+      <section className={styles.introSection} data-motion="reveal">
         <div className={styles.introCopy}>
           <p className={styles.sectionEyebrow}>{t.details}</p>
           <h2>{data.introTitle}</h2>
@@ -170,7 +170,7 @@ export function MarketingPage({ locale, path, data }: { locale: Locale; path: st
           <div><p className={styles.sectionEyebrow}>{data.eyebrow}</p><h2>{data.cardsTitle}</h2></div>
           <p>{data.cardsIntro}</p>
         </div>
-        <div className={styles.cardsGrid}>
+        <div className={styles.cardsGrid} data-motion="stagger">
           {data.cards.map((card, index) => {
             const Icon = iconSet[index % iconSet.length]
             return (
@@ -191,11 +191,11 @@ export function MarketingPage({ locale, path, data }: { locale: Locale; path: st
       </section>
 
       {data.faqs && data.faqs.length > 0 && (
-        <section className={styles.faqSection}>
+        <section className={styles.faqSection} data-motion="reveal">
           <div className={styles.sectionHeader}>
             <div><p className={styles.sectionEyebrow}>{t.faq}</p><h2>{data.faqTitle}</h2></div>
           </div>
-          <div className={styles.faqGrid}>
+          <div className={styles.faqGrid} data-motion="stagger">
             {data.faqs.map((faq) => (
               <details className={styles.faqItem} key={faq.question}>
                 <summary>{faq.question}</summary>
@@ -206,7 +206,7 @@ export function MarketingPage({ locale, path, data }: { locale: Locale; path: st
         </section>
       )}
 
-      <section className={styles.ctaSection}>
+      <section className={styles.ctaSection} data-motion="reveal">
         <div className={styles.ctaIcon}><CheckCircle2 size={28} /></div>
         <div><h2>{data.closingTitle}</h2><p>{data.closingText}</p></div>
         <Link href="/contact#contact-form">{t.request}<ArrowUpLeft size={17} /></Link>
@@ -268,7 +268,7 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
   return (
     <main className={styles.page} dir={rtl ? 'rtl' : 'ltr'}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
-      <section className={styles.productHero}>
+      <section className={styles.productHero} data-motion="reveal">
         <div className={styles.productHeroImage}>
           <Image src={product.image} alt={product.title} fill priority sizes="(max-width: 900px) 100vw, 50vw" quality={85} />
         </div>
@@ -292,7 +292,7 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
           {product.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </section>
 
-        <div className={styles.productInfoGrid}>
+        <div className={styles.productInfoGrid} data-motion="stagger">
           <section className={styles.infoPanel}>
             <h2>{t.features}</h2>
             <ul>{product.features.map((feature) => <li key={feature}><CheckCircle2 size={17} />{feature}</li>)}</ul>

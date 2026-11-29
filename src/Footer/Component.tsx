@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { Mail, MapPin, PhoneCall } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import styles from './footer.module.css'
@@ -61,8 +62,13 @@ export async function Footer() {
       <div className={styles.footerTop}>
         <div className={styles.brandBlock}>
           <Link className={styles.brand} href="/" aria-label="TBM Group">
-            <span className={styles.brandMark}><span /><span /></span>
-            <span className={styles.brandText}><strong>TBM</strong><small>GROUP</small></span>
+            <Image
+              src="/tbm-group-logo.png"
+              alt="TBM Group"
+              width={190}
+              height={70}
+              className={styles.brandLogo}
+            />
           </Link>
           <p>{t.description}</p>
         </div>

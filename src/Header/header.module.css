@@ -109,3 +109,41 @@
   .navLink::after { display:none; }
   .mobileCall { display:inline-flex; align-self:flex-start; margin-top:12px; }
 }
+
+
+.brandLogo {
+  display:block;
+  width:clamp(112px,12vw,158px);
+  height:auto;
+  object-fit:contain;
+  filter:drop-shadow(0 4px 14px rgba(0,0,0,.22));
+  transition:transform .28s ease,filter .28s ease;
+}
+.brand:hover .brandLogo {
+  transform:translateY(-2px);
+  filter:drop-shadow(0 5px 18px rgba(33,185,196,.2));
+}
+@media(max-width:900px) {
+  .brandLogo { width:126px; }
+}
+@media(max-width:740px) {
+  .brandLogo { width:118px; }
+}
+
+
+/* Fixed glass navigation with a more defined scrolled state */
+.header {
+  position:fixed;
+  transition:background .3s ease,border-color .3s ease,box-shadow .3s ease,backdrop-filter .3s ease;
+}
+.headerScrolled {
+  background:rgba(6,19,33,.92);
+  border-bottom-color:rgba(201,157,85,.25);
+  box-shadow:0 10px 34px rgba(0,0,0,.18);
+  backdrop-filter:blur(18px) saturate(135%);
+}
+.headerScrolled .headerInner { min-height:72px; }
+@media(max-width:740px) {
+  .headerScrolled { background:rgba(7,20,35,.95); }
+  .headerScrolled .headerInner { min-height:66px; }
+}

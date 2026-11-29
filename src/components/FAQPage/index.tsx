@@ -144,7 +144,7 @@ export function FAQPage({ locale }: { locale: Locale }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
-      <section className={styles.hero}>
+      <section className={styles.hero} data-motion="reveal">
         <div className={styles.heroInner}>
           <nav className={styles.breadcrumb} aria-label="Breadcrumb">
             <Link href="/">{t.home}</Link>
@@ -152,12 +152,12 @@ export function FAQPage({ locale }: { locale: Locale }) {
             <span>{t.eyebrow}</span>
           </nav>
           <p className={styles.eyebrow}>{t.eyebrow}</p>
-          <h1>{t.title}</h1>
+          <h1 data-motion="hero">{t.title}</h1>
           <p className={styles.heroIntro}>{t.intro}</p>
         </div>
       </section>
 
-      <div className={styles.content}>
+      <div className={styles.content} data-motion="stagger">
         {t.groups.map((group, index) => {
           const Icon = icons[index] ?? Headphones
           return (
@@ -179,7 +179,7 @@ export function FAQPage({ locale }: { locale: Locale }) {
         })}
       </div>
 
-      <section className={styles.cta}>
+      <section className={styles.cta} data-motion="reveal">
         <div>
           <h2>{t.cta}</h2>
           <p>{t.ctaText}</p>

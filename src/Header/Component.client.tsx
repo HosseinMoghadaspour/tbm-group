@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import { useLocale } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
 import { Menu, PhoneCall, Search, X } from 'lucide-react'
@@ -24,16 +25,30 @@ export const HeaderClient = () => {
   const locale = useLocale() as Locale
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 28)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   const labels = locale === 'en' ? 'en' : locale === 'ar' ? 'ar' : 'fa'
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/')
 
   return (
-    <header className={styles.header}>
+    <header className={scrolled ? styles.header + " " + styles.headerScrolled : styles.header}>
       <div className={styles.headerInner}>
         <Link className={styles.brand} href="/" aria-label="TBM Group - Home">
-          <span className={styles.brandMark} aria-hidden="true"><span /><span /></span>
-          <span className={styles.brandText}><strong>TBM</strong><small>GROUP</small></span>
+          <Image
+            src="/tbm-group-logo.png"
+            alt="TBM Group"
+            width={160}
+            height={59}
+            priority
+            className={styles.brandLogo}
+          />
         </Link>
 
         <button

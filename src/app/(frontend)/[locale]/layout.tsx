@@ -10,6 +10,7 @@ import { draftMode } from 'next/headers'
 
 import { AdminBar } from '@/components/AdminBar'
 import { ChatWidget } from '@/components/ChatWidget'
+import { ScrollMotion } from '@/components/ScrollMotion'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
 import { routing, rtlLocales, type Locale } from '@/i18n/routing'
@@ -73,7 +74,7 @@ export default async function RootLayout({ children, params }: Args) {
           addressRegion: 'خوزستان',
           addressCountry: 'IR',
         },
-        logo: siteUrl + '/favicon.svg',
+        logo: siteUrl + '/tbm-group-logo.png',
         areaServed: { '@type': 'Country', name: 'Iran' },
       },
       {
@@ -108,7 +109,7 @@ export default async function RootLayout({ children, params }: Args) {
               dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
             />
             <Header />
-            {children}
+            <ScrollMotion>{children}</ScrollMotion>
             <Footer />
             <ChatWidget locale={locale as Locale} />
           </Providers>
