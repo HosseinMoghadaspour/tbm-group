@@ -24,7 +24,7 @@ export async function Footer() {
           <a href={`${basePath}#about`}>{isEnglish ? "About us" : isArabic ? "من نحن" : "درباره ما"}</a>
           <a href={`${basePath}#products`}>{isEnglish ? "Products" : isArabic ? "المنتجات" : "محصولات"}</a>
           <a href={`${basePath}#services`}>{isEnglish ? "Services" : isArabic ? "الخدمات" : "خدمات تخصصی"}</a>
-          <a href={`${basePath}#contact`}>{isEnglish ? "Contact" : isArabic ? "اتصل بنا" : "تماس با ما"}</a>
+          <a href={`${basePath}/contact`}>{isEnglish ? "Contact" : isArabic ? "اتصل بنا" : "تماس با ما"}</a>
         </div>
         <div className={styles.footerContact}>
           <h2>{isEnglish ? "Contact details" : isArabic ? "معلومات الاتصال" : "راه‌های ارتباطی"}</h2>

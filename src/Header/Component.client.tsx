@@ -12,7 +12,7 @@ const navigation = [
   { id: 'services', fa: 'خدمات', en: 'Services', ar: 'الخدمات', href: '#services' },
   { id: 'solutions', fa: 'صنایع', en: 'Industries', ar: 'القطاعات', href: '#solutions' },
   { id: 'products', fa: 'محصولات', en: 'Products', ar: 'المنتجات', href: '#products' },
-  { id: 'contact', fa: 'تماس با ما', en: 'Contact', ar: 'اتصل بنا', href: '#contact' },
+  { id: 'contact', fa: 'تماس با ما', en: 'Contact', ar: 'اتصل بنا', href: '/contact' },
 ]
 
 export const HeaderClient: React.FC = () => {

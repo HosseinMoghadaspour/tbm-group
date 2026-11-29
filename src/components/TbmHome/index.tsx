@@ -268,11 +268,14 @@ export function TbmHome({ locale }: { locale: Locale }) {
   const organizationSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': siteUrl + '/#business',
     name: 'TBM Industrial Group',
-    alternateName: 'گروه صنعتی TBM',
-    url: siteUrl,
+    alternateName: ['گروه صنعتی TBM', 'TBM Group'],
+    url: siteUrl + '/',
     email: 'info@tbmgroup.ir',
-    telephone: '+98-21-88700280',
+    telephone: ['+98-21-88700280', '+98-61-42329070'],
+    description:
+      'TBM Industrial Group designs and manufactures power electronics equipment and supplies voltage stabilizers, UPS systems and industrial electrical solutions.',
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Imam Sajjad Street, corner of Shaheed Momen, No. 77/79',
@@ -280,6 +283,12 @@ export function TbmHome({ locale }: { locale: Locale }) {
       addressRegion: 'Khuzestan',
       addressCountry: 'IR',
     },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: 32.375985,
+      longitude: 48.392542,
+    },
+    areaServed: { '@type': 'Country', name: 'Iran' },
   }
 
   return (
