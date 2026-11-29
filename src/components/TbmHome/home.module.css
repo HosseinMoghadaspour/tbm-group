@@ -548,7 +548,7 @@
 .aiOrb > i:nth-of-type(2) { bottom:13%;inset-inline-end:19%;background:#edcf8e; }
 .aiOrb > i:nth-of-type(3) { top:45%;inset-inline-end:0;width:4px;height:4px; }
 .aiSignal {
-  position:absolute;inset-block-end:3px;inset-inline-start:50%;transform:translateX(50%);padding:7px 12px;
+  position:absolute;inset-block-end:3px;inset-inline-start:50%;transform:translateX(-50%);padding:7px 12px;
   border:1px solid rgba(237,207,142,.3);border-radius:999px;color:#f0d49b;background:rgba(7,22,37,.72);
   font-size:8px;font-weight:900;letter-spacing:.15em;white-space:nowrap;backdrop-filter:blur(10px);
 }
