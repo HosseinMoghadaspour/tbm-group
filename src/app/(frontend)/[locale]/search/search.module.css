@@ -1,0 +1,44 @@
+.searchPage { min-height:70vh; color:#17273a; background:#faf9f6; }
+.searchHero { padding:145px 24px 75px; color:#fff; background:radial-gradient(circle at 18% 20%,rgba(201,157,85,.16),transparent 25rem),linear-gradient(125deg,#07182a,#17344f); }
+.searchHeroInner { width:min(1000px,100%); margin:0 auto; text-align:center; }
+.searchHeroInner > p { margin:0 0 10px; color:#eed19a; font-size:12px; font-weight:850; }
+.searchHeroInner h1 { margin:0; color:#fff; font-size:clamp(32px,4.2vw,47px); font-weight:900; line-height:1.5; }
+.searchHeroInner > span { display:block; margin:12px auto 0; color:rgba(255,255,255,.77); font-size:13px; line-height:2; }
+.searchBox { max-width:850px; margin:27px auto 0; }
+.resultsSection { width:min(1200px,calc(100% - 48px)); margin:0 auto; padding:45px 0 70px; }
+.resultsHeading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:25px; }
+.resultsHeading p { margin:0 0 4px; color:#a77b3c; font-size:11px; font-weight:850; }
+.resultsHeading h2 { margin:0; color:#0a1e32; font-size:21px; font-weight:850; }
+.resultsHeading > span { min-width:40px; padding:8px 12px; border:1px solid #e8dfd2; border-radius:8px; color:#a77b3c; background:#fff; text-align:center; font-size:12px; font-weight:850; }
+.emptyResults,.quickLinks { width:min(900px,calc(100% - 40px)); margin:45px auto 85px; padding:34px; border:1px solid #e6ded2; border-radius:15px; background:#fff; text-align:center; }
+.emptyResults > span { width:52px; height:52px; display:grid; place-items:center; margin:0 auto 14px; border-radius:50%; color:#a77b3c; background:#f7f0e4; }
+.emptyResults h2,.quickLinks h2 { margin:0; color:#0a1e32; font-size:19px; font-weight:850; }
+.emptyResults p { margin:10px 0 18px; color:#687789; font-size:12px; }
+.emptyResults > div,.quickLinks > div { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; }
+.emptyResults a,.quickLinks a { display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border:1px solid #e8dfd2; border-radius:8px; color:#17334e; background:#fbfaf7; font-size:11px; font-weight:800; text-decoration:none; }
+.emptyResults a:hover,.quickLinks a:hover { border-color:#c99d55; color:#986b31; }
+.quickLinks { margin-top:55px; }
+.productResults,.articleResults { margin-top:34px; }
+.productResults > h2,.articleResults > h2 { margin:0 0 17px; color:#0a1e32; font-size:18px; font-weight:900; }
+.productResultsGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+.productResultCard { min-width:0; overflow:hidden; border:1px solid #e7dfd3; border-radius:11px; background:#fff; box-shadow:0 7px 20px rgba(10,30,50,.04); transition:transform .22s ease,box-shadow .22s ease; }
+.productResultCard:hover { transform:translateY(-4px); box-shadow:0 15px 30px rgba(10,30,50,.09); }
+.productResultCard > a { display:flex; height:100%; flex-direction:column; color:inherit; text-decoration:none; }
+.productResultImage { position:relative; height:170px; overflow:hidden; background:#e7e9e9; }
+.productResultImage img { object-fit:cover; transition:transform .4s ease; }
+.productResultCard:hover .productResultImage img { transform:scale(1.04); }
+.productResultBody { flex:1; display:flex; flex-direction:column; padding:15px; }
+.productResultBody small { color:#a77b3c; font-size:10px; font-weight:800; }
+.productResultBody h3 { margin:7px 0 5px; color:#0a1e32; font-size:14px; font-weight:850; line-height:1.8; }
+.productResultBody p { flex:1; margin:0; color:#687789; font-size:11px; line-height:1.9; }
+.productResultBody span { display:inline-flex; align-items:center; gap:7px; margin-top:13px; color:#9b7036; font-size:10px; font-weight:850; }
+@media(max-width:900px) { .productResultsGrid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) {
+ .searchHero { padding:112px 18px 52px; }
+ .searchHeroInner h1 { font-size:32px; }
+ .searchBox button[type=submit] { padding:0 13px; }
+ .resultsSection { width:calc(100% - 34px); padding-top:35px; }
+ .emptyResults,.quickLinks { padding:25px 17px; }
+ .productResultsGrid { grid-template-columns:1fr; }
+ .productResultImage { height:190px; }
+}

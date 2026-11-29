@@ -1,70 +1,102 @@
 'use client'
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useLocale } from 'next-intl'
-import { Menu, PhoneCall, X } from 'lucide-react'
+import { Link, usePathname } from '@/i18n/navigation'
+import { Menu, PhoneCall, Search, X } from 'lucide-react'
 import styles from './header.module.css'
 import type { Locale } from '@/i18n/routing'
 
 const navigation = [
-  { id: 'home', fa: 'صفحه اصلی', en: 'Home', ar: 'الرئيسية', href: '' },
-  { id: 'about', fa: 'درباره ما', en: 'About', ar: 'من نحن', href: '#about' },
-  { id: 'services', fa: 'خدمات', en: 'Services', ar: 'الخدمات', href: '#services' },
-  { id: 'solutions', fa: 'صنایع', en: 'Industries', ar: 'القطاعات', href: '#solutions' },
-  { id: 'products', fa: 'محصولات', en: 'Products', ar: 'المنتجات', href: '#products' },
+  { id: 'home', fa: 'صفحه اصلی', en: 'Home', ar: 'الرئيسية', href: '/' },
+  { id: 'products', fa: 'محصولات', en: 'Products', ar: 'المنتجات', href: '/products' },
+  { id: 'services', fa: 'خدمات تخصصی', en: 'Services', ar: 'الخدمات', href: '/services' },
+  { id: 'applications', fa: 'حوزه‌های کاربرد', en: 'Applications', ar: 'مجالات الاستخدام', href: '/applications' },
+  { id: 'about', fa: 'درباره ما', en: 'About us', ar: 'من نحن', href: '/about' },
+  { id: 'posts', fa: 'مقالات', en: 'Articles', ar: 'المقالات', href: '/posts' },
+  { id: 'faq', fa: 'سوالات متداول', en: 'FAQ', ar: 'الأسئلة الشائعة', href: '/faq' },
   { id: 'contact', fa: 'تماس با ما', en: 'Contact', ar: 'اتصل بنا', href: '/contact' },
 ]
 
-export const HeaderClient: React.FC = () => {
+const languageLabels: Record<Locale, string> = { fa: 'فا', en: 'EN', ar: 'عر' }
+
+export const HeaderClient = () => {
   const locale = useLocale() as Locale
+  const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const labels = locale === 'en' ? 'en' : locale === 'ar' ? 'ar' : 'fa'
-  const basePath = `/${locale}`
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/')
 
   return (
     <header className={styles.header}>
       <div className={styles.headerInner}>
-        <a className={styles.brand} href={basePath} aria-label="TBM Group - Home">
-          <span className={styles.brandMark} aria-hidden="true">
-            <span />
-            <span />
-          </span>
-          <span className={styles.brandText}>
-            <strong>TBM</strong>
-            <small>GROUP</small>
-          </span>
-        </a>
+        <Link className={styles.brand} href="/" aria-label="TBM Group - Home">
+          <span className={styles.brandMark} aria-hidden="true"><span /><span /></span>
+          <span className={styles.brandText}><strong>TBM</strong><small>GROUP</small></span>
+        </Link>
 
         <button
           type="button"
           className={styles.menuButton}
           aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
           aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? <X size={23} /> : <Menu size={23} />}
         </button>
 
-        <nav className={menuOpen ? `${styles.nav} ${styles.navOpen}` : styles.nav} aria-label="Main navigation">
+        <nav
+          id="primary-navigation"
+          className={menuOpen ? styles.nav + ' ' + styles.navOpen : styles.nav}
+          aria-label="Main navigation"
+        >
           {navigation.map((item) => (
-            <a
-              className={styles.navLink}
-              href={item.href ? `${basePath}${item.href}` : basePath}
+            <Link
+              className={isActive(item.href) ? styles.navLink + ' ' + styles.navLinkActive : styles.navLink}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              href={item.href}
               key={item.id}
               onClick={() => setMenuOpen(false)}
             >
               {item[labels]}
-            </a>
+            </Link>
           ))}
-          <a className={styles.mobileCall} href="tel:+982188700280">
-            <PhoneCall size={16} /> 021 8870 0280
-          </a>
+          <Link className={styles.mobileCall} href="/contact#contact-form" onClick={() => setMenuOpen(false)}>
+            <PhoneCall size={16} />
+            {locale === 'en' ? 'Request consultation' : locale === 'ar' ? 'طلب استشارة' : 'درخواست مشاوره'}
+          </Link>
         </nav>
 
-        <a className={styles.headerCta} href={`${basePath}#contact`}>
+        <div className={styles.headerTools}>
+          <Link
+            className={styles.searchLink}
+            href="/search"
+            aria-label={locale === 'en' ? 'Search' : locale === 'ar' ? 'بحث' : 'جستجو'}
+          >
+            <Search size={17} />
+          </Link>
+          <div className={styles.languageSwitch} aria-label="Language">
+            {(['fa', 'en', 'ar'] as Locale[]).map((item) => (
+              <Link
+                aria-label={item === 'fa' ? 'فارسی' : item === 'en' ? 'English' : 'العربية'}
+                aria-current={locale === item ? 'page' : undefined}
+                className={locale === item ? styles.languageLink + ' ' + styles.languageActive : styles.languageLink}
+                href={pathname}
+                locale={item}
+                key={item}
+              >
+                {languageLabels[item]}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <Link className={styles.headerCta} href="/contact#contact-form">
           <PhoneCall size={16} />
           <span>{locale === 'en' ? 'Request consultation' : locale === 'ar' ? 'طلب استشارة' : 'درخواست مشاوره'}</span>
-        </a>
+        </Link>
       </div>
     </header>
   )

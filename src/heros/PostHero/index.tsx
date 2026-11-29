@@ -1,73 +1,75 @@
-import { formatDateTime } from 'src/utilities/formatDateTime'
-import React from 'react'
-
+import type { FC } from 'react'
 import type { Post } from '@/payload-types'
-
 import { Media } from '@/components/Media'
 import { formatAuthors } from '@/utilities/formatAuthors'
+import { Link } from '@/i18n/navigation'
+import type { Locale } from '@/i18n/routing'
+import { ArrowLeft, CalendarDays, UserRound } from 'lucide-react'
 
-export const PostHero: React.FC<{
-  post: Post
-}> = ({ post }) => {
+const labels = {
+  fa: { home: 'صفحه اصلی', articles: 'مقالات', author: 'نویسنده', published: 'تاریخ انتشار' },
+  en: { home: 'Home', articles: 'Articles', author: 'Author', published: 'Published' },
+  ar: { home: 'الرئيسية', articles: 'المقالات', author: 'الكاتب', published: 'تاريخ النشر' },
+}
+
+export const PostHero: FC<{ post: Post; locale?: Locale }> = ({ post, locale = 'fa' }) => {
+  const t = labels[locale] ?? labels.fa
   const { categories, heroImage, populatedAuthors, publishedAt, title } = post
-
-  const hasAuthors =
-    populatedAuthors && populatedAuthors.length > 0 && formatAuthors(populatedAuthors) !== ''
+  const hasAuthors = Boolean(populatedAuthors?.length && formatAuthors(populatedAuthors))
+  const date = publishedAt
+    ? new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : locale, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'Asia/Tehran',
+      }).format(new Date(publishedAt))
+    : null
 
   return (
-    <div className="relative -mt-[10.4rem] flex items-end">
-      <div className="container z-10 relative lg:grid lg:grid-cols-[1fr_48rem_1fr] text-white pb-8">
-        <div className="col-start-1 col-span-1 md:col-start-2 md:col-span-2">
-          <div className="uppercase text-sm mb-6">
-            {categories?.map((category, index) => {
-              if (typeof category === 'object' && category !== null) {
-                const { title: categoryTitle } = category
-
-                const titleToUse = categoryTitle || 'Untitled category'
-
-                const isLast = index === categories.length - 1
-
-                return (
-                  <React.Fragment key={index}>
-                    {titleToUse}
-                    {!isLast && <React.Fragment>, &nbsp;</React.Fragment>}
-                  </React.Fragment>
-                )
-              }
-              return null
-            })}
-          </div>
-
-          <div className="">
-            <h1 className="mb-6 text-3xl md:text-5xl lg:text-6xl">{title}</h1>
-          </div>
-
-          <div className="flex flex-col md:flex-row gap-4 md:gap-16">
-            {hasAuthors && (
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <p className="text-sm">Author</p>
-
-                  <p>{formatAuthors(populatedAuthors)}</p>
-                </div>
-              </div>
-            )}
-            {publishedAt && (
-              <div className="flex flex-col gap-1">
-                <p className="text-sm">Date Published</p>
-
-                <time dateTime={publishedAt}>{formatDateTime(publishedAt)}</time>
-              </div>
+    <header className="relative isolate overflow-hidden bg-[#081a2c] text-white">
+      {heroImage && typeof heroImage === 'object' && (
+        <div className="absolute inset-0 -z-20">
+          <Media fill priority resource={heroImage} imgClassName="object-cover opacity-35" />
+        </div>
+      )}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[#07182a]/90 via-[#0a1e32]/90 to-[#102c47]/95" />
+      <div className="container relative mx-auto max-w-[1240px] pb-14 pt-36 md:pb-20">
+        <nav className="mb-9 flex flex-wrap items-center gap-2 text-[11px] text-white/60" aria-label="Breadcrumb">
+          <Link href="/">{t.home}</Link>
+          <ArrowLeft size={13} />
+          <Link href="/posts">{t.articles}</Link>
+          <ArrowLeft size={13} />
+          <span className="text-[#eed19a]">{title}</span>
+        </nav>
+        {categories && categories.length > 0 && (
+          <div className="mb-5 flex flex-wrap gap-2">
+            {categories.map((category, index) =>
+              typeof category === 'object' && category !== null ? (
+                <span key={category.id ?? index} className="rounded-full border border-[#eed19a]/35 bg-[#eed19a]/10 px-3 py-1 text-[10px] font-bold text-[#f2d7a6]">
+                  {category.title}
+                </span>
+              ) : null,
             )}
           </div>
+        )}
+        <h1 className="max-w-[900px] text-3xl font-black leading-[1.55] tracking-tight text-white md:text-5xl">
+          {title}
+        </h1>
+        <div className="mt-8 flex flex-wrap gap-x-8 gap-y-4 text-xs text-white/65">
+          {hasAuthors && (
+            <div className="flex items-center gap-2">
+              <UserRound size={16} className="text-[#eed19a]" />
+              <span>{t.author}: {formatAuthors(populatedAuthors)}</span>
+            </div>
+          )}
+          {date && (
+            <div className="flex items-center gap-2">
+              <CalendarDays size={16} className="text-[#eed19a]" />
+              <span>{t.published}: <time dateTime={publishedAt || undefined}>{date}</time></span>
+            </div>
+          )}
         </div>
       </div>
-      <div className="min-h-[80vh] select-none">
-        {heroImage && typeof heroImage !== 'string' && (
-          <Media fill priority imgClassName="-z-10 object-cover" resource={heroImage} />
-        )}
-        <div className="absolute pointer-events-none left-0 bottom-0 w-full h-1/2 bg-linear-to-t from-black to-transparent" />
-      </div>
-    </div>
+    </header>
   )
 }

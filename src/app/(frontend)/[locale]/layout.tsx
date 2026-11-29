@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-
+import type { ReactNode } from 'react'
 import { cn } from '@/utilities/ui'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
-import React from 'react'
+import { draftMode } from 'next/headers'
 
 import { AdminBar } from '@/components/AdminBar'
 import { ChatWidget } from '@/components/ChatWidget'
@@ -16,32 +16,76 @@ import { routing, rtlLocales, type Locale } from '@/i18n/routing'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { draftMode } from 'next/headers'
+import { getServerSideURL } from '@/utilities/getURL'
 
 import '../globals.css'
-import { getServerSideURL } from '@/utilities/getURL'
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
 }
 
 type Args = {
-  children: React.ReactNode
+  children: ReactNode
   params: Promise<{ locale: string }>
 }
 
 export default async function RootLayout({ children, params }: Args) {
   const { locale } = await params
-
-  if (!routing.locales.includes(locale as Locale)) {
-    notFound()
-  }
+  if (!routing.locales.includes(locale as Locale)) notFound()
 
   setRequestLocale(locale)
-
   const { isEnabled } = await draftMode()
   const messages = await getMessages()
   const dir = rtlLocales.includes(locale as Locale) ? 'rtl' : 'ltr'
+  const siteUrl = getServerSideURL()
+
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': siteUrl + '/#business',
+        name: 'TBM Industrial Group',
+        alternateName: ['گروه صنعتی TBM', 'TBM Group'],
+        url: siteUrl + '/',
+        email: 'info@tbmgroup.ir',
+        telephone: ['+98-21-88700280', '+98-61-42329070'],
+        contactPoint: [
+          {
+            '@type': 'ContactPoint',
+            telephone: '+98-21-88700280',
+            contactType: 'sales',
+            areaServed: 'IR',
+            availableLanguage: ['Persian', 'English', 'Arabic'],
+          },
+          {
+            '@type': 'ContactPoint',
+            telephone: '+98-61-42329070',
+            contactType: 'customer support',
+            areaServed: 'IR',
+            availableLanguage: ['Persian', 'English', 'Arabic'],
+          },
+        ],
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'خیابان امام سجاد، نبش شهید مؤمن، پلاک ۷۷/۷۹',
+          addressLocality: 'دزفول',
+          addressRegion: 'خوزستان',
+          addressCountry: 'IR',
+        },
+        logo: siteUrl + '/favicon.svg',
+        areaServed: { '@type': 'Country', name: 'Iran' },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': siteUrl + '/#website',
+        url: siteUrl + '/',
+        name: 'TBM Group',
+        publisher: { '@id': siteUrl + '/#business' },
+        inLanguage: ['fa-IR', 'en', 'ar'],
+      },
+    ],
+  }
 
   return (
     <html
@@ -53,16 +97,16 @@ export default async function RootLayout({ children, params }: Args) {
       <head>
         <InitTheme />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <meta name="theme-color" content="#0a1e32" />
       </head>
       <body>
         <NextIntlClientProvider messages={messages}>
           <Providers>
-            <AdminBar
-              adminBarProps={{
-                preview: isEnabled,
-              }}
+            <AdminBar adminBarProps={{ preview: isEnabled }} />
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
             />
-
             <Header />
             {children}
             <Footer />
@@ -76,9 +120,24 @@ export default async function RootLayout({ children, params }: Args) {
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
+  title: {
+    default: 'گروه صنعتی TBM | تجهیزات الکترونیک قدرت و برق صنعتی',
+    template: '%s | TBM Group',
+  },
+  description:
+    'گروه صنعتی TBM از سال ۱۳۷۹ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی و تأمین‌کننده UPS، تابلو برق و قطعات تخصصی است.',
+  applicationName: 'TBM Group',
   openGraph: mergeOpenGraph(),
-  twitter: {
-    card: 'summary_large_image',
-    creator: '@payloadcms',
+  twitter: { card: 'summary_large_image' },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
   },
 }

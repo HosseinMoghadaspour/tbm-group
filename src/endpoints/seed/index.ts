@@ -5,6 +5,7 @@ import { contact as contactPageData } from './contact-page'
 import { home } from './home'
 import { image1 } from './image-1'
 import { image2 } from './image-2'
+import { image3 } from './image-3'
 import { imageHero1 } from './image-hero-1'
 import { post1 } from './post-1'
 import { post2 } from './post-2'
@@ -22,12 +23,16 @@ const collections: CollectionSlug[] = [
 
 const globals: GlobalSlug[] = ['header', 'footer']
 
-const categories = ['Technology', 'News', 'Finance', 'Design', 'Software', 'Engineering']
+const categories = [
+  { title: 'استابلایزر و تثبیت ولتاژ', slug: 'voltage-stabilizers' },
+  { title: 'برق پشتیبان و UPS', slug: 'ups-backup-power' },
+  { title: 'تولید برق و ژنراتور', slug: 'power-generation' },
+  { title: 'کیفیت برق و راهنمای خرید', slug: 'power-quality-guides' },
+  { title: 'تجهیزات کنترل صنعتی', slug: 'industrial-control' },
+]
 
-// Next.js revalidation errors are normal when seeding the database without a server running
-// i.e. running `yarn seed` locally instead of using the admin UI within an active app
-// The app is not running to revalidate the pages and so the API routes are not available
-// These error messages can be ignored: `Error hitting revalidate route for...`
+const localizedPaths = ['en', 'ar'] as const
+
 export const seed = async ({
   payload,
   req,
@@ -35,26 +40,16 @@ export const seed = async ({
   payload: Payload
   req: PayloadRequest
 }): Promise<void> => {
-  payload.logger.info('Seeding database...')
+  payload.logger.info('Seeding TBM Group website content...')
 
-  // we need to clear the media directory before seeding
-  // as well as the collections and globals
-  // this is because while `yarn seed` drops the database
-  // the custom `/api/seed` endpoint does not
-  payload.logger.info(`— Clearing collections and globals...`)
-
-  // clear the database
+  // Clear only CMS content. Existing real user accounts are preserved.
   await Promise.all(
     globals.map((global) =>
       payload.updateGlobal({
         slug: global,
-        data: {
-          navItems: [],
-        },
+        data: { navItems: [] },
         depth: 0,
-        context: {
-          disableRevalidate: true,
-        },
+        context: { disableRevalidate: true },
       }),
     ),
   )
@@ -69,230 +64,193 @@ export const seed = async ({
       .map((collection) => payload.db.deleteVersions({ collection, req, where: {} })),
   )
 
-  payload.logger.info(`— Seeding demo author and user...`)
-
+  // Remove the old template demo account only; do not create a public demo user.
   await payload.delete({
     collection: 'users',
     depth: 0,
-    where: {
-      email: {
-        equals: 'demo-author@example.com',
-      },
-    },
+    where: { email: { equals: 'demo-author@example.com' } },
   })
 
-  payload.logger.info(`— Seeding media...`)
+  payload.logger.info('Downloading TBM industrial image assets...')
 
-  const [image1Buffer, image2Buffer, image3Buffer, hero1Buffer] = await Promise.all([
+  const [image1Buffer, image2Buffer, image3Buffer, heroBuffer] = await Promise.all([
     fetchFileByURL(
-      'https://raw.githubusercontent.com/payloadcms/payload/refs/heads/3.x/templates/website/src/endpoints/seed/image-post1.webp',
+      'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1600&q=85',
+      'tbm-voltage-stabilizer',
     ),
     fetchFileByURL(
-      'https://raw.githubusercontent.com/payloadcms/payload/refs/heads/3.x/templates/website/src/endpoints/seed/image-post2.webp',
+      'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=85',
+      'tbm-ups-server-infrastructure',
     ),
     fetchFileByURL(
-      'https://raw.githubusercontent.com/payloadcms/payload/refs/heads/3.x/templates/website/src/endpoints/seed/image-post3.webp',
+      'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1600&q=85',
+      'tbm-industrial-control-panel',
     ),
     fetchFileByURL(
-      'https://raw.githubusercontent.com/payloadcms/payload/refs/heads/3.x/templates/website/src/endpoints/seed/image-hero1.webp',
+      'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=2000&q=85',
+      'tbm-industrial-energy-infrastructure',
     ),
   ])
 
-  const [demoAuthor, image1Doc, image2Doc, image3Doc, imageHomeDoc] = await Promise.all([
-    payload.create({
-      collection: 'users',
-      data: {
-        name: 'Demo Author',
-        email: 'demo-author@example.com',
-        password: 'password',
-      },
-    }),
-    payload.create({
-      collection: 'media',
-      data: image1,
-      file: image1Buffer,
-    }),
-    payload.create({
-      collection: 'media',
-      data: image2,
-      file: image2Buffer,
-    }),
-    payload.create({
-      collection: 'media',
-      data: image2,
-      file: image3Buffer,
-    }),
-    payload.create({
-      collection: 'media',
-      data: imageHero1,
-      file: hero1Buffer,
-    }),
+  const [image1Doc, image2Doc, image3Doc, heroDoc] = await Promise.all([
+    payload.create({ collection: 'media', data: image1, file: image1Buffer }),
+    payload.create({ collection: 'media', data: image2, file: image2Buffer }),
+    payload.create({ collection: 'media', data: image3, file: image3Buffer }),
+    payload.create({ collection: 'media', data: imageHero1, file: heroBuffer }),
+  ])
+
+  payload.logger.info('Creating product and technical categories...')
+
+  const categoryDocs = await Promise.all(
     categories.map((category) =>
       payload.create({
         collection: 'categories',
-        data: {
-          title: category,
-          slug: category,
-        },
+        data: category,
+        context: { disableRevalidate: true },
       }),
     ),
+  )
+
+  const createLocalizedPost = async (
+    factory: typeof post1,
+    heroImage: typeof image1Doc,
+    categoryID: string | number,
+  ) => {
+    const defaultData = factory({ heroImage, locale: 'fa' })
+    const created = await payload.create({
+      collection: 'posts',
+      depth: 0,
+      locale: 'fa',
+      context: { disableRevalidate: true },
+      data: { ...defaultData, categories: [categoryID] },
+    })
+
+    await Promise.all(
+      localizedPaths.map(async (locale) => {
+        const localizedData = factory({ heroImage, locale })
+        await payload.update({
+          collection: 'posts',
+          id: created.id,
+          locale,
+          depth: 0,
+          context: { disableRevalidate: true },
+          data: {
+            title: localizedData.title,
+            content: localizedData.content,
+          },
+        })
+      }),
+    )
+
+    return created
+  }
+
+  payload.logger.info('Creating localized technical articles...')
+
+  // Keep sequential creation so publication dates and archive order are stable.
+  const post1Doc = await createLocalizedPost(post1, image1Doc, categoryDocs[0].id)
+  const post2Doc = await createLocalizedPost(post2, image2Doc, categoryDocs[1].id)
+  const post3Doc = await createLocalizedPost(post3, image3Doc, categoryDocs[2].id)
+
+  await Promise.all([
+    payload.update({
+      id: post1Doc.id,
+      collection: 'posts',
+      context: { disableRevalidate: true },
+      data: { relatedPosts: [post2Doc.id, post3Doc.id] },
+    }),
+    payload.update({
+      id: post2Doc.id,
+      collection: 'posts',
+      context: { disableRevalidate: true },
+      data: { relatedPosts: [post1Doc.id, post3Doc.id] },
+    }),
+    payload.update({
+      id: post3Doc.id,
+      collection: 'posts',
+      context: { disableRevalidate: true },
+      data: { relatedPosts: [post1Doc.id, post2Doc.id] },
+    }),
   ])
 
-  payload.logger.info(`— Seeding posts...`)
-
-  // Do not create posts with `Promise.all` because we want the posts to be created in order
-  // This way we can sort them by `createdAt` or `publishedAt` and they will be in the expected order
-  const post1Doc = await payload.create({
-    collection: 'posts',
-    depth: 0,
-    context: {
-      disableRevalidate: true,
-    },
-    data: post1({ heroImage: image1Doc, blockImage: image2Doc, author: demoAuthor }),
-  })
-
-  const post2Doc = await payload.create({
-    collection: 'posts',
-    depth: 0,
-    context: {
-      disableRevalidate: true,
-    },
-    data: post2({ heroImage: image2Doc, blockImage: image3Doc, author: demoAuthor }),
-  })
-
-  const post3Doc = await payload.create({
-    collection: 'posts',
-    depth: 0,
-    context: {
-      disableRevalidate: true,
-    },
-    data: post3({ heroImage: image3Doc, blockImage: image1Doc, author: demoAuthor }),
-  })
-
-  // update each post with related posts
-  await payload.update({
-    id: post1Doc.id,
-    collection: 'posts',
-    data: {
-      relatedPosts: [post2Doc.id, post3Doc.id],
-    },
-  })
-  await payload.update({
-    id: post2Doc.id,
-    collection: 'posts',
-    data: {
-      relatedPosts: [post1Doc.id, post3Doc.id],
-    },
-  })
-  await payload.update({
-    id: post3Doc.id,
-    collection: 'posts',
-    data: {
-      relatedPosts: [post1Doc.id, post2Doc.id],
-    },
-  })
-
-  payload.logger.info(`— Seeding contact form...`)
+  payload.logger.info('Creating contact form and CMS landing documents...')
 
   const contactForm = await payload.create({
     collection: 'forms',
     depth: 0,
+    context: { disableRevalidate: true },
     data: contactFormData,
   })
 
-  payload.logger.info(`— Seeding pages...`)
-
-  const [_, contactPage] = await Promise.all([
+  await Promise.all([
     payload.create({
       collection: 'pages',
       depth: 0,
-      data: home({ heroImage: imageHomeDoc, metaImage: image2Doc }),
+      locale: 'fa',
+      context: { disableRevalidate: true },
+      data: home({ heroImage: heroDoc, metaImage: image1Doc }),
     }),
     payload.create({
       collection: 'pages',
       depth: 0,
-      data: contactPageData({ contactForm: contactForm }),
+      locale: 'fa',
+      context: { disableRevalidate: true },
+      data: contactPageData({ contactForm }),
     }),
   ])
 
-  payload.logger.info(`— Seeding globals...`)
+  payload.logger.info('Writing TBM navigation links...')
+
+  const navItems = [
+    { label: 'صفحه اصلی', url: '/fa' },
+    { label: 'محصولات', url: '/fa/products' },
+    { label: 'خدمات تخصصی', url: '/fa/services' },
+    { label: 'حوزه‌های کاربرد', url: '/fa/applications' },
+    { label: 'درباره ما', url: '/fa/about' },
+    { label: 'مقالات', url: '/fa/posts' },
+    { label: 'پرسش‌های متداول', url: '/fa/faq' },
+    { label: 'تماس با ما', url: '/fa/contact' },
+  ]
 
   await Promise.all([
     payload.updateGlobal({
       slug: 'header',
+      context: { disableRevalidate: true },
       data: {
-        navItems: [
-          {
-            link: {
-              type: 'custom',
-              label: 'Posts',
-              url: '/posts',
-            },
-          },
-          {
-            link: {
-              type: 'reference',
-              label: 'Contact',
-              reference: {
-                relationTo: 'pages',
-                value: contactPage.id,
-              },
-            },
-          },
-        ],
+        navItems: navItems.map(({ label, url }) => ({
+          link: { type: 'custom', label, url },
+        })),
       },
     }),
     payload.updateGlobal({
       slug: 'footer',
+      context: { disableRevalidate: true },
       data: {
-        navItems: [
-          {
-            link: {
-              type: 'custom',
-              label: 'Admin',
-              url: '/admin',
-            },
-          },
-          {
-            link: {
-              type: 'custom',
-              label: 'Source Code',
-              newTab: true,
-              url: 'https://github.com/payloadcms/payload/tree/3.x/templates/website',
-            },
-          },
-          {
-            link: {
-              type: 'custom',
-              label: 'Payload',
-              newTab: true,
-              url: 'https://payloadcms.com/',
-            },
-          },
-        ],
+        navItems: navItems.slice(1).map(({ label, url }) => ({
+          link: { type: 'custom', label, url },
+        })),
       },
     }),
   ])
 
-  payload.logger.info('Seeded database successfully!')
+  payload.logger.info('TBM Group website content seeded successfully.')
 }
 
-async function fetchFileByURL(url: string): Promise<File> {
-  const res = await fetch(url, {
-    credentials: 'include',
-    method: 'GET',
-  })
+async function fetchFileByURL(url: string, filename: string): Promise<File> {
+  const response = await fetch(url, { method: 'GET' })
 
-  if (!res.ok) {
-    throw new Error(`Failed to fetch file from ${url}, status: ${res.status}`)
+  if (!response.ok) {
+    throw new Error('Failed to fetch image asset, status: ' + response.status)
   }
 
-  const data = await res.arrayBuffer()
+  const data = await response.arrayBuffer()
+  const mimetype = response.headers.get('content-type')?.split(';')[0] || 'image/jpeg'
+  const extension = mimetype.split('/')[1] || 'jpeg'
 
   return {
-    name: url.split('/').pop() || `file-${Date.now()}`,
+    name: filename + '.' + extension,
     data: Buffer.from(data),
-    mimetype: `image/${url.split('.').pop()}`,
+    mimetype,
     size: data.byteLength,
   }
 }

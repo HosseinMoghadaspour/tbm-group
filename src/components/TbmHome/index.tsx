@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from '@/i18n/navigation'
 import Image from 'next/image'
 import {
   ArrowLeft,
@@ -21,6 +22,15 @@ import type { Locale } from '@/i18n/routing'
 import { LeadForm } from '@/components/LeadForm'
 import styles from './home.module.css'
 
+
+const productLinks = [
+  '/products',
+  '/products/ups',
+  '/products/generator-avr',
+  '/products/industrial-panels',
+  '/services',
+  '/products',
+]
 
 type HomeCopy = {
   eyebrow: string
@@ -128,7 +138,7 @@ const content: Record<Locale, HomeCopy> = {
     emailLabel: 'ایمیل',
     phoneLabel: 'تلفن',
     aboutLink: 'بیشتر درباره TBM',
-    viewAll: 'مشاوره برای انتخاب محصول',
+    viewAll: 'مشاهده جزئیات',
     formTitle: 'درخواست مشاوره',
     formText: 'شماره تماس خود را ثبت کنید تا کارشناسان با شما ارتباط بگیرند.',
   },
@@ -188,7 +198,7 @@ const content: Record<Locale, HomeCopy> = {
     emailLabel: 'Email',
     phoneLabel: 'Phone',
     aboutLink: 'More about TBM',
-    viewAll: 'Ask for product advice',
+    viewAll: 'View details',
     formTitle: 'Request a consultation',
     formText: 'Leave your phone number and our team will contact you.',
   },
@@ -356,7 +366,7 @@ export function TbmHome({ locale }: { locale: Locale }) {
           {t.products.map((product, index) => {
             const Icon = productIcons[index]
             return (
-              <a className={styles.productCard} href="#contact" key={product.title}>
+              <Link className={styles.productCard} href={productLinks[index] || '/products'} key={product.title}>
                 <div className={styles.productVisual}>
                   <Image src={product.image} alt={product.alt} fill sizes="(max-width: 640px) 50vw, (max-width: 960px) 50vw, 33vw" quality={85} />
                   <span className={styles.productIcon}><Icon size={19} /></span>
@@ -366,7 +376,7 @@ export function TbmHome({ locale }: { locale: Locale }) {
                   <p>{product.description}</p>
                   <span className={styles.cardLink}>{t.viewAll}<ArrowLeft size={16} /></span>
                 </div>
-              </a>
+              </Link>
             )
           })}
         </div>
@@ -388,9 +398,9 @@ export function TbmHome({ locale }: { locale: Locale }) {
           <p className={styles.sectionEyebrow}>{t.aboutEyebrow}</p>
           <h2 id="about-title">{t.aboutTitle}</h2>
           {t.aboutText.map((paragraph) => <p className={styles.aboutParagraph} key={paragraph}>{paragraph}</p>)}
-          <a className={styles.textLink} href="#contact">
+          <Link className={styles.textLink} href="/about">
             {t.aboutLink}<ArrowUpLeft size={17} />
-          </a>
+          </Link>
           <div className={styles.statsGrid}>
             {t.stats.map((stat) => (
               <div className={styles.stat} key={stat.label}>
@@ -441,6 +451,9 @@ export function TbmHome({ locale }: { locale: Locale }) {
             )
           })}
         </div>
+        <Link href="/services" className={styles.textLink}>
+          {locale === 'en' ? 'Explore all services' : locale === 'ar' ? 'استكشف جميع الخدمات' : 'مشاهده همه خدمات'}<ArrowUpLeft size={17} />
+        </Link>
       </section>
 
       <section className={styles.contactSection} id="contact" aria-labelledby="contact-title">
