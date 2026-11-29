@@ -1,4 +1,5 @@
-import type { CollectionSlug, GlobalSlug, Payload, PayloadRequest, File } from 'payload'
+import type { Payload, PayloadRequest, File } from 'payload'
+import type { Form, Media } from '@/payload-types'
 
 import { contactForm as contactFormData } from './contact-form'
 import { contact as contactPageData } from './contact-page'
@@ -11,18 +12,6 @@ import { post1 } from './post-1'
 import { post2 } from './post-2'
 import { post3 } from './post-3'
 
-const collections: CollectionSlug[] = [
-  'categories',
-  'media',
-  'pages',
-  'posts',
-  'forms',
-  'form-submissions',
-  'search',
-]
-
-const globals: GlobalSlug[] = ['header', 'footer']
-
 const categories = [
   { title: 'استابلایزر و تثبیت ولتاژ', slug: 'voltage-stabilizers' },
   { title: 'برق پشتیبان و UPS', slug: 'ups-backup-power' },
@@ -32,48 +21,46 @@ const categories = [
 ]
 
 const localizedPaths = ['en', 'ar'] as const
+const legacyDemoPostSlugs = [
+  'digital-horizons',
+  'global-gaze',
+  'dollar-and-sense-the-financial-forecast',
+]
+
+type ArticleFactory = (args: {
+  heroImage: Media
+  locale: 'fa' | 'en' | 'ar'
+}) => ReturnType<typeof post1>
 
 export const seed = async ({
   payload,
-  req,
 }: {
   payload: Payload
   req: PayloadRequest
 }): Promise<void> => {
-  payload.logger.info('Seeding TBM Group website content...')
+  payload.logger.info('Seeding TBM Group website content (non-destructive mode)...')
 
-  // Clear only CMS content. Existing real user accounts are preserved.
-  await Promise.all(
-    globals.map((global) =>
-      payload.updateGlobal({
-        slug: global,
-        data: { navItems: [] },
-        depth: 0,
-        context: { disableRevalidate: true },
-      }),
-    ),
-  )
-
-  await Promise.all(
-    collections.map((collection) => payload.db.deleteMany({ collection, req, where: {} })),
-  )
-
-  await Promise.all(
-    collections
-      .filter((collection) => Boolean(payload.collections[collection].config.versions))
-      .map((collection) => payload.db.deleteVersions({ collection, req, where: {} })),
-  )
-
-  // Remove the old template demo account only; do not create a public demo user.
-  await payload.delete({
-    collection: 'users',
+  // Remove only the three known Payload template demo articles.
+  const legacyPosts = await payload.find({
+    collection: 'posts',
     depth: 0,
-    where: { email: { equals: 'demo-author@example.com' } },
+    limit: 10,
+    overrideAccess: true,
+    pagination: false,
+    where: { slug: { in: legacyDemoPostSlugs } },
   })
 
-  payload.logger.info('Downloading TBM industrial image assets...')
+  if (legacyPosts.docs.length > 0) {
+    await payload.delete({
+      collection: 'posts',
+      where: { id: { in: legacyPosts.docs.map((post) => post.id) } },
+      overrideAccess: true,
+    })
+  }
 
-  const [image1Buffer, image2Buffer, image3Buffer, heroBuffer] = await Promise.all([
+  payload.logger.info('Preparing TBM industrial media...')
+
+  const [image1File, image2File, image3File, heroFile] = await Promise.all([
     fetchFileByURL(
       'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1600&q=85',
       'tbm-voltage-stabilizer',
@@ -93,47 +80,84 @@ export const seed = async ({
   ])
 
   const [image1Doc, image2Doc, image3Doc, heroDoc] = await Promise.all([
-    payload.create({ collection: 'media', data: image1, file: image1Buffer }),
-    payload.create({ collection: 'media', data: image2, file: image2Buffer }),
-    payload.create({ collection: 'media', data: image3, file: image3Buffer }),
-    payload.create({ collection: 'media', data: imageHero1, file: heroBuffer }),
+    findOrCreateMedia(payload, image1, image1File),
+    findOrCreateMedia(payload, image2, image2File),
+    findOrCreateMedia(payload, image3, image3File),
+    findOrCreateMedia(payload, imageHero1, heroFile),
   ])
 
-  payload.logger.info('Creating product and technical categories...')
+  payload.logger.info('Preparing technical categories...')
 
   const categoryDocs = await Promise.all(
-    categories.map((category) =>
-      payload.create({
+    categories.map(async (category) => {
+      const existing = await payload.find({
+        collection: 'categories',
+        depth: 0,
+        limit: 1,
+        overrideAccess: true,
+        pagination: false,
+        where: { slug: { equals: category.slug } },
+      })
+
+      if (existing.docs[0]) {
+        return payload.update({
+          collection: 'categories',
+          id: existing.docs[0].id,
+          data: category,
+          overrideAccess: true,
+        })
+      }
+
+      return payload.create({
         collection: 'categories',
         data: category,
-        context: { disableRevalidate: true },
-      }),
-    ),
+        overrideAccess: true,
+      })
+    }),
   )
 
-  const createLocalizedPost = async (
-    factory: typeof post1,
-    heroImage: typeof image1Doc,
+  const createOrUpdateLocalizedPost = async (
+    factory: ArticleFactory,
+    heroImage: Media,
     categoryID: string | number,
   ) => {
     const defaultData = factory({ heroImage, locale: 'fa' })
-    const created = await payload.create({
+    const existing = await payload.find({
       collection: 'posts',
       depth: 0,
+      limit: 1,
       locale: 'fa',
-      context: { disableRevalidate: true },
-      data: { ...defaultData, categories: [categoryID] },
+      overrideAccess: true,
+      pagination: false,
+      where: { slug: { equals: defaultData.slug } },
     })
+
+    const post = existing.docs[0]
+      ? await payload.update({
+          collection: 'posts',
+          id: existing.docs[0].id,
+          depth: 0,
+          locale: 'fa',
+          overrideAccess: true,
+          data: { ...defaultData, categories: [categoryID] },
+        })
+      : await payload.create({
+          collection: 'posts',
+          depth: 0,
+          locale: 'fa',
+          overrideAccess: true,
+          data: { ...defaultData, categories: [categoryID] },
+        })
 
     await Promise.all(
       localizedPaths.map(async (locale) => {
         const localizedData = factory({ heroImage, locale })
         await payload.update({
           collection: 'posts',
-          id: created.id,
-          locale,
+          id: post.id,
           depth: 0,
-          context: { disableRevalidate: true },
+          locale,
+          overrideAccess: true,
           data: {
             title: localizedData.title,
             content: localizedData.content,
@@ -142,64 +166,99 @@ export const seed = async ({
       }),
     )
 
-    return created
+    return post
   }
 
-  payload.logger.info('Creating localized technical articles...')
+  payload.logger.info('Creating or updating localized technical articles...')
 
-  // Keep sequential creation so publication dates and archive order are stable.
-  const post1Doc = await createLocalizedPost(post1, image1Doc, categoryDocs[0].id)
-  const post2Doc = await createLocalizedPost(post2, image2Doc, categoryDocs[1].id)
-  const post3Doc = await createLocalizedPost(post3, image3Doc, categoryDocs[2].id)
+  const post1Doc = await createOrUpdateLocalizedPost(post1, image1Doc, categoryDocs[0].id)
+  const post2Doc = await createOrUpdateLocalizedPost(post2, image2Doc, categoryDocs[1].id)
+  const post3Doc = await createOrUpdateLocalizedPost(post3, image3Doc, categoryDocs[2].id)
 
   await Promise.all([
     payload.update({
       id: post1Doc.id,
       collection: 'posts',
-      context: { disableRevalidate: true },
+      overrideAccess: true,
       data: { relatedPosts: [post2Doc.id, post3Doc.id] },
     }),
     payload.update({
       id: post2Doc.id,
       collection: 'posts',
-      context: { disableRevalidate: true },
+      overrideAccess: true,
       data: { relatedPosts: [post1Doc.id, post3Doc.id] },
     }),
     payload.update({
       id: post3Doc.id,
       collection: 'posts',
-      context: { disableRevalidate: true },
+      overrideAccess: true,
       data: { relatedPosts: [post1Doc.id, post2Doc.id] },
     }),
   ])
 
-  payload.logger.info('Creating contact form and CMS landing documents...')
+  payload.logger.info('Creating or updating the TBM contact form...')
 
-  const contactForm = await payload.create({
+  const existingForm = await payload.find({
     collection: 'forms',
     depth: 0,
-    context: { disableRevalidate: true },
-    data: contactFormData,
+    limit: 1,
+    overrideAccess: true,
+    pagination: false,
+    where: { title: { equals: contactFormData.title } },
   })
 
-  await Promise.all([
-    payload.create({
-      collection: 'pages',
-      depth: 0,
-      locale: 'fa',
-      context: { disableRevalidate: true },
-      data: home({ heroImage: heroDoc, metaImage: image1Doc }),
-    }),
-    payload.create({
-      collection: 'pages',
-      depth: 0,
-      locale: 'fa',
-      context: { disableRevalidate: true },
-      data: contactPageData({ contactForm }),
-    }),
-  ])
+  const contactForm: Form = existingForm.docs[0]
+    ? await payload.update({
+        collection: 'forms',
+        id: existingForm.docs[0].id,
+        data: contactFormData,
+        overrideAccess: true,
+      })
+    : await payload.create({
+        collection: 'forms',
+        data: contactFormData,
+        overrideAccess: true,
+      })
 
-  payload.logger.info('Writing TBM navigation links...')
+  payload.logger.info('Creating or updating the base CMS pages...')
+
+  const pageDocuments = [
+    home({ heroImage: heroDoc, metaImage: image1Doc }),
+    contactPageData({ contactForm }),
+  ]
+
+  for (const pageData of pageDocuments) {
+    const existing = await payload.find({
+      collection: 'pages',
+      depth: 0,
+      limit: 1,
+      locale: 'fa',
+      overrideAccess: true,
+      pagination: false,
+      where: { slug: { equals: pageData.slug } },
+    })
+
+    if (existing.docs[0]) {
+      await payload.update({
+        collection: 'pages',
+        id: existing.docs[0].id,
+        depth: 0,
+        locale: 'fa',
+        overrideAccess: true,
+        data: pageData,
+      })
+    } else {
+      await payload.create({
+        collection: 'pages',
+        depth: 0,
+        locale: 'fa',
+        overrideAccess: true,
+        data: pageData,
+      })
+    }
+  }
+
+  payload.logger.info('Updating TBM navigation...')
 
   const navItems = [
     { label: 'صفحه اصلی', url: '/fa' },
@@ -215,7 +274,7 @@ export const seed = async ({
   await Promise.all([
     payload.updateGlobal({
       slug: 'header',
-      context: { disableRevalidate: true },
+      overrideAccess: true,
       data: {
         navItems: navItems.map(({ label, url }) => ({
           link: { type: 'custom', label, url },
@@ -224,7 +283,7 @@ export const seed = async ({
     }),
     payload.updateGlobal({
       slug: 'footer',
-      context: { disableRevalidate: true },
+      overrideAccess: true,
       data: {
         navItems: navItems.slice(1).map(({ label, url }) => ({
           link: { type: 'custom', label, url },
@@ -233,7 +292,31 @@ export const seed = async ({
     }),
   ])
 
-  payload.logger.info('TBM Group website content seeded successfully.')
+  payload.logger.info('TBM Group website content seeded successfully. Existing users and form submissions were preserved.')
+}
+
+async function findOrCreateMedia(
+  payload: Payload,
+  data: Omit<Media, 'createdAt' | 'id' | 'updatedAt'>,
+  file: File,
+): Promise<Media> {
+  const existing = await payload.find({
+    collection: 'media',
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    pagination: false,
+    where: { filename: { equals: file.name } },
+  })
+
+  if (existing.docs[0]) return existing.docs[0]
+
+  return payload.create({
+    collection: 'media',
+    data,
+    file,
+    overrideAccess: true,
+  })
 }
 
 async function fetchFileByURL(url: string, filename: string): Promise<File> {
