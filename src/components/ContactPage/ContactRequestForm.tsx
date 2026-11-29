@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { AlertCircle, CheckCircle2, Paperclip, Send } from 'lucide-react'
 import type { Locale } from '@/i18n/routing'
