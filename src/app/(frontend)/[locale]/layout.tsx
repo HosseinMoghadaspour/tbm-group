@@ -109,7 +109,8 @@ export default async function RootLayout({ children, params }: Args) {
               dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
             />
             <Header />
-            <ScrollMotion>{children}</ScrollMotion>
+            {children}
+            <ScrollMotion />
             <Footer />
             <ChatWidget locale={locale as Locale} />
           </Providers>

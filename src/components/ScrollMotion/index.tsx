@@ -1,18 +1,20 @@
 'use client'
 
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import styles from './ScrollMotion.module.css'
 
-export function ScrollMotion({ children }: { children: ReactNode }) {
-  const rootRef = useRef<HTMLDivElement>(null)
+export function ScrollMotion() {
+  const pathname = usePathname()
 
   useEffect(() => {
-    if (!rootRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     gsap.registerPlugin(ScrollTrigger)
 
+    // This component deliberately renders no wrapper. In particular, it must not
+    // wrap server-rendered JSON-LD script elements in a client component.
     const context = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('[data-motion="hero"]').forEach((element, index) => {
         gsap.fromTo(
@@ -75,7 +77,7 @@ export function ScrollMotion({ children }: { children: ReactNode }) {
           },
         )
       })
-    }, rootRef)
+    }, document.body)
 
     const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 120)
 
@@ -83,7 +85,7 @@ export function ScrollMotion({ children }: { children: ReactNode }) {
       window.clearTimeout(refreshId)
       context.revert()
     }
-  }, [])
+  }, [pathname])
 
-  return <div ref={rootRef} className={styles.root}>{children}</div>
+  return null
 }

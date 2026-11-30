@@ -6,6 +6,7 @@ import {
   ArrowUpLeft,
   ArrowUpRight,
   BatteryCharging,
+  Bot,
   CheckCircle2,
   CircuitBoard,
   Factory,

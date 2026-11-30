@@ -25,6 +25,9 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      {
+        pathname: '/tbm-group-logo.png',
+      },
     ],
     qualities: [75, 85, 100],
     remotePatterns: [
