@@ -1,20 +1,29 @@
 import type { Metadata } from 'next'
-
 import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { draftMode } from 'next/headers'
-import React, { cache } from 'react'
+import { cache } from 'react'
 import RichText from '@/components/RichText'
-
-import type { Post } from '@/payload-types'
-
+import type { Post as PostType } from '@/payload-types'
 import { PostHero } from '@/heros/PostHero'
 import { routing, type Locale } from '@/i18n/routing'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { getServerSideURL } from '@/utilities/getURL'
+
+const extractText = (value: unknown): string => {
+  if (typeof value === 'string') return value
+  if (Array.isArray(value)) return value.map(extractText).filter(Boolean).join(' ')
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    if (typeof record.text === 'string') return record.text
+    return Object.values(record).map(extractText).filter(Boolean).join(' ')
+  }
+  return ''
+}
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -24,73 +33,119 @@ export async function generateStaticParams() {
     limit: 1000,
     overrideAccess: false,
     pagination: false,
-    select: {
-      slug: true,
-    },
+    select: { slug: true },
   })
-
   const slugs = posts.docs.map(({ slug }) => slug)
-
   return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
 }
 
-type Args = {
-  params: Promise<{
-    locale: Locale
-    slug?: string
-  }>
-}
+type Args = { params: Promise<{ locale: Locale; slug?: string }> }
 
-export default async function Post({ params: paramsPromise }: Args) {
+export default async function PostPage({ params }: Args) {
   const { isEnabled: draft } = await draftMode()
-  const { locale, slug = '' } = await paramsPromise
-  // Decode to support slugs with special characters
+  const { locale, slug = '' } = await params
   const decodedSlug = decodeURIComponent(slug)
   const url = '/' + locale + '/posts/' + decodedSlug
   const post = await queryPostBySlug({ slug: decodedSlug, locale })
 
   if (!post) return <PayloadRedirects url={url} />
 
+  const heroImage =
+    post.heroImage && typeof post.heroImage === 'object' && post.heroImage.url
+      ? new URL(post.heroImage.url, getServerSideURL()).toString()
+      : undefined
+  const canonical = getServerSideURL() + url
+  const articleDescription =
+    locale === 'fa'
+      ? post.meta?.description || ''
+      : extractText(post.content).replace(/\s+/g, ' ').trim().split(' ').slice(0, 28).join(' ')
+
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        '@id': canonical + '#article',
+        headline: locale === 'fa' ? post.meta?.title || post.title : post.title,
+        description: articleDescription,
+        image: heroImage ? [heroImage] : undefined,
+        datePublished: post.publishedAt || post.createdAt,
+        dateModified: post.updatedAt,
+        inLanguage: locale,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        author: post.populatedAuthors
+          ?.filter((author) => Boolean(author.name))
+          .map((author) => ({ '@type': 'Person', name: author.name })),
+        publisher: { '@id': getServerSideURL() + '/#business' },
+        articleSection: post.categories?.flatMap((category) =>
+          typeof category === 'object' && category !== null ? [category.title] : [],
+        ),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی', item: getServerSideURL() + '/' + locale },
+          { '@type': 'ListItem', position: 2, name: locale === 'en' ? 'Articles' : locale === 'ar' ? 'المقالات' : 'مقالات', item: getServerSideURL() + '/' + locale + '/posts' },
+          { '@type': 'ListItem', position: 3, name: post.title, item: canonical },
+        ],
+      },
+    ],
+  }
+
   return (
-    <article className="pt-16 pb-16">
+    <>
       <PageClient />
-
-      {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
-
       {draft && <LivePreviewListener />}
-
-      <PostHero post={post} />
-
-      <div className="flex flex-col items-center gap-4 pt-8">
-        <div className="container">
-          <RichText className="max-w-[48rem] mx-auto" data={post.content} enableGutter={false} />
+      <article>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+        />
+        <PostHero post={post} locale={locale} />
+        <div className="container py-12 md:py-16">
+          <div className="prose prose-lg mx-auto max-w-[52rem] prose-headings:font-extrabold prose-headings:text-[#0a1e32] prose-a:text-[#a77b3c] prose-blockquote:border-[#c99d55] prose-img:rounded-xl">
+            <RichText data={post.content} enableGutter={false} />
+          </div>
           {post.relatedPosts && post.relatedPosts.length > 0 && (
             <RelatedPosts
-              className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
-              docs={post.relatedPosts.filter((post) => typeof post === 'object')}
+              className="mx-auto mt-16 max-w-[62rem]"
+              docs={post.relatedPosts.filter((related) => typeof related === 'object' && related !== null)}
             />
           )}
+          <div className="mx-auto mt-14 max-w-[52rem] rounded-xl border border-[#e8e1d6] bg-[#faf7f1] p-6 md:p-8">
+            <h2 className="m-0 text-xl font-extrabold text-[#0a1e32]">
+              {locale === 'en' ? 'Need help choosing equipment?' : locale === 'ar' ? 'هل تحتاج إلى مساعدة في اختيار المعدات؟' : 'برای انتخاب تجهیزات مناسب به راهنمایی نیاز دارید؟'}
+            </h2>
+            <p className="mt-2 text-sm leading-7 text-[#687789]">
+              {locale === 'en' ? 'Share your load details and site conditions with TBM specialists.' : locale === 'ar' ? 'شارك تفاصيل الأحمال وظروف الموقع مع متخصصي TBM.' : 'مشخصات بار و شرایط برق محل نصب را با کارشناسان TBM مطرح کنید.'}
+            </p>
+            <a href={'/' + locale + '/contact#contact-form'} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#102a43] px-5 text-xs font-bold text-white no-underline transition hover:bg-[#1a3b58]">
+              {locale === 'en' ? 'Request technical advice' : locale === 'ar' ? 'اطلب استشارة فنية' : 'درخواست مشاوره فنی'}
+            </a>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </>
   )
 }
 
-export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
-  const { locale, slug = '' } = await paramsPromise
-  // Decode to support slugs with special characters
+export async function generateMetadata({ params }: Args): Promise<Metadata> {
+  const { locale, slug = '' } = await params
   const decodedSlug = decodeURIComponent(slug)
   const post = await queryPostBySlug({ slug: decodedSlug, locale })
+  if (!post) return { title: 'Article | TBM Group', robots: { index: false, follow: true } }
 
-  return generateMeta({ doc: post })
+  return generateMeta({
+    doc: post,
+    locale,
+    pathname: '/' + locale + '/posts/' + decodedSlug,
+  })
 }
 
 const queryPostBySlug = cache(async ({ slug, locale }: { slug: string; locale: Locale }) => {
   const { isEnabled: draft } = await draftMode()
-
   const payload = await getPayload({ config: configPromise })
-
   const result = await payload.find({
     collection: 'posts',
     draft,
@@ -98,12 +153,7 @@ const queryPostBySlug = cache(async ({ slug, locale }: { slug: string; locale: L
     locale,
     overrideAccess: draft,
     pagination: false,
-    where: {
-      slug: {
-        equals: slug,
-      },
-    },
+    where: { slug: { equals: slug } },
   })
-
-  return result.docs?.[0] || null
+  return (result.docs?.[0] as PostType | undefined) || null
 })

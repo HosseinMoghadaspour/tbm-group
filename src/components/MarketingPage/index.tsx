@@ -1,0 +1,328 @@
+import Image from 'next/image'
+import type { FC } from 'react'
+import { Link } from '@/i18n/navigation'
+import {
+  ArrowLeft,
+  ArrowUpLeft,
+  ArrowUpRight,
+  BatteryCharging,
+  CheckCircle2,
+  CircuitBoard,
+  Factory,
+  Gauge,
+  Headphones,
+  ShieldCheck,
+  Wrench,
+  Zap,
+} from 'lucide-react'
+import type { Locale } from '@/i18n/routing'
+import type { MarketingPageData, ProductData } from '@/data/marketing'
+import styles from './MarketingPage.module.css'
+import { getServerSideURL } from '@/utilities/getURL'
+
+const iconSet = [Zap, Gauge, BatteryCharging, CircuitBoard, ShieldCheck, Wrench, Factory, Headphones]
+
+function buildPageSchema(locale: Locale, title: string, description: string, path: string, faqs?: { question: string; answer: string }[]) {
+  const base = getServerSideURL()
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': base + '/' + locale + path + '#webpage',
+        url: base + '/' + locale + path,
+        name: title,
+        description,
+        inLanguage: locale,
+        isPartOf: { '@id': base + '/#website' },
+        about: { '@id': base + '/#business' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی', item: base + '/' + locale },
+          { '@type': 'ListItem', position: 2, name: title, item: base + '/' + locale + path },
+        ],
+      },
+      ...(faqs?.length
+        ? [{
+            '@type': 'FAQPage',
+            mainEntity: faqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+            })),
+          }]
+        : []),
+    ],
+  }
+}
+
+const labels = {
+  fa: {
+    home: 'صفحه اصلی',
+    products: 'محصولات',
+    services: 'خدمات',
+    applications: 'حوزه‌های کاربرد',
+    faq: 'پرسش‌های متداول',
+    request: 'درخواست مشاوره فنی',
+    more: 'اطلاعات بیشتر',
+    features: 'نکات و قابلیت‌ها',
+    applicationsTitle: 'کاربردها',
+    details: 'معرفی محصول',
+    contactTitle: 'برای انتخاب ظرفیت و مدل مناسب راهنمایی بگیرید',
+    contactBody: 'مشخصات مصرف‌کننده، توان، شرایط ولتاژ ورودی و محل نصب را با کارشناسان TBM مطرح کنید تا انتخاب دقیق‌تری داشته باشید.',
+    faqTitle: 'پرسش‌های متداول درباره این محصول',
+  },
+  en: {
+    home: 'Home',
+    products: 'Products',
+    services: 'Services',
+    applications: 'Applications',
+    faq: 'Frequently asked questions',
+    request: 'Request technical advice',
+    more: 'Learn more',
+    features: 'Key considerations',
+    applicationsTitle: 'Applications',
+    details: 'Product overview',
+    contactTitle: 'Get help selecting the right capacity and model',
+    contactBody: 'Discuss the equipment, power demand, input-voltage conditions and installation site with TBM specialists.',
+    faqTitle: 'Frequently asked questions about this product',
+  },
+  ar: {
+    home: 'الرئيسية',
+    products: 'المنتجات',
+    services: 'الخدمات',
+    applications: 'مجالات الاستخدام',
+    faq: 'الأسئلة الشائعة',
+    request: 'اطلب استشارة فنية',
+    more: 'اعرف المزيد',
+    features: 'النقاط والخصائص',
+    applicationsTitle: 'مجالات الاستخدام',
+    details: 'نظرة عامة على المنتج',
+    contactTitle: 'احصل على مساعدة لاختيار السعة والطراز المناسبين',
+    contactBody: 'ناقش المعدات والقدرة المطلوبة وظروف جهد الإدخال وموقع التركيب مع متخصصي TBM.',
+    faqTitle: 'الأسئلة الشائعة حول هذا المنتج',
+  },
+} satisfies Record<Locale, Record<string, string>>
+
+export function MarketingPage({ locale, path, data }: { locale: Locale; path: string; data: MarketingPageData }) {
+  const t = labels[locale] ?? labels.fa
+  const rtl = locale !== 'en'
+  const schema = buildPageSchema(locale, data.title, data.intro, path, data.faqs)
+
+  return (
+    <main className={styles.page} dir={rtl ? 'rtl' : 'ltr'}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+      />
+
+      <section className={styles.hero} data-motion="reveal">
+        <Image src={data.image} alt={data.title} fill priority sizes="100vw" quality={85} className={styles.heroImage} />
+        <div className={styles.heroShade} />
+        <div className={styles.heroInner}>
+          <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+            <Link href="/">{t.home}</Link>
+            <ArrowLeft size={13} />
+            <span>{data.eyebrow}</span>
+          </nav>
+          <p className={styles.eyebrow}>{data.eyebrow}</p>
+          <h1 data-motion="hero">{data.title}</h1>
+          <p className={styles.heroIntro} data-motion="hero">{data.intro}</p>
+          <div className={styles.heroActions} data-motion="hero">
+            <Link href={path === '/products' ? '/contact#contact-form' : '/contact#contact-form'} className={styles.primaryButton}>
+              {data.primaryCta}<ArrowUpLeft size={17} />
+            </Link>
+            <Link href={path === '/about' ? '/products' : '/contact'} className={styles.secondaryButton}>
+              {data.secondaryCta}<ArrowUpRight size={17} />
+            </Link>
+          </div>
+        </div>
+        <div className={styles.heroFoot}>
+          <span><ShieldCheck size={17} />{locale === 'en' ? 'Product-specific warranty and support' : locale === 'ar' ? 'ضمان ودعم حسب المنتج' : 'گارانتی و پشتیبانی متناسب با محصول'}</span>
+          <span><Headphones size={17} />{locale === 'en' ? 'Technical consultation' : locale === 'ar' ? 'استشارة فنية' : 'مشاوره تخصصی'}</span>
+          <span><Wrench size={17} />{locale === 'en' ? 'Installation and service coordination' : locale === 'ar' ? 'تنسيق التركيب والخدمة' : 'هماهنگی نصب و خدمات'}</span>
+        </div>
+      </section>
+
+      <section className={styles.introSection} data-motion="reveal">
+        <div className={styles.introCopy}>
+          <p className={styles.sectionEyebrow}>{t.details}</p>
+          <h2>{data.introTitle}</h2>
+          {data.introBody.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </div>
+        <div className={styles.highlightList}>
+          {data.highlights.map((item, index) => {
+            const Icon = iconSet[index % iconSet.length]
+            return (
+              <article className={styles.highlight} key={item.title}>
+                <span><Icon size={20} /></span>
+                <div><h3>{item.title}</h3><p>{item.description}</p></div>
+              </article>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className={styles.cardsSection}>
+        <div className={styles.sectionHeader}>
+          <div><p className={styles.sectionEyebrow}>{data.eyebrow}</p><h2>{data.cardsTitle}</h2></div>
+          <p>{data.cardsIntro}</p>
+        </div>
+        <div className={styles.cardsGrid} data-motion="stagger">
+          {data.cards.map((card, index) => {
+            const Icon = iconSet[index % iconSet.length]
+            return (
+              <article className={styles.card} key={card.title}>
+                <div className={styles.cardImage}>
+                  <Image src={card.image} alt={card.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw" quality={82} />
+                  <span className={styles.cardIcon}><Icon size={19} /></span>
+                </div>
+                <div className={styles.cardBody}>
+                  <h3>{card.title}</h3>
+                  <p>{card.description}</p>
+                  {card.href && <Link href={card.href} className={styles.cardLink}>{t.more}<ArrowLeft size={15} /></Link>}
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </section>
+
+      {data.faqs && data.faqs.length > 0 && (
+        <section className={styles.faqSection} data-motion="reveal">
+          <div className={styles.sectionHeader}>
+            <div><p className={styles.sectionEyebrow}>{t.faq}</p><h2>{data.faqTitle}</h2></div>
+          </div>
+          <div className={styles.faqGrid} data-motion="stagger">
+            {data.faqs.map((faq) => (
+              <details className={styles.faqItem} key={faq.question}>
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className={styles.ctaSection} data-motion="reveal">
+        <div className={styles.ctaIcon}><CheckCircle2 size={28} /></div>
+        <div><h2>{data.closingTitle}</h2><p>{data.closingText}</p></div>
+        <Link href="/contact#contact-form">{t.request}<ArrowUpLeft size={17} /></Link>
+      </section>
+    </main>
+  )
+}
+
+export function ProductDetailPage({ locale, product }: { locale: Locale; product: ProductData }) {
+  const t = labels[locale] ?? labels.fa
+  const rtl = locale !== 'en'
+  const title = product.title
+  const description = product.excerpt
+  const path = '/products/' + product.slug
+  const base = getServerSideURL()
+  const pageUrl = base + '/' + locale + path
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Product',
+        '@id': pageUrl + '#product',
+        name: product.title,
+        description: product.excerpt,
+        image: product.image,
+        category: product.category,
+        brand: { '@type': 'Brand', name: 'TBM' },
+        manufacturer: { '@id': base + '/#business' },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': pageUrl + '#webpage',
+        url: pageUrl,
+        name: title,
+        description,
+        inLanguage: locale,
+        mainEntity: { '@id': pageUrl + '#product' },
+        isPartOf: { '@id': base + '/#website' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: t.home, item: base + '/' + locale },
+          { '@type': 'ListItem', position: 2, name: t.products, item: base + '/' + locale + '/products' },
+          { '@type': 'ListItem', position: 3, name: product.title, item: pageUrl },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: product.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+      },
+    ],
+  }
+
+  return (
+    <main className={styles.page} dir={rtl ? 'rtl' : 'ltr'}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
+      <section className={styles.productHero} data-motion="reveal">
+        <div className={styles.productHeroImage}>
+          <Image src={product.image} alt={product.title} fill priority sizes="(max-width: 900px) 100vw, 50vw" quality={85} />
+        </div>
+        <div className={styles.productHeroCopy}>
+          <nav className={styles.breadcrumb} aria-label="Breadcrumb">
+            <Link href="/">{t.home}</Link><ArrowLeft size={13} />
+            <Link href="/products">{t.products}</Link><ArrowLeft size={13} />
+            <span>{product.title}</span>
+          </nav>
+          <p className={styles.eyebrow}>{product.category}</p>
+          <h1>{product.title}</h1>
+          <p className={styles.heroIntro}>{product.excerpt}</p>
+          <Link href="/contact#contact-form" className={styles.primaryButton}>{t.request}<ArrowUpLeft size={17} /></Link>
+        </div>
+      </section>
+
+      <div className={styles.productContent}>
+        <section className={styles.productDescription}>
+          <p className={styles.sectionEyebrow}>{t.details}</p>
+          <h2>{product.title}</h2>
+          {product.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </section>
+
+        <div className={styles.productInfoGrid} data-motion="stagger">
+          <section className={styles.infoPanel}>
+            <h2>{t.features}</h2>
+            <ul>{product.features.map((feature) => <li key={feature}><CheckCircle2 size={17} />{feature}</li>)}</ul>
+          </section>
+          <section className={styles.infoPanel}>
+            <h2>{t.applicationsTitle}</h2>
+            <ul>{product.applications.map((application) => <li key={application}><CheckCircle2 size={17} />{application}</li>)}</ul>
+          </section>
+        </div>
+
+        <section className={styles.faqSection}>
+          <div className={styles.sectionHeader}>
+            <div><p className={styles.sectionEyebrow}>{t.faq}</p><h2>{t.faqTitle}</h2></div>
+          </div>
+          <div className={styles.faqGrid}>
+            {product.faqs.map((faq) => (
+              <details className={styles.faqItem} key={faq.question}>
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <section className={styles.ctaSection}>
+        <div className={styles.ctaIcon}><Headphones size={28} /></div>
+        <div><h2>{t.contactTitle}</h2><p>{t.contactBody}</p></div>
+        <Link href="/contact#contact-form">{t.request}<ArrowUpLeft size={17} /></Link>
+      </section>
+    </main>
+  )
+}

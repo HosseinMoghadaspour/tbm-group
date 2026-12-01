@@ -1,0 +1,34 @@
+# TBM Industrial Group
+
+TBM Industrial Group (گروه صنعتی TBM) is an Iranian industrial power and power-electronics company. The website presents the group's products, technical services, applications, contact details and technical articles.
+
+## Primary pages
+
+- [Persian homepage](https://tbmgroup.ir/fa)
+- [About TBM Group](https://tbmgroup.ir/fa/about)
+- [Products](https://tbmgroup.ir/fa/products)
+- [Technical services](https://tbmgroup.ir/fa/services)
+- [Industrial applications](https://tbmgroup.ir/fa/applications)
+- [Frequently asked questions](https://tbmgroup.ir/fa/faq)
+- [Technical articles](https://tbmgroup.ir/fa/posts)
+- [Contact TBM Group](https://tbmgroup.ir/fa/contact)
+
+## Product categories
+
+- Voltage stabilizers: hybrid, servo, relay and static models
+- UPS and backup power systems
+- Diesel generator AVR and related parts
+- Industrial electrical panels and control equipment
+
+## Languages
+
+The website provides Persian, English and Arabic versions. Language paths use /fa/, /en/ and /ar/.
+
+## Contact
+
+- Website: https://tbmgroup.ir
+- Email: info@tbmgroup.ir
+- Sales / office: +98 21 8870 0280
+- Dezful office: +98 61 4232 9070
+
+For product suitability, capacity, technical compatibility, pricing and availability, contact TBM Group directly. Product selection should be based on equipment specifications and the installation environment.

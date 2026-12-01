@@ -1,101 +1,77 @@
-'use client'
-import {
-  Pagination as PaginationComponent,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination'
-import { cn } from '@/utilities/ui'
-import { useRouter } from 'next/navigation'
-import React from 'react'
+import type { FC } from 'react'
+import { Link } from '@/i18n/navigation'
+import type { Locale } from '@/i18n/routing'
 
-export const Pagination: React.FC<{
-  className?: string
+const copy = {
+  fa: { previous: 'قبلی', next: 'بعدی' },
+  en: { previous: 'Previous', next: 'Next' },
+  ar: { previous: 'السابق', next: 'التالي' },
+}
+
+export const Pagination: FC<{
   page: number
   totalPages: number
-}> = (props) => {
-  const router = useRouter()
+  locale?: Locale
+}> = ({ page, totalPages, locale = 'fa' }) => {
+  const t = copy[locale] ?? copy.fa
+  if (totalPages <= 1) return null
 
-  const { className, page, totalPages } = props
-  const hasNextPage = page < totalPages
-  const hasPrevPage = page > 1
+  const hrefForPage = (pageNumber: number) =>
+    pageNumber <= 1 ? '/posts' : '/posts/page/' + pageNumber
 
-  const hasExtraPrevPages = page - 1 > 1
-  const hasExtraNextPages = page + 1 < totalPages
+  const pages = new Set<number>([1, totalPages, page - 1, page, page + 1])
+  const visible = [...pages].filter((value) => value >= 1 && value <= totalPages).sort((a, b) => a - b)
 
   return (
-    <div className={cn('my-12', className)}>
-      <PaginationComponent>
-        <PaginationContent>
-          <PaginationItem>
-            <PaginationPrevious
-              disabled={!hasPrevPage}
-              onClick={() => {
-                router.push(`/posts/page/${page - 1}`)
-              }}
-            />
-          </PaginationItem>
-
-          {hasExtraPrevPages && (
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
-          )}
-
-          {hasPrevPage && (
-            <PaginationItem>
-              <PaginationLink
-                onClick={() => {
-                  router.push(`/posts/page/${page - 1}`)
-                }}
-              >
-                {page - 1}
-              </PaginationLink>
-            </PaginationItem>
-          )}
-
-          <PaginationItem>
-            <PaginationLink
-              isActive
-              onClick={() => {
-                router.push(`/posts/page/${page}`)
-              }}
+    <nav aria-label={locale === 'en' ? 'Article pagination' : locale === 'ar' ? 'ترقيم صفحات المقالات' : 'صفحه‌بندی مقالات'}>
+      <ul className="flex flex-wrap items-center justify-center gap-2 py-7">
+        <li>
+          {page > 1 ? (
+            <Link
+              href={hrefForPage(page - 1)}
+              className="inline-flex min-h-10 items-center rounded-lg border border-[#ded7cb] bg-white px-4 text-xs font-bold text-[#17334e] hover:border-[#c99d55]"
             >
-              {page}
-            </PaginationLink>
-          </PaginationItem>
-
-          {hasNextPage && (
-            <PaginationItem>
-              <PaginationLink
-                onClick={() => {
-                  router.push(`/posts/page/${page + 1}`)
-                }}
-              >
-                {page + 1}
-              </PaginationLink>
-            </PaginationItem>
+              {t.previous}
+            </Link>
+          ) : (
+            <span className="inline-flex min-h-10 items-center rounded-lg border border-[#ece7df] px-4 text-xs text-[#a6adb5]">
+              {t.previous}
+            </span>
           )}
-
-          {hasExtraNextPages && (
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
+        </li>
+        {visible.map((value, index) => (
+          <li key={value} className="contents">
+            {index > 0 && visible[index - 1] !== value - 1 && (
+              <span className="px-1 text-xs text-[#8b96a3]" aria-hidden="true">…</span>
+            )}
+            <Link
+              href={hrefForPage(value)}
+              aria-current={value === page ? 'page' : undefined}
+              className={
+                value === page
+                  ? 'inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-[#102a43] bg-[#102a43] px-3 text-xs font-bold text-white'
+                  : 'inline-flex h-10 min-w-10 items-center justify-center rounded-lg border border-[#ded7cb] bg-white px-3 text-xs font-bold text-[#17334e] hover:border-[#c99d55]'
+              }
+            >
+              {value}
+            </Link>
+          </li>
+        ))}
+        <li>
+          {page < totalPages ? (
+            <Link
+              href={hrefForPage(page + 1)}
+              className="inline-flex min-h-10 items-center rounded-lg border border-[#ded7cb] bg-white px-4 text-xs font-bold text-[#17334e] hover:border-[#c99d55]"
+            >
+              {t.next}
+            </Link>
+          ) : (
+            <span className="inline-flex min-h-10 items-center rounded-lg border border-[#ece7df] px-4 text-xs text-[#a6adb5]">
+              {t.next}
+            </span>
           )}
-
-          <PaginationItem>
-            <PaginationNext
-              disabled={!hasNextPage}
-              onClick={() => {
-                router.push(`/posts/page/${page + 1}`)
-              }}
-            />
-          </PaginationItem>
-        </PaginationContent>
-      </PaginationComponent>
-    </div>
+        </li>
+      </ul>
+    </nav>
   )
 }

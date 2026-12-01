@@ -1,0 +1,59 @@
+.footer {
+  margin-top: auto;
+  padding: 62px 24px 0;
+  color: rgba(255,255,255,.78);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(197,154,82,.12), transparent 31rem),
+    #0b1a2b;
+}
+.footerTop {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.2fr .7fr 1fr;
+  gap: 58px;
+  padding-bottom: 48px;
+}
+.brand { display: inline-flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; }
+.brandMark { position: relative; display: block; width: 34px; height: 34px; }
+.brandMark span { position: absolute; width: 23px; height: 23px; border: 3px solid #d6b16f; transform: rotate(45deg); border-radius: 2px; }
+.brandMark span:first-child { top: 0; inset-inline-start: 0; }
+.brandMark span:last-child { bottom: 0; inset-inline-end: 0; border-color: #fff; }
+.brandText { display: flex; flex-direction: column; line-height: .82; }
+.brandText strong { font-size: 35px; font-weight: 950; letter-spacing: -.08em; }
+.brandText small { margin-inline-start: 5px; margin-top: 5px; font-size: 9px; font-weight: 800; letter-spacing: .25em; }
+.brandBlock p { max-width: 400px; margin: 22px 0 0; color: rgba(255,255,255,.58); font-size: 13px; line-height: 2.2; }
+.footerNav, .footerContact { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; }
+.footerNav h2, .footerContact h2 { margin: 0 0 7px; color: #eed29d; font-size: 15px; font-weight: 800; }
+.footerNav a, .footerContact a, .footerContact p { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: rgba(255,255,255,.66); font-size: 12px; line-height: 1.9; text-decoration: none; transition: color .2s ease; }
+.footerNav a:hover, .footerContact a:hover { color: #efd19a; }
+.footerContact svg { flex: 0 0 auto; margin-top: 3px; color: #d3aa68; }
+.footerContact p { max-width: 360px; }
+.footerBottom {
+  width: min(1240px, 100%);
+  min-height: 62px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-top: 1px solid rgba(255,255,255,.12);
+  color: rgba(255,255,255,.45);
+  font-size: 10px;
+}
+@media (max-width: 760px) {
+  .footer { padding: 45px 19px 0; }
+  .footerTop { grid-template-columns: 1fr 1fr; gap: 32px 20px; }
+  .brandBlock { grid-column: 1 / -1; }
+  .brandBlock p { margin-top: 15px; font-size: 12px; }
+  .footerBottom { min-height: 72px; align-items: flex-start; justify-content: center; flex-direction: column; gap: 5px; padding: 13px 0; }
+}
+
+
+.brandLogo {
+  display:block;
+  width:min(190px,100%);
+  height:auto;
+  object-fit:contain;
+  filter:drop-shadow(0 5px 16px rgba(0,0,0,.2));
+}

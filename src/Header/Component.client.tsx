@@ -1,41 +1,122 @@
 'use client'
-import { useHeaderTheme } from '@/providers/HeaderTheme'
-import { Link } from '@/i18n/navigation'
-import { usePathname } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
 
-import type { Header } from '@/payload-types'
+import { useEffect, useState } from 'react'
+import Image from 'next/image'
+import { useLocale } from 'next-intl'
+import { Link, usePathname } from '@/i18n/navigation'
+import { Menu, PhoneCall, Search, X } from 'lucide-react'
+import styles from './header.module.css'
+import type { Locale } from '@/i18n/routing'
 
-import { Logo } from '@/components/Logo/Logo'
-import { HeaderNav } from './Nav'
+const fallbackNavigation = [
+  { id: 'home', fa: 'صفحه اصلی', en: 'Home', ar: 'الرئيسية', href: '/' },
+  { id: 'products', fa: 'محصولات', en: 'Products', ar: 'المنتجات', href: '/products' },
+  { id: 'services', fa: 'خدمات تخصصی', en: 'Services', ar: 'الخدمات', href: '/services' },
+  { id: 'applications', fa: 'حوزه‌های کاربرد', en: 'Applications', ar: 'مجالات الاستخدام', href: '/applications' },
+  { id: 'about', fa: 'درباره ما', en: 'About us', ar: 'من نحن', href: '/about' },
+  { id: 'posts', fa: 'مقالات', en: 'Articles', ar: 'المقالات', href: '/posts' },
+  { id: 'faq', fa: 'سوالات متداول', en: 'FAQ', ar: 'الأسئلة الشائعة', href: '/faq' },
+  { id: 'contact', fa: 'تماس با ما', en: 'Contact', ar: 'اتصل بنا', href: '/contact' },
+]
 
-interface HeaderClientProps {
-  data: Header
-}
+const languageLabels: Record<Locale, string> = { fa: 'فا', en: 'EN', ar: 'عر' }
 
-export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
-  /* Storing the value in a useState to avoid hydration errors */
-  const [theme, setTheme] = useState<string | null>(null)
-  const { headerTheme, setHeaderTheme } = useHeaderTheme()
+type NavigationItem = { id: string; label: string; href: string }
+
+export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) => {
+  const locale = useLocale() as Locale
   const pathname = usePathname()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
-    setHeaderTheme(null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
-
-  useEffect(() => {
-    if (headerTheme && headerTheme !== theme) setTheme(headerTheme)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [headerTheme])
+    const onScroll = () => setScrolled(window.scrollY > 28)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  const labels = locale === 'en' ? 'en' : locale === 'ar' ? 'ar' : 'fa'
+  const navItems: NavigationItem[] = navigation?.length
+    ? navigation
+    : fallbackNavigation.map((item) => ({ id: item.id, href: item.href, label: item[labels] }))
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/')
 
   return (
-    <header className="container relative z-20   " {...(theme ? { 'data-theme': theme } : {})}>
-      <div className="py-8 flex justify-between">
-        <Link href="/">
-          <Logo loading="eager" priority="high" className="invert dark:invert-0" />
+    <header className={scrolled ? styles.header + " " + styles.headerScrolled : styles.header}>
+      <div className={styles.headerInner}>
+        <Link className={styles.brand} href="/" aria-label="TBM Group - Home">
+          <Image
+            src="/tbm-group-logo.png"
+            alt="TBM Group"
+            width={160}
+            height={59}
+            priority
+            className={styles.brandLogo}
+          />
         </Link>
-        <HeaderNav data={data} />
+
+        <button
+          type="button"
+          className={styles.menuButton}
+          aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={23} /> : <Menu size={23} />}
+        </button>
+
+        <nav
+          id="primary-navigation"
+          className={menuOpen ? styles.nav + ' ' + styles.navOpen : styles.nav}
+          aria-label="Main navigation"
+        >
+          {navItems.map((item) => (
+            <Link
+              className={isActive(item.href) ? styles.navLink + ' ' + styles.navLinkActive : styles.navLink}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              href={item.href}
+              key={item.id}
+              onClick={() => setMenuOpen(false)}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <Link className={styles.mobileCall} href="/contact#contact-form" onClick={() => setMenuOpen(false)}>
+            <PhoneCall size={16} />
+            {locale === 'en' ? 'Request consultation' : locale === 'ar' ? 'طلب استشارة' : 'درخواست مشاوره'}
+          </Link>
+        </nav>
+
+        <div className={styles.headerTools}>
+          <Link
+            className={styles.searchLink}
+            href="/search"
+            aria-label={locale === 'en' ? 'Search' : locale === 'ar' ? 'بحث' : 'جستجو'}
+          >
+            <Search size={17} />
+          </Link>
+          <div className={styles.languageSwitch} aria-label="Language">
+            {(['fa', 'en', 'ar'] as Locale[]).map((item) => (
+              <Link
+                aria-label={item === 'fa' ? 'فارسی' : item === 'en' ? 'English' : 'العربية'}
+                aria-current={locale === item ? 'page' : undefined}
+                className={locale === item ? styles.languageLink + ' ' + styles.languageActive : styles.languageLink}
+                href={pathname}
+                locale={item}
+                key={item}
+              >
+                {languageLabels[item]}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <Link className={styles.headerCta} href="/contact#contact-form">
+          <PhoneCall size={16} />
+          <span>{locale === 'en' ? 'Request consultation' : locale === 'ar' ? 'طلب استشارة' : 'درخواست مشاوره'}</span>
+        </Link>
       </div>
     </header>
   )

@@ -1,31 +1,155 @@
-import { getCachedGlobal } from '@/utilities/getGlobals'
+import Image from 'next/image'
+import { Mail, MapPin, PhoneCall } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
-import React from 'react'
+import styles from './footer.module.css'
+import { getLocale } from 'next-intl/server'
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import type { Locale } from '@/i18n/routing'
+import { contactContent } from '@/data/contact-content'
+import { getCMSContactContent } from '@/utilities/cmsContent'
 
-import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
-import { CMSLink } from '@/components/Link'
-import { Logo } from '@/components/Logo/Logo'
+const footerCopy = {
+  fa: {
+    description: 'گروه صنعتی TBM؛ طراح و تولیدکننده ادوات الکترونیک قدرت و تأمین‌کننده قطعات تخصصی برق، استابلایزر، UPS و راهکارهای برق صنعتی.',
+    quick: 'دسترسی سریع',
+    about: 'درباره ما',
+    products: 'محصولات',
+    services: 'خدمات تخصصی',
+    applications: 'حوزه‌های کاربرد',
+    articles: 'مقالات و راهنماها',
+    faq: 'پرسش‌های متداول',
+    contact: 'تماس با ما',
+    ways: 'راه‌های ارتباطی',
+    address: 'خوزستان، دزفول، خیابان امام سجاد، نبش شهید مؤمن، پلاک ۷۷ / ۷۹',
+    rights: 'تمامی حقوق محفوظ است.',
+    tagline: 'راهکارهای تخصصی برق و الکترونیک قدرت',
+  },
+  en: {
+    description: 'TBM Industrial Group designs and manufactures power electronics equipment and supplies specialized electrical components, voltage stabilizers, UPS systems and industrial power solutions.',
+    quick: 'Quick links',
+    about: 'About us',
+    products: 'Products',
+    services: 'Technical services',
+    applications: 'Applications',
+    articles: 'Articles and guides',
+    faq: 'Frequently asked questions',
+    contact: 'Contact us',
+    ways: 'Contact details',
+    address: 'No. 77/79, Imam Sajjad Street, corner of Shaheed Momen, Dezful, Khuzestan, Iran',
+    rights: 'All rights reserved.',
+    tagline: 'Industrial power and power electronics solutions',
+  },
+  ar: {
+    description: 'مجموعة TBM الصناعية تصمم وتصنع معدات إلكترونيات القدرة وتورد المكونات الكهربائية المتخصصة ومثبتات الجهد وأنظمة UPS وحلول الطاقة الصناعية.',
+    quick: 'روابط سريعة',
+    about: 'من نحن',
+    products: 'المنتجات',
+    services: 'الخدمات الفنية',
+    applications: 'مجالات الاستخدام',
+    articles: 'المقالات والأدلة',
+    faq: 'الأسئلة الشائعة',
+    contact: 'اتصل بنا',
+    ways: 'معلومات الاتصال',
+    address: 'رقم 77/79، شارع الإمام سجاد، زاوية شهيد مؤمن، دزفول، خوزستان، إيران',
+    rights: 'جميع الحقوق محفوظة.',
+    tagline: 'حلول الطاقة الصناعية وإلكترونيات القدرة',
+  },
+} satisfies Record<Locale, Record<string, string>>
 
 export async function Footer() {
-  const footerData = await getCachedGlobal('footer', 1)()
+  const locale = (await getLocale()) as Locale
+  const t = footerCopy[locale] ?? footerCopy.fa
+  const cmsContact = await getCMSContactContent(locale)
+  const contact = cmsContact ?? contactContent[locale] ?? contactContent.fa
+  const toTel = (value: string) => {
+    const digits = value.replace(/\D/g, '')
+    return digits.startsWith('0') ? '+98' + digits.slice(1) : '+' + digits
+  }
+  let cmsDescription = ''
+  let cmsAddress = ''
+  let cmsTagline = ''
+  let cmsNavigation: { id: string; label: string; href: string }[] = []
 
-  const navItems = footerData?.navItems || []
+  try {
+    const payload = await getPayload({ config })
+    const cms = payload as unknown as {
+      findGlobal: (args: Record<string, unknown>) => Promise<Record<string, unknown>>
+    }
+    const footer = await cms.findGlobal({
+      slug: 'footer',
+      depth: 1,
+      locale,
+      overrideAccess: false,
+    })
+    cmsDescription = typeof footer.description === 'string' ? footer.description : ''
+    cmsAddress = typeof footer.address === 'string' ? footer.address : ''
+    cmsTagline = typeof footer.tagline === 'string' ? footer.tagline : ''
+    const items = Array.isArray(footer.navItems) ? footer.navItems : []
+    cmsNavigation = items.map((item, index) => {
+      const row = item && typeof item === 'object' ? (item as Record<string, unknown>) : {}
+      const link = row.link && typeof row.link === 'object' ? (row.link as Record<string, unknown>) : {}
+      const reference = link.reference && typeof link.reference === 'object' ? (link.reference as Record<string, unknown>) : {}
+      const rawURL = typeof link.url === 'string' ? link.url : typeof reference.slug === 'string' ? reference.slug : '/'
+      const absoluteURL = rawURL.startsWith('/') ? rawURL : '/' + rawURL
+      return {
+        id: String(row.id || 'footer-' + index),
+        label: typeof link.label === 'string' ? link.label : '',
+        href: absoluteURL.replace(/^\/(fa|en|ar)(?=\/|$)/, '') || '/',
+      }
+    }).filter((item) => item.label)
+  } catch {
+    // Static copy below remains available until the CMS seed is run.
+  }
+
+  const description = cmsDescription || t.description
+  const address = cmsAddress || t.address
+  const tagline = cmsTagline || t.tagline
+  const navigation = cmsNavigation.length
+    ? cmsNavigation
+    : [
+        { id: 'about', label: t.about, href: '/about' },
+        { id: 'products', label: t.products, href: '/products' },
+        { id: 'services', label: t.services, href: '/services' },
+        { id: 'applications', label: t.applications, href: '/applications' },
+        { id: 'posts', label: t.articles, href: '/posts' },
+        { id: 'faq', label: t.faq, href: '/faq' },
+        { id: 'contact', label: t.contact, href: '/contact' },
+      ]
 
   return (
-    <footer className="mt-auto border-t border-border bg-black dark:bg-card text-white">
-      <div className="container py-8 gap-8 flex flex-col md:flex-row md:justify-between">
-        <Link className="flex items-center" href="/">
-          <Logo />
-        </Link>
-
-        <div className="flex flex-col-reverse items-start md:flex-row gap-4 md:items-center">
-          <ThemeSelector />
-          <nav className="flex flex-col md:flex-row gap-4">
-            {navItems.map(({ link }, i) => {
-              return <CMSLink className="text-white" key={i} {...link} />
-            })}
-          </nav>
+    <footer className={styles.footer}>
+      <div className={styles.footerTop}>
+        <div className={styles.brandBlock}>
+          <Link className={styles.brand} href="/" aria-label="TBM Group">
+            <Image
+              src="/tbm-group-logo.png"
+              alt="TBM Group"
+              width={190}
+              height={70}
+              className={styles.brandLogo}
+            />
+          </Link>
+          <p>{description}</p>
         </div>
+        <div className={styles.footerNav}>
+          <h2>{t.quick}</h2>
+          {navigation.map((item) => (
+            <Link href={item.href} key={item.id}>{item.label}</Link>
+          ))}
+        </div>
+        <div className={styles.footerContact}>
+          <h2>{t.ways}</h2>
+          <a href={'tel:' + toTel(contact.phoneNumbers.tehran)}><PhoneCall size={16} /><bdi>{contact.phoneNumbers.tehran}</bdi></a>
+          <a href={'tel:' + toTel(contact.phoneNumbers.dezful)}><PhoneCall size={16} /><bdi>{contact.phoneNumbers.dezful}</bdi></a>
+          <a href={'tel:' + toTel(contact.phoneNumbers.salesPrimary)}><PhoneCall size={16} /><bdi>{contact.phoneNumbers.salesPrimary}</bdi></a>
+          <a href={'mailto:' + contact.emailAddresses.main}><Mail size={16} />{contact.emailAddresses.main}</a>
+          <p><MapPin size={16} />{address}</p>
+        </div>
+      </div>
+      <div className={styles.footerBottom}>
+        <span>© {new Date().getFullYear()} TBM Group. {t.rights}</span>
+        <span>{tagline}</span>
       </div>
     </footer>
   )

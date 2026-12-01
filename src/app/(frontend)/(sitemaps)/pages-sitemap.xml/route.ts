@@ -1,72 +1,74 @@
 import { getServerSideSitemap } from 'next-sitemap'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { unstable_cache } from 'next/cache'
 import { routing } from '@/i18n/routing'
+import { getServerSideURL } from '@/utilities/getURL'
 
-const getPagesSitemap = unstable_cache(
-  async () => {
-    const payload = await getPayload({ config })
-    const SITE_URL =
-      process.env.NEXT_PUBLIC_SERVER_URL ||
-      process.env.VERCEL_PROJECT_PRODUCTION_URL ||
-      'https://example.com'
+const RESERVED_SLUGS = new Set([
+  'home',
+  'about',
+  'products',
+  'services',
+  'applications',
+  'projects',
+  'contact',
+  'faq',
+  'posts',
+  'search',
+])
 
-    const results = await payload.find({
-      collection: 'pages',
-      overrideAccess: false,
-      draft: false,
-      depth: 0,
-      limit: 1000,
-      pagination: false,
-      where: {
-        _status: {
-          equals: 'published',
-        },
-      },
-      select: {
-        slug: true,
-        updatedAt: true,
-      },
-    })
+const PRODUCT_SLUGS = [
+  'hybrid-stabilizer',
+  'servo-stabilizer',
+  'relay-stabilizer',
+  'static-stabilizer',
+  'ups',
+  'special-ups',
+  'generator-avr',
+  'industrial-panels',
+]
 
-    const dateFallback = new Date().toISOString()
-
-    const defaultSitemap = routing.locales.flatMap((locale) => [
-      {
-        loc: `${SITE_URL}/${locale}/search`,
-        lastmod: dateFallback,
-      },
-      {
-        loc: `${SITE_URL}/${locale}/posts`,
-        lastmod: dateFallback,
-      },
-    ])
-
-    const sitemap = results.docs
-      ? results.docs
-          .filter((page) => Boolean(page?.slug))
-          .flatMap((page) =>
-            routing.locales.map((locale) => ({
-              loc:
-                page?.slug === 'home'
-                  ? `${SITE_URL}/${locale}`
-                  : `${SITE_URL}/${locale}/${page?.slug}`,
-              lastmod: page.updatedAt || dateFallback,
-            })),
-          )
-      : []
-
-    return [...defaultSitemap, ...sitemap]
-  },
-  ['pages-sitemap'],
-  {
-    tags: ['pages-sitemap'],
-  },
-)
+const STATIC_ROUTES = [
+  '',
+  '/about',
+  '/products',
+  '/services',
+  '/applications',
+  '/contact',
+  '/faq',
+  '/posts',
+  ...PRODUCT_SLUGS.map((slug) => '/products/' + slug),
+]
 
 export async function GET() {
-  const sitemap = await getPagesSitemap()
+  const payload = await getPayload({ config })
+  const siteUrl = getServerSideURL()
 
-  return getServerSideSitemap(sitemap)
+  const results = await payload.find({
+    collection: 'pages',
+    overrideAccess: false,
+    draft: false,
+    depth: 0,
+    limit: 1000,
+    pagination: false,
+    where: { _status: { equals: 'published' } },
+    select: { slug: true, updatedAt: true },
+  })
+
+  const staticEntries = routing.locales.flatMap((locale) =>
+    STATIC_ROUTES.map((route) => ({
+      loc: siteUrl + '/' + locale + route,
+    })),
+  )
+
+  const cmsEntries = results.docs
+    .filter((page) => Boolean(page?.slug) && !RESERVED_SLUGS.has(String(page.slug)))
+    .flatMap((page) =>
+      routing.locales.map((locale) => ({
+        loc: siteUrl + '/' + locale + '/' + page.slug,
+        lastmod: page.updatedAt || undefined,
+      })),
+    )
+
+  return getServerSideSitemap([...staticEntries, ...cmsEntries])
 }
