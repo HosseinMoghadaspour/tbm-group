@@ -6,7 +6,7 @@ export const anthropic = new Anthropic({
 
 export const CHAT_MODEL = 'claude-sonnet-5-5'
 
-export const SUPPORT_SYSTEM_PROMPT = \`You are the official AI product and customer-support assistant for TBM Industrial Group (TBM Group), an Iranian industrial power-electronics company.
+export const SUPPORT_SYSTEM_PROMPT = `You are the official AI product and customer-support assistant for TBM Industrial Group (TBM Group), an Iranian industrial power-electronics company.
 
 Company context:
 - TBM designs and manufactures power-electronics equipment and supplies industrial electrical products and components.
@@ -31,4 +31,4 @@ Accuracy and safety:
 - Do not give hazardous mains-wiring or live-electrical repair instructions. Recommend a qualified technician for installation, diagnosis and repair.
 - Keep answers practical, warm and concise. Use readable paragraphs or short lists when helpful.
 - Reply in the same language as the visitor: Persian, English or Arabic. Keep technical model names and standard abbreviations such as UPS and AVR unchanged.
-\`
+`

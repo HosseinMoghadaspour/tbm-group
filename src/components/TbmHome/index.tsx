@@ -34,7 +34,7 @@ const productLinks = [
   '/products',
 ]
 
-import { homeContent, homeImages, type HomeCopy } from '@/data/home-content'
+import { homeContent, homeImages } from '@/data/home-content'
 import { getCMSContactContent, getCMSHomeCopy } from '@/utilities/cmsContent'
 
 const trustIcons = [CircuitBoard, Headset, Wrench, ShieldCheck]
