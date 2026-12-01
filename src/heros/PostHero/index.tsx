@@ -15,7 +15,8 @@ const labels = {
 export const PostHero: FC<{ post: Post; locale?: Locale }> = ({ post, locale = 'fa' }) => {
   const t = labels[locale] ?? labels.fa
   const { categories, heroImage, populatedAuthors, publishedAt, title } = post
-  const hasAuthors = Boolean(populatedAuthors?.length && formatAuthors(populatedAuthors))
+  const authors = populatedAuthors ?? []
+  const hasAuthors = Boolean(authors.length && formatAuthors(authors))
   const date = publishedAt
     ? new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : locale, {
         year: 'numeric',
@@ -59,7 +60,7 @@ export const PostHero: FC<{ post: Post; locale?: Locale }> = ({ post, locale = '
           {hasAuthors && (
             <div className="flex items-center gap-2">
               <UserRound size={16} className="text-[#eed19a]" />
-              <span>{t.author}: {formatAuthors(populatedAuthors)}</span>
+              <span>{t.author}: {formatAuthors(authors)}</span>
             </div>
           )}
           {date && (

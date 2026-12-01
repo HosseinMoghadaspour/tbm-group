@@ -15,18 +15,26 @@ const localizedGroup = (name: string, label: string, fields: Field[]): Field => 
   fields,
 })
 
-const text = (name: string, label: string, type: 'text' | 'textarea' = 'text'): Field => ({
-  name,
-  type,
-  label,
-})
+const text = (name: string, label: string): Field => ({ name, type: 'text', label })
 
-const textArray = (name: string, label: string, itemLabel: string, type: 'text' | 'textarea' = 'text', localized = false): Field => ({
+const textarea = (name: string, label: string): Field => ({ name, type: 'textarea', label })
+
+const textArray = (
+  name: string,
+  label: string,
+  itemLabel: string,
+  itemType: 'text' | 'textarea' = 'text',
+  localized = false,
+): Field => ({
   name,
-  type: 'array' as const,
+  type: 'array',
   ...(localized ? { localized: true } : {}),
   label,
-  fields: [{ name: 'text', type, label: itemLabel, required: true }],
+  fields: [
+    itemType === 'textarea'
+      ? { name: 'text', type: 'textarea', label: itemLabel, required: true }
+      : { name: 'text', type: 'text', label: itemLabel, required: true },
+  ],
 })
 
 const cardArray = (name: string, label: string, includeAlt = true): Field => ({
@@ -56,10 +64,10 @@ export const HomePage: GlobalConfig = {
     localizedGroup('hero', 'Hero section', [
       text('eyebrow', 'Eyebrow'),
       text('title', 'Main heading'),
-      text('description', 'Description', 'textarea'),
+      textarea('description', 'Description'),
       text('heroImage', 'Hero image URL', 'text'),
       text('metaTitle', 'SEO title'),
-      text('metaDescription', 'SEO description', 'textarea'),
+      textarea('metaDescription', 'SEO description'),
       text('primaryCta', 'Primary button'),
       text('secondaryCta', 'Secondary button'),
     ]),
@@ -67,7 +75,7 @@ export const HomePage: GlobalConfig = {
     localizedGroup('products', 'Products section', [
       text('eyebrow', 'Eyebrow'),
       text('title', 'Section title'),
-      text('description', 'Description', 'textarea'),
+      textarea('description', 'Description'),
       cardArray('items', 'Product cards'),
     ]),
     localizedGroup('about', 'About section', [
@@ -106,15 +114,15 @@ export const HomePage: GlobalConfig = {
     localizedGroup('contact', 'Homepage contact section', [
       text('eyebrow', 'Eyebrow'),
       text('title', 'Section title'),
-      text('description', 'Description', 'textarea'),
+      textarea('description', 'Description'),
       text('button', 'Button label'),
-      text('address', 'Address', 'textarea'),
+      textarea('address', 'Address'),
       text('emailLabel', 'Email label'),
       text('phoneLabel', 'Phone label'),
       text('aboutLink', 'About link label'),
       text('viewAll', 'View all label'),
       text('formTitle', 'Form title'),
-      text('formText', 'Form description', 'textarea'),
+      textarea('formText', 'Form description'),
     ]),
   ],
   hooks: {

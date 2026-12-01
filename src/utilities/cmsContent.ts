@@ -105,30 +105,29 @@ export async function getCMSProductCatalog(locale: Locale): Promise<ProductData[
       where: { isActive: { equals: true } },
     })
 
-    return result.docs
-      .map((doc) => {
-        const content = asRecord(doc.content)
-        const title = asText(content.title)
-        if (!title) return null
+    return result.docs.flatMap((doc): ProductData[] => {
+      const content = asRecord(doc.content)
+      const title = asText(content.title)
+      const slug = asText(doc.slug)
+      if (!title || !slug) return []
 
-        return {
-          slug: asText(doc.slug),
-          metaTitle: asText(content.metaTitle) || undefined,
-          metaDescription: asText(content.metaDescription) || undefined,
-          title,
-          category: asText(content.category),
-          excerpt: asText(content.excerpt),
-          description: textItems(content.description),
-          image: asText(content.image),
-          features: textItems(content.features),
-          applications: textItems(content.applications),
-          faqs: asArray(content.faqs).map((item) => ({
-            question: asText(asRecord(item).question),
-            answer: asText(asRecord(item).answer),
-          })),
-        } satisfies ProductData
-      })
-      .filter((product): product is ProductData => Boolean(product?.slug && product.title))
+      return [{
+        ...(asText(content.metaTitle) ? { metaTitle: asText(content.metaTitle) } : {}),
+        ...(asText(content.metaDescription) ? { metaDescription: asText(content.metaDescription) } : {}),
+        slug,
+        title,
+        category: asText(content.category),
+        excerpt: asText(content.excerpt),
+        description: textItems(content.description),
+        image: asText(content.image),
+        features: textItems(content.features),
+        applications: textItems(content.applications),
+        faqs: asArray(content.faqs).map((item) => ({
+          question: asText(asRecord(item).question),
+          answer: asText(asRecord(item).answer),
+        })),
+      }]
+    })
   } catch {
     return []
   }
