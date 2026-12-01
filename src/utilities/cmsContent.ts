@@ -230,8 +230,6 @@ export async function getCMSFaqContent(locale: Locale) {
   if (!page) return null
   const c = asRecord(page.content)
   if (!asText(c.title)) return null
-  const details = asRecord(c.contactDetails)
-  const defaults = contactContent[locale]
   return {
     metaTitle: asText(c.metaTitle) || undefined,
     metaDescription: asText(c.metaDescription) || undefined,
@@ -257,6 +255,8 @@ export async function getCMSContactContent(locale: Locale): Promise<ContactCopy 
   if (!page) return null
   const c = asRecord(page.content)
   if (!asText(c.title)) return null
+  const details = asRecord(c.contactDetails)
+  const defaults = contactContent[locale]
   return {
     metaTitle: asText(c.metaTitle) || undefined,
     metaDescription: asText(c.metaDescription) || undefined,
