@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: cms-schema-validation-${{ github.ref }}
@@ -198,6 +198,18 @@ jobs:
           fi
           echo "Migration files:"
           printf '%s\n' "${migrations[@]}"
+
+      - name: Commit generated Payload schema and type artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/migrations/*.ts src/migrations/*.json src/payload-types.ts 'src/app/(payload)/admin/importMap.js'
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cms): commit generated schema and types [skip ci]"
+            git push origin "HEAD:${GITHUB_REF}"
+          else
+            echo "Generated schema and type artifacts are already committed."
+          fi
 
       - name: Apply and verify generated migrations
         run: |
