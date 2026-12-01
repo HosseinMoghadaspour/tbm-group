@@ -1,0 +1,127 @@
+name: CMS schema validation
+
+on:
+  push:
+    branches:
+      - feat/tbm-admin-cms-sync
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cms-schema-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Generate Payload schema and validate app
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tbm
+          POSTGRES_PASSWORD: tbm
+          POSTGRES_DB: tbm_group
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tbm -d tbm_group"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      CI: true
+      DATABASE_URL: postgresql://tbm:tbm@127.0.0.1:5432/tbm_group
+      PAYLOAD_SECRET: ci-only-payload-secret-change-before-deploy-2026
+      NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+      CRON_SECRET: ci-only-cron-secret
+      PREVIEW_SECRET: ci-only-preview-secret
+      REDIS_URL: redis://127.0.0.1:6379
+      ANTHROPIC_API_KEY: ci-only-placeholder-key
+      NEXT_TELEMETRY_DISABLED: 1
+      NPM_CONFIG_FUND: false
+      NPM_CONFIG_AUDIT: false
+
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Apply the committed migration baseline
+        run: npm run payload -- migrate
+
+      - name: Generate localized CMS schema migration
+        run: npm run payload -- migrate:create website_content_admin --skip-empty
+
+      - name: Regenerate Payload TypeScript types
+        run: npm run generate:types
+
+      - name: Regenerate Payload Admin import map
+        run: npm run generate:importmap
+
+      - name: Verify a schema migration was generated
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t migrations < <(find src/migrations -maxdepth 1 -type f -name '*.ts' ! -name 'index.ts' | sort)
+          if [ "${#migrations[@]}" -lt 2 ]; then
+            echo "Expected the original migration and a new CMS schema migration."
+            find src/migrations -maxdepth 1 -type f -print
+            exit 1
+          fi
+          echo "Migration files:"
+          printf '%s\n' "${migrations[@]}"
+
+      - name: Apply and verify generated migrations
+        run: |
+          npm run payload -- migrate
+          npm run payload -- migrate:status
+
+      - name: Check patch formatting
+        run: git diff --check
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run integration tests
+        run: npm run test:int
+
+      - name: Build Next.js application
+        run: npm run build
+
+      - name: Upload generated schema and type artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cms-codegen-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            src/migrations/*.ts
+            src/migrations/*.json
+            src/payload-types.ts
+            src/app/(payload)/admin/importMap.js
