@@ -7,12 +7,19 @@ import { Link, usePathname } from '@/i18n/navigation'
 import { Menu, PhoneCall, Search, X } from 'lucide-react'
 import styles from './header.module.css'
 import type { Locale } from '@/i18n/routing'
+import logo from '@/../public/tbm-group-logo.png'
 
 const fallbackNavigation = [
   { id: 'home', fa: 'صفحه اصلی', en: 'Home', ar: 'الرئيسية', href: '/' },
   { id: 'products', fa: 'محصولات', en: 'Products', ar: 'المنتجات', href: '/products' },
   { id: 'services', fa: 'خدمات تخصصی', en: 'Services', ar: 'الخدمات', href: '/services' },
-  { id: 'applications', fa: 'حوزه‌های کاربرد', en: 'Applications', ar: 'مجالات الاستخدام', href: '/applications' },
+  {
+    id: 'applications',
+    fa: 'حوزه‌های کاربرد',
+    en: 'Applications',
+    ar: 'مجالات الاستخدام',
+    href: '/applications',
+  },
   { id: 'about', fa: 'درباره ما', en: 'About us', ar: 'من نحن', href: '/about' },
   { id: 'posts', fa: 'مقالات', en: 'Articles', ar: 'المقالات', href: '/posts' },
   { id: 'faq', fa: 'سوالات متداول', en: 'FAQ', ar: 'الأسئلة الشائعة', href: '/faq' },
@@ -43,11 +50,11 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/')
 
   return (
-    <header className={scrolled ? styles.header + " " + styles.headerScrolled : styles.header}>
+    <header className={scrolled ? styles.header + ' ' + styles.headerScrolled : styles.header}>
       <div className={styles.headerInner}>
         <Link className={styles.brand} href="/" aria-label="TBM Group - Home">
           <Image
-            src="/tbm-group-logo.png"
+            src={logo}
             alt="TBM Group"
             width={160}
             height={59}
@@ -74,7 +81,9 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
         >
           {navItems.map((item) => (
             <Link
-              className={isActive(item.href) ? styles.navLink + ' ' + styles.navLinkActive : styles.navLink}
+              className={
+                isActive(item.href) ? styles.navLink + ' ' + styles.navLinkActive : styles.navLink
+              }
               aria-current={isActive(item.href) ? 'page' : undefined}
               href={item.href}
               key={item.id}
@@ -83,9 +92,17 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
               {item.label}
             </Link>
           ))}
-          <Link className={styles.mobileCall} href="/contact#contact-form" onClick={() => setMenuOpen(false)}>
+          <Link
+            className={styles.mobileCall}
+            href="/contact#contact-form"
+            onClick={() => setMenuOpen(false)}
+          >
             <PhoneCall size={16} />
-            {locale === 'en' ? 'Request consultation' : locale === 'ar' ? 'طلب استشارة' : 'درخواست مشاوره'}
+            {locale === 'en'
+              ? 'Request consultation'
+              : locale === 'ar'
+                ? 'طلب استشارة'
+                : 'درخواست مشاوره'}
           </Link>
         </nav>
 
@@ -102,7 +119,11 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
               <Link
                 aria-label={item === 'fa' ? 'فارسی' : item === 'en' ? 'English' : 'العربية'}
                 aria-current={locale === item ? 'page' : undefined}
-                className={locale === item ? styles.languageLink + ' ' + styles.languageActive : styles.languageLink}
+                className={
+                  locale === item
+                    ? styles.languageLink + ' ' + styles.languageActive
+                    : styles.languageLink
+                }
                 href={pathname}
                 locale={item}
                 key={item}
@@ -115,7 +136,13 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
 
         <Link className={styles.headerCta} href="/contact#contact-form">
           <PhoneCall size={16} />
-          <span>{locale === 'en' ? 'Request consultation' : locale === 'ar' ? 'طلب استشارة' : 'درخواست مشاوره'}</span>
+          <span>
+            {locale === 'en'
+              ? 'Request consultation'
+              : locale === 'ar'
+                ? 'طلب استشارة'
+                : 'درخواست مشاوره'}
+          </span>
         </Link>
       </div>
     </header>
