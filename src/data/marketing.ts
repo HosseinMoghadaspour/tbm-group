@@ -14,6 +14,8 @@ export type MarketingFaq = {
 }
 
 export type MarketingPageData = {
+  metaTitle?: string
+  metaDescription?: string
   eyebrow: string
   title: string
   intro: string
@@ -443,6 +445,8 @@ export const marketingPages: Record<Locale, Record<'about' | 'products' | 'servi
 }
 
 export type ProductData = {
+  metaTitle?: string
+  metaDescription?: string
   slug: string
   title: string
   excerpt: string

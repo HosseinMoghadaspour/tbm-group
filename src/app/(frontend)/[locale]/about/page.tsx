@@ -2,17 +2,21 @@ import type { Metadata } from 'next'
 import { MarketingPage } from '@/components/MarketingPage'
 import { marketingPages } from '@/data/marketing'
 import type { Locale } from '@/i18n/routing'
+import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
 export default async function AboutPage({ params }: Props) {
   const { locale } = await params
-  return <MarketingPage locale={locale} path="/about" data={marketingPages[locale].about} />
+  const page = await getCMSPage('about', locale)
+  const data = toMarketingPageData(page) ?? marketingPages[locale].about
+  return <MarketingPage locale={locale} path="/about" data={data} />
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
-  const data = marketingPages[locale].about
+  const page = await getCMSPage('about', locale)
+  const data = toMarketingPageData(page) ?? marketingPages[locale].about
   const canonical = '/' + locale + '/about'
   const title =
     locale === 'en'
@@ -21,9 +25,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? 'عن مجموعة TBM الصناعية | تصنيع إلكترونيات القدرة'
         : 'درباره گروه صنعتی TBM | تولیدکننده تجهیزات الکترونیک قدرت'
 
+  const metaTitle = data.metaTitle || title
+  const metaDescription = data.metaDescription || data.intro
+
   return {
-    title,
-    description: data.intro,
+    title: metaTitle,
+    description: metaDescription,
     alternates: {
       canonical,
       languages: { 'fa-IR': '/fa/about', en: '/en/about', ar: '/ar/about', 'x-default': '/fa/about' },
@@ -31,11 +38,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: 'website',
       siteName: 'TBM Group',
-      title: data.title,
-      description: data.intro,
+      title: metaTitle,
+      description: metaDescription,
       url: canonical,
       images: [{ url: data.image }],
     },
-    twitter: { card: 'summary_large_image', title: data.title, description: data.intro },
+    twitter: { card: 'summary_large_image', title: metaTitle, description: metaDescription },
   }
 }

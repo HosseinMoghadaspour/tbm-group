@@ -3,7 +3,11 @@ import { Mail, MapPin, PhoneCall } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import styles from './footer.module.css'
 import { getLocale } from 'next-intl/server'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 import type { Locale } from '@/i18n/routing'
+import { contactContent } from '@/data/contact-content'
+import { getCMSContactContent } from '@/utilities/cmsContent'
 
 const footerCopy = {
   fa: {
@@ -56,6 +60,62 @@ const footerCopy = {
 export async function Footer() {
   const locale = (await getLocale()) as Locale
   const t = footerCopy[locale] ?? footerCopy.fa
+  const cmsContact = await getCMSContactContent(locale)
+  const contact = cmsContact ?? contactContent[locale] ?? contactContent.fa
+  const toTel = (value: string) => {
+    const digits = value.replace(/\D/g, '')
+    return digits.startsWith('0') ? '+98' + digits.slice(1) : '+' + digits
+  }
+  let cmsDescription = ''
+  let cmsAddress = ''
+  let cmsTagline = ''
+  let cmsNavigation: { id: string; label: string; href: string }[] = []
+
+  try {
+    const payload = await getPayload({ config })
+    const cms = payload as unknown as {
+      findGlobal: (args: Record<string, unknown>) => Promise<Record<string, unknown>>
+    }
+    const footer = await cms.findGlobal({
+      slug: 'footer',
+      depth: 1,
+      locale,
+      overrideAccess: false,
+    })
+    cmsDescription = typeof footer.description === 'string' ? footer.description : ''
+    cmsAddress = typeof footer.address === 'string' ? footer.address : ''
+    cmsTagline = typeof footer.tagline === 'string' ? footer.tagline : ''
+    const items = Array.isArray(footer.navItems) ? footer.navItems : []
+    cmsNavigation = items.map((item, index) => {
+      const row = item && typeof item === 'object' ? (item as Record<string, unknown>) : {}
+      const link = row.link && typeof row.link === 'object' ? (row.link as Record<string, unknown>) : {}
+      const reference = link.reference && typeof link.reference === 'object' ? (link.reference as Record<string, unknown>) : {}
+      const rawURL = typeof link.url === 'string' ? link.url : typeof reference.slug === 'string' ? reference.slug : '/'
+      const absoluteURL = rawURL.startsWith('/') ? rawURL : '/' + rawURL
+      return {
+        id: String(row.id || 'footer-' + index),
+        label: typeof link.label === 'string' ? link.label : '',
+        href: absoluteURL.replace(/^\/(fa|en|ar)(?=\/|$)/, '') || '/',
+      }
+    }).filter((item) => item.label)
+  } catch {
+    // Static copy below remains available until the CMS seed is run.
+  }
+
+  const description = cmsDescription || t.description
+  const address = cmsAddress || t.address
+  const tagline = cmsTagline || t.tagline
+  const navigation = cmsNavigation.length
+    ? cmsNavigation
+    : [
+        { id: 'about', label: t.about, href: '/about' },
+        { id: 'products', label: t.products, href: '/products' },
+        { id: 'services', label: t.services, href: '/services' },
+        { id: 'applications', label: t.applications, href: '/applications' },
+        { id: 'posts', label: t.articles, href: '/posts' },
+        { id: 'faq', label: t.faq, href: '/faq' },
+        { id: 'contact', label: t.contact, href: '/contact' },
+      ]
 
   return (
     <footer className={styles.footer}>
@@ -70,30 +130,26 @@ export async function Footer() {
               className={styles.brandLogo}
             />
           </Link>
-          <p>{t.description}</p>
+          <p>{description}</p>
         </div>
         <div className={styles.footerNav}>
           <h2>{t.quick}</h2>
-          <Link href="/about">{t.about}</Link>
-          <Link href="/products">{t.products}</Link>
-          <Link href="/services">{t.services}</Link>
-          <Link href="/applications">{t.applications}</Link>
-          <Link href="/posts">{t.articles}</Link>
-          <Link href="/faq">{t.faq}</Link>
-          <Link href="/contact">{t.contact}</Link>
+          {navigation.map((item) => (
+            <Link href={item.href} key={item.id}>{item.label}</Link>
+          ))}
         </div>
         <div className={styles.footerContact}>
           <h2>{t.ways}</h2>
-          <a href="tel:+982188700280"><PhoneCall size={16} /><bdi>021 8870 0280</bdi></a>
-          <a href="tel:+986142329070"><PhoneCall size={16} /><bdi>061 4232 9070</bdi></a>
-          <a href="tel:+989058630442"><PhoneCall size={16} /><bdi>0905 863 0442</bdi></a>
-          <a href="mailto:info@tbmgroup.ir"><Mail size={16} />info@tbmgroup.ir</a>
-          <p><MapPin size={16} />{t.address}</p>
+          <a href={'tel:' + toTel(contact.phoneNumbers.tehran)}><PhoneCall size={16} /><bdi>{contact.phoneNumbers.tehran}</bdi></a>
+          <a href={'tel:' + toTel(contact.phoneNumbers.dezful)}><PhoneCall size={16} /><bdi>{contact.phoneNumbers.dezful}</bdi></a>
+          <a href={'tel:' + toTel(contact.phoneNumbers.salesPrimary)}><PhoneCall size={16} /><bdi>{contact.phoneNumbers.salesPrimary}</bdi></a>
+          <a href={'mailto:' + contact.emailAddresses.main}><Mail size={16} />{contact.emailAddresses.main}</a>
+          <p><MapPin size={16} />{address}</p>
         </div>
       </div>
       <div className={styles.footerBottom}>
         <span>© {new Date().getFullYear()} TBM Group. {t.rights}</span>
-        <span>{t.tagline}</span>
+        <span>{tagline}</span>
       </div>
     </footer>
   )

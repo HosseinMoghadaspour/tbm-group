@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { FAQPage } from '@/components/FAQPage'
 import type { Locale } from '@/i18n/routing'
+import { getCMSFaqContent } from '@/utilities/cmsContent'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -21,15 +22,19 @@ const meta = {
 
 export default async function FaqRoute({ params }: Props) {
   const { locale } = await params
-  return <FAQPage locale={locale} />
+  const content = await getCMSFaqContent(locale)
+  return <FAQPage locale={locale} content={content} />
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
+  const content = await getCMSFaqContent(locale)
+  const title = content?.metaTitle || content?.title || meta[locale].title
+  const description = content?.metaDescription || content?.intro || meta[locale].description
   const canonical = '/' + locale + '/faq'
   return {
-    title: meta[locale].title,
-    description: meta[locale].description,
+    title,
+    description,
     alternates: {
       canonical,
       languages: { 'fa-IR': '/fa/faq', en: '/en/faq', ar: '/ar/faq', 'x-default': '/fa/faq' },
@@ -37,8 +42,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: 'website',
       siteName: 'TBM Group',
-      title: meta[locale].title,
-      description: meta[locale].description,
+      title,
+      description,
       url: canonical,
     },
   }

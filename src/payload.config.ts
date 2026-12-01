@@ -13,6 +13,9 @@ import { Leads } from './collections/Leads'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
+import { SitePages } from './collections/SitePages'
+import { Products } from './collections/Products'
+import { HomePage } from './globals/HomePage/config'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -31,7 +34,12 @@ export default buildConfig({
       beforeLogin: ['@/components/BeforeLogin'],
       // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
-      beforeDashboard: ['@/components/BeforeDashboard'],
+      beforeDashboard: ['@/components/BeforeDashboard#default'],
+      beforeNavLinks: ['@/components/AdminLanguageSwitcher#AdminLanguageSwitcher'],
+      graphics: {
+        Logo: '@/components/AdminBranding#AdminLogo',
+        Icon: '@/components/AdminBranding#AdminIcon',
+      },
     },
     importMap: {
       baseDir: path.resolve(dirname),
@@ -62,6 +70,7 @@ export default buildConfig({
   },
   i18n: {
     supportedLanguages: { ar, en, fa },
+    fallbackLanguage: 'fa',
   },
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
@@ -79,9 +88,9 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL,
     },
   }),
-  collections: [Pages, Posts, Media, Categories, Users, Leads, ChatConversations],
+  collections: [SitePages, Products, Pages, Posts, Media, Categories, Users, Leads, ChatConversations],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
+  globals: [HomePage, Header, Footer],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

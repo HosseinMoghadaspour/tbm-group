@@ -8,7 +8,7 @@ import { Menu, PhoneCall, Search, X } from 'lucide-react'
 import styles from './header.module.css'
 import type { Locale } from '@/i18n/routing'
 
-const navigation = [
+const fallbackNavigation = [
   { id: 'home', fa: 'صفحه اصلی', en: 'Home', ar: 'الرئيسية', href: '/' },
   { id: 'products', fa: 'محصولات', en: 'Products', ar: 'المنتجات', href: '/products' },
   { id: 'services', fa: 'خدمات تخصصی', en: 'Services', ar: 'الخدمات', href: '/services' },
@@ -21,7 +21,9 @@ const navigation = [
 
 const languageLabels: Record<Locale, string> = { fa: 'فا', en: 'EN', ar: 'عر' }
 
-export const HeaderClient = () => {
+type NavigationItem = { id: string; label: string; href: string }
+
+export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) => {
   const locale = useLocale() as Locale
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -34,6 +36,9 @@ export const HeaderClient = () => {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
   const labels = locale === 'en' ? 'en' : locale === 'ar' ? 'ar' : 'fa'
+  const navItems: NavigationItem[] = navigation?.length
+    ? navigation
+    : fallbackNavigation.map((item) => ({ id: item.id, href: item.href, label: item[labels] }))
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/')
 
@@ -67,7 +72,7 @@ export const HeaderClient = () => {
           className={menuOpen ? styles.nav + ' ' + styles.navOpen : styles.nav}
           aria-label="Main navigation"
         >
-          {navigation.map((item) => (
+          {navItems.map((item) => (
             <Link
               className={isActive(item.href) ? styles.navLink + ' ' + styles.navLinkActive : styles.navLink}
               aria-current={isActive(item.href) ? 'page' : undefined}
@@ -75,7 +80,7 @@ export const HeaderClient = () => {
               key={item.id}
               onClick={() => setMenuOpen(false)}
             >
-              {item[labels]}
+              {item.label}
             </Link>
           ))}
           <Link className={styles.mobileCall} href="/contact#contact-form" onClick={() => setMenuOpen(false)}>

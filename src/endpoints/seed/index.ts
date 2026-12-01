@@ -11,6 +11,7 @@ import { imageHero1 } from './image-hero-1'
 import { post1 } from './post-1'
 import { post2 } from './post-2'
 import { post3 } from './post-3'
+import { seedEditableWebsiteContent } from './cms-seed'
 
 const categories = [
   { title: 'استابلایزر و تثبیت ولتاژ', slug: 'voltage-stabilizers' },
@@ -291,6 +292,8 @@ export const seed = async ({
       },
     }),
   ])
+
+  await seedEditableWebsiteContent(payload)
 
   payload.logger.info('TBM Group website content seeded successfully. Existing users and form submissions were preserved.')
 }

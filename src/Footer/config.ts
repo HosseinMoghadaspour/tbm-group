@@ -10,14 +10,33 @@ export const Footer: GlobalConfig = {
   },
   fields: [
     {
+      name: 'description',
+      type: 'textarea',
+      localized: true,
+      label: 'Footer description',
+    },
+    {
+      name: 'address',
+      type: 'textarea',
+      localized: true,
+      label: 'Office address',
+    },
+    {
+      name: 'tagline',
+      type: 'text',
+      localized: true,
+      label: 'Footer tagline',
+    },
+    {
       name: 'navItems',
       type: 'array',
+      localized: true,
       fields: [
         link({
           appearances: false,
         }),
       ],
-      maxRows: 6,
+      maxRows: 10,
       admin: {
         initCollapsed: true,
         components: {

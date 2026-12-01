@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { TbmHome } from '@/components/TbmHome'
 import type { Locale } from '@/i18n/routing'
+import { getCMSHomeCopy } from '@/utilities/cmsContent'
 
 type PageArgs = {
   params: Promise<{ locale: Locale }>
@@ -57,7 +58,13 @@ export default async function HomePage({ params }: PageArgs) {
 
 export async function generateMetadata({ params }: PageArgs): Promise<Metadata> {
   const { locale } = await params
-  const seo = seoByLocale[locale] ?? seoByLocale.fa
+  const cms = await getCMSHomeCopy(locale)
+  const fallback = seoByLocale[locale] ?? seoByLocale.fa
+  const seo = {
+    title: cms?.metaTitle || cms?.title || fallback.title,
+    description: cms?.metaDescription || cms?.description || fallback.description,
+    keywords: fallback.keywords,
+  }
   const canonicalPath = `/${locale}`
 
   return {
