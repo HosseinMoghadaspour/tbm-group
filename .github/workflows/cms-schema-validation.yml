@@ -82,7 +82,6 @@ jobs:
           python3 - <<'PY'
           import os
           import pty
-          import re
           import select
           import subprocess
           import sys
@@ -107,14 +106,9 @@ jobs:
           )
           os.close(slave_fd)
 
-          ansi = re.compile(rb"\x1b\[[0-?]*[ -/]*[@-~]")
-          prompt = re.compile(
-              rb"Is ([A-Za-z0-9_.$-]+) (table|column|enum|type) "
-              rb"created or renamed from another (?:table|column|enum|type)\?"
-          )
-          output = bytearray()
-          answered = set()
           deadline = time.monotonic() + 240
+          next_enter = time.monotonic() + 1.0
+          enter_count = 0
 
           try:
               while time.monotonic() < deadline:
@@ -122,37 +116,30 @@ jobs:
                       break
 
                   readable, _, _ = select.select([master_fd], [], [], 0.1)
-                  if not readable:
-                      continue
+                  if readable:
+                      try:
+                          chunk = os.read(master_fd, 8192)
+                      except OSError:
+                          break
 
-                  try:
-                      chunk = os.read(master_fd, 8192)
-                  except OSError:
-                      break
+                      if not chunk:
+                          break
 
-                  if not chunk:
-                      break
+                      sys.stdout.buffer.write(chunk)
+                      sys.stdout.buffer.flush()
 
-                  sys.stdout.buffer.write(chunk)
-                  sys.stdout.buffer.flush()
-                  output.extend(chunk)
-
-                  clean = ansi.sub(b"", bytes(output[-65536:]))
-                  for match in prompt.finditer(clean):
-                      entity = match.group(1).decode("utf-8", "replace")
-                      kind = match.group(2).decode("ascii", "replace")
-                      key = (entity, kind)
-                      if key in answered:
-                          continue
-
-                      # Wait until the default green "+" / create option is rendered.
-                      time.sleep(0.15)
-                      os.write(master_fd, b"\r")
-                      answered.add(key)
-                      print(
-                          f"\n[ci] Selected the default create option for {kind}: {entity}",
-                          flush=True,
-                      )
+                  # Drizzle uses an interactive terminal selector for schema
+                  # changes and may render prompts with terminal control codes.
+                  # Pressing Enter chooses its safe default: create a new table
+                  # or column instead of renaming an existing one.
+                  now = time.monotonic()
+                  if now >= next_enter:
+                      try:
+                          os.write(master_fd, b"\\r")
+                          enter_count += 1
+                      except OSError:
+                          break
+                      next_enter = now + 0.35
 
               if process.poll() is None:
                   process.terminate()
@@ -161,7 +148,7 @@ jobs:
                   except subprocess.TimeoutExpired:
                       process.kill()
                       process.wait()
-                  print("[ci] Migration prompt handling timed out.", file=sys.stderr)
+                  print("[ci] Payload migrate:create timed out.", file=sys.stderr)
                   sys.exit(1)
 
               exit_code = process.wait()
@@ -173,7 +160,7 @@ jobs:
                   sys.exit(exit_code)
 
               print(
-                  f"[ci] Migration generation completed; answered {len(answered)} schema prompts.",
+                  f"[ci] Migration generation completed; sent {enter_count} safe default Enter keys.",
                   flush=True,
               )
           finally:
