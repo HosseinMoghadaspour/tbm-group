@@ -6,6 +6,63 @@ import { contactContent } from '@/data/contact-content'
 import { marketingPages, productCatalog } from '@/data/marketing'
 
 const locales: Locale[] = ['fa', 'en', 'ar']
+
+type SeedGlobalDoc = {
+  hero?: { title?: string | null } | null
+  navItems?: unknown[] | null
+  description?: string | null
+  address?: string | null
+  tagline?: string | null
+}
+type SeedPageDoc = {
+  id: string | number
+  content?: { title?: string | null } | null
+}
+type CMSSeedAPI = {
+  find: (args: {
+    collection: 'site-pages' | 'products'
+    depth: 0
+    limit: 1
+    locale: Locale
+    fallbackLocale: false
+    overrideAccess: true
+    pagination: false
+    where: { slug: { equals: string } }
+  }) => Promise<{ docs: SeedPageDoc[] }>
+  update: (args: {
+    collection: 'site-pages' | 'products'
+    id: string | number
+    locale: Locale
+    overrideAccess: true
+    data: Record<string, unknown>
+  }) => Promise<unknown>
+  create: (args: {
+    collection: 'site-pages' | 'products'
+    locale: Locale
+    overrideAccess: true
+    data: Record<string, unknown>
+  }) => Promise<unknown>
+  findGlobal: (args: {
+    slug: 'home-page' | 'header' | 'footer'
+    depth: 0
+    locale: Locale
+    fallbackLocale: false
+    overrideAccess: true
+  }) => Promise<SeedGlobalDoc>
+  updateGlobal: (args: {
+    slug: 'home-page' | 'header' | 'footer'
+    locale: Locale
+    overrideAccess: true
+    data: Record<string, unknown>
+  }) => Promise<unknown>
+}
+
+type PageDefinition = {
+  slug: string
+  type: 'marketing' | 'faq' | 'contact'
+  build: (locale: Locale) => Record<string, unknown>
+}
+
 const rows = (items: string[]) => items.map((text) => ({ text }))
 
 const toMarketingContent = (data: (typeof marketingPages)['fa']['about']) => ({
@@ -179,11 +236,11 @@ const footerByLocale: Record<Locale, { description: string; address: string; tag
 }
 
 export async function seedEditableWebsiteContent(payload: Payload) {
-  const cms = payload as any
+  const cms = payload as unknown as CMSSeedAPI
 
   payload.logger.info('Syncing editable website pages and products into Payload CMS...')
 
-  const pageDefinitions = [
+  const pageDefinitions: PageDefinition[] = [
     { slug: 'about', type: 'marketing', build: (locale: Locale) => toMarketingContent(marketingPages[locale].about) },
     { slug: 'products', type: 'marketing', build: (locale: Locale) => toMarketingContent(marketingPages[locale].products) },
     { slug: 'services', type: 'marketing', build: (locale: Locale) => toMarketingContent(marketingPages[locale].services) },

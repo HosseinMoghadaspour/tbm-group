@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import Image from 'next/image'
 import { useTranslation } from '@payloadcms/ui'
 
 const copy = {
@@ -24,7 +25,7 @@ export default function BeforeLogin() {
   const t = copy[locale] ?? copy.fa
   return (
     <div style={{ margin: '0 0 24px', textAlign: 'center' }}>
-      <img src="/tbm-group-logo.png" alt="TBM Group" style={{ width: 190, maxWidth: '100%', height: 'auto' }} />
+      <Image src="/tbm-group-logo.png" alt="TBM Group" width={190} height={70} priority style={{ width: 190, maxWidth: '100%', height: 'auto' }} />
       <h2 style={{ margin: '18px 0 8px', fontWeight: 800 }}>{t.title}</h2>
       <p style={{ margin: 0, lineHeight: 1.9, opacity: .78 }}>{t.text}</p>
     </div>
