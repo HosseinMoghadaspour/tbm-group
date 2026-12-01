@@ -107,10 +107,10 @@ jobs:
           )
           os.close(slave_fd)
 
-          ansi = re.compile(rb"\\x1b\\[[0-?]*[ -/]*[@-~]")
+          ansi = re.compile(rb"\x1b\[[0-?]*[ -/]*[@-~]")
           prompt = re.compile(
               rb"Is ([A-Za-z0-9_.$-]+) (table|column|enum|type) "
-              rb"created or renamed from another (?:table|column|enum|type)\\?"
+              rb"created or renamed from another (?:table|column|enum|type)\?"
           )
           output = bytearray()
           answered = set()
@@ -147,10 +147,10 @@ jobs:
 
                       # Wait until the default green "+" / create option is rendered.
                       time.sleep(0.15)
-                      os.write(master_fd, b"\\r")
+                      os.write(master_fd, b"\r")
                       answered.add(key)
                       print(
-                          f"\\n[ci] Selected the default create option for {kind}: {entity}",
+                          f"\n[ci] Selected the default create option for {kind}: {entity}",
                           flush=True,
                       )
 
