@@ -67,6 +67,8 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    'site-pages': SitePage;
+    products: Product;
     pages: Page;
     posts: Post;
     media: Media;
@@ -91,6 +93,8 @@ export interface Config {
     };
   };
   collectionsSelect: {
+    'site-pages': SitePagesSelect<false> | SitePagesSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -114,10 +118,12 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('fa' | 'en' | 'ar') | ('fa' | 'en' | 'ar')[];
   globals: {
+    'home-page': HomePage;
     header: Header;
     footer: Footer;
   };
   globalsSelect: {
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
   };
@@ -154,6 +160,195 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * Edit the content shown on About, Products, Services, Applications, FAQ and Contact pages. Switch the content locale before translating.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-pages".
+ */
+export interface SitePage {
+  id: number;
+  slug: string;
+  pageType: 'marketing' | 'faq' | 'contact';
+  content: {
+    eyebrow?: string | null;
+    title: string;
+    intro?: string | null;
+    /**
+     * Paste a public image URL. Use an HTTPS URL.
+     */
+    image?: string | null;
+    primaryCta?: string | null;
+    secondaryCta?: string | null;
+    introTitle?: string | null;
+    introBody?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    highlights?:
+      | {
+          title: string;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+    cardsTitle?: string | null;
+    cardsIntro?: string | null;
+    cards?:
+      | {
+          title: string;
+          description: string;
+          image?: string | null;
+          href?: string | null;
+          tag?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    closingTitle?: string | null;
+    closingText?: string | null;
+    faqTitle?: string | null;
+    faqs?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+    faqGroups?:
+      | {
+          title: string;
+          items?:
+            | {
+                question: string;
+                answer: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    homeLabel?: string | null;
+    benefits?:
+      | {
+          title: string;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+    waysEyebrow?: string | null;
+    waysTitle?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    fax?: string | null;
+    sellers?: string | null;
+    afterSales?: string | null;
+    emergency?: string | null;
+    headOffice?: string | null;
+    address?: string | null;
+    contactDetails?: {
+      emailMain?: string | null;
+      emailSales?: string | null;
+      emailManager?: string | null;
+      phoneTehran?: string | null;
+      phoneDezful?: string | null;
+      phoneFax?: string | null;
+      phoneSalesPrimary?: string | null;
+      phoneSalesSecondary?: string | null;
+      phoneAfterSales?: string | null;
+      phoneEmergency?: string | null;
+    };
+    mapTitle?: string | null;
+    mapCta?: string | null;
+    requestEyebrow?: string | null;
+    requestTitle?: string | null;
+    requestText?: string | null;
+    formSideTitle?: string | null;
+    formSideItems?:
+      | {
+          title: string;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+    facts?:
+      | {
+          value: string;
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+    faqEyebrow?: string | null;
+    ctaTitle?: string | null;
+    ctaText?: string | null;
+    ctaLabel?: string | null;
+    contactFaq?:
+      | {
+          q: string;
+          a: string;
+          id?: string | null;
+        }[]
+      | null;
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    metaKeywords?:
+      | {
+          keyword: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Manage product detail pages and their Persian, English and Arabic content.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: number;
+  slug: string;
+  sortOrder?: number | null;
+  isActive?: boolean | null;
+  content: {
+    title: string;
+    category?: string | null;
+    excerpt: string;
+    description?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    image?: string | null;
+    features?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    applications?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    faqs?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1013,6 +1208,14 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'site-pages';
+        value: number | SitePage;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: number | Product;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -1101,6 +1304,192 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-pages_select".
+ */
+export interface SitePagesSelect<T extends boolean = true> {
+  slug?: T;
+  pageType?: T;
+  content?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        intro?: T;
+        image?: T;
+        primaryCta?: T;
+        secondaryCta?: T;
+        introTitle?: T;
+        introBody?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        highlights?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              id?: T;
+            };
+        cardsTitle?: T;
+        cardsIntro?: T;
+        cards?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+              href?: T;
+              tag?: T;
+              id?: T;
+            };
+        closingTitle?: T;
+        closingText?: T;
+        faqTitle?: T;
+        faqs?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+        faqGroups?:
+          | T
+          | {
+              title?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        homeLabel?: T;
+        benefits?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              id?: T;
+            };
+        waysEyebrow?: T;
+        waysTitle?: T;
+        email?: T;
+        phone?: T;
+        fax?: T;
+        sellers?: T;
+        afterSales?: T;
+        emergency?: T;
+        headOffice?: T;
+        address?: T;
+        contactDetails?:
+          | T
+          | {
+              emailMain?: T;
+              emailSales?: T;
+              emailManager?: T;
+              phoneTehran?: T;
+              phoneDezful?: T;
+              phoneFax?: T;
+              phoneSalesPrimary?: T;
+              phoneSalesSecondary?: T;
+              phoneAfterSales?: T;
+              phoneEmergency?: T;
+            };
+        mapTitle?: T;
+        mapCta?: T;
+        requestEyebrow?: T;
+        requestTitle?: T;
+        requestText?: T;
+        formSideTitle?: T;
+        formSideItems?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              id?: T;
+            };
+        facts?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+        faqEyebrow?: T;
+        ctaTitle?: T;
+        ctaText?: T;
+        ctaLabel?: T;
+        contactFaq?:
+          | T
+          | {
+              q?: T;
+              a?: T;
+              id?: T;
+            };
+        metaTitle?: T;
+        metaDescription?: T;
+        metaKeywords?:
+          | T
+          | {
+              keyword?: T;
+              id?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  slug?: T;
+  sortOrder?: T;
+  isActive?: T;
+  content?:
+    | T
+    | {
+        title?: T;
+        category?: T;
+        excerpt?: T;
+        description?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        image?: T;
+        features?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        applications?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        faqs?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+        metaTitle?: T;
+        metaDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1715,6 +2104,102 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Edit the homepage content. Use the locale selector to translate the same homepage into Persian, English and Arabic.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  hero?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    description?: string | null;
+    heroImage?: string | null;
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    primaryCta?: string | null;
+    secondaryCta?: string | null;
+  };
+  trust?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  products?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    description?: string | null;
+    items?:
+      | {
+          title: string;
+          description: string;
+          image?: string | null;
+          alt?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  about?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    image?: string | null;
+    paragraphs?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  sectors?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    items?:
+      | {
+          title: string;
+          description: string;
+          image?: string | null;
+          alt?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  services?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    items?:
+      | {
+          title: string;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  contact?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    description?: string | null;
+    button?: string | null;
+    address?: string | null;
+    emailLabel?: string | null;
+    phoneLabel?: string | null;
+    aboutLink?: string | null;
+    viewAll?: string | null;
+    formTitle?: string | null;
+    formText?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header".
  */
@@ -1749,6 +2234,9 @@ export interface Header {
  */
 export interface Footer {
   id: number;
+  description?: string | null;
+  address?: string | null;
+  tagline?: string | null;
   navItems?:
     | {
         link: {
@@ -1771,6 +2259,112 @@ export interface Footer {
     | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        description?: T;
+        heroImage?: T;
+        metaTitle?: T;
+        metaDescription?: T;
+        primaryCta?: T;
+        secondaryCta?: T;
+      };
+  trust?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  products?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        description?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+              alt?: T;
+              id?: T;
+            };
+      };
+  about?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        image?: T;
+        paragraphs?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+      };
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  sectors?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+              alt?: T;
+              id?: T;
+            };
+      };
+  services?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              id?: T;
+            };
+      };
+  contact?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        description?: T;
+        button?: T;
+        address?: T;
+        emailLabel?: T;
+        phoneLabel?: T;
+        aboutLink?: T;
+        viewAll?: T;
+        formTitle?: T;
+        formText?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1800,6 +2394,9 @@ export interface HeaderSelect<T extends boolean = true> {
  * via the `definition` "footer_select".
  */
 export interface FooterSelect<T extends boolean = true> {
+  description?: T;
+  address?: T;
+  tagline?: T;
   navItems?:
     | T
     | {
