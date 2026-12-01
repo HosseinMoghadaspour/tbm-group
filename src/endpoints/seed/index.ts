@@ -120,7 +120,7 @@ export const seed = async ({
   const createOrUpdateLocalizedPost = async (
     factory: ArticleFactory,
     heroImage: Media,
-    categoryID: string | number,
+    categoryID: number,
   ) => {
     const defaultData = factory({ heroImage, locale: 'fa' })
     const existing = await payload.find({
@@ -278,7 +278,7 @@ export const seed = async ({
       overrideAccess: true,
       data: {
         navItems: navItems.map(({ label, url }) => ({
-          link: { type: 'custom', label, url },
+          link: { type: 'custom' as const, label, url },
         })),
       },
     }),
@@ -287,7 +287,7 @@ export const seed = async ({
       overrideAccess: true,
       data: {
         navItems: navItems.slice(1).map(({ label, url }) => ({
-          link: { type: 'custom', label, url },
+          link: { type: 'custom' as const, label, url },
         })),
       },
     }),

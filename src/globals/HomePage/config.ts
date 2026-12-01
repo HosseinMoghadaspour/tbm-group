@@ -65,7 +65,7 @@ export const HomePage: GlobalConfig = {
       text('eyebrow', 'Eyebrow'),
       text('title', 'Main heading'),
       textarea('description', 'Description'),
-      text('heroImage', 'Hero image URL', 'text'),
+      text('heroImage', 'Hero image URL'),
       text('metaTitle', 'SEO title'),
       textarea('metaDescription', 'SEO description'),
       text('primaryCta', 'Primary button'),
@@ -81,7 +81,7 @@ export const HomePage: GlobalConfig = {
     localizedGroup('about', 'About section', [
       text('eyebrow', 'Eyebrow'),
       text('title', 'Section title'),
-      text('image', 'About image URL', 'text'),
+      text('image', 'About image URL'),
       textArray('paragraphs', 'Paragraphs', 'Paragraph', 'textarea'),
     ]),
     {
