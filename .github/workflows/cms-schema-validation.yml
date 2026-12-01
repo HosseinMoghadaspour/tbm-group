@@ -80,7 +80,12 @@ jobs:
         run: |
           # New CMS tables are additive. Accept the generator's default "create table"
           # choice for each prompt instead of trying to rename an existing table.
-          printf '\r%.0s' {1..100} | script -q -e -c 'npm run payload -- migrate:create website_content_admin --skip-empty' /dev/null
+          {
+            for _ in {1..200}; do
+              sleep 0.15
+              printf '\r' || break
+            done
+          } | script -q -e -c 'npm run payload -- migrate:create website_content_admin --skip-empty' /dev/null
 
       - name: Regenerate Payload TypeScript types
         run: npm run generate:types
