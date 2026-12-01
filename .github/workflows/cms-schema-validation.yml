@@ -75,7 +75,12 @@ jobs:
         run: npm run payload -- migrate
 
       - name: Generate localized CMS schema migration
-        run: npm run payload -- migrate:create website_content_admin --skip-empty
+        env:
+          CI: "false"
+        run: |
+          # New CMS tables are additive. Accept the generator's default "create table"
+          # choice for each prompt instead of trying to rename an existing table.
+          printf '\\n%.0s' {1..100} | script -q -e -c 'npm run payload -- migrate:create website_content_admin --skip-empty' /dev/null
 
       - name: Regenerate Payload TypeScript types
         run: npm run generate:types
