@@ -1,12 +1,10 @@
-import { ArrowLeft, ArrowUpLeft, BatteryCharging, Gauge, Headphones, ShieldCheck, Wrench } from 'lucide-react'
+import { ArrowLeft, ArrowUpLeft, Headphones, ShieldCheck, Zap } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
 import styles from './faq.module.css'
-
+import { FAQExplorer } from './FAQExplorer.client'
 import { faqContent, type FaqPageCopy } from '@/data/faq-content'
-
-const icons = [Gauge, BatteryCharging, Wrench, ShieldCheck]
 
 export function FAQPage({ locale, content }: { locale: Locale; content?: FaqPageCopy | null }) {
   const t = content ?? faqContent[locale] ?? faqContent.fa
@@ -38,12 +36,20 @@ export function FAQPage({ locale, content }: { locale: Locale; content?: FaqPage
     ],
   }
 
+  const technicalNote =
+    locale === 'en'
+      ? 'For questions that require engineering calculations, send your equipment specifications, consumption details, electrical-panel photos or project information to TBM specialists so they can suggest a solution for the actual site conditions.'
+      : locale === 'ar'
+        ? 'للأسئلة التي تتطلب حسابات فنية، أرسل مواصفات المعدات وبيانات الاستهلاك وصور اللوحة الكهربائية أو معلومات المشروع إلى متخصصي TBM لاقتراح الحل المناسب لظروف الموقع الفعلية.'
+        : 'در صورتی که پاسخ دقیق به سؤال شما نیازمند محاسبات فنی باشد، می‌توانید مشخصات تجهیزات، میزان مصرف، تصاویر تابلو برق یا اطلاعات پروژه خود را برای کارشناسان گروه صنعتی TBM ارسال نمایید تا مناسب‌ترین راهکار متناسب با شرایط واقعی پروژه پیشنهاد شود.'
+
   return (
     <main className={styles.page} dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
+
       <section className={styles.hero} data-motion="reveal">
         <div className={styles.heroInner}>
           <nav className={styles.breadcrumb} aria-label="Breadcrumb">
@@ -52,39 +58,36 @@ export function FAQPage({ locale, content }: { locale: Locale; content?: FaqPage
             <span>{t.eyebrow}</span>
           </nav>
           <p className={styles.eyebrow}>{t.eyebrow}</p>
-          <h1 data-motion="hero">{t.title}</h1>
+          <h1>{t.title}</h1>
           <p className={styles.heroIntro}>{t.intro}</p>
+          <div className={styles.heroTrust}>
+            <span><Zap size={15} />{locale === 'en' ? 'Technical answers' : locale === 'ar' ? 'إجابات فنية' : 'پاسخ‌های تخصصی'}</span>
+            <span><ShieldCheck size={15} />{locale === 'en' ? 'Engineering-led guidance' : locale === 'ar' ? 'إرشاد هندسي' : 'راهنمایی مهندسی'}</span>
+            <span><Headphones size={15} />{locale === 'en' ? 'Expert support' : locale === 'ar' ? 'دعم متخصص' : 'پشتیبانی کارشناسان'}</span>
+          </div>
         </div>
       </section>
 
-      <div className={styles.content} data-motion="stagger">
-        {t.groups.map((group, index) => {
-          const Icon = icons[index] ?? Headphones
-          return (
-            <section className={styles.group} key={group.title}>
-              <div className={styles.groupHeading}>
-                <span><Icon size={22} /></span>
-                <h2>{group.title}</h2>
-              </div>
-              <div className={styles.faqList}>
-                {group.items.map((item) => (
-                  <details className={styles.faqItem} key={item.question}>
-                    <summary>{item.question}</summary>
-                    <p>{item.answer}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          )
-        })}
-      </div>
+      <FAQExplorer groups={t.groups} locale={locale} />
+
+      <section className={styles.supportNote} data-motion="reveal">
+        <div className={styles.noteIcon}><Headphones size={26} /></div>
+        <div>
+          <p className={styles.noteEyebrow}>{locale === 'en' ? 'Technical consultation' : locale === 'ar' ? 'استشارة فنية' : 'مشاوره تخصصی'}</p>
+          <h2>{t.cta}</h2>
+          <p>{technicalNote}</p>
+        </div>
+      </section>
 
       <section className={styles.cta} data-motion="reveal">
         <div>
-          <h2>{t.cta}</h2>
-          <p>{t.ctaText}</p>
+          <h2>{locale === 'en' ? 'Need a solution for your project?' : locale === 'ar' ? 'هل تحتاج إلى حل لمشروعك؟' : 'برای پروژه خود به راهکار فنی نیاز دارید؟'}</h2>
+          <p>{locale === 'en' ? 'Share your requirements with the TBM technical team.' : locale === 'ar' ? 'شارك متطلباتك مع الفريق الفني في TBM.' : 'مشخصات مصرف‌کننده و شرایط برق محل را با کارشناسان گروه صنعتی TBM در میان بگذارید.'}</p>
         </div>
-        <Link href="/contact#contact-form">{t.contact}<ArrowUpLeft size={17} /></Link>
+        <Link href="/contact#contact-form">
+          {t.contact}
+          <ArrowUpLeft size={17} />
+        </Link>
       </section>
     </main>
   )
