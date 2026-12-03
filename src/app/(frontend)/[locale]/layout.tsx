@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/utilities/ui'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
-import { Vazirmatn } from 'next/font/google'
+import { Cairo } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
@@ -22,10 +22,10 @@ import { getServerSideURL } from '@/utilities/getURL'
 
 import '../globals.css'
 
-const vazirmatn = Vazirmatn({
+const cairo = Cairo({
   subsets: ['arabic', 'latin'],
-  weight: '100 900',
-  variable: '--font-vazirmatn',
+  weight: '200 1000',
+  variable: '--font-cairo',
   display: 'swap',
   preload: false,
 })
@@ -99,7 +99,7 @@ export default async function RootLayout({ children, params }: Args) {
 
   return (
     <html
-      className={cn(GeistSans.variable, GeistMono.variable, locale !== 'en' && vazirmatn.variable)}
+      className={cn(GeistSans.variable, GeistMono.variable, locale !== 'en' && cairo.variable)}
       lang={locale}
       dir={dir}
       suppressHydrationWarning
