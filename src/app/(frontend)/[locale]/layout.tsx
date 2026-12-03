@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/utilities/ui'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
+import { Vazirmatn } from 'next/font/google'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
@@ -20,6 +21,14 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
 
 import '../globals.css'
+
+const vazirmatn = Vazirmatn({
+  subsets: ['arabic', 'latin'],
+  weight: '100 900',
+  variable: '--font-vazirmatn',
+  display: 'swap',
+  preload: false,
+})
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
@@ -90,7 +99,7 @@ export default async function RootLayout({ children, params }: Args) {
 
   return (
     <html
-      className={cn(GeistSans.variable, GeistMono.variable)}
+      className={cn(GeistSans.variable, GeistMono.variable, locale !== 'en' && vazirmatn.variable)}
       lang={locale}
       dir={dir}
       suppressHydrationWarning
