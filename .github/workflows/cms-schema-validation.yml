@@ -5,6 +5,7 @@ on:
     branches:
       - feat/tbm-admin-cms-sync
       - feat/multilingual-typography
+      - fix/self-hosted-cairo-font
   workflow_dispatch:
 
 permissions:
