@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/tbm-admin-cms-sync
+      - feat/multilingual-typography
   workflow_dispatch:
 
 permissions:
