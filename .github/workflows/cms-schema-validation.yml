@@ -6,6 +6,8 @@ on:
       - feat/tbm-admin-cms-sync
       - feat/multilingual-typography
       - fix/self-hosted-cairo-font
+      - fix/resolve-cairo-merge-conflict
+      - main
   workflow_dispatch:
 
 permissions:
