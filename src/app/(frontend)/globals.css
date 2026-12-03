@@ -237,7 +237,7 @@ html[data-theme='light'] {
 
   html[lang='fa'],
   html[lang='ar'] {
-    --font-site-sans: var(--font-cairo), var(--font-geist-sans), Tahoma, Arial, sans-serif;
+    --font-site-sans: 'Cairo Variable', var(--font-geist-sans), Tahoma, Arial, sans-serif;
   }
 
   body {
