@@ -298,6 +298,7 @@ html[data-theme='light'] {
 
   /* Persian headings need natural spacing and Vazir's native bold weight. */
   html[lang='fa'] :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
     letter-spacing: normal;
   }
 
