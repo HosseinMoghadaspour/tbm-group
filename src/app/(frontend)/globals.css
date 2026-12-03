@@ -3,6 +3,39 @@
 
 @config '../../../tailwind.config.mjs';
 
+/* Self-hosted Vazir font for Persian pages */
+@font-face {
+  font-family: 'Vazir';
+  src: url('/fonts/Vazir.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazir';
+  src: url('/fonts/Vazir-Light.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazir';
+  src: url('/fonts/Vazir-Medium.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazir';
+  src: url('/fonts/Vazir-Bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is([data-theme='dark'] *));
 @custom-variant sm (@media (width >= theme(--breakpoint-sm)));
 @custom-variant md (@media (width >= theme(--breakpoint-md)));
@@ -234,7 +267,10 @@ html[data-theme='light'] {
     --font-site-sans: var(--font-geist-sans), Tahoma, Arial, sans-serif;
   }
 
-  html[lang='fa'],
+  html[lang='fa'] {
+    --font-site-sans: 'Vazir', var(--font-geist-sans), Tahoma, Arial, sans-serif;
+  }
+
   html[lang='ar'] {
     --font-site-sans: 'Cairo Variable', var(--font-geist-sans), Tahoma, Arial, sans-serif;
   }
@@ -258,6 +294,19 @@ html[data-theme='light'] {
 
   a {
     text-underline-offset: 3px;
+  }
+
+  /* Persian headings need natural spacing and Vazir's native bold weight. */
+  html[lang='fa'] :is(h1, h2, h3, h4, h5, h6) {
+    letter-spacing: normal;
+  }
+
+  html[lang='fa'] .hero h1 {
+    line-height: 1.55;
+  }
+
+  html[lang='fa'] :is(button, input, select, textarea) {
+    font-family: inherit;
   }
 }
 
