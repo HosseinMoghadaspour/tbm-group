@@ -24,7 +24,7 @@ import '../globals.css'
 
 const cairo = Cairo({
   subsets: ['arabic', 'latin'],
-  weight: '200 1000',
+  weight: 'variable',
   variable: '--font-cairo',
   display: 'swap',
   preload: false,

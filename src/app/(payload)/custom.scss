@@ -1,0 +1,12 @@
+:root {
+  --font-body: var(--font-vazirmatn);
+  --font-mono: var(--font-vazirmatn);
+}
+
+body,
+input,
+textarea,
+select,
+button {
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif !important;
+}

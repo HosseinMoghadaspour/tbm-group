@@ -223,7 +223,6 @@ html[data-theme='light'] {
   opacity: initial;
 }
 
-
 /* TBM Group shared typography, focus and motion defaults */
 @layer base {
   html {
@@ -232,12 +231,12 @@ html[data-theme='light'] {
   }
 
   :root {
-    --font-site-sans: var(--font-geist-sans), Arial, sans-serif;
+    --font-site-sans: var(--font-vazirmatn), Tahoma, Arial, sans-serif;
   }
 
   html[lang='fa'],
   html[lang='ar'] {
-    --font-site-sans: var(--font-cairo), var(--font-geist-sans), Tahoma, Arial, sans-serif;
+    --font-site-sans: var(--font-vazirmatn), Tahoma, Arial, sans-serif;
   }
 
   body {
