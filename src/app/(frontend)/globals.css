@@ -231,7 +231,7 @@ html[data-theme='light'] {
   }
 
   :root {
-    --font-site-sans: var(--font-vazirmatn), Tahoma, Arial, sans-serif;
+    --font-site-sans: var(--font-geist-sans), Tahoma, Arial, sans-serif;
   }
 
   html[lang='fa'],

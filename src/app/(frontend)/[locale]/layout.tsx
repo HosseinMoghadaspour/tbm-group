@@ -22,16 +22,6 @@ import { getServerSideURL } from '@/utilities/getURL'
 
 import '../globals.css'
 
-<<<<<<< HEAD
-const cairo = Cairo({
-  subsets: ['arabic', 'latin'],
-  weight: 'variable',
-  variable: '--font-cairo',
-  display: 'swap',
-  preload: false,
-})
-=======
->>>>>>> d3c00a89e87b4c85c95d76aa5164a28d3ee755b4
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))
