@@ -11,6 +11,10 @@ type LeadCreatedJob = {
   name: string
   phone: string
   locale?: string | null
+  leadScore?: string | null
+  requestType?: string | null
+  productCategory?: string | null
+  urgency?: string | null
 }
 
 export async function enqueueLeadCreated(data: LeadCreatedJob) {
