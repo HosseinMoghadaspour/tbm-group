@@ -206,6 +206,9 @@ export function getNextAdvisorQuestion(
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
     if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
     if (profile.totalLoadW && !profile.totalLoadVA) return text(locale, questions.powerFactor)
+    if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
+    if (profile.hasMotorLoads && (!profile.projectData?.largestMotorKW || !profile.projectData.startingMethod)) return text(locale, questions.motorDetails)
+    if (profile.simultaneousUse !== true && profile.simultaneousUse !== false) return text(locale, questions.simultaneous)
     if (!profile.requiredRuntimeMinutes) return text(locale, questions.runtime)
     if (!profile.batteryCount || !profile.batterySeriesCount || !profile.batteryParallelStrings || !profile.batteryVoltage || !profile.batteryAh || !profile.dcBusVoltage) {
       return text(locale, questions.battery)
@@ -221,13 +224,14 @@ export function getNextAdvisorQuestion(
     if (profile.phase === 'three' && !profile.threePhaseBalancedConfirmed) return text(locale, questions.threePhase)
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
     if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
+    if (profile.totalLoadW && !profile.totalLoadVA) return text(locale, questions.powerFactor)
     if (!profile.minInputVoltage) return text(locale, questions.minVoltage)
     if (!profile.maxInputVoltage) return text(locale, questions.maxVoltage)
     if (!profile.breakerAmps) return text(locale, questions.breaker)
     if (!profile.technologyPreference) return text(locale, questions.stabilizerTechnology)
     if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads && !profile.projectData?.startingMethod) return text(locale, questions.motorDetails)
-    if (profile.simultaneousUse === null) return text(locale, questions.simultaneous)
+    if (profile.simultaneousUse !== true && profile.simultaneousUse !== false) return text(locale, questions.simultaneous)
   }
 
   if (profile.productCategory === 'generator') {
@@ -261,6 +265,8 @@ export function getNextAdvisorQuestion(
 
   if (profile.productCategory === 'diesel_project') {
     if (!profile.projectData?.projectType || (!profile.totalLoadVA && !profile.totalLoadW && !profile.loads.length)) return text(locale, questions.dieselProject)
+    if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
+    if (profile.totalLoadW && !profile.totalLoadVA) return text(locale, questions.powerFactor)
     if (profile.phase === 'unknown') return text(locale, questions.phase)
     if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads && (!profile.projectData.largestMotorKW || !profile.projectData.startingMethod)) return text(locale, questions.largestMotor)
@@ -296,9 +302,7 @@ export function getNextAdvisorQuestion(
     if (!profile.breakerAmps) return text(locale, questions.breaker)
   }
 
-  if (profile.productCategory === 'diesel_project' && profile.engineerReviewReasons.length) {
-    return text(locale, questions.expert)
-  }
+  if (profile.engineerReviewReasons.length) return text(locale, questions.expert)
   if (profile.productCategory === 'solar' && profile.engineerReviewReasons.length) {
     return text(locale, questions.expert)
   }
