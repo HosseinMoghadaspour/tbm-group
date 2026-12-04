@@ -12,9 +12,11 @@ export function calculateApparentPowerFromVoltageCurrent(input: {
   voltage: number
   currentAmps: number
   phase: 'single' | 'three'
+  balancedThreePhaseConfirmed?: boolean
 }): number | null {
   const { voltage, currentAmps, phase } = input
   if (!isFinitePositive(voltage) || !isFinitePositive(currentAmps)) return null
+  if (phase === 'three' && !input.balancedThreePhaseConfirmed) return null
 
   const apparentPower = phase === 'three'
     ? Math.sqrt(3) * voltage * currentAmps
@@ -98,6 +100,20 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
           voltage: profile.measuredLoadVoltage,
           currentAmps: profile.measuredLoadCurrentAmps,
           phase: profile.phase,
+          balancedThreePhaseConfirmed: profile.threePhaseBalancedConfirmed,
+        })
+      : null
+
+  const variacCurrentVA =
+    profile.productCategory === 'variac' &&
+    profile.phase !== 'unknown' &&
+    isFinitePositive(profile.projectData?.inputVoltage) &&
+    isFinitePositive(profile.projectData?.currentAmps)
+      ? calculateApparentPowerFromVoltageCurrent({
+          voltage: profile.projectData.inputVoltage,
+          currentAmps: profile.projectData.currentAmps,
+          phase: profile.phase,
+          balancedThreePhaseConfirmed: profile.threePhaseBalancedConfirmed,
         })
       : null
 
@@ -106,7 +122,7 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
       ? Math.ceil(profile.totalLoadVA)
       : profile.loads.length
         ? calculateApparentPowerVA(profile.loads)
-        : measuredCurrentVA
+        : measuredCurrentVA ?? variacCurrentVA
 
   if (hasLoads && estimatedLoadVA === null) {
     missingInformation.push('powerFactorOrVerifiedVA')
@@ -119,6 +135,24 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
     if (!isFinitePositive(profile.batteryVoltage)) missingInformation.push('batteryVoltage')
     if (!isFinitePositive(profile.batteryAh)) missingInformation.push('batteryAh')
     if (!isFinitePositive(profile.dcBusVoltage)) missingInformation.push('dcBusVoltage')
+    if (!isFinitePositive(profile.batterySeriesCount)) missingInformation.push('batterySeriesCount')
+    if (!isFinitePositive(profile.batteryParallelStrings)) missingInformation.push('batteryParallelStrings')
+    if (
+      isFinitePositive(profile.batteryCount) &&
+      isFinitePositive(profile.batterySeriesCount) &&
+      isFinitePositive(profile.batteryParallelStrings) &&
+      profile.batterySeriesCount * profile.batteryParallelStrings !== profile.batteryCount
+    ) {
+      escalationReasons.push('Battery count does not equal the stated series count multiplied by parallel strings.')
+    }
+    if (
+      isFinitePositive(profile.batteryVoltage) &&
+      isFinitePositive(profile.dcBusVoltage) &&
+      isFinitePositive(profile.batterySeriesCount) &&
+      profile.batteryVoltage * profile.batterySeriesCount !== profile.dcBusVoltage
+    ) {
+      escalationReasons.push('Battery series voltage does not match the UPS DC-bus voltage.')
+    }
     if (!isFinitePositive(profile.inverterEfficiency) || profile.inverterEfficiency! > 1) {
       missingInformation.push('verifiedInverterEfficiency')
     }
@@ -129,7 +163,11 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
     if (
       isFinitePositive(profile.totalLoadW) &&
       isFinitePositive(profile.batteryCount) &&
+      isFinitePositive(profile.batterySeriesCount) &&
+      isFinitePositive(profile.batteryParallelStrings) &&
+      profile.batteryCount === profile.batterySeriesCount * profile.batteryParallelStrings &&
       isFinitePositive(profile.batteryVoltage) &&
+      profile.dcBusVoltage === profile.batteryVoltage * profile.batterySeriesCount &&
       isFinitePositive(profile.batteryAh) &&
       isFinitePositive(profile.inverterEfficiency) &&
       profile.inverterEfficiency <= 1 &&
