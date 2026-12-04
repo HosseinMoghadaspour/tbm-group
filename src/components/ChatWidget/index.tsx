@@ -1,13 +1,15 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
   ArrowUpRight,
   Bot,
   ChevronDown,
   Headphones,
+  ImagePlus,
   MessageCircle,
+  Mic,
   Minus,
   PhoneCall,
   Send,
@@ -23,6 +25,24 @@ import styles from './ChatWidget.module.css'
 type Message = { role: 'user' | 'assistant'; content: string }
 type Suggestion = { label: string; prompt?: string; openLeadForm?: boolean }
 type LeadFields = { name: string; phone: string; email: string; company: string; city: string }
+type VoiceState = 'idle' | 'listening' | 'unsupported' | 'error'
+type SpeechRecognitionEventLike = {
+  results: ArrayLike<ArrayLike<{ transcript: string }>>
+}
+type SpeechRecognitionLike = {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null
+  onerror: ((event: Event) => void) | null
+  onend: (() => void) | null
+  start: () => void
+  stop: () => void
+}
+type SpeechRecognitionWindow = Window & {
+  SpeechRecognition?: new () => SpeechRecognitionLike
+  webkitSpeechRecognition?: new () => SpeechRecognitionLike
+}
 
 type ChatCopy = {
   bubbleLabel: string
@@ -54,6 +74,16 @@ type ChatCopy = {
   leadSuccess: string
   leadError: string
   leadClose: string
+  voice: string
+  listening: string
+  voiceUnsupported: string
+  voiceError: string
+  image: string
+  imageConsent: string
+  imageConsentRequired: string
+  imageAnalyzing: string
+  imageError: string
+  imagePrompt: string
 }
 
 const copy: Record<Locale, ChatCopy> = {
@@ -97,6 +127,16 @@ const copy: Record<Locale, ChatCopy> = {
     leadSuccess: 'درخواست شما در CRM گروه صنعتی TBM ثبت شد. برای پیگیری فوری می‌توانید با کارشناسان تماس بگیرید.',
     leadError: 'ثبت درخواست انجام نشد. لطفاً دوباره تلاش کنید یا مستقیماً با TBM تماس بگیرید.',
     leadClose: 'بازگشت به گفتگو',
+    voice: 'ورود صوتی',
+    listening: 'در حال شنیدن؛ صحبت کنید...',
+    voiceUnsupported: 'ورود صوتی در این مرورگر پشتیبانی نمی‌شود.',
+    voiceError: 'دسترسی به میکروفون ممکن نشد. مجوز مرورگر را بررسی کنید.',
+    image: 'تحلیل تصویر',
+    imageConsent: 'موافقم تصویر برای استخراج مشخصات فنی به سرویس هوش مصنوعی ارسال شود. تصویر در سایت ذخیره نمی‌شود.',
+    imageConsentRequired: 'برای تحلیل تصویر ابتدا رضایت را فعال کنید.',
+    imageAnalyzing: 'در حال خواندن مشخصات تصویر...',
+    imageError: 'تحلیل تصویر انجام نشد. تصویر واضح‌تری ارسال کنید یا اطلاعات پلاک را دستی بنویسید.',
+    imagePrompt: 'اطلاعات زیر به‌صورت اولیه از تصویر استخراج شده‌اند؛ موارد را قطعی فرض نکنید و ابتدا از من بخواهید آن‌ها را تأیید کنم:\n',
   },
   en: {
     bubbleLabel: 'Chat with the TBM Smart Power Advisor',
@@ -138,6 +178,16 @@ const copy: Record<Locale, ChatCopy> = {
     leadSuccess: 'Your request has been saved in the TBM CRM. For urgent follow-up, contact the TBM team directly.',
     leadError: 'The request could not be saved. Please try again or contact TBM directly.',
     leadClose: 'Back to chat',
+    voice: 'Voice input',
+    listening: 'Listening; speak now...',
+    voiceUnsupported: 'Voice input is not supported in this browser.',
+    voiceError: 'Microphone access failed. Check your browser permission.',
+    image: 'Analyze an image',
+    imageConsent: 'I agree to send this image to the AI service for technical text extraction. The image is not stored on this website.',
+    imageConsentRequired: 'Enable image-analysis consent before uploading.',
+    imageAnalyzing: 'Reading the image...',
+    imageError: 'Image analysis failed. Try a clearer image or type the nameplate details.',
+    imagePrompt: 'The following information was provisionally extracted from an image. Do not treat it as confirmed; ask me to verify it first:\n',
   },
   ar: {
     bubbleLabel: 'محادثة مع مستشار الطاقة الذكي من TBM',
@@ -179,6 +229,16 @@ const copy: Record<Locale, ChatCopy> = {
     leadSuccess: 'تم حفظ طلبك في نظام CRM لدى TBM. للمتابعة العاجلة، تواصل مباشرة مع فريق TBM.',
     leadError: 'تعذر حفظ الطلب. حاول مرة أخرى أو تواصل مع TBM مباشرة.',
     leadClose: 'العودة إلى المحادثة',
+    voice: 'الإدخال الصوتي',
+    listening: 'جارٍ الاستماع؛ تحدث الآن...',
+    voiceUnsupported: 'الإدخال الصوتي غير مدعوم في هذا المتصفح.',
+    voiceError: 'تعذر الوصول إلى الميكروفون. تحقق من أذونات المتصفح.',
+    image: 'تحليل صورة',
+    imageConsent: 'أوافق على إرسال الصورة إلى خدمة الذكاء الاصطناعي لاستخراج المعلومات الفنية. لن يتم تخزين الصورة على الموقع.',
+    imageConsentRequired: 'فعّل الموافقة على تحليل الصورة قبل الرفع.',
+    imageAnalyzing: 'جارٍ قراءة الصورة...',
+    imageError: 'تعذر تحليل الصورة. أرسل صورة أوضح أو اكتب بيانات لوحة المواصفات.',
+    imagePrompt: 'المعلومات التالية مستخرجة مبدئياً من صورة. لا تعتبرها مؤكدة واطلب مني التحقق منها أولاً:\n',
   },
 }
 
@@ -195,9 +255,12 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   const [leadFields, setLeadFields] = useState<LeadFields>(emptyLead)
   const [leadConsent, setLeadConsent] = useState(false)
   const [leadStatus, setLeadStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [voiceState, setVoiceState] = useState<VoiceState>('idle')
+  const [imageConsent, setImageConsent] = useState(false)
+  const [imageStatus, setImageStatus] = useState<'idle' | 'analyzing' | 'error'>('idle')
   const sessionIdRef = useRef('')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)\n  const imageInputRef = useRef<HTMLInputElement>(null)\n  const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
 
   useEffect(() => {
     try {
@@ -275,6 +338,70 @@ export function ChatWidget({ locale }: { locale: Locale }) {
       return
     }
     if (suggestion.prompt) void sendMessage(suggestion.prompt)
+  }
+
+  useEffect(() => () => {
+    recognitionRef.current?.stop()
+  }, [])
+
+  const startVoiceInput = () => {
+    const speechWindow = window as SpeechRecognitionWindow
+    const SpeechRecognitionConstructor =
+      speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition
+
+    if (!SpeechRecognitionConstructor) {
+      setVoiceState('unsupported')
+      return
+    }
+
+    try {
+      recognitionRef.current?.stop()
+      const recognition = new SpeechRecognitionConstructor()
+      recognition.lang = locale === 'fa' ? 'fa-IR' : locale === 'ar' ? 'ar-SA' : 'en-US'
+      recognition.continuous = false
+      recognition.interimResults = false
+      recognition.onresult = (event) => {
+        const transcript = event.results[0]?.[0]?.transcript?.trim()
+        if (transcript) {
+          setInput((previous) => [previous.trim(), transcript].filter(Boolean).join(' '))
+        }
+      }
+      recognition.onerror = () => setVoiceState('error')
+      recognition.onend = () => setVoiceState('idle')
+      recognitionRef.current = recognition
+      setVoiceState('listening')
+      recognition.start()
+    } catch {
+      setVoiceState('error')
+    }
+  }
+
+  const analyzeImage = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    if (!imageConsent) {
+      setImageStatus('error')
+      return
+    }
+
+    setImageStatus('analyzing')
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('locale', locale)
+      formData.append('consent', 'true')
+
+      const response = await fetch('/api/advisor/image', { method: 'POST', body: formData })
+      const result = await response.json() as { analysis?: string; error?: string }
+      if (!response.ok || !result.analysis) throw new Error(result.error || 'Image analysis failed')
+
+      setImageStatus('idle')
+      await sendMessage(t.imagePrompt + result.analysis)
+    } catch {
+      setImageStatus('error')
+    }
   }
 
   const updateLeadField = (field: keyof LeadFields, value: string) => {
@@ -414,7 +541,43 @@ export function ChatWidget({ locale }: { locale: Locale }) {
                     {t.requestExpert}
                   </button>
                 )}
+                <input
+                  ref={imageInputRef}
+                  className={styles.hiddenFileInput}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={analyzeImage}
+                  aria-label={t.image}
+                />
+                <label className={styles.imageConsent}>
+                  <input
+                    type="checkbox"
+                    checked={imageConsent}
+                    onChange={(event) => { setImageConsent(event.target.checked); setImageStatus('idle') }}
+                  />
+                  <span>{t.imageConsent}</span>
+                </label>
                 <form className={styles.composer} onSubmit={handleSubmit}>
+                  <button
+                    className={styles.composerUtility}
+                    type="button"
+                    disabled={isStreaming || !imageConsent || imageStatus === 'analyzing'}
+                    onClick={() => imageInputRef.current?.click()}
+                    aria-label={t.image}
+                    title={t.image}
+                  >
+                    <ImagePlus size={16} />
+                  </button>
+                  <button
+                    className={styles.composerUtility}
+                    type="button"
+                    disabled={isStreaming}
+                    onClick={startVoiceInput}
+                    aria-label={t.voice}
+                    title={t.voice}
+                  >
+                    <Mic size={16} />
+                  </button>
                   <input
                     ref={inputRef}
                     value={input}
@@ -428,6 +591,11 @@ export function ChatWidget({ locale }: { locale: Locale }) {
                     {isStreaming ? <span className={styles.sendSpinner} /> : <Send size={17} />}
                   </button>
                 </form>
+                {voiceState === 'listening' && <p className={styles.toolStatus}>{t.listening}</p>}
+                {voiceState === 'unsupported' && <p className={styles.toolStatus}>{t.voiceUnsupported}</p>}
+                {voiceState === 'error' && <p className={styles.toolError}>{t.voiceError}</p>}
+                {imageStatus === 'analyzing' && <p className={styles.toolStatus}>{t.imageAnalyzing}</p>}
+                {imageStatus === 'error' && <p className={styles.toolError}>{t.imageError}</p>}
                 <div className={styles.disclaimer}><ShieldCheck size={12} /><span>{t.privacy}</span></div>
               </>
             )}
