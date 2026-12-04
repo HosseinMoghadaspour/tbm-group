@@ -4,11 +4,14 @@ import { homeContent, homeImages } from '@/data/home-content'
 import { faqContent } from '@/data/faq-content'
 import { contactContent } from '@/data/contact-content'
 import { marketingPages, productCatalog } from '@/data/marketing'
+import { normalizeOfficialStartYearValue } from '@/utilities/normalizeOfficialStartYear'
 
 const locales: Locale[] = ['fa', 'en', 'ar']
 
 type SeedGlobalDoc = {
-  hero?: { title?: string | null } | null
+  hero?: Record<string, unknown> | null
+  about?: Record<string, unknown> | null
+  stats?: unknown
   navItems?: unknown[] | null
   description?: string | null
   address?: string | null
@@ -16,7 +19,7 @@ type SeedGlobalDoc = {
 }
 type SeedPageDoc = {
   id: string | number
-  content?: { title?: string | null } | null
+  content?: Record<string, unknown> | null
 }
 type CMSSeedAPI = {
   find: (args: {
@@ -263,7 +266,21 @@ export async function seedEditableWebsiteContent(payload: Payload) {
       })
       const existing = result.docs[0]
       const existingTitle = existing?.content?.title
-      if (typeof existingTitle === 'string' && existingTitle.trim()) continue
+      if (typeof existingTitle === 'string' && existingTitle.trim()) {
+        if (page.slug === 'about' && existing?.content) {
+          const normalizedContent = normalizeOfficialStartYearValue(existing.content, locale) as Record<string, unknown>
+          if (JSON.stringify(normalizedContent) !== JSON.stringify(existing.content)) {
+            await cms.update({
+              collection: 'site-pages',
+              id: existing.id,
+              locale,
+              overrideAccess: true,
+              data: { slug: page.slug, pageType: page.type, content: normalizedContent },
+            })
+          }
+        }
+        continue
+      }
 
       const data = { slug: page.slug, pageType: page.type, content: page.build(locale) }
       if (existing) {
@@ -331,7 +348,19 @@ export async function seedEditableWebsiteContent(payload: Payload) {
       fallbackLocale: false,
       overrideAccess: true,
     })
-    if (typeof home?.hero?.title === 'string' && home.hero.title.trim()) continue
+    if (typeof home?.hero?.title === 'string' && home.hero.title.trim()) {
+      const currentCopy = { hero: home.hero, about: home.about, stats: home.stats }
+      const normalizedCopy = normalizeOfficialStartYearValue(currentCopy, locale) as Record<string, unknown>
+      if (JSON.stringify(normalizedCopy) !== JSON.stringify(currentCopy)) {
+        await cms.updateGlobal({
+          slug: 'home-page',
+          locale,
+          overrideAccess: true,
+          data: normalizedCopy,
+        })
+      }
+      continue
+    }
 
     await cms.updateGlobal({
       slug: 'home-page',
