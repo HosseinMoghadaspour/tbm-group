@@ -260,8 +260,9 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   const [imageStatus, setImageStatus] = useState<'idle' | 'analyzing' | 'error'>('idle')
   const sessionIdRef = useRef('')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)\n  const imageInputRef = useRef<HTMLInputElement>(null)\n  const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
-
+  const inputRef = useRef<HTMLInputElement>(null)
+  const imageInputRef = useRef<HTMLInputElement>(null)
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
   useEffect(() => {
     try {
       const key = 'tbm-chat-session'
