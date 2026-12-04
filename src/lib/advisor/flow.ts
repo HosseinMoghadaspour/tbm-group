@@ -60,6 +60,11 @@ const questions = {
     en: 'Will all listed equipment operate simultaneously, or are some loads used at different times?',
     ar: 'هل تعمل جميع الأجهزة في الوقت نفسه أم يتم تشغيل بعضها بالتناوب؟',
   },
+  threePhase: {
+    fa: 'آیا شبکه سه‌فاز متعادل است و ولتاژ اعلام‌شده، ولتاژ خط به خط است؟',
+    en: 'Is the three-phase supply balanced, and is the stated voltage line-to-line?',
+    ar: 'هل التغذية ثلاثية الطور متوازنة، وهل الجهد المذكور هو جهد خط إلى خط؟',
+  },
   batteryTechnical: {
     fa: 'مدل دقیق UPS یا دیتاشیت آن را دارید؟ بازده و عمق دشارژ قابل استفاده باید از مشخصات تأییدشده همان UPS و باتری گرفته شود.',
     en: 'Do you have the exact UPS model or datasheet? Efficiency and usable depth of discharge must come from verified specifications for that UPS and battery.',
@@ -186,11 +191,12 @@ export function getNextAdvisorQuestion(
   if (profile.productCategory === 'ups') {
     if (!profile.application) return text(locale, questions.application)
     if (profile.phase === 'unknown') return text(locale, questions.phase)
+    if (profile.phase === 'three' && !profile.threePhaseBalancedConfirmed) return text(locale, questions.threePhase)
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
     if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
     if (profile.totalLoadW && !profile.totalLoadVA) return text(locale, questions.powerFactor)
     if (!profile.requiredRuntimeMinutes) return text(locale, questions.runtime)
-    if (!profile.batteryCount || !profile.batteryVoltage || !profile.batteryAh || !profile.dcBusVoltage) {
+    if (!profile.batteryCount || !profile.batterySeriesCount || !profile.batteryParallelStrings || !profile.batteryVoltage || !profile.batteryAh || !profile.dcBusVoltage) {
       return text(locale, questions.battery)
     }
     if (!profile.inverterEfficiency || !profile.usableDepthOfDischarge) {
