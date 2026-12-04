@@ -57,37 +57,34 @@ export async function TbmHome({ locale }: { locale: Locale }) {
   const contactEmail = cmsContact?.emailAddresses.main ?? 'info@tbmgroup.ir'
   const siteUrl = getServerSideURL()
 
-  const organizationSchema = {
+  const homepageUrl = siteUrl + '/' + locale
+  const homepageSchema = {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    '@id': siteUrl + '/#business',
-    name: 'TBM Industrial Group',
-    alternateName: ['گروه صنعتی TBM', 'TBM Group'],
-    url: siteUrl + '/',
-    email: contactEmail,
-    telephone: [phone, secondaryPhone],
-    description:
-      'TBM Industrial Group designs and manufactures power electronics equipment and supplies voltage stabilizers, UPS systems and industrial electrical solutions.',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Imam Sajjad Street, corner of Shaheed Momen, No. 77/79',
-      addressLocality: 'Dezful',
-      addressRegion: 'Khuzestan',
-      addressCountry: 'IR',
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: 32.375985,
-      longitude: 48.392542,
-    },
-    areaServed: { '@type': 'Country', name: 'Iran' },
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': homepageUrl + '#webpage',
+        url: homepageUrl,
+        name: t.title,
+        description: t.description,
+        inLanguage: locale,
+        isPartOf: { '@id': siteUrl + '/#website' },
+        about: { '@id': siteUrl + '/#business' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی', item: homepageUrl },
+        ],
+      },
+    ],
   }
 
   return (
     <main className={styles.home} dir={isRtl ? 'rtl' : 'ltr'}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageSchema).replace(/</g, '\\u003c') }}
       />
 
       <section className={styles.hero} aria-labelledby="home-title">
