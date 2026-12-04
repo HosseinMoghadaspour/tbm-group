@@ -205,7 +205,7 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
   }
 
   return (
-    <form className={styles.requestForm} onSubmit={handleSubmit} noValidate>
+    <form className={styles.requestForm} onSubmit={handleSubmit}>
       <label className={styles.requestField}>
         <span>{t.group}</span>
         <select name="serviceGroup" defaultValue="" required>
