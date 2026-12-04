@@ -228,3 +228,18 @@
   .leadForm { max-height:calc(100dvh - 190px);padding:10px; }
   .leadFormGrid { grid-template-columns:1fr; }
 }
+
+
+.hiddenFileInput { display:none !important; }
+.imageConsent {
+  display:flex;align-items:flex-start;gap:6px;margin:0 3px 8px;color:#8a989f;font-size:8px;line-height:1.6;
+}
+.imageConsent input { flex:0 0 auto;margin-top:2px;accent-color:#168b98; }
+.composer .composerUtility {
+  flex:0 0 31px;width:31px;height:31px;display:grid;place-items:center;border:1px solid #dfe8e4;
+  border-radius:9px;color:#53717d;background:#fff;box-shadow:none;
+}
+.composer .composerUtility:hover:not(:disabled) { color:#147e89;border-color:#72c2c6;background:#f3fbfa; }
+.composer .composerUtility:disabled { opacity:.35; }
+.toolStatus,.toolError { margin:5px 3px;color:#71838d;font-size:8px;line-height:1.6; }
+.toolError { color:#b54444; }
