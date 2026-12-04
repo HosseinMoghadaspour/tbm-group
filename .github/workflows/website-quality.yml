@@ -4,9 +4,6 @@ on:
   pull_request:
     branches:
       - main
-  push:
-    branches:
-      - feat/reference-products-services-pages
 
 permissions:
   contents: read
