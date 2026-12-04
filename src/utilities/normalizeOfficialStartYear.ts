@@ -10,7 +10,7 @@ import type { Locale } from '@/i18n/routing'
 export function normalizeOfficialStartYearText(value: string, locale: Locale): string {
   if (locale === 'fa') {
     return value
-      .replace(/(از\s*سال\s*)۱۳۷۹/g, '$1۱۳۸۶')
+      .replace(/((?:از|در)\s*سال\s*)۱۳۷۹/g, '$1۱۳۸۶')
       .replace(/(سال\s*آغاز\s*فعالیت\s*)۱۳۷۹/g, '$1۱۳۸۶')
       .replace(/(آغاز\s*فعالیت\s*از\s*)۱۳۷۹/g, '$1۱۳۸۶')
   }
