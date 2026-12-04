@@ -96,8 +96,9 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     slug: decodedSlug,
     locale,
   })
+  const pathname = '/' + locale + (decodedSlug === 'home' ? '' : '/' + decodedSlug)
 
-  return generateMeta({ doc: page })
+  return generateMeta({ doc: page, locale, pathname })
 }
 
 const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale: Locale }) => {
