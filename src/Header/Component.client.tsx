@@ -60,6 +60,7 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
             height={59}
             priority
             className={styles.brandLogo}
+            style={{ height: 'auto' }}
           />
         </Link>
 
