@@ -97,20 +97,6 @@ export function recommendVerifiedSKUs(input: {
       continue
     }
 
-    // Transparent pre-screen score based on five verified criteria:
-    // category 20, phase 15, capacity margin 30, voltage-range coverage 20,
-    // and exact technology 15. It is not a substitute for final engineering approval.
-    const capacityScore =
-      capacityRatio <= 1.25 ? 30 :
-      capacityRatio <= 1.5 ? 27 :
-      capacityRatio <= 2 ? 21 : 15
-    const technicalFitPercent = 20 + 15 + capacityScore + 20 + 15
-
-    if (technicalFitPercent < 85) {
-      excluded += 1
-      continue
-    }
-
     const reasons = [
       'The product SKU has been explicitly engineering-verified in the TBM admin catalog.',
       'Product category, electrical phase and requested stabilizer technology match.',
@@ -127,7 +113,7 @@ export function recommendVerifiedSKUs(input: {
       technology: sku.technology,
       phase: sku.phase,
       capacityVA: sku.capacityVA,
-      technicalFitPercent,
+      technicalFitPercent: null,
       technicalReasons: reasons,
       availability: 'unknown',
       deliveryDays: null,
@@ -138,19 +124,17 @@ export function recommendVerifiedSKUs(input: {
     })
   }
 
-  candidates.sort((a, b) => {
-    if (b.technicalFitPercent !== a.technicalFitPercent) {
-      return b.technicalFitPercent - a.technicalFitPercent
-    }
-    return b.commercialPriority - a.commercialPriority
-  })
+  // No numeric technical-fit rubric has been approved by TBM engineering yet.
+  // Commercial priority is therefore only used to order pre-screen candidates,
+  // never to assert a final technical score.
+  candidates.sort((a, b) => b.commercialPriority - a.commercialPriority)
 
   return {
     candidates: candidates.slice(0, 3),
     excluded,
-    requiresEngineer: candidates.length === 0,
+    requiresEngineer: true,
     reason: candidates.length
-      ? 'These are preliminary technical matches. Live stock, delivery, service score, budget and price are not connected; final sizing and installation must still be confirmed.'
+      ? 'These are preliminary pre-screen candidates only. TBM has not yet approved the numeric Technical Fit rubric needed to apply the 85% threshold. A qualified engineer must approve the match. Live stock, delivery, service score, budget and price are also unverified.'
       : 'No engineering-verified SKU passed every stabilizer filter. Refer the case to a TBM specialist.',
   }
 }
