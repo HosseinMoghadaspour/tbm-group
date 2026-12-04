@@ -84,7 +84,7 @@ test.describe('Localized public pages: desktop and mobile', () => {
                 }
               })
             })
-            expect(validStructuredData, \`\${path} should expose valid Schema.org JSON-LD\`).toBe(true)
+            expect(validStructuredData, path + ' should expose valid Schema.org JSON-LD').toBe(true)
           }
         }
       })
