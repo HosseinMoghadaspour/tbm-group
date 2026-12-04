@@ -126,8 +126,9 @@ function buildAdvisorStateContext(input: {
   catalog: Awaited<ReturnType<typeof getVerifiedAdvisorCatalog>>
   locale: Locale
   selectedIntent: AdvisorIntent
+  match: ReturnType<typeof recommendVerifiedSKUs> | null
 }) {
-  const { profile, catalog, locale, selectedIntent } = input
+  const { profile, catalog, locale, selectedIntent, match } = input
   if (!profile) {
     return [
       'VISITOR ENGINEERING PROFILE:',
@@ -139,10 +140,6 @@ function buildAdvisorStateContext(input: {
 
   const assessment = assessEngineeringReadiness(profile)
   const nextQuestion = getNextAdvisorQuestion(profile, locale)
-  const match = profile.confirmedByCustomer && assessment.readyForTechnicalMatch
-    ? recommendVerifiedSKUs({ profile, skus: catalog })
-    : null
-
   return [
     'VISITOR ENGINEERING PROFILE (structured extraction; unknown values are not assumptions):',
     JSON.stringify(profile),
@@ -237,11 +234,17 @@ export async function POST(req: NextRequest) {
       }
     : null
   const catalog = await getVerifiedAdvisorCatalog(locale)
+  const engineering = profile ? assessEngineeringReadiness(profile) : null
+  const advisorMatch =
+    profile && profile.confirmedByCustomer && engineering?.readyForTechnicalMatch
+      ? recommendVerifiedSKUs({ profile, skus: catalog })
+      : null
   const stateContext = buildAdvisorStateContext({
     profile,
     catalog,
     locale,
     selectedIntent: requestedIntent,
+    match: advisorMatch,
   })
   const catalogContext = formatVerifiedCatalogForAI(catalog)
 
@@ -303,6 +306,16 @@ export async function POST(req: NextRequest) {
       'Content-Type': 'text/plain; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
       'X-Content-Type-Options': 'nosniff',
+      ...(advisorMatch?.candidates.length
+        ? {
+            'X-TBM-Advisor-Candidates': encodeURIComponent(
+              JSON.stringify(
+                advisorMatch.candidates.map(({ commercialPriority: _priority, ...candidate }) => candidate),
+              ),
+            ),
+            'X-TBM-Advisor-Needs-Engineer': String(advisorMatch.requiresEngineer),
+          }
+        : {}),
     },
   })
 }
