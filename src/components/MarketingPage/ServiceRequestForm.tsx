@@ -263,7 +263,7 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
           required
           placeholder={t.phonePlaceholder as string}
           aria-invalid={phoneError}
-          onChange={() => phoneError && setPhoneError(false)}
+          onChange={() => { if (phoneError) setPhoneError(false) }}
         />
         {phoneError && <small>{t.invalidPhone}</small>}
       </label>
@@ -278,7 +278,7 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
           inputMode="email"
           placeholder={t.emailPlaceholder as string}
           aria-invalid={emailError}
-          onChange={() => emailError && setEmailError(false)}
+          onChange={() => { if (emailError) setEmailError(false) }}
         />
         {emailError && <small>{t.invalidEmail}</small>}
       </label>
