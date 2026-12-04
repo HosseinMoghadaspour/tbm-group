@@ -50,6 +50,16 @@ const questions = {
     en: 'What is the rating of the main breaker or meter in amps? I will use it as a cross-check, not as a substitute for measured load current.',
     ar: 'ما قيمة تيار القاطع الرئيسي أو العداد بالأمبير؟ سأستخدمها للتحقق الأولي فقط، وليس بديلاً عن تيار الحمل الفعلي.',
   },
+  simultaneous: {
+    fa: 'آیا همه تجهیزات هم‌زمان استفاده می‌شوند یا بعضی از آن‌ها نوبتی روشن هستند؟',
+    en: 'Will all listed equipment operate simultaneously, or are some loads used at different times?',
+    ar: 'هل تعمل جميع الأجهزة في الوقت نفسه أم يتم تشغيل بعضها بالتناوب؟',
+  },
+  batteryTechnical: {
+    fa: 'مدل دقیق UPS یا دیتاشیت آن را دارید؟ بازده و عمق دشارژ قابل استفاده باید از مشخصات تأییدشده همان UPS و باتری گرفته شود.',
+    en: 'Do you have the exact UPS model or datasheet? Efficiency and usable depth of discharge must come from verified specifications for that UPS and battery.',
+    ar: 'هل لديك طراز UPS الدقيق أو ورقة البيانات؟ يجب أخذ الكفاءة وعمق التفريغ القابل للاستخدام من مواصفات موثقة للجهاز والبطارية.',
+  },
   runtime: {
     fa: 'هنگام قطع برق، تجهیزات باید چند دقیقه یا چند ساعت روشن بمانند؟',
     en: 'How many minutes or hours should the equipment continue operating during a power outage?',
@@ -159,14 +169,12 @@ export function getNextAdvisorQuestion(
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
     if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
     if (!profile.requiredRuntimeMinutes) return text(locale, questions.runtime)
-    if (
-      !profile.batteryCount ||
-      !profile.batteryVoltage ||
-      !profile.batteryAh ||
-      !profile.dcBusVoltage ||
-      !profile.inverterEfficiency ||
-      !profile.usableDepthOfDischarge
-    ) return text(locale, questions.battery)
+    if (!profile.batteryCount || !profile.batteryVoltage || !profile.batteryAh || !profile.dcBusVoltage) {
+      return text(locale, questions.battery)
+    }
+    if (!profile.inverterEfficiency || !profile.usableDepthOfDischarge) {
+      return text(locale, profile.modelNumbers.length ? questions.expert : questions.batteryTechnical)
+    }
   }
 
   if (profile.productCategory === 'stabilizer') {
@@ -176,6 +184,9 @@ export function getNextAdvisorQuestion(
     if (!profile.minInputVoltage) return text(locale, questions.minVoltage)
     if (!profile.maxInputVoltage) return text(locale, questions.maxVoltage)
     if (!profile.breakerAmps) return text(locale, questions.breaker)
+    if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
+    if (profile.hasMotorLoads && !profile.projectData?.startingMethod) return text(locale, questions.motorDetails)
+    if (profile.simultaneousUse === null) return text(locale, questions.simultaneous)
   }
 
   if (profile.productCategory === 'generator') {
@@ -190,14 +201,16 @@ export function getNextAdvisorQuestion(
     if (!profile.projectData?.objective) return text(locale, questions.solarObjective)
     if (!profile.city) return text(locale, questions.solarSite)
     if (!profile.projectData?.monthlyConsumptionKWh && !profile.projectData?.dailyConsumptionKWh) return text(locale, questions.solarConsumption)
-    if (!profile.projectData?.siteAreaSqm || !profile.projectData.roofType) return text(locale, questions.solarSite)
-    if (!profile.projectData.shading) return text(locale, questions.solarSite)
-    if (profile.productCategory === 'solar' && profile.projectData.objective?.toLowerCase().includes('off') && !profile.projectData.backupAutonomyDays) return text(locale, questions.runtime)
+    if (!profile.projectData?.siteAreaSqm || !profile.projectData.roofType || !profile.projectData.shading) return text(locale, questions.solarSite)
+    const solarObjective = (profile.projectData.objective || '').toLowerCase()
+    const offGrid = solarObjective.includes('off-grid') || solarObjective.includes('off grid') || solarObjective.includes('مستقل')
+    if (offGrid && !profile.projectData.backupAutonomyDays) return text(locale, questions.runtime)
   }
 
   if (profile.productCategory === 'diesel_project') {
-    if (!profile.projectData?.projectType || !profile.totalLoadVA) return text(locale, questions.dieselProject)
-    if (!profile.projectData.largestMotorKW || !profile.projectData.startingMethod) return text(locale, questions.largestMotor)
+    if (!profile.projectData?.projectType || (!profile.totalLoadVA && !profile.totalLoadW && !profile.loads.length)) return text(locale, questions.dieselProject)
+    if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
+    if (profile.hasMotorLoads && (!profile.projectData.largestMotorKW || !profile.projectData.startingMethod)) return text(locale, questions.largestMotor)
     if (profile.projectData.altitudeMeters === null || profile.projectData.altitudeMeters === undefined || profile.projectData.ambientTemperatureC === null || profile.projectData.ambientTemperatureC === undefined) return text(locale, questions.projectConditions)
   }
 
