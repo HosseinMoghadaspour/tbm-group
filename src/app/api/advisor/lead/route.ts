@@ -7,6 +7,7 @@ import { getVerifiedAdvisorCatalog } from '@/lib/advisor/catalog'
 import { recommendVerifiedSKUs } from '@/lib/advisor/recommendations'
 import type { AdvisorProfile, AdvisorLocale, AdvisorIntent } from '@/lib/advisor/types'
 import { routing } from '@/i18n/routing'
+import { consumeAdvisorRateLimit, getAdvisorRequestKey } from '@/lib/advisor/rate-limit'
 
 export const runtime = 'nodejs'
 
@@ -65,6 +66,18 @@ export async function POST(req: NextRequest) {
   const locale: AdvisorLocale = routing.locales.includes(body.locale as AdvisorLocale)
     ? (body.locale as AdvisorLocale)
     : routing.defaultLocale
+
+  const limit = consumeAdvisorRateLimit({
+    key: 'lead:' + getAdvisorRequestKey(req),
+    limit: 4,
+    windowMs: 60 * 60_000,
+  })
+  if (!limit.allowed) {
+    return Response.json(
+      { error: 'Too many lead requests. Please contact TBM directly.' },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
+    )
+  }
 
   if (!name || !phone || !validEmail || !consent || !/^[a-zA-Z0-9_-]{8,120}$/.test(sessionId)) {
     return Response.json(
