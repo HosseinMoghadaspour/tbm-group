@@ -74,7 +74,7 @@ async function logConversation(
       ? String(existingDoc.id)
       : String((await payload.create({
           collection: 'chat-conversations',
-          data,
+          data: data as never,
           overrideAccess: true,
         })).id)
 
@@ -82,7 +82,7 @@ async function logConversation(
       await payload.update({
         collection: 'chat-conversations',
         id: conversationId,
-        data,
+        data: data as never,
         overrideAccess: true,
       })
     }
