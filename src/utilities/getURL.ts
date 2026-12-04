@@ -1,12 +1,17 @@
 import canUseDOM from './canUseDOM'
 
+const isLocalURL = (value: string) => /(?:localhost|127\.0\.0\.1)(?::\d+)?/i.test(value)
+
 export const getServerSideURL = () => {
-  return (
-    process.env.NEXT_PUBLIC_SERVER_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : 'http://localhost:3000')
-  )
+  const configuredURL = process.env.NEXT_PUBLIC_SERVER_URL?.trim()
+  if (configuredURL && !isLocalURL(configuredURL)) return configuredURL.replace(/\\/+$/, '')
+
+  const vercelURL = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  if (vercelURL) return (vercelURL.startsWith('http') ? vercelURL : 'https://' + vercelURL).replace(/\\/+$/, '')
+
+  // Keep canonical URLs and structured data on the public domain when running
+  // locally or when the deployment URL has not been configured.
+  return 'https://tbmgroup.ir'
 }
 
 export const getClientSideURL = () => {
