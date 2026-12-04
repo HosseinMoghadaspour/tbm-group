@@ -41,7 +41,7 @@ export function recommendVerifiedSKUs(input: {
     !profile.confirmedByCustomer ||
     !profile.application ||
     profile.hasMotorLoads !== false ||
-    profile.simultaneousUse === null ||
+    (profile.simultaneousUse !== true && profile.simultaneousUse !== false) ||
     !profile.minInputVoltage ||
     !profile.maxInputVoltage ||
     !profile.technologyPreference ||
@@ -124,11 +124,8 @@ export function recommendVerifiedSKUs(input: {
     })
   }
 
-  // No numeric technical-fit rubric has been approved by TBM engineering yet.
-  // Commercial priority is therefore only used to order pre-screen candidates,
-  // never to assert a final technical score.
-  candidates.sort((a, b) => b.commercialPriority - a.commercialPriority)
-
+  // Keep the approved catalog order until an engineering scoring rubric is
+  // approved. Commercial priority must not become a substitute ranking.
   return {
     candidates: candidates.slice(0, 3),
     excluded,
