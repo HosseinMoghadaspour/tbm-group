@@ -270,7 +270,7 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
   }
 }
 
-export function assessLead(profile: AdvisorProfile, hasContactDetails: boolean): LeadAssessment {
+export function assessLead(\n  profile: AdvisorProfile,\n  hasContactDetails: boolean,\n  hasVerifiedAvailableStock = false,\n): LeadAssessment {
   const reasons: string[] = []
   const timeframe = profile.purchaseTimeframe
   const urgent = profile.urgency === 'urgent' || profile.urgency === 'sos'
@@ -279,6 +279,8 @@ export function assessLead(profile: AdvisorProfile, hasContactDetails: boolean):
     'price_quote',
     'proforma_invoice',
     'check_stock_delivery',
+    'compare_products',
+    'after_sales',
   ].includes(profile.intent)
 
   if (
@@ -295,6 +297,8 @@ export function assessLead(profile: AdvisorProfile, hasContactDetails: boolean):
 
   if (
     hasContactDetails &&
+    Boolean(profile.productCategory) &&
+    hasVerifiedAvailableStock &&
     clearIntent &&
     (timeframe === 'today' || timeframe === 'this_week' || urgent)
   ) {
@@ -303,7 +307,11 @@ export function assessLead(profile: AdvisorProfile, hasContactDetails: boolean):
   }
 
   if (profile.productCategory && clearIntent) {
-    reasons.push('Product need is identified, but purchase timing or contact readiness is incomplete.')
+    reasons.push(
+      hasContactDetails && (timeframe === 'today' || timeframe === 'this_week' || urgent)
+        ? 'Near-term purchase intent is known, but stock is not verified by a live inventory provider.'
+        : 'Product need is identified, but purchase timing or contact readiness is incomplete.',
+    )
     return { score: 'WARM', reasons }
   }
 
