@@ -27,11 +27,26 @@ export function calculateApparentPowerFromVoltageCurrent(input: {
     : null
 }
 
-export function calculateApparentPowerVA(loads: AdvisorLoadItem[]): number | null {
+export function calculateApparentPowerVA(
+  loads: AdvisorLoadItem[],
+  simultaneousUse?: boolean | null,
+): number | null {
   if (!loads.length) return null
 
+  let activeLoads = loads
+  if (loads.length > 1) {
+    if (simultaneousUse === true) {
+      activeLoads = loads
+    } else {
+      if (loads.some((load) => typeof load.simultaneous !== 'boolean')) return null
+      activeLoads = loads.filter((load) => load.simultaneous === true)
+    }
+  }
+
+  if (!activeLoads.length) return null
+
   let totalVA = 0
-  for (const load of loads) {
+  for (const load of activeLoads) {
     if (!isFinitePositive(load.quantity) || !isFinitePositive(load.wattsEach)) return null
     if (!isFinitePositive(load.powerFactor) || load.powerFactor > 1) return null
     totalVA += (load.quantity * load.wattsEach) / load.powerFactor
@@ -125,7 +140,7 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
     isFinitePositive(profile.totalLoadVA)
       ? Math.ceil(profile.totalLoadVA)
       : profile.loads.length
-        ? calculateApparentPowerVA(profile.loads)
+        ? calculateApparentPowerVA(profile.loads, profile.simultaneousUse)
         : measuredCurrentVA ?? variacCurrentVA
 
   if (hasLoads && estimatedLoadVA === null) {
@@ -208,6 +223,10 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
 
   if (profile.productCategory === 'protector' && !isFinitePositive(profile.measuredLoadCurrentAmps)) {
     missingInformation.push('measuredLoadCurrentAmps')
+  }
+
+  if (profile.loads.length > 1 && profile.simultaneousUse !== true && profile.simultaneousUse !== false) {
+    missingInformation.push('simultaneousUse')
   }
 
   if (profile.productCategory === 'stabilizer') {
