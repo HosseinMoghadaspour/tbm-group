@@ -96,6 +96,7 @@
 
 .catalogTree {
   width: min(1440px, calc(100% - 44px));
+  direction: ltr;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1.16fr .88fr .92fr 1.3fr;
@@ -106,6 +107,7 @@
 .family {
   min-width: 0;
   position: relative;
+  direction: rtl;
 }
 
 .familyCard {
@@ -182,6 +184,7 @@
 
 .branchGrid {
   position: relative;
+  direction: ltr;
   padding-top: 8px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
@@ -214,6 +217,7 @@
 .branchNode,
 .nestedNode {
   position: relative;
+  direction: rtl;
   min-width: 0;
   border: 1px solid rgba(201, 159, 78, .68);
   border-radius: 7px;
@@ -254,6 +258,7 @@
 
 .capacityList {
   display: grid;
+  direction: rtl;
   grid-template-columns: 1fr;
   gap: 0;
   margin: 0;
@@ -284,6 +289,7 @@
 
 .nestedGrid {
   display: grid;
+  direction: ltr;
   grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
   align-items: start;
   gap: 7px;
@@ -320,6 +326,7 @@
 }
 
 .catalogTable {
+  direction: ltr;
   width: 100%;
   min-width: 215px;
   border-collapse: collapse;
