@@ -31,7 +31,7 @@ Every SKU must be reviewed by TBM engineering before it can enter automatic matc
 
 Do not add a SKU code, model, capacity, voltage range or warranty based on a blurry picture or a marketing name. Use only a current, approved TBM product record and datasheet.
 
-The first automatic matcher is intentionally limited to stabilizers. It checks:
+The first pre-screen matcher is intentionally limited to stabilizers. It checks:
 - explicit engineering approval;
 - category and single/three-phase match;
 - verified capacity against the customer's calculated VA;
@@ -40,7 +40,7 @@ The first automatic matcher is intentionally limited to stabilizers. It checks:
 - no unresolved technical restrictions;
 - a transparent preliminary score of at least 85%.
 
-The preliminary score is not a substitute for final engineering approval or installation design. It uses category (20), phase (15), capacity margin (30), input-range coverage (20) and technology (15). A very oversized capacity is excluded rather than rewarded.
+TBM's supplied specification requires a Technical Fit score of at least 85%, but does not define the internal scoring rubric. This implementation deliberately does not invent sub-weights or display a numeric score. Passing hard filters produces only a preliminary candidate for engineer review; the 85% gate remains inactive until TBM engineering approves a calculation method. A very oversized capacity is excluded rather than rewarded.
 
 UPS, generator, solar, diesel-generator project, Variac and protector records may be stored in this catalog, but automatic model-level matching is not enabled for those categories yet. Those paths collect requirements and refer the visitor to a qualified TBM engineer until category-specific validation rules and SKU data are approved.
 
