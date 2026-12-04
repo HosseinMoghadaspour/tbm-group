@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { Link } from '@/i18n/navigation'
 import { Pagination } from '@/components/Pagination'
+import { getServerSideURL } from '@/utilities/getURL'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import PageClient from './page.client'
@@ -57,8 +58,46 @@ export default async function PostsPage({ params }: Args) {
     select: { title: true, slug: true, categories: true, meta: true },
   })
 
+  const baseUrl = getServerSideURL()
+  const pageUrl = baseUrl + '/' + locale + '/posts'
+  const archiveSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': pageUrl + '#webpage',
+        url: pageUrl,
+        name: t.title,
+        description: t.description,
+        inLanguage: locale,
+        isPartOf: { '@id': baseUrl + '/#website' },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: posts.docs.length,
+          itemListElement: posts.docs.map((post, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            item: {
+              '@type': 'Article',
+              headline: post.title,
+              url: pageUrl + '/' + post.slug,
+            },
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی', item: baseUrl + '/' + locale },
+          { '@type': 'ListItem', position: 2, name: t.title, item: pageUrl },
+        ],
+      },
+    ],
+  }
+
   return (
     <main className={styles.archivePage} dir={locale === 'en' ? 'ltr' : 'rtl'}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(archiveSchema).replace(/</g, '\\u003c') }} />
       <PageClient />
       <section className={styles.archiveHero}>
         <div className={styles.archiveHeroInner}>
