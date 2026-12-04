@@ -260,7 +260,7 @@ export async function extractAdvisorProfile(
     const response = await anthropic.messages.create({
       model: CHAT_MODEL,
       max_tokens: 1400,
-      tools: [tool],
+      tools: [tool as never],
       tool_choice: { type: 'tool', name: 'save_advisor_profile' },
       messages: [
         {
