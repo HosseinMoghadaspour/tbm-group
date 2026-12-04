@@ -65,7 +65,7 @@ export async function GET() {
   const productEntriesByLocale = await Promise.all(
     routing.locales.map(async (locale) => {
       const products = new Map(
-        (productCatalog[locale] ?? []).map((product) => [product.slug, product]),
+        (productCatalog[locale] ?? []).map((product) => [product.slug, product] as const),
       )
       for (const product of await getCMSProductCatalog(locale)) {
         products.set(product.slug, product)
@@ -77,7 +77,7 @@ export async function GET() {
   )
 
   const uniqueEntries = new Map(
-    [...staticEntries, ...productEntriesByLocale.flat(), ...cmsEntries].map((entry) => [entry.loc, entry]),
+    [...staticEntries, ...productEntriesByLocale.flat(), ...cmsEntries].map((entry) => [entry.loc, entry] as const),
   )
 
   return getServerSideSitemap([...uniqueEntries.values()])
