@@ -5,10 +5,23 @@ import { assessLead } from '@/lib/advisor/engineering'
 import { assessEngineeringReadiness } from '@/lib/advisor/engineering'
 import { getVerifiedAdvisorCatalog } from '@/lib/advisor/catalog'
 import { recommendVerifiedSKUs } from '@/lib/advisor/recommendations'
-import type { AdvisorProfile, AdvisorLocale } from '@/lib/advisor/types'
+import type { AdvisorProfile, AdvisorLocale, AdvisorIntent } from '@/lib/advisor/types'
 import { routing } from '@/i18n/routing'
 
 export const runtime = 'nodejs'
+
+const allowedIntents = new Set<AdvisorIntent>([
+  'product_selection',
+  'power_problem',
+  'compare_products',
+  'check_stock_delivery',
+  'industrial_project',
+  'price_quote',
+  'proforma_invoice',
+  'after_sales',
+  'human_expert',
+  'unknown',
+])
 
 const asText = (value: unknown, maxLength: number): string =>
   typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
@@ -44,11 +57,16 @@ export async function POST(req: NextRequest) {
   const message = asText(body.message, 2500)
   const sessionId = asText(body.sessionId, 120)
   const consent = body.consent === true
+  const requestedIntent =
+    typeof body.intent === 'string' && allowedIntents.has(body.intent as AdvisorIntent)
+      ? (body.intent as AdvisorIntent)
+      : 'unknown'
+  const validEmail = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   const locale: AdvisorLocale = routing.locales.includes(body.locale as AdvisorLocale)
     ? (body.locale as AdvisorLocale)
     : routing.defaultLocale
 
-  if (!name || !phone || !consent || !/^[a-zA-Z0-9_-]{8,120}$/.test(sessionId)) {
+  if (!name || !phone || !validEmail || !consent || !/^[a-zA-Z0-9_-]{8,120}$/.test(sessionId)) {
     return Response.json(
       { error: 'Name, valid phone number, conversation session and contact consent are required.' },
       { status: 400 },
@@ -70,18 +88,22 @@ export async function POST(req: NextRequest) {
       messages?: Array<{ role: string; content: string }>
     } | undefined
 
-    const profile = conversation?.advisorProfile ?? null
+    const storedProfile = conversation?.advisorProfile ?? null
+    const profile: AdvisorProfile | null = storedProfile
+      ? {
+          ...storedProfile,
+          intent: storedProfile.intent === 'unknown' ? requestedIntent : storedProfile.intent,
+          company: storedProfile.company || company || undefined,
+          city: storedProfile.city || city || undefined,
+        }
+      : null
     const engineering = profile ? assessEngineeringReadiness(profile) : null
+    const humanRequested = requestedIntent === 'human_expert' || requestedIntent === 'industrial_project'
     const leadAssessment = profile
-      ? assessLead(
-          {
-            ...profile,
-            company: profile.company || company || undefined,
-            city: profile.city || city || undefined,
-          },
-          true,
-        )
-      : { score: 'INFORMATION' as const, reasons: ['No structured advisor profile was available when the request was submitted.'] }
+      ? assessLead(profile, true)
+      : humanRequested
+        ? { score: 'TECHNICAL' as const, reasons: ['Visitor explicitly requested human or project-engineering support.'] }
+        : { score: 'INFORMATION' as const, reasons: ['No structured advisor profile was available when the request was submitted.'] }
 
     const recommendations =
       profile && profile.confirmedByCustomer && engineering?.readyForTechnicalMatch
@@ -108,7 +130,7 @@ export async function POST(req: NextRequest) {
       company,
       city,
       customerType: profile?.customerType || '',
-      requestType: profile?.intent || 'unknown',
+      requestType: profile?.intent || requestedIntent,
       productCategory: profile?.productCategory || '',
       budget: profile?.budget || '',
       purchaseTimeframe: profile?.purchaseTimeframe || 'unknown',
@@ -133,8 +155,8 @@ export async function POST(req: NextRequest) {
         overrideAccess: true,
         data: {
           leadId: String(lead.id),
-          humanEscalation: Boolean(engineering?.requiresEngineer),
-          escalationReason: engineering?.escalationReasons.join('\n') || '',
+          humanEscalation: Boolean(engineering?.requiresEngineer) || humanRequested,
+          escalationReason: engineering?.escalationReasons.join('\n') || (humanRequested ? 'Human specialist requested by visitor.' : ''),
         } as never,
       })
     }
@@ -144,7 +166,7 @@ export async function POST(req: NextRequest) {
         accepted: true,
         leadId: String(lead.id),
         leadScore: leadAssessment.score,
-        requiresEngineer: Boolean(engineering?.requiresEngineer),
+        requiresEngineer: Boolean(engineering?.requiresEngineer) || humanRequested,
       },
       { status: 201 },
     )
