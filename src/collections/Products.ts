@@ -37,7 +37,7 @@ export const Products: CollectionConfig = {
       access: { read: authenticated },
       admin: {
         description:
-          'فقط برای کاربران پنل قابل مشاهده است. JSON شامل آرایه skus باشد؛ هر SKU باید sku, category, phase و capacityVA معتبر داشته باشد. برای stabilizer همچنین inputVoltageMin و inputVoltageMax لازم است. قیمت و موجودی لحظه‌ای را اینجا وارد نکنید؛ آن‌ها باید از ERP/Inventory API خوانده شوند.',
+          'فقط برای کاربران پنل قابل مشاهده است. JSON شامل آرایه skus باشد؛ هر SKU باید sku, category, phase, capacityVA و engineeringVerified: true داشته باشد. تطبیق خودکار فعلاً فقط برای استابلایزر با technology, inputVoltageMin و inputVoltageMax انجام می‌شود. برای stabilizer همچنین inputVoltageMin و inputVoltageMax لازم است. قیمت و موجودی لحظه‌ای را اینجا وارد نکنید؛ آن‌ها باید از ERP/Inventory API خوانده شوند.',
       },
     },
     {
