@@ -55,10 +55,13 @@ export default async function PostPage({ params }: Args) {
       ? new URL(post.heroImage.url, getServerSideURL()).toString()
       : undefined
   const canonical = getServerSideURL() + url
-  const articleDescription =
-    locale === 'fa'
-      ? post.meta?.description || ''
-      : extractText(post.content).replace(/\s+/g, ' ').trim().split(' ').slice(0, 28).join(' ')
+  const articleExcerpt = extractText(post.content)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(' ')
+    .slice(0, 32)
+    .join(' ')
+  const articleDescription = post.meta?.description || articleExcerpt || String(post.title)
 
   const structuredData = {
     '@context': 'https://schema.org',
