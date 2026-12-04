@@ -1,0 +1,92 @@
+name: Website quality
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - feat/reference-products-services-pages
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, integration, responsive E2E and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tbm
+          POSTGRES_PASSWORD: tbm
+          POSTGRES_DB: tbm_group
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tbm -d tbm_group"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      CI: true
+      DATABASE_URL: postgresql://tbm:tbm@127.0.0.1:5432/tbm_group
+      PAYLOAD_SECRET: ci-only-payload-secret-change-before-deploy-2026
+      NEXT_PUBLIC_SERVER_URL: https://tbmgroup.ir
+      CRON_SECRET: ci-only-cron-secret
+      PREVIEW_SECRET: ci-only-preview-secret
+      REDIS_URL: redis://127.0.0.1:6379
+      ANTHROPIC_API_KEY: ci-only-placeholder-key
+      NEXT_TELEMETRY_DISABLED: 1
+      NPM_CONFIG_FUND: false
+      NPM_CONFIG_AUDIT: false
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Apply database migrations
+        run: npm run payload -- migrate
+
+      - name: Check formatting and lint
+        run: |
+          git diff --check
+          npm run lint
+
+      - name: Run integration tests
+        run: npm run test:int
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run desktop and mobile browser tests
+        run: npm run test:e2e
+
+      - name: Build production website and generate sitemaps
+        run: npm run build
