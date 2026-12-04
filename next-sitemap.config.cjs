@@ -1,12 +1,14 @@
-const configuredURL = process.env.NEXT_PUBLIC_SERVER_URL
+const configuredURL = process.env.NEXT_PUBLIC_SERVER_URL?.trim()
 const vercelURL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL
   : undefined
+const isLocalURL = (value) => /(?:localhost|127\\.0\\.0\\.1)(?::\\d+)?/i.test(value)
 
-const SITE_URL =
-  configuredURL && !configuredURL.includes('localhost')
+const SITE_URL = (
+  configuredURL && !isLocalURL(configuredURL)
     ? configuredURL
     : vercelURL || 'https://tbmgroup.ir'
+).replace(/\\/+$/, '')
 
 /** @type {import('next-sitemap').IConfig} */
 module.exports = {
