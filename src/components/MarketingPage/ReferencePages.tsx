@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import type { ComponentType, ReactNode } from 'react'
+import type { ComponentType } from 'react'
 import {
   ArrowDownLeft,
   ArrowLeft,
@@ -11,7 +11,6 @@ import {
   Factory,
   Gauge,
   Headphones,
-  Leaf,
   PackageCheck,
   PhoneCall,
   Power,
