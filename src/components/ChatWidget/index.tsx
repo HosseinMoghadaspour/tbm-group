@@ -294,7 +294,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
     return () => window.clearTimeout(timeoutId)
   }, [open, showLeadForm])
 
-  const sendMessage = async (suggestion?: string) => {
+  const sendMessage = async (suggestion?: string, intentOverride?: AdvisorIntent) => {
     const trimmed = (suggestion ?? input).trim()
     if (!trimmed || isStreaming) return
 
@@ -308,7 +308,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: sessionIdRef.current, locale, messages: nextMessages }),
+        body: JSON.stringify({ sessionId: sessionIdRef.current, locale, intent: intentOverride ?? selectedIntent, messages: nextMessages }),
       })
 
       if (!response.ok || !response.body) throw new Error('Chat request failed')
@@ -341,7 +341,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
       setLeadStatus('idle')
       return
     }
-    if (suggestion.prompt) void sendMessage(suggestion.prompt)
+    if (suggestion.prompt) void sendMessage(suggestion.prompt, suggestion.intent)
   }
 
   useEffect(() => () => {
