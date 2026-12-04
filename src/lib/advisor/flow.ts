@@ -282,6 +282,7 @@ export function getNextAdvisorQuestion(
     return text(locale, questions.expert)
   }
 
+  if (profile.phase === 'unknown') return text(locale, questions.phase)
   if (!profile.confirmedByCustomer) return text(locale, questions.summary)
   if (profile.intent === 'price_quote' && !profile.budget) return text(locale, questions.budget)
   if (profile.purchaseTimeframe === 'unknown') return text(locale, questions.timeframe)
