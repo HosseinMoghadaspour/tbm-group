@@ -345,6 +345,7 @@
 }
 
 .catalogBenefits {
+  direction: ltr;
   width: min(1380px, calc(100% - 44px));
   margin: 34px auto 0;
   display: grid;
@@ -355,6 +356,7 @@
 }
 
 .benefit {
+  direction: ltr;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -370,6 +372,16 @@
 .benefit svg {
   flex: 0 0 auto;
   color: var(--ref-gold-light);
+}
+
+.benefit > div {
+  direction: rtl;
+  text-align: right;
+}
+
+.catalogPage[dir='ltr'] .benefit > div {
+  direction: ltr;
+  text-align: left;
 }
 
 .benefit h3 {
