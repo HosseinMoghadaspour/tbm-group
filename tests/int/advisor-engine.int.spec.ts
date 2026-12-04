@@ -152,6 +152,11 @@ describe('Smart Power Advisor engineering calculations', () => {
     )
     expect(criticalAssessment.requiresEngineer).toBe(true)
   })
+
+  it('classifies a near-term, contactable lead as HOT only after stock verification', () => {
+    const result = assessLead(makeProfile(), true, true)
+    expect(result.score).toBe('HOT')
+  })
 })
 
 describe('Smart Power Advisor recommendation rules', () => {
@@ -251,8 +256,8 @@ describe('Smart Power Advisor conversation flow and lead scoring', () => {
     expect(result.score).toBe('TECHNICAL')
   })
 
-  it('classifies near-term, contactable purchase intent as HOT', () => {
+  it('does not classify a near-term lead as HOT without verified live stock', () => {
     const result = assessLead(makeProfile(), true)
-    expect(result.score).toBe('HOT')
+    expect(result.score).toBe('WARM')
   })
 })
