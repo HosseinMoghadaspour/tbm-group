@@ -314,6 +314,18 @@ export interface Product {
   slug: string;
   sortOrder?: number | null;
   isActive?: boolean | null;
+  /**
+   * فقط برای کاربران پنل قابل مشاهده است. JSON شامل آرایه skus باشد؛ هر SKU باید sku, category, phase, capacityVA و engineeringVerified: true داشته باشد. تطبیق خودکار فعلاً فقط برای استابلایزر با technology, inputVoltageMin و inputVoltageMax انجام می‌شود. برای stabilizer همچنین inputVoltageMin و inputVoltageMax لازم است. قیمت و موجودی لحظه‌ای را اینجا وارد نکنید؛ آن‌ها باید از ERP/Inventory API خوانده شوند.
+   */
+  advisorData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   content: {
     title: string;
     category?: string | null;
@@ -983,6 +995,44 @@ export interface Lead {
   name: string;
   phone: string;
   email?: string | null;
+  contactConsentAt?: string | null;
+  company?: string | null;
+  city?: string | null;
+  customerType?: string | null;
+  requestType?: string | null;
+  productCategory?: string | null;
+  budget?: string | null;
+  purchaseTimeframe?: string | null;
+  urgency?: string | null;
+  /**
+   * HOT / WARM / TECHNICAL / INFORMATION
+   */
+  leadScore?: string | null;
+  /**
+   * Structured requirements extracted from the advisor conversation.
+   */
+  technicalProfile?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Only verified SKU matches; inventory and price remain unconfirmed until ERP integration.
+   */
+  recommendations?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  conversationSessionId?: string | null;
   message?: string | null;
   locale?: ('fa' | 'en' | 'ar') | null;
   /**
@@ -1007,6 +1057,33 @@ export interface ChatConversation {
    * Generated in the background by the BullMQ worker after each reply.
    */
   aiSummary?: string | null;
+  /**
+   * Structured technical and commercial context extracted from the conversation.
+   */
+  advisorProfile?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Preliminary technical pre-screen only; final approval is required from a TBM engineer.
+   */
+  recommendations?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  humanEscalation?: boolean | null;
+  escalationReason?: string | null;
+  leadId?: string | null;
   messages?:
     | {
         role: 'user' | 'assistant';
@@ -1453,6 +1530,7 @@ export interface ProductsSelect<T extends boolean = true> {
   slug?: T;
   sortOrder?: T;
   isActive?: T;
+  advisorData?: T;
   content?:
     | T
     | {
@@ -1803,6 +1881,19 @@ export interface LeadsSelect<T extends boolean = true> {
   name?: T;
   phone?: T;
   email?: T;
+  contactConsentAt?: T;
+  company?: T;
+  city?: T;
+  customerType?: T;
+  requestType?: T;
+  productCategory?: T;
+  budget?: T;
+  purchaseTimeframe?: T;
+  urgency?: T;
+  leadScore?: T;
+  technicalProfile?: T;
+  recommendations?: T;
+  conversationSessionId?: T;
   message?: T;
   locale?: T;
   sourcePath?: T;
@@ -1818,6 +1909,11 @@ export interface ChatConversationsSelect<T extends boolean = true> {
   sessionId?: T;
   locale?: T;
   aiSummary?: T;
+  advisorProfile?: T;
+  recommendations?: T;
+  humanEscalation?: T;
+  escalationReason?: T;
+  leadId?: T;
   messages?:
     | T
     | {
