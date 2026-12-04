@@ -126,9 +126,24 @@ const questions = {
     ar: 'ما قدرة أكبر محرك أو حمل ذي تيار إقلاع مرتفع بالكيلوواط، وما طريقة تشغيله؟',
   },
   projectConditions: {
-    fa: 'ارتفاع محل از سطح دریا، دمای محیط، محدودیت صدا و نیاز به کانوپی، ATS یا سنکرون را مشخص می‌کنید؟',
-    en: 'Please provide site altitude, ambient temperature, noise limits, and whether canopy, ATS or synchronization is required.',
-    ar: 'يرجى تحديد ارتفاع الموقع ودرجة الحرارة المحيطة وحدود الضوضاء والحاجة إلى كابينة أو ATS أو التزامن.',
+    fa: 'ارتفاع محل از سطح دریا، دمای محیط و محدودیت صدای مجاز چقدر است؟',
+    en: 'What are the site altitude, ambient temperature and permitted noise limit?',
+    ar: 'ما ارتفاع الموقع ودرجة الحرارة المحيطة وحد الضوضاء المسموح؟',
+  },
+  dieselOptions: {
+    fa: 'به کانوپی، ATS، سنکرون، مخزن سوخت ویژه یا طراحی اگزوز و تهویه خاص نیاز دارید؟',
+    en: 'Do you need a canopy, ATS, synchronization, a special fuel tank, or custom exhaust and ventilation design?',
+    ar: 'هل تحتاج إلى كابينة أو ATS أو تزامن أو خزان وقود خاص أو تصميم مخصص للعادم والتهوية؟',
+  },
+  variacDuty: {
+    fa: 'واریابل به‌صورت دائم کار می‌کند یا مقطعی؟ دقت تنظیم موردنیاز چند درصد است؟',
+    en: 'Will the Variac operate continuously or intermittently, and what regulation accuracy is required?',
+    ar: 'هل يعمل المحول المتغير بشكل مستمر أم متقطع، وما دقة التنظيم المطلوبة؟',
+  },
+  solarCapacity: {
+    fa: 'ظرفیت تقریبی موردنظر چند کیلووات است و پروژه برای مصرف شخصی است یا نیروگاه؟',
+    en: 'What approximate capacity in kW are you targeting, and is this for self-consumption or a power plant?',
+    ar: 'ما السعة التقريبية بالكيلوواط وهل المشروع للاستهلاك الذاتي أم لمحطة توليد؟',
   },
   variac: {
     fa: 'ولتاژ ورودی و محدوده ولتاژ خروجی موردنیاز، جریان بار و دقت تنظیم مورد انتظار چقدر است؟',
@@ -173,6 +188,8 @@ export function getNextAdvisorQuestion(
     if (profile.phase === 'unknown') return text(locale, questions.phase)
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
     if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
+    if (profile.totalLoadW && !profile.totalLoadVA) return text(locale, questions.powerFactor)
+    if (profile.totalLoadW && !profile.totalLoadVA) return text(locale, questions.powerFactor)
     if (!profile.requiredRuntimeMinutes) return text(locale, questions.runtime)
     if (!profile.batteryCount || !profile.batteryVoltage || !profile.batteryAh || !profile.dcBusVoltage) {
       return text(locale, questions.battery)
@@ -190,6 +207,7 @@ export function getNextAdvisorQuestion(
     if (!profile.minInputVoltage) return text(locale, questions.minVoltage)
     if (!profile.maxInputVoltage) return text(locale, questions.maxVoltage)
     if (!profile.breakerAmps) return text(locale, questions.breaker)
+    if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads && !profile.projectData?.startingMethod) return text(locale, questions.motorDetails)
     if (profile.simultaneousUse === null) return text(locale, questions.simultaneous)
@@ -210,6 +228,7 @@ export function getNextAdvisorQuestion(
     if (!profile.projectData?.siteAreaSqm || !profile.projectData.roofType || !profile.projectData.shading) return text(locale, questions.solarSite)
     const solarObjective = (profile.projectData.objective || '').toLowerCase()
     const offGrid = solarObjective.includes('off-grid') || solarObjective.includes('off grid') || solarObjective.includes('مستقل')
+    if (!profile.projectData.projectCapacityKW) return text(locale, questions.solarCapacity)
     if (offGrid && !profile.projectData.backupAutonomyDays) return text(locale, questions.runtime)
   }
 
@@ -217,7 +236,8 @@ export function getNextAdvisorQuestion(
     if (!profile.projectData?.projectType || (!profile.totalLoadVA && !profile.totalLoadW && !profile.loads.length)) return text(locale, questions.dieselProject)
     if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads && (!profile.projectData.largestMotorKW || !profile.projectData.startingMethod)) return text(locale, questions.largestMotor)
-    if (profile.projectData.altitudeMeters === null || profile.projectData.altitudeMeters === undefined || profile.projectData.ambientTemperatureC === null || profile.projectData.ambientTemperatureC === undefined) return text(locale, questions.projectConditions)
+    if (profile.projectData.altitudeMeters === null || profile.projectData.altitudeMeters === undefined || profile.projectData.ambientTemperatureC === null || profile.projectData.ambientTemperatureC === undefined || profile.projectData.noiseLimitDB === null || profile.projectData.noiseLimitDB === undefined) return text(locale, questions.projectConditions)
+    if (profile.projectData.canopy === null || profile.projectData.atsRequired === null || profile.projectData.synchronizationRequired === null) return text(locale, questions.dieselOptions)
   }
 
   if (profile.productCategory === 'variac') {
@@ -227,6 +247,7 @@ export function getNextAdvisorQuestion(
       !profile.projectData.outputVoltageMax ||
       !profile.projectData.currentAmps
     ) return text(locale, questions.variac)
+    if (!profile.projectData.duty || !profile.projectData.accuracyPercent) return text(locale, questions.variacDuty)
   }
 
   if (profile.productCategory === 'protector') {
