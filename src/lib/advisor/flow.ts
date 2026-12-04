@@ -1,0 +1,203 @@
+import type { AdvisorLocale, AdvisorProfile, ProductCategory } from './types'
+
+type LocalizedQuestion = { fa: string; en: string; ar: string }
+
+const text = (locale: AdvisorLocale, copy: LocalizedQuestion) => copy[locale]
+
+const questions = {
+  symptom: {
+    fa: 'مشکل اصلی برق محل چیست: افت ولتاژ، افزایش ولتاژ، قطع برق، چشمک‌زدن چراغ‌ها، ریست شدن تجهیزات یا نیاز به برق پشتیبان هنگام قطعی؟',
+    en: 'What is the main power problem: low voltage, high voltage, outages, flickering lights, equipment resets, or the need for backup during outages?',
+    ar: 'ما المشكلة الرئيسية في الكهرباء: انخفاض الجهد، ارتفاعه، انقطاع التيار، وميض المصابيح، إعادة تشغيل الأجهزة، أم الحاجة إلى طاقة احتياطية؟',
+  },
+  category: {
+    fa: 'برای چه راهکاری درخواست دارید: استابلایزر، UPS، محافظ برق، موتور برق، سیستم خورشیدی، واریابل یا پروژه دیزل ژنراتور؟',
+    en: 'Which solution are you considering: voltage stabilizer, UPS, surge protector, generator, solar system, Variac or diesel-generator project?',
+    ar: 'ما الحل الذي تبحث عنه: مثبت جهد، UPS، واقٍ كهربائي، مولد، نظام شمسي، محول متغير أم مشروع مولد ديزل؟',
+  },
+  application: {
+    fa: 'این تجهیزات قرار است از چه وسایلی یا چه نوع فعالیتی پشتیبانی کنند؟',
+    en: 'Which equipment or application will this system support?',
+    ar: 'ما الأجهزة أو طبيعة الاستخدام التي سيخدمها هذا النظام؟',
+  },
+  phase: {
+    fa: 'برق ورودی محل تک‌فاز است یا سه‌فاز؟',
+    en: 'Is the site supply single-phase or three-phase?',
+    ar: 'هل التغذية الكهربائية في الموقع أحادية الطور أم ثلاثية الطور؟',
+  },
+  loads: {
+    fa: 'چه تجهیزاتی باید هم‌زمان کار کنند؟ لطفاً تعداد هر دستگاه و توان درج‌شده روی پلاک آن (W یا VA) را بفرمایید. وجود پمپ، کمپرسور، آسانسور یا بار موتوری را هم مشخص کنید.',
+    en: 'Which devices must operate at the same time? Please provide each quantity and the nameplate rating (W or VA). Also mention pumps, compressors, elevators or other motor loads.',
+    ar: 'ما الأجهزة التي يجب أن تعمل في الوقت نفسه؟ اذكر عدد كل جهاز والقدرة المكتوبة على لوحة البيانات (W أو VA)، مع توضيح وجود مضخات أو ضواغط أو مصاعد أو أحمال محركية.',
+  },
+  powerFactor: {
+    fa: 'آیا ضریب توان (Power Factor) یا مقدار VA روی پلاک تجهیزات مشخص است؟ اگر فقط W دارید، لطفاً تصویر پلاک یا مشخصات دقیق را ارسال کنید.',
+    en: 'Does the equipment nameplate show VA or power factor? If you only have watts, please share the nameplate details so we do not assume a power factor.',
+    ar: 'هل تظهر لوحة الجهاز قيمة VA أو معامل القدرة؟ إذا كانت لديك قيمة W فقط، أرسل بيانات لوحة الجهاز حتى لا نفترض معامل قدرة غير مؤكد.',
+  },
+  minVoltage: {
+    fa: 'کمترین ولتاژی که در محل اندازه‌گیری کرده‌اید چند ولت بوده است؟',
+    en: 'What is the lowest input voltage you have measured at the site?',
+    ar: 'ما أقل جهد دخل قمت بقياسه في الموقع؟',
+  },
+  maxVoltage: {
+    fa: 'بیشترین ولتاژی که در محل اندازه‌گیری کرده‌اید چند ولت بوده است؟',
+    en: 'What is the highest input voltage you have measured at the site?',
+    ar: 'ما أعلى جهد دخل قمت بقياسه في الموقع؟',
+  },
+  breaker: {
+    fa: 'آمپر فیوز اصلی یا کنتور چند آمپر است؟ این مقدار را فقط برای کنترل اولیه ثبت می‌کنم و آن را جایگزین جریان واقعی بار نمی‌کنم.',
+    en: 'What is the rating of the main breaker or meter in amps? I will use it as a cross-check, not as a substitute for measured load current.',
+    ar: 'ما قيمة تيار القاطع الرئيسي أو العداد بالأمبير؟ سأستخدمها للتحقق الأولي فقط، وليس بديلاً عن تيار الحمل الفعلي.',
+  },
+  runtime: {
+    fa: 'هنگام قطع برق، تجهیزات باید چند دقیقه یا چند ساعت روشن بمانند؟',
+    en: 'How many minutes or hours should the equipment continue operating during a power outage?',
+    ar: 'كم دقيقة أو ساعة يجب أن تستمر الأجهزة في العمل أثناء انقطاع الكهرباء؟',
+  },
+  battery: {
+    fa: 'برای محاسبه اولیه زمان پشتیبانی، تعداد باتری‌ها، ولتاژ هر باتری، ظرفیت Ah و ولتاژ DC Bus دستگاه را می‌دانید؟ اگر ندارید، مدل UPS را بفرمایید تا کارشناس بررسی کند.',
+    en: 'For a preliminary runtime calculation, do you know the battery count, each battery voltage, Ah rating and the UPS DC-bus voltage? If not, share the UPS model for engineer review.',
+    ar: 'للحساب الأولي لزمن التشغيل، هل تعرف عدد البطاريات وجهد كل بطارية وسعتها Ah وجهد ناقل DC في الجهاز؟ إذا لم تتوفر، اذكر طراز UPS لمراجعة المهندس.',
+  },
+  budget: {
+    fa: 'برای این راهکار بازه بودجه‌ای مشخص کرده‌اید؟ (اختیاری)',
+    en: 'Do you have a budget range for this solution? (optional)',
+    ar: 'هل حددت ميزانية تقريبية لهذا الحل؟ (اختياري)',
+  },
+  timeframe: {
+    fa: 'برای چه زمانی قصد تهیه دارید: امروز، این هفته، این ماه، یک تا سه ماه آینده یا فعلاً در مرحله بررسی هستید؟',
+    en: 'When do you expect to purchase: today, this week, this month, in one to three months, or are you still researching?',
+    ar: 'متى تتوقع الشراء: اليوم، هذا الأسبوع، هذا الشهر، خلال شهر إلى ثلاثة أشهر، أم أنك ما زلت في مرحلة البحث؟',
+  },
+  urgency: {
+    fa: 'درخواست شما از نظر فوریت در چه سطحی است: عادی، مهم، فوری یا وضعیت بحرانی (SOS)؟',
+    en: 'How urgent is the request: normal, important, urgent or critical (SOS)?',
+    ar: 'ما مستوى استعجال الطلب: عادي، مهم، عاجل أم حالة حرجة (SOS)؟',
+  },
+  solarObjective: {
+    fa: 'هدف اصلی سیستم خورشیدی چیست: کاهش هزینه برق، تأمین برق ویلا/باغ، برق مستقل، برق اضطراری یا نیروگاه سرمایه‌گذاری؟',
+    en: 'What is the main solar objective: reduce the electricity bill, power a villa/garden, off-grid supply, backup power or an investment plant?',
+    ar: 'ما الهدف الرئيسي من النظام الشمسي: خفض فاتورة الكهرباء، تغذية منزل أو مزرعة، نظام مستقل، طاقة احتياطية أم محطة استثمارية؟',
+  },
+  solarConsumption: {
+    fa: 'مصرف برق ماهانه (برای On-Grid) یا استهلاك الطاقة اليومي (برای Off-Grid) را به kWh می‌دانید؟',
+    en: 'Do you know the monthly consumption for on-grid, or daily energy use for off-grid, in kWh?',
+    ar: 'هل تعرف الاستهلاك الشهري لنظام On-Grid أو الاستهلاك اليومي لنظام Off-Grid بوحدة kWh؟',
+  },
+  solarSite: {
+    fa: 'شهر، مساحت مفید نصب، نوع سقف و میزان سایه‌اندازی محل را می‌فرمایید؟',
+    en: 'What is the city, usable installation area, roof type and shading condition?',
+    ar: 'ما المدينة والمساحة المتاحة للتركيب ونوع السطح وظروف الظل؟',
+  },
+  dieselProject: {
+    fa: 'نوع پروژه چیست (بیمارستان، کارخانه، ساختمان، دیتاسنتر، بانک یا مورد دیگر) و توان دائم/اضطراری موردنیاز چقدر است؟',
+    en: 'What type of project is this (hospital, factory, building, data centre, bank or other), and what are the required prime/standby loads?',
+    ar: 'ما نوع المشروع (مستشفى، مصنع، مبنى، مركز بيانات، بنك أو غير ذلك)، وما قدرة التشغيل المستمر/الاحتياطي المطلوبة؟',
+  },
+  largestMotor: {
+    fa: 'بزرگ‌ترین موتور یا بار با جریان راه‌اندازی بالا چند kW است و روش راه‌اندازی آن چیست؟',
+    en: 'What is the rating of the largest motor or high-inrush load in kW, and how is it started?',
+    ar: 'ما قدرة أكبر محرك أو حمل ذي تيار إقلاع مرتفع بالكيلوواط، وما طريقة تشغيله؟',
+  },
+  projectConditions: {
+    fa: 'ارتفاع محل از سطح دریا، دمای محیط، محدودیت صدا و نیاز به کانوپی، ATS یا سنکرون را مشخص می‌کنید؟',
+    en: 'Please provide site altitude, ambient temperature, noise limits, and whether canopy, ATS or synchronization is required.',
+    ar: 'يرجى تحديد ارتفاع الموقع ودرجة الحرارة المحيطة وحدود الضوضاء والحاجة إلى كابينة أو ATS أو التزامن.',
+  },
+  variac: {
+    fa: 'ولتاژ ورودی و محدوده ولتاژ خروجی موردنیاز، جریان بار و دقت تنظیم مورد انتظار چقدر است؟',
+    en: 'What are the input voltage, required output range, load current and required regulation accuracy?',
+    ar: 'ما جهد الدخل ونطاق جهد الخرج المطلوب وتيار الحمل ودقة التنظيم المطلوبة؟',
+  },
+  summary: {
+    fa: 'اطلاعاتی که تا اینجا ثبت کرده‌ام را خلاصه می‌کنم. لطفاً تأیید کنید یا هر مورد نادرست را اصلاح کنید تا تحلیل فنی را ادامه دهیم.',
+    en: 'I will summarize the requirements captured so far. Please confirm or correct any item before we proceed with the technical assessment.',
+    ar: 'سألخص المتطلبات التي سجلتها حتى الآن. يرجى تأكيدها أو تصحيح أي معلومة قبل متابعة التقييم الفني.',
+  },
+  expert: {
+    fa: 'این درخواست به بررسی کارشناس فنی نیاز دارد. برای ثبت درخواست تماس، می‌توانید فرم اطلاعات تماس را تکمیل کنید.',
+    en: 'This request requires review by a technical specialist. You can register your contact details using the request form.',
+    ar: 'يتطلب هذا الطلب مراجعة مختص فني. يمكنك تسجيل بيانات الاتصال عبر نموذج الطلب.',
+  },
+}
+
+export function getNextAdvisorQuestion(
+  profile: AdvisorProfile | null,
+  locale: AdvisorLocale,
+): string | null {
+  if (!profile) return null
+
+  if (profile.intent === 'human_expert') return text(locale, questions.expert)
+
+  if (profile.intent === 'power_problem' && !profile.problemSymptom) {
+    return text(locale, questions.symptom)
+  }
+
+  if (!profile.productCategory) return text(locale, questions.category)
+
+  if (profile.engineerReviewReasons.length || profile.urgency === 'sos') {
+    return text(locale, questions.expert)
+  }
+
+  if (profile.productCategory === 'ups') {
+    if (!profile.application) return text(locale, questions.application)
+    if (profile.phase === 'unknown') return text(locale, questions.phase)
+    if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
+    if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
+    if (!profile.requiredRuntimeMinutes) return text(locale, questions.runtime)
+    if (
+      !profile.batteryCount ||
+      !profile.batteryVoltage ||
+      !profile.batteryAh ||
+      !profile.dcBusVoltage ||
+      !profile.inverterEfficiency ||
+      !profile.usableDepthOfDischarge
+    ) return text(locale, questions.battery)
+  }
+
+  if (profile.productCategory === 'stabilizer') {
+    if (profile.phase === 'unknown') return text(locale, questions.phase)
+    if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
+    if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
+    if (!profile.minInputVoltage) return text(locale, questions.minVoltage)
+    if (!profile.maxInputVoltage) return text(locale, questions.maxVoltage)
+    if (!profile.breakerAmps) return text(locale, questions.breaker)
+  }
+
+  if (profile.productCategory === 'generator') {
+    if (!profile.application) return text(locale, questions.application)
+    if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
+    if (!profile.projectData?.runtimeHoursPerDay) return text(locale, questions.runtime)
+    if (!profile.hasMotorLoads) return text(locale, questions.largestMotor)
+  }
+
+  if (profile.productCategory === 'solar') {
+    if (!profile.projectData?.objective) return text(locale, questions.solarObjective)
+    if (!profile.city) return text(locale, questions.solarSite)
+    if (!profile.projectData?.monthlyConsumptionKWh && !profile.projectData?.dailyConsumptionKWh) return text(locale, questions.solarConsumption)
+    if (!profile.projectData?.siteAreaSqm) return text(locale, questions.solarSite)
+  }
+
+  if (profile.productCategory === 'diesel_project') {
+    if (!profile.projectData?.projectType || !profile.totalLoadVA) return text(locale, questions.dieselProject)
+    if (!profile.projectData.largestMotorKW || !profile.projectData.startingMethod) return text(locale, questions.largestMotor)
+    if (!profile.projectData.altitudeMeters || !profile.projectData.ambientTemperatureC) return text(locale, questions.projectConditions)
+  }
+
+  if (profile.productCategory === 'variac') {
+    if (
+      !profile.projectData?.inputVoltage ||
+      !profile.projectData.outputVoltageMin ||
+      !profile.projectData.outputVoltageMax ||
+      !profile.projectData.currentAmps
+    ) return text(locale, questions.variac)
+  }
+
+  if (!profile.confirmedByCustomer) return text(locale, questions.summary)
+  if (profile.intent === 'price_quote' && !profile.budget) return text(locale, questions.budget)
+  if (profile.purchaseTimeframe === 'unknown') return text(locale, questions.timeframe)
+  if (profile.urgency === 'normal') return text(locale, questions.urgency)
+
+  return null
+}
