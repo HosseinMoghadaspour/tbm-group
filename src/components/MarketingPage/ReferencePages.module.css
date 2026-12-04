@@ -578,7 +578,7 @@
 }
 
 .serviceCards {
-  direction: ltr;
+  direction: rtl;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
@@ -780,7 +780,7 @@
 }
 
 .processSteps {
-  direction: ltr;
+  direction: rtl;
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
