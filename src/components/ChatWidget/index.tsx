@@ -626,7 +626,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
             ) : (
               <>
                 {messages.length >= 2 && (
-                  <button className={styles.leadRequestButton} type="button" onClick={() => { setShowLeadForm(true); setLeadStatus('idle') }}>
+                  <button className={styles.leadRequestButton} type="button" onClick={() => { setSelectedIntent('human_expert'); setShowLeadForm(true); setLeadStatus('idle') }}>
                     <PhoneCall size={14} />
                     {t.requestExpert}
                   </button>
