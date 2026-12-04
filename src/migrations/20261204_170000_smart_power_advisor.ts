@@ -6,6 +6,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
       ADD COLUMN "advisor_data" jsonb;
 
     ALTER TABLE "leads"
+      ADD COLUMN "contact_consent_at" timestamptz,
       ADD COLUMN "company" varchar,
       ADD COLUMN "city" varchar,
       ADD COLUMN "customer_type" varchar,
@@ -40,6 +41,7 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
     ALTER TABLE "products" DROP COLUMN IF EXISTS "advisor_data";
 
     ALTER TABLE "leads"
+      DROP COLUMN IF EXISTS "contact_consent_at",
       DROP COLUMN IF EXISTS "company",
       DROP COLUMN IF EXISTS "city",
       DROP COLUMN IF EXISTS "customer_type",
