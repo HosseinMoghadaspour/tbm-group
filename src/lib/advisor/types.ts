@@ -37,10 +37,44 @@ export type AdvisorLoadItem = {
   notes?: string
 }
 
+export type AdvisorProjectData = {
+  projectType?: string | null
+  objective?: string | null
+  monthlyConsumptionKWh?: number | null
+  dailyConsumptionKWh?: number | null
+  peakLoadW?: number | null
+  backupAutonomyDays?: number | null
+  siteAreaSqm?: number | null
+  roofType?: string | null
+  shading?: string | null
+  projectCapacityKW?: number | null
+  largestMotorKW?: number | null
+  startingMethod?: string | null
+  runtimeHoursPerDay?: number | null
+  altitudeMeters?: number | null
+  ambientTemperatureC?: number | null
+  noiseLimitDB?: number | null
+  canopy?: boolean | null
+  atsRequired?: boolean | null
+  synchronizationRequired?: boolean | null
+  fuelTankCapacityLiters?: number | null
+  exhaustNotes?: string | null
+  ventilationNotes?: string | null
+  inputVoltage?: number | null
+  outputVoltageMin?: number | null
+  outputVoltageMax?: number | null
+  currentAmps?: number | null
+  accuracyPercent?: number | null
+  duty?: 'continuous' | 'intermittent' | null
+  notes?: string | null
+}
+
 export type AdvisorProfile = {
   intent: AdvisorIntent
   productCategory: ProductCategory | null
   application?: string | null
+  problemSymptom?: string | null
+  projectData?: AdvisorProjectData | null
   customerType?: string | null
   company?: string | null
   city?: string | null
