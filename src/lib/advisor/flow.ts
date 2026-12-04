@@ -86,9 +86,9 @@ const questions = {
     ar: 'ما قدرة أكبر محرك وطريقة تشغيله (مباشر، نجمة-مثلث، بادئ ناعم أو مغير تردد)؟',
   },
   battery: {
-    fa: 'برای محاسبه اولیه زمان پشتیبانی، تعداد باتری‌ها، ولتاژ هر باتری، ظرفیت Ah و ولتاژ DC Bus دستگاه را می‌دانید؟ اگر ندارید، مدل UPS را بفرمایید تا کارشناس بررسی کند.',
-    en: 'For a preliminary runtime calculation, do you know the battery count, each battery voltage, Ah rating and the UPS DC-bus voltage? If not, share the UPS model for engineer review.',
-    ar: 'للحساب الأولي لزمن التشغيل، هل تعرف عدد البطاريات وجهد كل بطارية وسعتها Ah وجهد ناقل DC في الجهاز؟ إذا لم تتوفر، اذكر طراز UPS لمراجعة المهندس.',
+    fa: 'برای محاسبه اولیه زمان پشتیبانی، تعداد باتری‌ها، تعداد باتری سری و رشته موازی، ولتاژ و ظرفیت Ah هر باتری و ولتاژ DC Bus دستگاه را می‌دانید؟ اگر ندارید، مدل UPS یا تصویر آرایش باتری را بفرستید تا کارشناس بررسی کند.',
+    en: 'For a preliminary runtime calculation, do you know the total battery count, batteries in series, parallel strings, each battery voltage and Ah rating, and the UPS DC-bus voltage? If not, share the UPS model for engineer review.',
+    ar: 'للحساب الأولي لزمن التشغيل، هل تعرف عدد البطاريات الكلي وعدد البطاريات على التوالي وسلاسل التوازي وجهد وسعة Ah لكل بطارية وجهد ناقل DC؟ إذا لم تتوفر، اذكر طراز UPS أو أرسل صورة ترتيب البطاريات لمراجعة المهندس.',
   },
   budget: {
     fa: 'برای این راهکار بازه بودجه‌ای مشخص کرده‌اید؟ (اختیاری)',
