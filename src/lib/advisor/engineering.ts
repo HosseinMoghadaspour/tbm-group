@@ -270,7 +270,11 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
   }
 }
 
-export function assessLead(\n  profile: AdvisorProfile,\n  hasContactDetails: boolean,\n  hasVerifiedAvailableStock = false,\n): LeadAssessment {
+export function assessLead(
+  profile: AdvisorProfile,
+  hasContactDetails: boolean,
+  hasVerifiedAvailableStock = false,
+): LeadAssessment {
   const reasons: string[] = []
   const timeframe = profile.purchaseTimeframe
   const urgent = profile.urgency === 'urgent' || profile.urgency === 'sos'
