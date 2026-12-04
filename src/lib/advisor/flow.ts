@@ -50,6 +50,11 @@ const questions = {
     en: 'What is the rating of the main breaker or meter in amps? I will use it as a cross-check, not as a substitute for measured load current.',
     ar: 'ما قيمة تيار القاطع الرئيسي أو العداد بالأمبير؟ سأستخدمها للتحقق الأولي فقط، وليس بديلاً عن تيار الحمل الفعلي.',
   },
+  protectorCurrent: {
+    fa: 'جریان واقعی مصرف‌کننده یا جریان درج‌شده روی پلاک چند آمپر است؟ آمپر فیوز به‌تنهایی معیار ظرفیت محافظ نیست.',
+    en: 'What is the measured load current or the current shown on the equipment nameplate? The breaker rating alone is not the load current.',
+    ar: 'ما تيار الحمل المقاس أو التيار المكتوب على لوحة الجهاز؟ قيمة القاطع وحدها لا تمثل تيار الحمل الفعلي.',
+  },
   simultaneous: {
     fa: 'آیا همه تجهیزات هم‌زمان استفاده می‌شوند یا بعضی از آن‌ها نوبتی روشن هستند؟',
     en: 'Will all listed equipment operate simultaneously, or are some loads used at different times?',
@@ -178,6 +183,7 @@ export function getNextAdvisorQuestion(
   }
 
   if (profile.productCategory === 'stabilizer') {
+    if (!profile.application) return text(locale, questions.application)
     if (profile.phase === 'unknown') return text(locale, questions.phase)
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
     if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
@@ -226,6 +232,7 @@ export function getNextAdvisorQuestion(
   if (profile.productCategory === 'protector') {
     if (!profile.problemSymptom) return text(locale, questions.protector)
     if (profile.phase === 'unknown') return text(locale, questions.phase)
+    if (!profile.measuredLoadCurrentAmps) return text(locale, questions.protectorCurrent)
     if (!profile.breakerAmps) return text(locale, questions.breaker)
   }
 
