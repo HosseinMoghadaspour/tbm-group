@@ -318,13 +318,19 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
   ]
 }
 
-function buildPageSchema(locale: Locale, title: string, description: string, path: string) {
+function buildPageSchema(
+  locale: Locale,
+  title: string,
+  description: string,
+  path: string,
+  options?: { pageType?: 'WebPage' | 'CollectionPage'; mainEntity?: Record<string, unknown> },
+) {
   const base = getServerSideURL()
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebPage',
+        '@type': options?.pageType || 'WebPage',
         '@id': base + '/' + locale + path + '#webpage',
         url: base + '/' + locale + path,
         name: title,
@@ -332,6 +338,7 @@ function buildPageSchema(locale: Locale, title: string, description: string, pat
         inLanguage: locale,
         isPartOf: { '@id': base + '/#website' },
         about: { '@id': base + '/#business' },
+        ...(options?.mainEntity ? { mainEntity: options.mainEntity } : {}),
       },
       {
         '@type': 'BreadcrumbList',
@@ -348,8 +355,24 @@ export function ProductCatalogPage({ locale, data }: { locale: Locale; data: Mar
   const copy = catalogText[locale] ?? catalogText.fa
   const rtl = locale !== 'en'
   const title = copy.title
-  const schema = buildPageSchema(locale, title, copy.intro, '/products')
   const families = buildCatalog(locale, data, copy)
+  const schema = buildPageSchema(locale, title, copy.intro, '/products', {
+    pageType: 'CollectionPage',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListOrder: 'https://schema.org/ItemListOrderAscending',
+      numberOfItems: families.length,
+      itemListElement: families.map((family, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Thing',
+          name: family.title,
+          description: family.branches.map((branch) => branch.title).join(', '),
+        },
+      })),
+    },
+  })
   const icons = [Truck, Headphones, ShieldCheck, UserRound]
 
   return (
@@ -553,7 +576,24 @@ const serviceIcons = [BatteryCharging, Gauge, ShieldCheck, Power, Sun, CircuitBo
 export function ServicesLandingPage({ locale, data }: { locale: Locale; data: MarketingPageData }) {
   const copy = serviceCopy[locale] ?? serviceCopy.fa
   const rtl = locale !== 'en'
-  const schema = buildPageSchema(locale, data.title || copy.title, data.intro || copy.intro, '/services')
+  const displayTitle = locale === 'fa' ? copy.title : data.title || copy.title
+  const displayIntro = locale === 'fa' ? copy.intro : data.intro || copy.intro
+  const schema = buildPageSchema(locale, displayTitle, displayIntro, '/services', {
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: copy.serviceItems.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Service',
+          name: item.title,
+          description: item.description,
+          provider: { '@id': getServerSideURL() + '/#business' },
+          areaServed: { '@type': 'Country', name: 'Iran' },
+        },
+      })),
+    },
+  })
   const images = [
     marketingPages[locale].products.cards[4]?.image || data.cards[0]?.image || data.image,
     marketingPages[locale].products.cards[0]?.image || data.cards[1]?.image || data.image,
@@ -572,8 +612,8 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
         <div className={styles.servicesHeroShade} />
         <div className={styles.servicesHeroInner}>
           <p className={styles.servicesEyebrow}>{copy.eyebrow}</p>
-          <h1>{locale === 'fa' ? copy.title : data.title || copy.title}</h1>
-          <p>{locale === 'fa' ? copy.intro : data.intro || copy.intro}</p>
+          <h1>{displayTitle}</h1>
+          <p>{displayIntro}</p>
           <div className={styles.trustGrid}>
             {copy.trust.map((item, index) => {
               const Icon = trustIcons[index]
