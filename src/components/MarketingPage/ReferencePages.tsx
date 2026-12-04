@@ -298,7 +298,7 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
       id: 'motor',
       title: copy.motor,
       icon: Power,
-      image: data.cards[3]?.image || data.image,
+      image: marketingPages[locale].products.cards[6]?.image || data.image,
       branches: motorBrands.map((brand) => ({ title: brand.title, items: brand.items })),
     },
     {
@@ -558,7 +558,14 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
   const copy = serviceCopy[locale] ?? serviceCopy.fa
   const rtl = locale !== 'en'
   const schema = buildPageSchema(locale, data.title || copy.title, data.intro || copy.intro, '/services')
-  const images = data.cards.length ? data.cards : [{ title: 'Service', description: '', image: data.image }]
+  const images = [
+    marketingPages[locale].products.cards[4]?.image || data.cards[0]?.image || data.image,
+    marketingPages[locale].products.cards[0]?.image || data.cards[1]?.image || data.image,
+    marketingPages[locale].products.cards[3]?.image || data.cards[2]?.image || data.image,
+    marketingPages[locale].products.cards[6]?.image || data.cards[3]?.image || data.image,
+    data.cards[1]?.image || data.image,
+    marketingPages[locale].products.cards[7]?.image || data.image,
+  ]
   const trustIcons = [Headphones, ShieldCheck, Gauge, ClipboardCheck]
 
   return (
@@ -605,7 +612,7 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
             <div className={styles.serviceCards}>
               {copy.serviceItems.map((item, index) => {
                 const Icon = serviceIcons[index]
-                const image = images[index % images.length]?.image || data.image
+                const image = images[index] || data.image
                 return (
                   <article className={styles.serviceCard} key={item.title}>
                     <div className={styles.serviceCardTop}>
