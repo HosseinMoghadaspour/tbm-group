@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server'
 import sharp from 'sharp'
 import { anthropic, CHAT_MODEL } from '@/lib/anthropic'
 import { routing, type Locale } from '@/i18n/routing'
+import { consumeAdvisorRateLimit, getAdvisorRequestKey } from '@/lib/advisor/rate-limit'
 
 export const runtime = 'nodejs'
 
@@ -19,6 +20,18 @@ export async function POST(req: NextRequest) {
     form = await req.formData()
   } catch {
     return Response.json({ error: 'Invalid image upload.' }, { status: 400 })
+  }
+
+  const limit = consumeAdvisorRateLimit({
+    key: 'image:' + getAdvisorRequestKey(req),
+    limit: 5,
+    windowMs: 10 * 60_000,
+  })
+  if (!limit.allowed) {
+    return Response.json(
+      { error: 'Image analysis rate limit reached. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
+    )
   }
 
   const file = form.get('file')
