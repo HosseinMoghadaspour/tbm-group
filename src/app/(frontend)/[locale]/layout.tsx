@@ -51,8 +51,16 @@ export default async function RootLayout({ children, params }: Args) {
         name: 'TBM Industrial Group',
         alternateName: ['گروه صنعتی TBM', 'TBM Group'],
         url: siteUrl + '/',
+        description: 'TBM Industrial Group designs and manufactures power electronics equipment and supplies voltage stabilizers, UPS systems and industrial electrical solutions.',
+        logo: siteUrl + '/tbm-group-logo.png',
+        image: siteUrl + '/tbm-group-logo.png',
         email: 'info@tbmgroup.ir',
         telephone: ['+98-21-88700280', '+98-61-42329070'],
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: 32.375985,
+          longitude: 48.392542,
+        },
         contactPoint: [
           {
             '@type': 'ContactPoint',
