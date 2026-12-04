@@ -35,6 +35,7 @@ const productLinks = [
 ]
 
 import { homeContent, homeImages } from '@/data/home-content'
+import { getServerSideURL } from '@/utilities/getURL'
 import { getCMSContactContent, getCMSHomeCopy } from '@/utilities/cmsContent'
 
 const trustIcons = [CircuitBoard, Headset, Wrench, ShieldCheck]
@@ -54,7 +55,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
   const phone = toInternationalPhone(mainPhoneDisplay)
   const secondaryPhone = toInternationalPhone(secondaryPhoneDisplay)
   const contactEmail = cmsContact?.emailAddresses.main ?? 'info@tbmgroup.ir'
-  const siteUrl = 'https://tbmgroup.ir'
+  const siteUrl = getServerSideURL()
 
   const organizationSchema = {
     '@context': 'https://schema.org',
@@ -86,7 +87,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
     <main className={styles.home} dir={isRtl ? 'rtl' : 'ltr'}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema).replace(/</g, '\\u003c') }}
       />
 
       <section className={styles.hero} aria-labelledby="home-title">
