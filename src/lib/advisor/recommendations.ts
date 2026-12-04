@@ -22,6 +22,15 @@ export function recommendVerifiedSKUs(input: {
       ? profile.totalLoadVA
       : null
 
+  if (profile.productCategory === 'protector') {
+    return {
+      candidates: [],
+      excluded: skus.length,
+      requiresEngineer: true,
+      reason: 'Protector matching requires a verified ampere-rating and protection-threshold SKU schema; no automatic recommendation is enabled for this category yet.',
+    }
+  }
+
   if (!profile.productCategory || profile.phase === 'unknown' || !requiredCapacityVA) {
     return {
       candidates: [],
