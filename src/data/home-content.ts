@@ -56,10 +56,10 @@ export const homeImages = image
 
 export const homeContent: Record<Locale, HomeCopy> = {
   fa: {
-    eyebrow: 'گروه صنعتی TBM | از سال ۱۳۷۹',
+    eyebrow: 'گروه صنعتی TBM | از سال ۱۳۸۶',
     title: 'تولید استابلایزر و تجهیزات الکترونیک قدرت برای برق صنعتی',
     description:
-      'گروه صنعتی TBM از سال ۱۳۷۹ طراح و تولیدکننده ادوات الکترونیک قدرت و تأمین‌کننده قطعات تخصصی برق است؛ از استابلایزر و UPS تا تابلو برق صنعتی و تجهیزات برق پشتیبان.',
+      'گروه صنعتی TBM از سال ۱۳۸۶ طراح و تولیدکننده ادوات الکترونیک قدرت و تأمین‌کننده قطعات تخصصی برق است؛ از استابلایزر و UPS تا تابلو برق صنعتی و تجهیزات برق پشتیبان.',
     primaryCta: 'مشاهده محصولات و راهکارها',
     secondaryCta: 'درخواست مشاوره تخصصی',
     trust: ['طراحی و تولید تجهیزات الکترونیک قدرت', 'مشاوره فنی پیش از خرید', 'نصب، راه‌اندازی و آموزش', 'گارانتی و خدمات پس از فروش'],
@@ -78,11 +78,11 @@ export const homeContent: Record<Locale, HomeCopy> = {
     aboutEyebrow: 'درباره گروه صنعتی TBM',
     aboutTitle: 'تجربه در برق صنعتی؛ تمرکز بر کیفیت و نیاز واقعی مشتری',
     aboutText: [
-      'گروه صنعتی TBM از سال ۱۳۷۹ با تخصص کنترل، تثبیت و ذخیره برق وارد عرصه برق صنعتی و نیمه‌صنعتی شد. این مجموعه طراح و تولیدکننده ادوات الکترونیک قدرت و واردکننده قطعات الکترونیک است و محصولات اصلی آن شامل انواع استابلایزر، دستگاه‌های UPS و ادوات مرتبط می‌شود.',
+      'گروه صنعتی TBM از سال ۱۳۸۶ با تخصص کنترل، تثبیت و ذخیره برق وارد عرصه برق صنعتی و نیمه‌صنعتی شد. این مجموعه طراح و تولیدکننده ادوات الکترونیک قدرت و واردکننده قطعات الکترونیک است و محصولات اصلی آن شامل انواع استابلایزر، دستگاه‌های UPS و ادوات مرتبط می‌شود.',
       'محصولات TBM با درنظرگرفتن استانداردهای جهانی و متناسب با نیاز مصرف‌کننده طراحی و تولید می‌شوند. تیم فنی مجموعه در مسیر انتخاب محصول، نصب و راه‌اندازی و خدمات پس از فروش در کنار مشتریان است.',
     ],
     stats: [
-      { value: '۱۳۷۹', label: 'سال آغاز فعالیت' },
+      { value: '۱۳۸۶', label: 'سال آغاز فعالیت' },
       { value: '۱ تا ۲ سال', label: 'گارانتی، بسته به محصول' },
       { value: '۵ سال', label: 'خدمات پس از فروش اعلام‌شده' },
       { value: 'تا ۲۴ ساعت', label: 'نصب و راه‌اندازی پس از ارسال دستگاه' },
@@ -117,7 +117,7 @@ export const homeContent: Record<Locale, HomeCopy> = {
     formText: 'شماره تماس خود را ثبت کنید تا کارشناسان با شما ارتباط بگیرند.',
   },
   en: {
-    eyebrow: 'TBM Industrial Group | Since 2000',
+    eyebrow: 'TBM Industrial Group | Since 2007',
     title: 'Industrial power solutions — from voltage regulation to backup power',
     description:
       'Power electronics design and manufacturing, voltage stabilizers and reliable power solutions. We support you with product selection, supply, installation and after-sales service.',
@@ -139,11 +139,11 @@ export const homeContent: Record<Locale, HomeCopy> = {
     aboutEyebrow: 'About TBM Industrial Group',
     aboutTitle: 'Industrial power experience with a focus on quality and customer needs',
     aboutText: [
-      'TBM Industrial Group began operations in 2000, focusing on the control, stabilization and storage of electrical energy. The company designs and manufactures power electronics equipment and supplies specialized electrical components.',
+      'TBM Industrial Group began operations in 2007, focusing on the control, stabilization and storage of electrical energy. The company designs and manufactures power electronics equipment and supplies specialized electrical components.',
       'Our approach is to recommend solutions based on each facility’s working conditions — from needs assessment and technical advice to equipment supply, installation, commissioning and after-sales service.',
     ],
     stats: [
-      { value: '2000', label: 'Year operations began' },
+      { value: '2007', label: 'Year operations began' },
       { value: '1–2 years', label: 'Warranty, product dependent' },
       { value: '5 years', label: 'Published after-sales term' },
       { value: 'Within 24 hours', label: 'Installation after equipment shipment' },
@@ -177,7 +177,7 @@ export const homeContent: Record<Locale, HomeCopy> = {
     formText: 'Leave your phone number and our team will contact you.',
   },
   ar: {
-    eyebrow: 'مجموعة TBM الصناعية | منذ عام 2000',
+    eyebrow: 'مجموعة TBM الصناعية | منذ عام 2007',
     title: 'حلول الطاقة الصناعية، من تثبيت الجهد إلى الطاقة الاحتياطية',
     description:
       'تصميم وتصنيع معدات إلكترونيات القدرة ومثبتات الجهد وحلول الطاقة الموثوقة، مع دعم اختيار المنتجات والتوريد والتركيب وخدمات ما بعد البيع.',
@@ -199,11 +199,11 @@ export const homeContent: Record<Locale, HomeCopy> = {
     aboutEyebrow: 'عن مجموعة TBM الصناعية',
     aboutTitle: 'خبرة في الطاقة الصناعية مع التركيز على الجودة واحتياجات العملاء',
     aboutText: [
-      'بدأت مجموعة TBM الصناعية نشاطها عام 2000 مع التركيز على التحكم في الطاقة الكهربائية وتثبيتها وتخزينها. وتعمل الشركة في تصميم وتصنيع معدات إلكترونيات القدرة وتوريد المكونات الكهربائية المتخصصة.',
+      'بدأت مجموعة TBM الصناعية نشاطها عام 2007 مع التركيز على التحكم في الطاقة الكهربائية وتثبيتها وتخزينها. وتعمل الشركة في تصميم وتصنيع معدات إلكترونيات القدرة وتوريد المكونات الكهربائية المتخصصة.',
       'نعمل على تقديم حلول تتناسب مع ظروف كل منشأة، بدءاً من دراسة الاحتياجات والاستشارة الفنية، مروراً بتوريد المعدات وتركيبها وتشغيلها، وصولاً إلى خدمات ما بعد البيع.',
     ],
     stats: [
-      { value: '2000', label: 'سنة بدء النشاط' },
+      { value: '2007', label: 'سنة بدء النشاط' },
       { value: '1–2 سنة', label: 'الضمان حسب المنتج' },
       { value: '5 سنوات', label: 'مدة خدمات ما بعد البيع المنشورة' },
       { value: 'خلال 24 ساعة', label: 'التركيب بعد شحن الجهاز' },
