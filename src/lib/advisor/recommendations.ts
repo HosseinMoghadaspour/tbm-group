@@ -44,7 +44,9 @@ export function recommendVerifiedSKUs(input: {
     profile.simultaneousUse === null ||
     !profile.minInputVoltage ||
     !profile.maxInputVoltage ||
-    !profile.technologyPreference
+    !profile.technologyPreference ||
+    profile.confidence === null ||
+    profile.confidence < 70
   ) {
     return {
       candidates: [],
