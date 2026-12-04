@@ -137,7 +137,7 @@ export const metadata: Metadata = {
     template: '%s | TBM Group',
   },
   description:
-    'گروه صنعتی TBM از سال ۱۳۷۹ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی و تأمین‌کننده UPS، تابلو برق و قطعات تخصصی است.',
+    'گروه صنعتی TBM از سال ۱۳۸۶ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی و تأمین‌کننده UPS، تابلو برق و قطعات تخصصی است.',
   applicationName: 'TBM Group',
   openGraph: mergeOpenGraph(),
   twitter: { card: 'summary_large_image' },
