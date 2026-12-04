@@ -33,6 +33,16 @@ export function FAQExplorer({ groups, locale }: { groups: FaqGroup[]; locale: Lo
   const allLabel = locale === 'en' ? 'All questions' : locale === 'ar' ? 'كل الأسئلة' : 'همه پرسش‌ها'
   const resultLabel =
     locale === 'en' ? 'results found' : locale === 'ar' ? 'نتيجة' : 'پرسش در نتایج'
+  const groupFilterLabel =
+    locale === 'en' ? 'Filter questions by category' : locale === 'ar' ? 'تصفية الأسئلة حسب الفئة' : 'دسته‌بندی پرسش‌ها'
+  const clearSearchLabel =
+    locale === 'en' ? 'Clear search' : locale === 'ar' ? 'مسح البحث' : 'پاک کردن جستجو'
+  const questionCountLabel =
+    locale === 'en' ? 'questions' : locale === 'ar' ? 'أسئلة' : 'پرسش'
+  const numberFormat = new Intl.NumberFormat(
+    locale === 'fa' ? 'fa-IR' : locale === 'ar' ? 'ar' : 'en-US',
+    { minimumIntegerDigits: 2 },
+  )
 
   return (
     <div className={styles.content}>
@@ -47,12 +57,12 @@ export function FAQExplorer({ groups, locale }: { groups: FaqGroup[]; locale: Lo
             aria-label={searchPlaceholder}
           />
           {query && (
-            <button type="button" onClick={() => setQuery('')} aria-label="پاک کردن جستجو">
+            <button type="button" onClick={() => setQuery('')} aria-label={clearSearchLabel}>
               ×
             </button>
           )}
         </label>
-        <div className={styles.filterRow} aria-label="دسته‌بندی پرسش‌ها">
+        <div className={styles.filterRow} aria-label={groupFilterLabel}>
           <button
             type="button"
             className={activeGroup === 'all' ? styles.filterActive : styles.filter}
@@ -89,10 +99,10 @@ export function FAQExplorer({ groups, locale }: { groups: FaqGroup[]; locale: Lo
                   <span className={styles.groupIcon}><Icon size={21} /></span>
                   <div>
                     <h2>{group.title}</h2>
-                    <small>{group.items.length.toLocaleString(locale === 'fa' ? 'fa-IR' : locale === 'ar' ? 'ar' : 'en-US')} پرسش</small>
+                    <small>{group.items.length.toLocaleString(locale === 'fa' ? 'fa-IR' : locale === 'ar' ? 'ar' : 'en-US')} {questionCountLabel}</small>
                   </div>
                   <span className={styles.groupNumber}>
-                    {(originalIndex + 1).toLocaleString(locale === 'fa' ? 'fa-IR' : locale === 'ar' ? 'ar' : 'en-US').padStart(2, '۰')}
+                    {numberFormat.format(originalIndex + 1)}
                   </span>
                 </div>
                 <div className={styles.faqList}>
