@@ -26,7 +26,7 @@
 .catalogIntro {
   width: min(1320px, calc(100% - 44px));
   margin: 0 auto;
-  padding: 20px 0 26px;
+  padding: 104px 0 26px;
   text-align: center;
 }
 
@@ -433,7 +433,7 @@
 .servicesHeroInner {
   width: min(1270px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 35px 0 38px;
+  padding: 108px 0 38px;
   text-align: end;
 }
 
@@ -1039,7 +1039,7 @@
 @media (max-width: 760px) {
   .catalogIntro {
     width: calc(100% - 28px);
-    padding-top: 16px;
+    padding: 88px 0 20px;
   }
 
   .titleRule {
