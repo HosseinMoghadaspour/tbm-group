@@ -1,4 +1,4 @@
-import type { AdvisorLocale, AdvisorProfile, ProductCategory } from './types'
+import type { AdvisorLocale, AdvisorProfile } from './types'
 
 type LocalizedQuestion = { fa: string; en: string; ar: string }
 
@@ -34,6 +34,11 @@ const questions = {
     fa: 'آیا ضریب توان (Power Factor) یا مقدار VA روی پلاک تجهیزات مشخص است؟ اگر فقط W دارید، لطفاً تصویر پلاک یا مشخصات دقیق را ارسال کنید.',
     en: 'Does the equipment nameplate show VA or power factor? If you only have watts, please share the nameplate details so we do not assume a power factor.',
     ar: 'هل تظهر لوحة الجهاز قيمة VA أو معامل القدرة؟ إذا كانت لديك قيمة W فقط، أرسل بيانات لوحة الجهاز حتى لا نفترض معامل قدرة غير مؤكد.',
+  },
+  stabilizerTechnology: {
+    fa: 'آیا تکنولوژی خاصی مدنظر دارید: رله‌ای، سروموتور، استاتیک یا هیبرید؟ اگر مطمئن نیستید، بفرمایید انتخاب تکنولوژی را به بررسی مهندس TBM بسپاریم.',
+    en: 'Do you prefer a specific technology: relay, servo-motor, static or hybrid? If unsure, we can leave technology selection to a TBM engineer.',
+    ar: 'هل تفضل تقنية معينة: ريليه أو سيرفو موتور أو استاتيك أو هايبرد؟ إذا لم تكن متأكداً، يمكن إحالة اختيار التقنية إلى مهندس TBM.',
   },
   minVoltage: {
     fa: 'کمترین ولتاژی که در محل اندازه‌گیری کرده‌اید چند ولت بوده است؟',
@@ -212,6 +217,7 @@ export function getNextAdvisorQuestion(
     if (!profile.minInputVoltage) return text(locale, questions.minVoltage)
     if (!profile.maxInputVoltage) return text(locale, questions.maxVoltage)
     if (!profile.breakerAmps) return text(locale, questions.breaker)
+    if (!profile.technologyPreference) return text(locale, questions.stabilizerTechnology)
     if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads && !profile.projectData?.startingMethod) return text(locale, questions.motorDetails)
     if (profile.simultaneousUse === null) return text(locale, questions.simultaneous)
