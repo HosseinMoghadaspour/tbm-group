@@ -85,6 +85,8 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
     profile.loads.length > 0 ||
     isFinitePositive(profile.totalLoadW) ||
     isFinitePositive(profile.totalLoadVA) ||
+    isFinitePositive(profile.measuredLoadCurrentAmps) ||
+    isFinitePositive(profile.projectData?.currentAmps) ||
     (isFinitePositive(profile.measuredLoadVoltage) && isFinitePositive(profile.measuredLoadCurrentAmps))
   if (!hasLoads) missingInformation.push('loadDetails')
 
@@ -150,6 +152,10 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
     if (estimatedRuntimeMinutes !== null) {
       escalationReasons.push('Battery series/parallel arrangement and DC-bus compatibility must be confirmed by a TBM engineer.')
     }
+  }
+
+  if (profile.productCategory === 'protector' && !isFinitePositive(profile.measuredLoadCurrentAmps)) {
+    missingInformation.push('measuredLoadCurrentAmps')
   }
 
   if (profile.productCategory === 'stabilizer') {
