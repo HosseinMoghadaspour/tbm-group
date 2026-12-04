@@ -141,10 +141,12 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
       isFinitePositive(profile.batteryCount) &&
       isFinitePositive(profile.batterySeriesCount) &&
       isFinitePositive(profile.batteryParallelStrings) &&
-      !Number.isInteger(profile.batterySeriesCount) ||
-      !Number.isInteger(profile.batteryParallelStrings) ||
-      !Number.isInteger(profile.batteryCount) ||
-      profile.batterySeriesCount * profile.batteryParallelStrings !== profile.batteryCount
+      (
+        !Number.isInteger(profile.batterySeriesCount) ||
+        !Number.isInteger(profile.batteryParallelStrings) ||
+        !Number.isInteger(profile.batteryCount) ||
+        profile.batterySeriesCount * profile.batteryParallelStrings !== profile.batteryCount
+      )
     ) {
       escalationReasons.push('Battery count does not equal the stated series count multiplied by parallel strings.')
     }
@@ -243,7 +245,7 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
     escalationReasons.push('Motor starting demand and transient response require engineering verification.')
   }
 
-  const application = (profile.application || '').toLowerCase()
+  const application = [profile.application, profile.projectData?.projectType].filter(Boolean).join(' ').toLowerCase()
   if (/hospital|بیمارستان|مستشفى|medical critical|تجهیزات پزشکی حیاتی|طبی حساس|data.?cent(er|re)|دیتاسنتر|مركز البيانات/.test(application)) {
     escalationReasons.push('Critical medical or data-centre application requires a qualified TBM engineer.')
   }
