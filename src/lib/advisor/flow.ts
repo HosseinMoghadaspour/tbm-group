@@ -20,6 +20,11 @@ const questions = {
     en: 'Which equipment or application will this system support?',
     ar: 'ما الأجهزة أو طبيعة الاستخدام التي سيخدمها هذا النظام؟',
   },
+  upsTopology: {
+    fa: 'تجهیزات شما به برق کاملاً پیوسته و خروجی بسیار پایدار نیاز دارند (مانند سرور، آزمایشگاه یا تجهیزات حساس) یا کاربرد عمومی اداری/خانگی دارند؟ اگر مطمئن نیستید، نوع تجهیزات را مشخص کنید تا کارشناس توپولوژی Online یا Line-Interactive را بررسی کند.',
+    en: 'Do your devices need continuous, highly conditioned power (such as servers, laboratory or sensitive equipment), or are they general office/home loads? If unsure, provide the equipment details for an engineer to assess online vs line-interactive topology.',
+    ar: 'هل تحتاج أجهزتك إلى طاقة مستمرة ومستقرة جداً مثل الخوادم أو المختبرات أو المعدات الحساسة، أم أنها أحمال منزلية/مكتبية عامة؟ إذا لم تكن متأكداً، اذكر الأجهزة ليقيّم المهندس تقنية Online أو Line-Interactive.',
+  },
   phase: {
     fa: 'برق ورودی محل تک‌فاز است یا سه‌فاز؟',
     en: 'Is the site supply single-phase or three-phase?',
@@ -141,9 +146,9 @@ const questions = {
     ar: 'ما ارتفاع الموقع ودرجة الحرارة المحيطة وحد الضوضاء المسموح؟',
   },
   dieselOptions: {
-    fa: 'به کانوپی، ATS، سنکرون، مخزن سوخت ویژه یا طراحی اگزوز و تهویه خاص نیاز دارید؟',
-    en: 'Do you need a canopy, ATS, synchronization, a special fuel tank, or custom exhaust and ventilation design?',
-    ar: 'هل تحتاج إلى كابينة أو ATS أو تزامن أو خزان وقود خاص أو تصميم مخصص للعادم والتهوية؟',
+    fa: 'ساعات کار روزانه و ظرفیت مخزن سوخت موردنیاز چقدر است؟ آیا کانوپی، ATS، سنکرون یا طراحی خاص اگزوز و تهویه لازم دارید؟',
+    en: 'What are the expected daily operating hours and required fuel-tank capacity? Is a canopy, ATS, synchronization, or custom exhaust and ventilation design required?',
+    ar: 'ما ساعات التشغيل اليومية المتوقعة وسعة خزان الوقود المطلوبة؟ وهل تحتاج إلى كابينة أو ATS أو تزامن أو تصميم خاص للعادم والتهوية؟',
   },
   variacDuty: {
     fa: 'واریابل به‌صورت دائم کار می‌کند یا مقطعی؟ دقت تنظیم موردنیاز چند درصد است؟',
@@ -195,6 +200,7 @@ export function getNextAdvisorQuestion(
 
   if (profile.productCategory === 'ups') {
     if (!profile.application) return text(locale, questions.application)
+    if (!profile.technologyPreference) return text(locale, questions.upsTopology)
     if (profile.phase === 'unknown') return text(locale, questions.phase)
     if (profile.phase === 'three' && !profile.threePhaseBalancedConfirmed) return text(locale, questions.threePhase)
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
@@ -212,6 +218,7 @@ export function getNextAdvisorQuestion(
   if (profile.productCategory === 'stabilizer') {
     if (!profile.application) return text(locale, questions.application)
     if (profile.phase === 'unknown') return text(locale, questions.phase)
+    if (profile.phase === 'three' && !profile.threePhaseBalancedConfirmed) return text(locale, questions.threePhase)
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
     if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
     if (!profile.minInputVoltage) return text(locale, questions.minVoltage)
@@ -230,6 +237,14 @@ export function getNextAdvisorQuestion(
     if (!profile.projectData?.runtimeHoursPerDay) return text(locale, questions.runtime)
     if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads && (!profile.projectData?.largestMotorKW || !profile.projectData.startingMethod)) return text(locale, questions.motorDetails)
+    if (
+      profile.projectData?.noiseLimitDB === null ||
+      profile.projectData?.noiseLimitDB === undefined ||
+      profile.projectData?.portable === null ||
+      profile.projectData?.portable === undefined ||
+      profile.projectData?.electricStart === null ||
+      profile.projectData?.electricStart === undefined
+    ) return text(locale, questions.generatorFeatures)
   }
 
   if (profile.productCategory === 'solar') {
@@ -250,7 +265,16 @@ export function getNextAdvisorQuestion(
     if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads && (!profile.projectData.largestMotorKW || !profile.projectData.startingMethod)) return text(locale, questions.largestMotor)
     if (profile.projectData.altitudeMeters === null || profile.projectData.altitudeMeters === undefined || profile.projectData.ambientTemperatureC === null || profile.projectData.ambientTemperatureC === undefined || profile.projectData.noiseLimitDB === null || profile.projectData.noiseLimitDB === undefined) return text(locale, questions.projectConditions)
-    if (profile.projectData.canopy === null || profile.projectData.atsRequired === null || profile.projectData.synchronizationRequired === null) return text(locale, questions.dieselOptions)
+    if (
+      !profile.projectData.runtimeHoursPerDay ||
+      profile.projectData.fuelTankCapacityLiters === null ||
+      profile.projectData.fuelTankCapacityLiters === undefined ||
+      !profile.projectData.exhaustNotes ||
+      !profile.projectData.ventilationNotes ||
+      profile.projectData.canopy === null ||
+      profile.projectData.atsRequired === null ||
+      profile.projectData.synchronizationRequired === null
+    ) return text(locale, questions.dieselOptions)
   }
 
   if (profile.productCategory === 'variac') {
