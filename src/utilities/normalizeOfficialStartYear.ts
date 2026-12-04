@@ -17,16 +17,16 @@ export function normalizeOfficialStartYearText(value: string, locale: Locale): s
 
   if (locale === 'ar') {
     return value
-      .replace(/(منذ\\s*عام\\s*)2000\\b/g, (_, prefix: string) => prefix + '2007')
-      .replace(/(نشاطها\\s*عام\\s*)2000\\b/g, (_, prefix: string) => prefix + '2007')
-      .replace(/(تأسست\\s*عام\\s*)2000\\b/g, (_, prefix: string) => prefix + '2007')
+      .replace(/(منذ\s*عام\s*)2000\b/g, (_, prefix: string) => prefix + '2007')
+      .replace(/(نشاطها\s*عام\s*)2000\b/g, (_, prefix: string) => prefix + '2007')
+      .replace(/(تأسست\s*عام\s*)2000\b/g, (_, prefix: string) => prefix + '2007')
   }
 
   return value
-    .replace(/(Since\\s+)2000\\b/gi, (_, prefix: string) => prefix + '2007')
-    .replace(/(began operations in\\s+)2000\\b/gi, (_, prefix: string) => prefix + '2007')
-    .replace(/(Founded in\\s+)2000\\b/gi, (_, prefix: string) => prefix + '2007')
-    .replace(/(Established in\\s+)2000\\b/gi, (_, prefix: string) => prefix + '2007')
+    .replace(/(Since\s+)2000\b/gi, (_, prefix: string) => prefix + '2007')
+    .replace(/(began operations in\s+)2000\b/gi, (_, prefix: string) => prefix + '2007')
+    .replace(/(Founded in\s+)2000\b/gi, (_, prefix: string) => prefix + '2007')
+    .replace(/(Established in\s+)2000\b/gi, (_, prefix: string) => prefix + '2007')
 }
 
 export function normalizeOfficialStartYearValue(value: unknown, locale: Locale): unknown {
