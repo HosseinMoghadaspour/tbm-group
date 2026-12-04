@@ -20,10 +20,11 @@ import {
 } from 'lucide-react'
 
 import type { Locale } from '@/i18n/routing'
+import type { AdvisorIntent } from '@/lib/advisor/types'
 import styles from './ChatWidget.module.css'
 
 type Message = { role: 'user' | 'assistant'; content: string }
-type Suggestion = { label: string; prompt?: string; openLeadForm?: boolean }
+type Suggestion = { label: string; prompt?: string; openLeadForm?: boolean; intent: AdvisorIntent }
 type LeadFields = { name: string; phone: string; email: string; company: string; city: string }
 type VoiceState = 'idle' | 'listening' | 'unsupported' | 'error'
 type SpeechRecognitionEventLike = {
@@ -103,15 +104,15 @@ const copy: Record<Locale, ChatCopy> = {
     privacy: 'قیمت، موجودی و زمان تحویل فقط پس از اتصال به سامانه واقعی فروش/انبار قابل تأیید است.',
     suggestionsTitle: 'از کدام مسیر شروع کنیم؟',
     suggestions: [
-      { label: 'انتخاب محصول مناسب', prompt: 'می‌خواهم با توجه به نیاز و شرایط واقعی مصرف، محصول مناسب TBM را انتخاب کنم. لطفاً با یک سؤال مرتبط شروع کنید.' },
-      { label: 'مشکل برق دارم و محصول را نمی‌دانم', prompt: 'در برق محل من مشکل وجود دارد اما نمی‌دانم به محافظ، استابلایزر، UPS یا راهکار دیگری نیاز دارم. لطفاً ابتدا نوع مشکل را تشخیص دهید و یک سؤال در هر مرحله بپرسید.' },
-      { label: 'مقایسه چند محصول', prompt: 'می‌خواهم دو یا چند محصول را مقایسه کنم. ابتدا نام یا مدل محصولات و کاربردم را بپرسید و فقط بر اساس مشخصات تأییدشده مقایسه کنید.' },
-      { label: 'بررسی موجودی و زمان تحویل', prompt: 'می‌خواهم موجودی و زمان تحویل یک محصول را بررسی کنم. ابتدا محصول، مدل و تعداد موردنیاز را بپرسید؛ اگر اتصال انبار در دسترس نیست، شفاف اعلام کنید.' },
-      { label: 'مشاوره پروژه صنعتی', prompt: 'برای یک پروژه صنعتی به مشاوره مهندسی نیاز دارم. ابتدا نوع پروژه و اطلاعات اصلی بار را مرحله‌به‌مرحله جمع‌آوری کنید و در صورت نیاز پرونده را به مهندس ارجاع دهید.' },
-      { label: 'استعلام قیمت', prompt: 'می‌خواهم برای محصول موردنیازم استعلام قیمت بگیرم. ابتدا محصول، مدل یا کاربرد و تعداد را مشخص کنید و قیمت را فقط از منبع رسمی و به‌روز اعلام کنید.' },
-      { label: 'دریافت پیش‌فاکتور', prompt: 'برای دریافت پیش‌فاکتور راهنمایی می‌خواهم. ابتدا محصول، تعداد و اطلاعات لازم را جمع‌آوری کنید و تا زمانی که سیستم رسمی پیش‌فاکتور متصل نیست، ادعا نکنید پیش‌فاکتور صادر شده است.' },
-      { label: 'خدمات و پشتیبانی محصول', prompt: 'برای محصولی که تهیه کرده‌ام به خدمات یا پشتیبانی نیاز دارم. لطفاً مدل، شماره سریال و شرح مشکل را مرحله‌به‌مرحله بپرسید.' },
-      { label: 'ارتباط با کارشناس انسانی', openLeadForm: true },
+      { label: 'انتخاب محصول مناسب', intent: 'product_selection', prompt: 'می‌خواهم با توجه به نیاز و شرایط واقعی مصرف، محصول مناسب TBM را انتخاب کنم. لطفاً با یک سؤال مرتبط شروع کنید.' },
+      { label: 'مشکل برق دارم و محصول را نمی‌دانم', intent: 'power_problem', prompt: 'در برق محل من مشکل وجود دارد اما نمی‌دانم به محافظ، استابلایزر، UPS یا راهکار دیگری نیاز دارم. لطفاً ابتدا نوع مشکل را تشخیص دهید و یک سؤال در هر مرحله بپرسید.' },
+      { label: 'مقایسه چند محصول', intent: 'compare_products', prompt: 'می‌خواهم دو یا چند محصول را مقایسه کنم. ابتدا نام یا مدل محصولات و کاربردم را بپرسید و فقط بر اساس مشخصات تأییدشده مقایسه کنید.' },
+      { label: 'بررسی موجودی و زمان تحویل', intent: 'check_stock_delivery', prompt: 'می‌خواهم موجودی و زمان تحویل یک محصول را بررسی کنم. ابتدا محصول، مدل و تعداد موردنیاز را بپرسید؛ اگر اتصال انبار در دسترس نیست، شفاف اعلام کنید.' },
+      { label: 'مشاوره پروژه صنعتی', intent: 'industrial_project', prompt: 'برای یک پروژه صنعتی به مشاوره مهندسی نیاز دارم. ابتدا نوع پروژه و اطلاعات اصلی بار را مرحله‌به‌مرحله جمع‌آوری کنید و در صورت نیاز پرونده را به مهندس ارجاع دهید.' },
+      { label: 'استعلام قیمت', intent: 'price_quote', prompt: 'می‌خواهم برای محصول موردنیازم استعلام قیمت بگیرم. ابتدا محصول، مدل یا کاربرد و تعداد را مشخص کنید و قیمت را فقط از منبع رسمی و به‌روز اعلام کنید.' },
+      { label: 'دریافت پیش‌فاکتور', intent: 'proforma_invoice', prompt: 'برای دریافت پیش‌فاکتور راهنمایی می‌خواهم. ابتدا محصول، تعداد و اطلاعات لازم را جمع‌آوری کنید و تا زمانی که سیستم رسمی پیش‌فاکتور متصل نیست، ادعا نکنید پیش‌فاکتور صادر شده است.' },
+      { label: 'خدمات و پشتیبانی محصول', intent: 'after_sales', prompt: 'برای محصولی که تهیه کرده‌ام به خدمات یا پشتیبانی نیاز دارم. لطفاً مدل، شماره سریال و شرح مشکل را مرحله‌به‌مرحله بپرسید.' },
+      { label: 'ارتباط با کارشناس انسانی', intent: 'human_expert', openLeadForm: true },
     ],
     requestExpert: 'ثبت درخواست تماس کارشناس / استعلام',
     leadTitle: 'ثبت درخواست در سامانه TBM',
@@ -154,15 +155,15 @@ const copy: Record<Locale, ChatCopy> = {
     privacy: 'Price, stock and delivery can only be confirmed by a connected live sales or inventory system.',
     suggestionsTitle: 'Choose a starting path',
     suggestions: [
-      { label: 'Choose the right product', prompt: 'I want to select the right TBM product based on my actual load and site conditions. Start with one relevant question.' },
-      { label: 'I have a power problem', prompt: 'I have an electrical problem but do not know whether I need a protector, stabilizer, UPS or another solution. Diagnose the symptom first and ask one question at a time.' },
-      { label: 'Compare products', prompt: 'I want to compare two or more products. Ask for the model names and use case, and compare only verified specifications.' },
-      { label: 'Check stock and delivery', prompt: 'I want to check stock and delivery for a product. Ask for the exact product, model and quantity. Be clear if a live inventory connection is unavailable.' },
-      { label: 'Industrial project consulting', prompt: 'I need engineering consultation for an industrial project. Collect project type and load information step by step and escalate to an engineer when required.' },
-      { label: 'Request a quotation', prompt: 'I want a quotation. First identify product, model or application and quantity. Only state a price when a live approved price source is available.' },
-      { label: 'Request a proforma invoice', prompt: 'I need a proforma invoice. Collect product, quantity and required customer details, but do not claim an invoice has been issued unless the official system confirms it.' },
-      { label: 'Service and support', prompt: 'I need service for an existing product. Ask for model, serial number and fault description step by step.' },
-      { label: 'Speak to a human specialist', openLeadForm: true },
+      { label: 'Choose the right product', intent: 'product_selection', prompt: 'I want to select the right TBM product based on my actual load and site conditions. Start with one relevant question.' },
+      { label: 'I have a power problem', intent: 'power_problem', prompt: 'I have an electrical problem but do not know whether I need a protector, stabilizer, UPS or another solution. Diagnose the symptom first and ask one question at a time.' },
+      { label: 'Compare products', intent: 'compare_products', prompt: 'I want to compare two or more products. Ask for the model names and use case, and compare only verified specifications.' },
+      { label: 'Check stock and delivery', intent: 'check_stock_delivery', prompt: 'I want to check stock and delivery for a product. Ask for the exact product, model and quantity. Be clear if a live inventory connection is unavailable.' },
+      { label: 'Industrial project consulting', intent: 'industrial_project', prompt: 'I need engineering consultation for an industrial project. Collect project type and load information step by step and escalate to an engineer when required.' },
+      { label: 'Request a quotation', intent: 'price_quote', prompt: 'I want a quotation. First identify product, model or application and quantity. Only state a price when a live approved price source is available.' },
+      { label: 'Request a proforma invoice', intent: 'proforma_invoice', prompt: 'I need a proforma invoice. Collect product, quantity and required customer details, but do not claim an invoice has been issued unless the official system confirms it.' },
+      { label: 'Service and support', intent: 'after_sales', prompt: 'I need service for an existing product. Ask for model, serial number and fault description step by step.' },
+      { label: 'Speak to a human specialist', intent: 'human_expert', openLeadForm: true },
     ],
     requestExpert: 'Register a callback / quotation request',
     leadTitle: 'Register a TBM request',
@@ -205,15 +206,15 @@ const copy: Record<Locale, ChatCopy> = {
     privacy: 'لا يمكن تأكيد السعر أو المخزون أو موعد التسليم إلا من خلال نظام مبيعات أو مخزون مباشر متصل.',
     suggestionsTitle: 'اختر نقطة البداية',
     suggestions: [
-      { label: 'اختيار المنتج المناسب', prompt: 'أريد اختيار منتج TBM المناسب وفق الحمل وظروف الموقع الفعلية. ابدأ بسؤال واحد مناسب.' },
-      { label: 'لدي مشكلة كهرباء', prompt: 'لدي مشكلة في الكهرباء ولا أعرف هل أحتاج إلى واقٍ أو مثبت جهد أو UPS أو حل آخر. شخّص نوع المشكلة أولاً واسأل سؤالاً واحداً في كل مرة.' },
-      { label: 'مقارنة المنتجات', prompt: 'أريد مقارنة منتجين أو أكثر. اسأل عن أسماء الطرازات والاستخدام، وقارن المواصفات المؤكدة فقط.' },
-      { label: 'التحقق من المخزون والتسليم', prompt: 'أريد التحقق من المخزون وموعد التسليم. اسأل عن المنتج والطراز والكمية، ووضح إذا لم يكن نظام المخزون المباشر متصلاً.' },
-      { label: 'استشارة مشروع صناعي', prompt: 'أحتاج إلى استشارة هندسية لمشروع صناعي. اجمع نوع المشروع وبيانات الأحمال خطوة بخطوة وأحِل الحالة إلى مهندس عند الحاجة.' },
-      { label: 'طلب عرض سعر', prompt: 'أريد عرض سعر. حدد المنتج والطراز أو الاستخدام والكمية أولاً. لا تذكر السعر إلا إذا توفر مصدر أسعار مباشر ومعتمد.' },
-      { label: 'طلب فاتورة أولية', prompt: 'أحتاج إلى فاتورة أولية. اجمع المنتج والكمية وبيانات العميل المطلوبة، ولا تدّع إصدار الفاتورة ما لم يؤكده النظام الرسمي.' },
-      { label: 'الخدمة والدعم', prompt: 'أحتاج إلى خدمة لمنتج موجود لدي. اسأل عن الطراز والرقم التسلسلي ووصف العطل خطوة بخطوة.' },
-      { label: 'التواصل مع مختص بشري', openLeadForm: true },
+      { label: 'اختيار المنتج المناسب', intent: 'product_selection', prompt: 'أريد اختيار منتج TBM المناسب وفق الحمل وظروف الموقع الفعلية. ابدأ بسؤال واحد مناسب.' },
+      { label: 'لدي مشكلة كهرباء', intent: 'power_problem', prompt: 'لدي مشكلة في الكهرباء ولا أعرف هل أحتاج إلى واقٍ أو مثبت جهد أو UPS أو حل آخر. شخّص نوع المشكلة أولاً واسأل سؤالاً واحداً في كل مرة.' },
+      { label: 'مقارنة المنتجات', intent: 'compare_products', prompt: 'أريد مقارنة منتجين أو أكثر. اسأل عن أسماء الطرازات والاستخدام، وقارن المواصفات المؤكدة فقط.' },
+      { label: 'التحقق من المخزون والتسليم', intent: 'check_stock_delivery', prompt: 'أريد التحقق من المخزون وموعد التسليم. اسأل عن المنتج والطراز والكمية، ووضح إذا لم يكن نظام المخزون المباشر متصلاً.' },
+      { label: 'استشارة مشروع صناعي', intent: 'industrial_project', prompt: 'أحتاج إلى استشارة هندسية لمشروع صناعي. اجمع نوع المشروع وبيانات الأحمال خطوة بخطوة وأحِل الحالة إلى مهندس عند الحاجة.' },
+      { label: 'طلب عرض سعر', intent: 'price_quote', prompt: 'أريد عرض سعر. حدد المنتج والطراز أو الاستخدام والكمية أولاً. لا تذكر السعر إلا إذا توفر مصدر أسعار مباشر ومعتمد.' },
+      { label: 'طلب فاتورة أولية', intent: 'proforma_invoice', prompt: 'أحتاج إلى فاتورة أولية. اجمع المنتج والكمية وبيانات العميل المطلوبة، ولا تدّع إصدار الفاتورة ما لم يؤكده النظام الرسمي.' },
+      { label: 'الخدمة والدعم', intent: 'after_sales', prompt: 'أحتاج إلى خدمة لمنتج موجود لدي. اسأل عن الطراز والرقم التسلسلي ووصف العطل خطوة بخطوة.' },
+      { label: 'التواصل مع مختص بشري', intent: 'human_expert', openLeadForm: true },
     ],
     requestExpert: 'تسجيل طلب اتصال أو عرض سعر',
     leadTitle: 'تسجيل طلب لدى TBM',
@@ -254,6 +255,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   const [showLeadForm, setShowLeadForm] = useState(false)
   const [leadFields, setLeadFields] = useState<LeadFields>(emptyLead)
   const [leadConsent, setLeadConsent] = useState(false)
+  const [selectedIntent, setSelectedIntent] = useState<AdvisorIntent>('unknown')
   const [leadStatus, setLeadStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [voiceState, setVoiceState] = useState<VoiceState>('idle')
   const [imageConsent, setImageConsent] = useState(false)
@@ -333,6 +335,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   }
 
   const chooseSuggestion = (suggestion: Suggestion) => {
+    setSelectedIntent(suggestion.intent)
     if (suggestion.openLeadForm) {
       setShowLeadForm(true)
       setLeadStatus('idle')
@@ -423,6 +426,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
           ...leadFields,
           sessionId: sessionIdRef.current,
           locale,
+          intent: selectedIntent,
           consent: leadConsent,
           message: messages.filter((message) => message.role === 'user').slice(-3).map((message) => message.content).join('\n').slice(0, 1800),
         }),
