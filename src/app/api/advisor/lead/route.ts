@@ -99,29 +99,27 @@ export async function POST(req: NextRequest) {
       .slice(0, 1800)
 
     const leadData: Record<string, unknown> = {
-      collection: 'leads',
-      overrideAccess: true,
-      data: {
-        name,
-        phone,
-        ...(email ? { email } : {}),
-        ...(message || latestUserMessage ? { message: message || latestUserMessage } : {}),
-        locale,
-        sourcePath: '/advisor',
-        company,
-        city,
-        customerType: profile?.customerType || '',
-        requestType: profile?.intent || 'unknown',
-        productCategory: profile?.productCategory || '',
-        budget: profile?.budget || '',
-        purchaseTimeframe: profile?.purchaseTimeframe || 'unknown',
-        urgency: profile?.urgency || 'normal',
-        leadScore: leadAssessment.score,
-        technicalProfile: profile || undefined,
-        recommendations: recommendations || undefined,
-        conversationSessionId: sessionId,
-      }
+      name,
+      phone,
+      ...(email ? { email } : {}),
+      ...(message || latestUserMessage ? { message: message || latestUserMessage } : {}),
+      locale,
+      sourcePath: '/advisor',
+      company,
+      city,
+      customerType: profile?.customerType || '',
+      requestType: profile?.intent || 'unknown',
+      productCategory: profile?.productCategory || '',
+      budget: profile?.budget || '',
+      purchaseTimeframe: profile?.purchaseTimeframe || 'unknown',
+      urgency: profile?.urgency || 'normal',
+      leadScore: leadAssessment.score,
+      technicalProfile: profile || undefined,
+      recommendations: recommendations || undefined,
+      conversationSessionId: sessionId,
+    }
 
+    
     const lead = await payload.create({
       collection: 'leads',
       overrideAccess: true,
