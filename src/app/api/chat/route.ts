@@ -13,7 +13,6 @@ import { extractAdvisorProfile } from '@/lib/advisor/profile-extraction'
 import { getVerifiedAdvisorCatalog, formatVerifiedCatalogForAI } from '@/lib/advisor/catalog'
 import { assessEngineeringReadiness } from '@/lib/advisor/engineering'
 import { recommendVerifiedSKUs } from '@/lib/advisor/recommendations'
-import { fetchInventorySnapshots, fetchLivePrice } from '@/lib/advisor/integrations'
 import type { AdvisorProfile } from '@/lib/advisor/types'
 
 export const runtime = 'nodejs'
