@@ -85,6 +85,16 @@ const questions = {
     en: 'How many minutes or hours should the equipment continue operating during a power outage?',
     ar: 'كم دقيقة أو ساعة يجب أن تستمر الأجهزة في العمل أثناء انقطاع الكهرباء؟',
   },
+  solarAutonomy: {
+    fa: 'در سیستم مستقل خورشیدی، چند روز ذخیره انرژی بدون تابش یا شارژ مجدد نیاز دارید؟',
+    en: 'For the off-grid system, how many days of energy autonomy are required without solar charging?',
+    ar: 'في النظام الشمسي المستقل، كم يوماً من استقلالية الطاقة تحتاج دون شحن شمسي؟',
+  },
+  solarBattery: {
+    fa: 'آیا نوع باتری، ولتاژ بانک باتری و ظرفیت Ah یا دیتاشیت باتری را مشخص کرده‌اید؟',
+    en: 'Do you have the battery chemistry/type, bank voltage and Ah capacity or battery datasheet?',
+    ar: 'هل حددت نوع البطارية وجهد بنك البطاريات وسعة Ah أو ورقة بيانات البطارية؟',
+  },
   motorPresence: {
     fa: 'آیا در بار مصرفی، پمپ، کمپرسور، آسانسور یا موتور الکتریکی وجود دارد؟',
     en: 'Does the load include a pump, compressor, elevator or other electric motor?',
@@ -260,7 +270,8 @@ export function getNextAdvisorQuestion(
     const solarObjective = (profile.projectData.objective || '').toLowerCase()
     const offGrid = solarObjective.includes('off-grid') || solarObjective.includes('off grid') || solarObjective.includes('مستقل')
     if (!profile.projectData.projectCapacityKW) return text(locale, questions.solarCapacity)
-    if (offGrid && !profile.projectData.backupAutonomyDays) return text(locale, questions.runtime)
+    if (offGrid && !profile.projectData.backupAutonomyDays) return text(locale, questions.solarAutonomy)
+    if (offGrid && (!profile.batteryCount || !profile.batteryVoltage || !profile.batteryAh)) return text(locale, questions.solarBattery)
   }
 
   if (profile.productCategory === 'diesel_project') {
@@ -303,12 +314,6 @@ export function getNextAdvisorQuestion(
   }
 
   if (profile.engineerReviewReasons.length) return text(locale, questions.expert)
-  if (profile.productCategory === 'solar' && profile.engineerReviewReasons.length) {
-    return text(locale, questions.expert)
-  }
-  if (profile.intent === 'industrial_project' && profile.engineerReviewReasons.length) {
-    return text(locale, questions.expert)
-  }
 
   if (profile.phase === 'unknown') return text(locale, questions.phase)
   if (!profile.confirmedByCustomer) return text(locale, questions.summary)
