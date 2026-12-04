@@ -1,5 +1,4 @@
 import type { NextRequest } from 'next/server'
-import sharp from 'sharp'
 import { anthropic, CHAT_MODEL } from '@/lib/anthropic'
 import { routing, type Locale } from '@/i18n/routing'
 import { consumeAdvisorRateLimit, getAdvisorRequestKey } from '@/lib/advisor/rate-limit'
@@ -9,6 +8,24 @@ export const runtime = 'nodejs'
 const supportedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const maxImageBytes = 4 * 1024 * 1024
 
+function matchesImageSignature(bytes: Buffer, mimeType: string): boolean {
+  if (mimeType === 'image/jpeg') {
+    return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
+  }
+
+  if (mimeType === 'image/png') {
+    return bytes.length >= 8 &&
+      bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  }
+
+  if (mimeType === 'image/webp') {
+    return bytes.length >= 12 &&
+      bytes.toString('ascii', 0, 4) === 'RIFF' &&
+      bytes.toString('ascii', 8, 12) === 'WEBP'
+  }
+
+  return false
+}
 export async function POST(req: NextRequest) {
   const contentLength = Number(req.headers.get('content-length') || 0)
   if (Number.isFinite(contentLength) && contentLength > maxImageBytes + 256 * 1024) {
@@ -59,15 +76,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const bytes = Buffer.from(await file.arrayBuffer())
-    const metadata = await sharp(bytes, { limitInputPixels: 20_000_000 }).metadata()
-    const expectedFormat = file.type === 'image/jpeg' ? 'jpeg' : file.type === 'image/png' ? 'png' : 'webp'
-
-    if (metadata.format !== expectedFormat || !metadata.width || !metadata.height) {
+    if (!matchesImageSignature(bytes, file.type)) {
       return Response.json({ error: 'The uploaded file content does not match the declared image type.' }, { status: 415 })
-    }
-
-    if (metadata.width > 8000 || metadata.height > 8000) {
-      return Response.json({ error: 'The image dimensions are too large.' }, { status: 413 })
     }
 
     const base64 = bytes.toString('base64')
