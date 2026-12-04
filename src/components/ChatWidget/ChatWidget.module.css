@@ -4,7 +4,7 @@
 }
 .widget button,.panel { pointer-events:auto; }
 .panel {
-  width:min(430px,calc(100vw - 28px));height:min(680px,calc(100dvh - 112px));min-height:440px;
+  width:min(430px,calc(100vw - 28px));height:min(680px,calc(100dvh - 112px));min-height:min(440px,calc(100dvh - 112px));
   display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(201,157,85,.36);
   border-radius:23px;background:#f8f8f6;
   box-shadow:0 30px 90px rgba(2,13,25,.38),0 0 0 1px rgba(255,255,255,.09) inset;
@@ -169,7 +169,7 @@
 @keyframes tbmTyping { 0%,60%,100% { opacity:.35;transform:translateY(0); } 30% { opacity:1;transform:translateY(-4px); } }
 @media(max-width:520px) {
   .widget { inset-inline:12px;inset-block-end:12px; }
-  .panel { width:100%;height:min(650px,calc(100dvh - 94px));min-height:410px;border-radius:20px; }
+  .panel { width:100%;height:min(650px,calc(100dvh - 94px));min-height:min(410px,calc(100dvh - 94px));border-radius:20px; }
   .panelHeader { min-height:95px;padding:13px 12px; }
   .avatar { width:40px;height:40px;flex-basis:40px; }
   .headerCopy h2 { font-size:13px; }
