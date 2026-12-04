@@ -48,7 +48,7 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
     : locale === 'ar'
       ? { open: 'فتح القائمة', close: 'إغلاق القائمة', main: 'القائمة الرئيسية', language: 'اللغة', home: 'الرئيسية' }
       : { open: 'باز کردن منو', close: 'بستن منو', main: 'ناوبری اصلی', language: 'زبان', home: 'صفحه اصلی' }
-  const navItems: NavigationItem[]
+  const navItems: NavigationItem[] = navigation?.length
     ? navigation
     : fallbackNavigation.map((item) => ({ id: item.id, href: item.href, label: item[labels] }))
   const isActive = (href: string) =>
