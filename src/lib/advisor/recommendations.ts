@@ -56,9 +56,15 @@ export function recommendVerifiedSKUs(input: {
 
     if (
       profile.technologyPreference &&
-      sku.technology &&
-      sku.technology.toLowerCase() !== profile.technologyPreference.toLowerCase()
+      (!sku.technology || sku.technology.toLowerCase() !== profile.technologyPreference.toLowerCase())
     ) {
+      excluded += 1
+      continue
+    }
+
+    // A restriction requires specialist review; it is not safe to silently
+    // rank the SKU as an automatic recommendation.
+    if (sku.technicalRestrictions?.length) {
       excluded += 1
       continue
     }
@@ -76,9 +82,17 @@ export function recommendVerifiedSKUs(input: {
     }
 
     const capacityRatio = sku.capacityVA / requiredCapacityVA
-    const capacityScore = capacityRatio <= 1.5 ? 35 : capacityRatio <= 2 ? 28 : 18
-    const score = 25 + 25 + capacityScore + (profile.productCategory === 'stabilizer' ? 15 : 15)
-    const technicalFitPercent = Math.min(100, Math.round(score))
+    const capacityScore =
+      capacityRatio <= 1.2 ? 35 :
+      capacityRatio <= 1.5 ? 30 :
+      capacityRatio <= 2 ? 25 : 18
+    const hasInputRangeRequirement = profile.productCategory === 'stabilizer'
+    const applicableTechnicalWeight = hasInputRangeRequirement ? 100 : 85
+    const score = 25 + 25 + capacityScore + (hasInputRangeRequirement ? 15 : 0)
+    const technicalFitPercent = Math.min(
+      100,
+      Math.round((score / applicableTechnicalWeight) * 100),
+    )
 
     if (technicalFitPercent < 85) {
       excluded += 1
@@ -92,10 +106,6 @@ export function recommendVerifiedSKUs(input: {
     if (profile.productCategory === 'stabilizer') {
       reasons.push('The verified input-voltage regulation range covers the measured site voltage range.')
     }
-    if (sku.technicalRestrictions?.length) {
-      reasons.push('Technical restrictions are present and must be reviewed before final approval.')
-    }
-
     candidates.push({
       sku: sku.sku,
       productSlug: sku.productSlug,
