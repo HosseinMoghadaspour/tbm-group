@@ -32,6 +32,7 @@ export const Leads: CollectionConfig = {
       name: 'email',
       type: 'email',
     },
+    { name: 'contactConsentAt', type: 'date', label: 'Contact consent captured at', admin: { position: 'sidebar', readOnly: true } },
     { name: 'company', type: 'text', label: 'Company' },
     { name: 'city', type: 'text', label: 'City' },
     { name: 'customerType', type: 'text', label: 'Customer type' },
