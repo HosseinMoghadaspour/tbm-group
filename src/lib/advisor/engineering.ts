@@ -141,6 +141,9 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
       isFinitePositive(profile.batteryCount) &&
       isFinitePositive(profile.batterySeriesCount) &&
       isFinitePositive(profile.batteryParallelStrings) &&
+      !Number.isInteger(profile.batterySeriesCount) ||
+      !Number.isInteger(profile.batteryParallelStrings) ||
+      !Number.isInteger(profile.batteryCount) ||
       profile.batterySeriesCount * profile.batteryParallelStrings !== profile.batteryCount
     ) {
       escalationReasons.push('Battery count does not equal the stated series count multiplied by parallel strings.')
@@ -149,7 +152,8 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
       isFinitePositive(profile.batteryVoltage) &&
       isFinitePositive(profile.dcBusVoltage) &&
       isFinitePositive(profile.batterySeriesCount) &&
-      profile.batteryVoltage * profile.batterySeriesCount !== profile.dcBusVoltage
+      Math.abs(profile.batteryVoltage * profile.batterySeriesCount - profile.dcBusVoltage) >
+        Math.max(1, profile.dcBusVoltage * 0.02)
     ) {
       escalationReasons.push('Battery series voltage does not match the UPS DC-bus voltage.')
     }
@@ -165,9 +169,13 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
       isFinitePositive(profile.batteryCount) &&
       isFinitePositive(profile.batterySeriesCount) &&
       isFinitePositive(profile.batteryParallelStrings) &&
+      Number.isInteger(profile.batterySeriesCount) &&
+      Number.isInteger(profile.batteryParallelStrings) &&
+      Number.isInteger(profile.batteryCount) &&
       profile.batteryCount === profile.batterySeriesCount * profile.batteryParallelStrings &&
       isFinitePositive(profile.batteryVoltage) &&
-      profile.dcBusVoltage === profile.batteryVoltage * profile.batterySeriesCount &&
+      Math.abs(profile.dcBusVoltage! - profile.batteryVoltage * profile.batterySeriesCount) <=
+        Math.max(1, profile.dcBusVoltage! * 0.02) &&
       isFinitePositive(profile.batteryAh) &&
       isFinitePositive(profile.inverterEfficiency) &&
       profile.inverterEfficiency <= 1 &&
@@ -197,6 +205,9 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
   }
 
   if (profile.productCategory === 'stabilizer') {
+    if (!profile.technologyPreference) missingInformation.push('technologyPreference')
+    if (profile.hasMotorLoads === undefined) missingInformation.push('hasMotorLoads')
+    if (profile.simultaneousUse === null) missingInformation.push('simultaneousUse')
     if (!isFinitePositive(profile.minInputVoltage)) missingInformation.push('minInputVoltage')
     if (!isFinitePositive(profile.maxInputVoltage)) missingInformation.push('maxInputVoltage')
     if (
