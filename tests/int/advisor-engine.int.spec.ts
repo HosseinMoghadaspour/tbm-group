@@ -224,7 +224,7 @@ describe('Smart Power Advisor conversation flow and lead scoring', () => {
         makeProfile({ application: null }),
         'fa',
       ),
-    ).toContain('چه وسایلی')
+    ).toContain('این تجهیزات')
 
     expect(
       getNextAdvisorQuestion(
