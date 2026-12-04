@@ -51,6 +51,8 @@ export type AdvisorProjectData = {
   largestMotorKW?: number | null
   startingMethod?: string | null
   runtimeHoursPerDay?: number | null
+  portable?: boolean | null
+  electricStart?: boolean | null
   altitudeMeters?: number | null
   ambientTemperatureC?: number | null
   noiseLimitDB?: number | null
