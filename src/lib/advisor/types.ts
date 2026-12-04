@@ -160,6 +160,9 @@ export type RecommendationCandidate = {
   sku: string
   productSlug: string
   productTitle: string
+  productUrl?: string
+  datasheetUrl?: string
+  catalogUrl?: string
   category: ProductCategory
   technology?: string
   phase: 'single' | 'three'
