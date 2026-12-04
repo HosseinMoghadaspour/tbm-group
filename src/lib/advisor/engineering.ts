@@ -81,7 +81,11 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
   if (!profile.productCategory) missingInformation.push('productCategory')
   if (profile.phase === 'unknown') missingInformation.push('phase')
 
-  const hasLoads = profile.loads.length > 0 || isFinitePositive(profile.totalLoadW)
+  const hasLoads =
+    profile.loads.length > 0 ||
+    isFinitePositive(profile.totalLoadW) ||
+    isFinitePositive(profile.totalLoadVA) ||
+    (isFinitePositive(profile.measuredLoadVoltage) && isFinitePositive(profile.measuredLoadCurrentAmps))
   if (!hasLoads) missingInformation.push('loadDetails')
 
   const measuredCurrentVA =
