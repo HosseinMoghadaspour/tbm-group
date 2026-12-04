@@ -84,7 +84,6 @@ export default async function RootLayout({ children, params }: Args) {
           addressRegion: 'خوزستان',
           addressCountry: 'IR',
         },
-        logo: siteUrl + '/tbm-group-logo.png',
         areaServed: { '@type': 'Country', name: 'Iran' },
       },
       {
@@ -104,6 +103,7 @@ export default async function RootLayout({ children, params }: Args) {
       lang={locale}
       dir={dir}
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
     >
       <head>
         <InitTheme />
