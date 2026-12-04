@@ -243,3 +243,30 @@
 .composer .composerUtility:disabled { opacity:.35; }
 .toolStatus,.toolError { margin:5px 3px;color:#71838d;font-size:8px;line-height:1.6; }
 .toolError { color:#b54444; }
+
+
+.messageContent { min-width:0;max-width:min(100%,360px);display:flex;flex-direction:column;gap:8px; }
+.candidateList { display:flex;flex-direction:column;gap:8px;width:100%;margin-top:2px; }
+.candidateList > h3 { margin:0;color:#31546a;font-size:10px;font-weight:900; }
+.candidateCard {
+  display:flex;flex-direction:column;gap:7px;min-width:0;padding:10px;
+  border:1px solid #dfe9e5;border-radius:13px;background:linear-gradient(145deg,#fff,#f8fbf9);
+  box-shadow:0 6px 16px rgba(17,48,61,.045);
+}
+.candidateTop { display:flex;align-items:flex-start;justify-content:space-between;gap:8px; }
+.candidateTop strong { color:#17394d;font-size:11px;font-weight:900;line-height:1.6; }
+.candidateTop span { flex:0 0 auto;padding:3px 6px;border-radius:6px;color:#52717d;background:#edf3f1;font-size:8px;font-weight:800;direction:ltr; }
+.candidateSpecs { display:flex;flex-wrap:wrap;gap:5px; }
+.candidateSpecs span { padding:4px 6px;border-radius:6px;color:#536d79;background:#f0f5f3;font-size:8px;line-height:1.5; }
+.candidatePending { margin:0;color:#85601e;font-size:8px;font-weight:900;line-height:1.6; }
+.candidateStock { margin:0;color:#9a6a39;font-size:8px;line-height:1.6; }
+.candidateReasons { display:flex;flex-direction:column;gap:3px;margin:0;padding-inline-start:15px;color:#6b7d84;font-size:8px;line-height:1.65; }
+.candidateActions { display:flex;flex-wrap:wrap;gap:6px; }
+.candidateActions a,.candidateActions button {
+  min-height:28px;display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;
+  border:1px solid #dce8e2;border-radius:7px;color:#37606d;background:#fff;
+  font:inherit;font-size:8px;font-weight:850;text-decoration:none;cursor:pointer;
+}
+.candidateActions button { border-color:#176f7b;color:#fff;background:#176f7b; }
+.candidateActions a:hover { border-color:#8ac6c5;background:#f4fbf9; }
+.candidateActions button:hover { background:#125d68; }
