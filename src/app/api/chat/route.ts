@@ -15,11 +15,24 @@ import { assessEngineeringReadiness } from '@/lib/advisor/engineering'
 import { getNextAdvisorQuestion } from '@/lib/advisor/flow'
 import { consumeAdvisorRateLimit, getAdvisorRequestKey } from '@/lib/advisor/rate-limit'
 import { recommendVerifiedSKUs } from '@/lib/advisor/recommendations'
-import type { AdvisorProfile } from '@/lib/advisor/types'
+import type { AdvisorProfile, AdvisorIntent } from '@/lib/advisor/types'
 
 export const runtime = 'nodejs'
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
+
+const allowedIntents = new Set<AdvisorIntent>([
+  'product_selection',
+  'power_problem',
+  'compare_products',
+  'check_stock_delivery',
+  'industrial_project',
+  'price_quote',
+  'proforma_invoice',
+  'after_sales',
+  'human_expert',
+  'unknown',
+])
 
 type StoredConversation = {
   id: string | number
@@ -99,12 +112,15 @@ function buildAdvisorStateContext(input: {
   profile: AdvisorProfile | null
   catalog: Awaited<ReturnType<typeof getVerifiedAdvisorCatalog>>
   locale: Locale
+  selectedIntent: AdvisorIntent
 }) {
-  const { profile, catalog, locale } = input
+  const { profile, catalog, locale, selectedIntent } = input
   if (!profile) {
     return [
       'VISITOR ENGINEERING PROFILE:',
-      'No structured profile is available yet. Discover the visitor intent and ask one relevant question at a time.',
+      'No structured profile is available yet.',
+      'Guided intent selected by the visitor: ' + selectedIntent,
+      'Start the relevant branch and ask one question at a time.',
     ].join('\n')
   }
 
@@ -171,6 +187,10 @@ export async function POST(req: NextRequest) {
   const locale: Locale = routing.locales.includes(body.locale as Locale)
     ? (body.locale as Locale)
     : routing.defaultLocale
+  const requestedIntent: AdvisorIntent =
+    typeof body.intent === 'string' && allowedIntents.has(body.intent as AdvisorIntent)
+      ? (body.intent as AdvisorIntent)
+      : 'unknown'
   const limit = consumeAdvisorRateLimit({
     key: 'chat:' + getAdvisorRequestKey(req, sessionId),
     limit: 24,
@@ -196,9 +216,20 @@ export async function POST(req: NextRequest) {
     extractedProfile = await extractAdvisorProfile(messages, locale)
   }
 
-  const profile = extractedProfile ?? existing?.advisorProfile ?? null
+  const extractedOrStored = extractedProfile ?? existing?.advisorProfile ?? null
+  const profile: AdvisorProfile | null = extractedOrStored
+    ? {
+        ...extractedOrStored,
+        intent: extractedOrStored.intent === 'unknown' ? requestedIntent : extractedOrStored.intent,
+      }
+    : null
   const catalog = await getVerifiedAdvisorCatalog(locale)
-  const stateContext = buildAdvisorStateContext({ profile, catalog, locale })
+  const stateContext = buildAdvisorStateContext({
+    profile,
+    catalog,
+    locale,
+    selectedIntent: requestedIntent,
+  })
   const catalogContext = formatVerifiedCatalogForAI(catalog)
 
   const system = [
