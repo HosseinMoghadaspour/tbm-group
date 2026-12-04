@@ -107,6 +107,10 @@ export const Leads: CollectionConfig = {
               name: doc.name,
               phone: doc.phone,
               locale: doc.locale,
+              leadScore: doc.leadScore,
+              requestType: doc.requestType,
+              productCategory: doc.productCategory,
+              urgency: doc.urgency,
             })
           } catch (err) {
             req.payload.logger.error({ err, msg: 'Failed to enqueue lead-created job' })
