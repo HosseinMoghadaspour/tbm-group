@@ -268,7 +268,14 @@ export function assessLead(profile: AdvisorProfile, hasContactDetails: boolean):
     'check_stock_delivery',
   ].includes(profile.intent)
 
-  if (profile.engineerReviewReasons.length || profile.urgency === 'sos') {
+  if (
+    profile.engineerReviewReasons.length ||
+    profile.urgency === 'sos' ||
+    profile.intent === 'human_expert' ||
+    profile.intent === 'industrial_project' ||
+    profile.productCategory === 'solar' ||
+    profile.productCategory === 'diesel_project'
+  ) {
     reasons.push('Requires technical or urgent human follow-up.')
     return { score: 'TECHNICAL', reasons }
   }
