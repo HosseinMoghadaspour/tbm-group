@@ -11,6 +11,7 @@ import { Link } from '@/i18n/navigation'
 import { ArrowLeft, Search as SearchIcon } from 'lucide-react'
 import type { CardPostData } from '@/components/Card'
 import { productCatalog } from '@/data/marketing'
+import { getCMSProductCatalog } from '@/utilities/cmsContent'
 
 type Args = {
   params: Promise<{ locale: Locale }>
@@ -72,33 +73,47 @@ export default async function SearchPage({ params, searchParams }: Args) {
   const t = copy[locale] ?? copy.fa
   const payload = await getPayload({ config: configPromise })
 
-  const results = query
-    ? await payload.find({
-        collection: 'search',
-        depth: 1,
-        limit: 12,
-        locale,
-        select: { title: true, slug: true, categories: true, meta: true },
-        pagination: false,
-        where: {
-          or: [
-            { title: { like: query } },
-            { 'meta.description': { like: query } },
-            { 'meta.title': { like: query } },
-            { slug: { like: query } },
-          ],
-        },
-      })
-    : { docs: [] }
+  const [results, cmsProducts] = await Promise.all([
+    query
+      ? payload.find({
+          collection: 'search',
+          depth: 1,
+          limit: 12,
+          locale,
+          select: { title: true, slug: true, categories: true, meta: true },
+          pagination: false,
+          where: {
+            or: [
+              { title: { like: query } },
+              { 'meta.description': { like: query } },
+              { 'meta.title': { like: query } },
+              { slug: { like: query } },
+            ],
+          },
+        })
+      : Promise.resolve({ docs: [] }),
+    query ? getCMSProductCatalog(locale) : Promise.resolve([]),
+  ])
 
   const articles = (results.docs ?? []) as CardPostData[]
   const terms = normalize(query).split(' ').filter(Boolean)
+  const productsBySlug = new Map(
+    (productCatalog[locale] ?? []).map((product) => [product.slug, product]),
+  )
+  // Published CMS content takes precedence over bundled fallback products.
+  for (const product of cmsProducts) productsBySlug.set(product.slug, product)
+
   const products = terms.length
-    ? (productCatalog[locale] ?? [])
+    ? [...productsBySlug.values()]
         .filter((product) => {
-          const haystack = normalize(
-            [product.title, product.category, product.excerpt, ...product.description].join(' '),
-          )
+          const haystack = normalize([
+            product.title,
+            product.category,
+            product.excerpt,
+            ...product.description,
+            ...product.features,
+            ...product.applications,
+          ].join(' '))
           return terms.every((term) => haystack.includes(term))
         })
         .slice(0, 8)
