@@ -14,6 +14,7 @@ import { routing, type Locale } from '@/i18n/routing'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { getServerSideURL } from '@/utilities/getURL'
 
 export async function generateStaticParams() {
   const payload = await getPayload({ config: configPromise })
@@ -67,10 +68,37 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   const { hero, layout } = page
+  const siteUrl = getServerSideURL()
+  const pageUrl = siteUrl + url
+  const pageTitle = page.meta?.title || page.title
+  const pageDescription = page.meta?.description || undefined
+  const pageSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': pageUrl + '#webpage',
+        url: pageUrl,
+        name: pageTitle,
+        description: pageDescription,
+        inLanguage: locale,
+        isPartOf: { '@id': siteUrl + '/#website' },
+        about: { '@id': siteUrl + '/#business' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی', item: siteUrl + '/' + locale },
+          { '@type': 'ListItem', position: 2, name: pageTitle, item: pageUrl },
+        ],
+      },
+    ],
+  }
 
   return (
     <article className="pt-16 pb-24">
       <PageClient />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema).replace(/</g, '\\u003c') }} />
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 
