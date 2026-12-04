@@ -9,6 +9,7 @@ import {
   Headphones,
   MessageCircle,
   Minus,
+  PhoneCall,
   Send,
   ShieldCheck,
   Sparkles,
@@ -20,7 +21,9 @@ import type { Locale } from '@/i18n/routing'
 import styles from './ChatWidget.module.css'
 
 type Message = { role: 'user' | 'assistant'; content: string }
-type Suggestion = { label: string; prompt: string }
+type Suggestion = { label: string; prompt?: string; openLeadForm?: boolean }
+type LeadFields = { name: string; phone: string; email: string; company: string; city: string }
+
 type ChatCopy = {
   bubbleLabel: string
   title: string
@@ -37,76 +40,149 @@ type ChatCopy = {
   privacy: string
   suggestionsTitle: string
   suggestions: Suggestion[]
+  requestExpert: string
+  leadTitle: string
+  leadDescription: string
+  leadName: string
+  leadPhone: string
+  leadEmail: string
+  leadCompany: string
+  leadCity: string
+  leadConsent: string
+  leadSubmit: string
+  leadSubmitting: string
+  leadSuccess: string
+  leadError: string
+  leadClose: string
 }
 
 const copy: Record<Locale, ChatCopy> = {
   fa: {
-    bubbleLabel: 'گفتگو با دستیار هوشمند TBM',
-    title: 'دستیار هوشمند TBM',
-    eyebrow: 'پشتیبان تخصصی محصولات و خدمات',
-    online: 'آماده پاسخ‌گویی',
-    greetingTitle: 'سلام، به TBM خوش آمدید',
-    greeting: 'برای انتخاب تجهیزات، شناخت تفاوت محصولات، آماده‌کردن استعلام و خدمات پس از فروش راهنمایی‌تان می‌کنم.',
-    placeholder: 'سوالتان را درباره تجهیزات برق بنویسید...',
+    bubbleLabel: 'گفتگو با مشاور هوشمند برق و انرژی TBM',
+    title: 'مشاور هوشمند TBM',
+    eyebrow: 'مشاوره مهندسی و انتخاب محصول',
+    online: 'آماده راهنمایی',
+    greetingTitle: 'نیاز شما را می‌فهمم، محاسبه می‌کنم و راهکار پیشنهاد می‌دهم',
+    greeting: 'برای شروع، مسیر مرتبط با نیازتان را انتخاب کنید. فقط سؤال‌های لازم را مرحله‌به‌مرحله می‌پرسم.',
+    placeholder: 'نیاز یا مشکل برق خود را توضیح دهید...',
     send: 'ارسال پیام',
-    sending: 'در حال پاسخ‌گویی',
-    close: 'بستن دستیار',
+    sending: 'در حال تحلیل و پاسخ‌گویی',
+    close: 'بستن مشاور',
     minimize: 'کوچک کردن پنجره',
     error: 'ارتباط برقرار نشد. لطفاً دوباره تلاش کنید یا با کارشناسان TBM تماس بگیرید.',
-    privacy: 'پاسخ‌ها راهنمای اولیه هستند؛ مشخصات فنی و قیمت نهایی را با کارشناس TBM تأیید کنید.',
-    suggestionsTitle: 'از کجا شروع کنیم؟',
+    privacy: 'قیمت، موجودی و زمان تحویل فقط پس از اتصال به سامانه واقعی فروش/انبار قابل تأیید است.',
+    suggestionsTitle: 'از کدام مسیر شروع کنیم؟',
     suggestions: [
-      { label: 'انتخاب استابلایزر', prompt: 'برای انتخاب استابلایزر مناسب، چه اطلاعاتی از من نیاز دارید؟' },
-      { label: 'UPS یا استابلایزر؟', prompt: 'تفاوت UPS و استابلایزر چیست و برای تجهیزات من کدام مناسب‌تر است؟' },
-      { label: 'استعلام قیمت', prompt: 'برای استعلام قیمت و موجودی محصولات TBM چه اطلاعاتی ارسال کنم؟' },
-      { label: 'خدمات پس از فروش', prompt: 'برای دریافت خدمات پس از فروش یا تعمیرات چطور اقدام کنم؟' },
+      { label: 'انتخاب محصول مناسب', prompt: 'می‌خواهم با توجه به نیاز و شرایط واقعی مصرف، محصول مناسب TBM را انتخاب کنم. لطفاً با یک سؤال مرتبط شروع کنید.' },
+      { label: 'مشکل برق دارم و محصول را نمی‌دانم', prompt: 'در برق محل من مشکل وجود دارد اما نمی‌دانم به محافظ، استابلایزر، UPS یا راهکار دیگری نیاز دارم. لطفاً ابتدا نوع مشکل را تشخیص دهید و یک سؤال در هر مرحله بپرسید.' },
+      { label: 'مقایسه چند محصول', prompt: 'می‌خواهم دو یا چند محصول را مقایسه کنم. ابتدا نام یا مدل محصولات و کاربردم را بپرسید و فقط بر اساس مشخصات تأییدشده مقایسه کنید.' },
+      { label: 'بررسی موجودی و زمان تحویل', prompt: 'می‌خواهم موجودی و زمان تحویل یک محصول را بررسی کنم. ابتدا محصول، مدل و تعداد موردنیاز را بپرسید؛ اگر اتصال انبار در دسترس نیست، شفاف اعلام کنید.' },
+      { label: 'مشاوره پروژه صنعتی', prompt: 'برای یک پروژه صنعتی به مشاوره مهندسی نیاز دارم. ابتدا نوع پروژه و اطلاعات اصلی بار را مرحله‌به‌مرحله جمع‌آوری کنید و در صورت نیاز پرونده را به مهندس ارجاع دهید.' },
+      { label: 'استعلام قیمت', prompt: 'می‌خواهم برای محصول موردنیازم استعلام قیمت بگیرم. ابتدا محصول، مدل یا کاربرد و تعداد را مشخص کنید و قیمت را فقط از منبع رسمی و به‌روز اعلام کنید.' },
+      { label: 'دریافت پیش‌فاکتور', prompt: 'برای دریافت پیش‌فاکتور راهنمایی می‌خواهم. ابتدا محصول، تعداد و اطلاعات لازم را جمع‌آوری کنید و تا زمانی که سیستم رسمی پیش‌فاکتور متصل نیست، ادعا نکنید پیش‌فاکتور صادر شده است.' },
+      { label: 'خدمات و پشتیبانی محصول', prompt: 'برای محصولی که تهیه کرده‌ام به خدمات یا پشتیبانی نیاز دارم. لطفاً مدل، شماره سریال و شرح مشکل را مرحله‌به‌مرحله بپرسید.' },
+      { label: 'ارتباط با کارشناس انسانی', openLeadForm: true },
     ],
+    requestExpert: 'ثبت درخواست تماس کارشناس / استعلام',
+    leadTitle: 'ثبت درخواست در سامانه TBM',
+    leadDescription: 'اطلاعات تماس را ثبت کنید تا درخواست شما در CRM برای پیگیری کارشناسان ذخیره شود.',
+    leadName: 'نام و نام خانوادگی',
+    leadPhone: 'شماره تماس',
+    leadEmail: 'ایمیل (اختیاری)',
+    leadCompany: 'نام شرکت (اختیاری)',
+    leadCity: 'شهر محل پروژه (اختیاری)',
+    leadConsent: 'با ثبت این فرم، با ذخیره اطلاعات تماس و خلاصه این گفتگو برای پیگیری درخواست موافقم.',
+    leadSubmit: 'ثبت درخواست',
+    leadSubmitting: 'در حال ثبت...',
+    leadSuccess: 'درخواست شما در CRM گروه صنعتی TBM ثبت شد. برای پیگیری فوری می‌توانید با کارشناسان تماس بگیرید.',
+    leadError: 'ثبت درخواست انجام نشد. لطفاً دوباره تلاش کنید یا مستقیماً با TBM تماس بگیرید.',
+    leadClose: 'بازگشت به گفتگو',
   },
   en: {
-    bubbleLabel: 'Chat with the TBM AI assistant',
-    title: 'TBM AI Assistant',
-    eyebrow: 'Product and technical support',
-    online: 'Ready to help',
-    greetingTitle: 'Welcome to TBM Group',
-    greeting: 'I can help compare equipment, understand product options, prepare a quotation request and find support.',
-    placeholder: 'Ask about power equipment...',
+    bubbleLabel: 'Chat with the TBM Smart Power Advisor',
+    title: 'TBM Smart Power Advisor',
+    eyebrow: 'Engineering-led product selection',
+    online: 'Ready to guide you',
+    greetingTitle: 'We understand the need, calculate and recommend',
+    greeting: 'Choose the path that best matches your request. The advisor will ask only relevant questions, one step at a time.',
+    placeholder: 'Describe your electrical need or problem...',
     send: 'Send message',
-    sending: 'Preparing an answer',
-    close: 'Close assistant',
-    minimize: 'Minimize assistant',
+    sending: 'Analyzing your requirements',
+    close: 'Close advisor',
+    minimize: 'Minimize advisor',
     error: 'Connection failed. Please try again or contact the TBM team.',
-    privacy: 'Use this as initial guidance. Confirm technical specifications and current prices with TBM specialists.',
-    suggestionsTitle: 'What can I help with?',
+    privacy: 'Price, stock and delivery can only be confirmed by a connected live sales or inventory system.',
+    suggestionsTitle: 'Choose a starting path',
     suggestions: [
-      { label: 'Choose a stabilizer', prompt: 'What information do you need to recommend a voltage stabilizer?' },
-      { label: 'UPS or stabilizer?', prompt: 'What is the difference between a UPS and a voltage stabilizer?' },
-      { label: 'Request a quote', prompt: 'What information should I send to request current pricing and availability?' },
-      { label: 'After-sales support', prompt: 'How can I request after-sales service or a repair?' },
+      { label: 'Choose the right product', prompt: 'I want to select the right TBM product based on my actual load and site conditions. Start with one relevant question.' },
+      { label: 'I have a power problem', prompt: 'I have an electrical problem but do not know whether I need a protector, stabilizer, UPS or another solution. Diagnose the symptom first and ask one question at a time.' },
+      { label: 'Compare products', prompt: 'I want to compare two or more products. Ask for the model names and use case, and compare only verified specifications.' },
+      { label: 'Check stock and delivery', prompt: 'I want to check stock and delivery for a product. Ask for the exact product, model and quantity. Be clear if a live inventory connection is unavailable.' },
+      { label: 'Industrial project consulting', prompt: 'I need engineering consultation for an industrial project. Collect project type and load information step by step and escalate to an engineer when required.' },
+      { label: 'Request a quotation', prompt: 'I want a quotation. First identify product, model or application and quantity. Only state a price when a live approved price source is available.' },
+      { label: 'Request a proforma invoice', prompt: 'I need a proforma invoice. Collect product, quantity and required customer details, but do not claim an invoice has been issued unless the official system confirms it.' },
+      { label: 'Service and support', prompt: 'I need service for an existing product. Ask for model, serial number and fault description step by step.' },
+      { label: 'Speak to a human specialist', openLeadForm: true },
     ],
+    requestExpert: 'Register a callback / quotation request',
+    leadTitle: 'Register a TBM request',
+    leadDescription: 'Add your contact details so the request can be stored in the TBM CRM for follow-up.',
+    leadName: 'Full name',
+    leadPhone: 'Phone number',
+    leadEmail: 'Email (optional)',
+    leadCompany: 'Company (optional)',
+    leadCity: 'Project city (optional)',
+    leadConsent: 'I agree to store my contact details and this conversation summary to process my request.',
+    leadSubmit: 'Register request',
+    leadSubmitting: 'Submitting...',
+    leadSuccess: 'Your request has been saved in the TBM CRM. For urgent follow-up, contact the TBM team directly.',
+    leadError: 'The request could not be saved. Please try again or contact TBM directly.',
+    leadClose: 'Back to chat',
   },
   ar: {
-    bubbleLabel: 'الدردشة مع مساعد TBM الذكي',
-    title: 'مساعد TBM الذكي',
-    eyebrow: 'دعم المنتجات والاستشارات الفنية',
+    bubbleLabel: 'محادثة مع مستشار الطاقة الذكي من TBM',
+    title: 'مستشار TBM الذكي',
+    eyebrow: 'اختيار المنتجات بإرشاد هندسي',
     online: 'جاهز للمساعدة',
-    greetingTitle: 'مرحباً بك في مجموعة TBM',
-    greeting: 'يمكنني مساعدتك في مقارنة المعدات وفهم المنتجات وتجهيز طلب عرض سعر والوصول إلى خدمات الدعم.',
-    placeholder: 'اكتب سؤالك حول معدات الطاقة...',
+    greetingTitle: 'نفهم احتياجك ونحسب ثم نقترح الحل',
+    greeting: 'اختر المسار الأقرب إلى طلبك. سيطرح المستشار الأسئلة الضرورية فقط، سؤالاً واحداً في كل مرة.',
+    placeholder: 'اشرح احتياجك أو مشكلة الكهرباء...',
     send: 'إرسال الرسالة',
-    sending: 'جارٍ إعداد الإجابة',
-    close: 'إغلاق المساعد',
-    minimize: 'تصغير المساعد',
+    sending: 'جارٍ تحليل المتطلبات',
+    close: 'إغلاق المستشار',
+    minimize: 'تصغير النافذة',
     error: 'تعذر الاتصال. حاول مرة أخرى أو تواصل مع فريق TBM.',
-    privacy: 'هذه إرشادات أولية؛ يرجى تأكيد المواصفات الفنية والأسعار الحالية مع متخصصي TBM.',
-    suggestionsTitle: 'كيف يمكنني مساعدتك؟',
+    privacy: 'لا يمكن تأكيد السعر أو المخزون أو موعد التسليم إلا من خلال نظام مبيعات أو مخزون مباشر متصل.',
+    suggestionsTitle: 'اختر نقطة البداية',
     suggestions: [
-      { label: 'اختيار مثبت الجهد', prompt: 'ما المعلومات اللازمة لاختيار مثبت الجهد المناسب؟' },
-      { label: 'UPS أم مثبت الجهد؟', prompt: 'ما الفرق بين نظام UPS ومثبت الجهد؟' },
-      { label: 'طلب عرض سعر', prompt: 'ما المعلومات المطلوبة للاستعلام عن السعر والتوفر الحالي؟' },
-      { label: 'خدمات ما بعد البيع', prompt: 'كيف أطلب خدمة ما بعد البيع أو الإصلاح؟' },
+      { label: 'اختيار المنتج المناسب', prompt: 'أريد اختيار منتج TBM المناسب وفق الحمل وظروف الموقع الفعلية. ابدأ بسؤال واحد مناسب.' },
+      { label: 'لدي مشكلة كهرباء', prompt: 'لدي مشكلة في الكهرباء ولا أعرف هل أحتاج إلى واقٍ أو مثبت جهد أو UPS أو حل آخر. شخّص نوع المشكلة أولاً واسأل سؤالاً واحداً في كل مرة.' },
+      { label: 'مقارنة المنتجات', prompt: 'أريد مقارنة منتجين أو أكثر. اسأل عن أسماء الطرازات والاستخدام، وقارن المواصفات المؤكدة فقط.' },
+      { label: 'التحقق من المخزون والتسليم', prompt: 'أريد التحقق من المخزون وموعد التسليم. اسأل عن المنتج والطراز والكمية، ووضح إذا لم يكن نظام المخزون المباشر متصلاً.' },
+      { label: 'استشارة مشروع صناعي', prompt: 'أحتاج إلى استشارة هندسية لمشروع صناعي. اجمع نوع المشروع وبيانات الأحمال خطوة بخطوة وأحِل الحالة إلى مهندس عند الحاجة.' },
+      { label: 'طلب عرض سعر', prompt: 'أريد عرض سعر. حدد المنتج والطراز أو الاستخدام والكمية أولاً. لا تذكر السعر إلا إذا توفر مصدر أسعار مباشر ومعتمد.' },
+      { label: 'طلب فاتورة أولية', prompt: 'أحتاج إلى فاتورة أولية. اجمع المنتج والكمية وبيانات العميل المطلوبة، ولا تدّع إصدار الفاتورة ما لم يؤكده النظام الرسمي.' },
+      { label: 'الخدمة والدعم', prompt: 'أحتاج إلى خدمة لمنتج موجود لدي. اسأل عن الطراز والرقم التسلسلي ووصف العطل خطوة بخطوة.' },
+      { label: 'التواصل مع مختص بشري', openLeadForm: true },
     ],
+    requestExpert: 'تسجيل طلب اتصال أو عرض سعر',
+    leadTitle: 'تسجيل طلب لدى TBM',
+    leadDescription: 'أدخل بيانات الاتصال ليتم حفظ طلبك في نظام CRM الخاص بـ TBM للمتابعة.',
+    leadName: 'الاسم الكامل',
+    leadPhone: 'رقم الهاتف',
+    leadEmail: 'البريد الإلكتروني (اختياري)',
+    leadCompany: 'الشركة (اختياري)',
+    leadCity: 'مدينة المشروع (اختياري)',
+    leadConsent: 'أوافق على حفظ بيانات الاتصال وملخص المحادثة لمعالجة طلبي.',
+    leadSubmit: 'تسجيل الطلب',
+    leadSubmitting: 'جارٍ التسجيل...',
+    leadSuccess: 'تم حفظ طلبك في نظام CRM لدى TBM. للمتابعة العاجلة، تواصل مباشرة مع فريق TBM.',
+    leadError: 'تعذر حفظ الطلب. حاول مرة أخرى أو تواصل مع TBM مباشرة.',
+    leadClose: 'العودة إلى المحادثة',
   },
 }
+
+const emptyLead: LeadFields = { name: '', phone: '', email: '', company: '', city: '' }
 
 export function ChatWidget({ locale }: { locale: Locale }) {
   const t = copy[locale] ?? copy.fa
@@ -115,6 +191,10 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [isStreaming, setIsStreaming] = useState(false)
+  const [showLeadForm, setShowLeadForm] = useState(false)
+  const [leadFields, setLeadFields] = useState<LeadFields>(emptyLead)
+  const [leadConsent, setLeadConsent] = useState(false)
+  const [leadStatus, setLeadStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const sessionIdRef = useRef('')
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -140,13 +220,13 @@ export function ChatWidget({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
-  }, [messages, open])
+  }, [messages, open, showLeadForm])
 
   useEffect(() => {
-    if (!open) return
+    if (!open || showLeadForm) return
     const timeoutId = window.setTimeout(() => inputRef.current?.focus(), 220)
     return () => window.clearTimeout(timeoutId)
-  }, [open])
+  }, [open, showLeadForm])
 
   const sendMessage = async (suggestion?: string) => {
     const trimmed = (suggestion ?? input).trim()
@@ -155,6 +235,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
     const nextMessages: Message[] = [...messages, { role: 'user', content: trimmed }]
     setMessages([...nextMessages, { role: 'assistant', content: '' }])
     setInput('')
+    setShowLeadForm(false)
     setIsStreaming(true)
 
     try {
@@ -184,6 +265,45 @@ export function ChatWidget({ locale }: { locale: Locale }) {
       setMessages([...nextMessages, { role: 'assistant', content: t.error }])
     } finally {
       setIsStreaming(false)
+    }
+  }
+
+  const chooseSuggestion = (suggestion: Suggestion) => {
+    if (suggestion.openLeadForm) {
+      setShowLeadForm(true)
+      setLeadStatus('idle')
+      return
+    }
+    if (suggestion.prompt) void sendMessage(suggestion.prompt)
+  }
+
+  const updateLeadField = (field: keyof LeadFields, value: string) => {
+    setLeadFields((previous) => ({ ...previous, [field]: value }))
+    setLeadStatus('idle')
+  }
+
+  const submitLead = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!leadConsent || leadStatus === 'submitting') return
+    setLeadStatus('submitting')
+
+    try {
+      const response = await fetch('/api/advisor/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...leadFields,
+          sessionId: sessionIdRef.current,
+          locale,
+          consent: leadConsent,
+          message: messages.filter((message) => message.role === 'user').slice(-3).map((message) => message.content).join('\n').slice(0, 1800),
+        }),
+      })
+
+      if (!response.ok) throw new Error('Lead submission failed')
+      setLeadStatus('success')
+    } catch {
+      setLeadStatus('error')
     }
   }
 
@@ -221,7 +341,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
             {messages.length === 0 && (
               <div className={styles.welcome}>
                 <div className={styles.welcomeBrand}>
-                  <span className={styles.welcomeBadge}><Sparkles size={12} /> AI SUPPORT</span>
+                  <span className={styles.welcomeBadge}><Sparkles size={12} /> SMART POWER ADVISOR</span>
                   <span className={styles.welcomeLine} />
                 </div>
                 <h3>{t.greetingTitle}</h3>
@@ -233,10 +353,10 @@ export function ChatWidget({ locale }: { locale: Locale }) {
                       type="button"
                       key={suggestion.label}
                       disabled={isStreaming}
-                      onClick={() => void sendMessage(suggestion.prompt)}
+                      onClick={() => chooseSuggestion(suggestion)}
                     >
                       <span className={styles.suggestionIcon}>
-                        {index === 0 ? <Zap size={15} /> : index === 1 ? <ShieldCheck size={15} /> : index === 2 ? <MessageCircle size={15} /> : <Headphones size={15} />}
+                        {index === 0 ? <Zap size={15} /> : index === 8 ? <PhoneCall size={15} /> : index === 7 ? <Headphones size={15} /> : <MessageCircle size={15} />}
                       </span>
                       {suggestion.label}
                       <ArrowUpRight size={13} className={styles.suggestionArrow} />
@@ -259,21 +379,58 @@ export function ChatWidget({ locale }: { locale: Locale }) {
           </div>
 
           <div className={styles.panelFooter}>
-            <form className={styles.composer} onSubmit={handleSubmit}>
-              <input
-                ref={inputRef}
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                placeholder={t.placeholder}
-                disabled={isStreaming}
-                maxLength={1500}
-                aria-label={t.placeholder}
-              />
-              <button type="submit" disabled={isStreaming || !input.trim()} aria-label={t.send}>
-                {isStreaming ? <span className={styles.sendSpinner} /> : <Send size={17} />}
-              </button>
-            </form>
-            <div className={styles.disclaimer}><ShieldCheck size={12} /><span>{t.privacy}</span></div>
+            {showLeadForm ? (
+              <form className={styles.leadForm} onSubmit={submitLead}>
+                <div className={styles.leadFormHeading}>
+                  <div>
+                    <h3>{t.leadTitle}</h3>
+                    <p>{t.leadDescription}</p>
+                  </div>
+                  <button type="button" onClick={() => setShowLeadForm(false)} aria-label={t.leadClose}><X size={16} /></button>
+                </div>
+                <div className={styles.leadFormGrid}>
+                  <input value={leadFields.name} onChange={(event) => updateLeadField('name', event.target.value)} placeholder={t.leadName} aria-label={t.leadName} maxLength={120} required />
+                  <input value={leadFields.phone} onChange={(event) => updateLeadField('phone', event.target.value)} placeholder={t.leadPhone} aria-label={t.leadPhone} type="tel" dir="ltr" maxLength={40} required />
+                  <input value={leadFields.email} onChange={(event) => updateLeadField('email', event.target.value)} placeholder={t.leadEmail} aria-label={t.leadEmail} type="email" dir="ltr" maxLength={160} />
+                  <input value={leadFields.company} onChange={(event) => updateLeadField('company', event.target.value)} placeholder={t.leadCompany} aria-label={t.leadCompany} maxLength={160} />
+                  <input value={leadFields.city} onChange={(event) => updateLeadField('city', event.target.value)} placeholder={t.leadCity} aria-label={t.leadCity} maxLength={120} />
+                </div>
+                <label className={styles.leadConsent}>
+                  <input type="checkbox" checked={leadConsent} onChange={(event) => { setLeadConsent(event.target.checked); setLeadStatus('idle') }} required />
+                  <span>{t.leadConsent}</span>
+                </label>
+                <button className={styles.leadSubmit} type="submit" disabled={leadStatus === 'submitting' || leadStatus === 'success'}>
+                  {leadStatus === 'submitting' ? t.leadSubmitting : t.leadSubmit}
+                </button>
+                {leadStatus === 'success' && <p className={styles.leadSuccess}>{t.leadSuccess}</p>}
+                {leadStatus === 'error' && <p className={styles.leadError}>{t.leadError}</p>}
+                <button className={styles.leadBack} type="button" onClick={() => setShowLeadForm(false)}>{t.leadClose}</button>
+              </form>
+            ) : (
+              <>
+                {messages.length >= 2 && (
+                  <button className={styles.leadRequestButton} type="button" onClick={() => { setShowLeadForm(true); setLeadStatus('idle') }}>
+                    <PhoneCall size={14} />
+                    {t.requestExpert}
+                  </button>
+                )}
+                <form className={styles.composer} onSubmit={handleSubmit}>
+                  <input
+                    ref={inputRef}
+                    value={input}
+                    onChange={(event) => setInput(event.target.value)}
+                    placeholder={t.placeholder}
+                    disabled={isStreaming}
+                    maxLength={1500}
+                    aria-label={t.placeholder}
+                  />
+                  <button type="submit" disabled={isStreaming || !input.trim()} aria-label={t.send}>
+                    {isStreaming ? <span className={styles.sendSpinner} /> : <Send size={17} />}
+                  </button>
+                </form>
+                <div className={styles.disclaimer}><ShieldCheck size={12} /><span>{t.privacy}</span></div>
+              </>
+            )}
           </div>
         </section>
       )}
