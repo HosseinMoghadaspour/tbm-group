@@ -61,9 +61,9 @@ const catalogText = {
     motor: 'موتور برق',
     ups: 'UPS',
     stabilizer: 'استابلایزر',
-    subProjects: 'والدین و دیزل ژنراتور',
+    subProjects: 'دیزل صنعتی سفارشی',
     gensetProjects: 'پروژه‌های دیزل ژنراتور',
-    solarProjects: 'پروژه‌های خورشیدی',
+    solarProjects: 'پمپ‌های خورشیدی',
     singlePhase: 'تک‌فاز',
     threePhase: 'سه‌فاز',
     online: 'UPS ONLINE',
@@ -89,9 +89,9 @@ const catalogText = {
     motor: 'Generator sets',
     ups: 'UPS systems',
     stabilizer: 'Voltage stabilizers',
-    subProjects: 'Industrial engines & generators',
+    subProjects: 'Custom industrial diesel',
     gensetProjects: 'Diesel generator projects',
-    solarProjects: 'Solar projects',
+    solarProjects: 'Solar pumps',
     singlePhase: 'Single phase',
     threePhase: 'Three phase',
     online: 'UPS ONLINE',
@@ -117,9 +117,9 @@ const catalogText = {
     motor: 'مولدات كهربائية',
     ups: 'أنظمة UPS',
     stabilizer: 'مثبتات الجهد',
-    subProjects: 'محركات ومولدات صناعية',
+    subProjects: 'مولدات صناعية حسب الطلب',
     gensetProjects: 'مشاريع مولدات الديزل',
-    solarProjects: 'مشاريع الطاقة الشمسية',
+    solarProjects: 'مضخات الطاقة الشمسية',
     singlePhase: 'أحادي الطور',
     threePhase: 'ثلاثي الطور',
     online: 'UPS ONLINE',
@@ -137,19 +137,34 @@ const capacitiesKVA = ['10kVA', '15kVA', '20kVA', '30kVA', '40kVA', '50kVA', '60
 const threePhaseKVA = ['20kVA', '30kVA', '45kVA', '60kVA', '90kVA', '100kVA', '120kVA', '150kVA', '160kVA', '200kVA', '250kVA', '300kVA', '330kVA', '400kVA', '450kVA', '500kVA', '600kVA', '700kVA', '800kVA', '900kVA', '1000kVA']
 
 const projectRows = [
-  ['120kW', 'Cummins', 'Stamford'],
-  ['160kW', 'Cummins', 'Stamford'],
-  ['200kW', 'Cummins', 'Stamford'],
-  ['250kW', 'Cummins', 'Stamford'],
-  ['300kW', 'Cummins', 'Stamford'],
-  ['400kW', 'Cummins', 'Stamford'],
-  ['500kW', 'Cummins', 'Stamford'],
-  ['600kW', 'Cummins', 'Stamford'],
-  ['800kW', 'Cummins', 'Stamford'],
-  ['1000kW', 'Cummins', 'Stamford'],
-  ['1500kW', 'Cummins', 'Stamford'],
-  ['2000kW', 'Cummins', 'Stamford'],
-  ['2500kW', 'Cummins', 'Stamford'],
+  ['120kW', '6BTAS.9-G6', 'Stamford UC1274C'],
+  ['160kW', '6CTAAB.3-G2', 'Stamford UC1274D'],
+  ['200kW', '6LTAAB.9-G3', 'Stamford UC1274E'],
+  ['250kW', 'NTA855-GA', 'Stamford HC1444C'],
+  ['300kW', 'NTA855-G2A', 'Stamford HC1444D'],
+  ['400kW', 'KTA19-G3A', 'Stamford HC1544C'],
+  ['550kW', 'KTA19-G6', 'Stamford HC1544E'],
+  ['600kW', 'KTA38-G2', 'Stamford HC1544F'],
+  ['800kW', 'KTA38-G5', 'Stamford HC1544H'],
+  ['1000kW', 'KTA38-G9', 'Stamford P734F1'],
+  ['1500kW', 'KTA50-G3', 'Stamford P734E'],
+  ['2000kW', 'QSK60-G4', 'Stamford P1734F'],
+  ['2500kW', 'QSK78-G18', 'Stamford UC880L1D'],
+]
+
+const volvoRows = [
+  ['120kW', 'TADS31GE', 'Stamford UC1274C'],
+  ['160kW', 'TADS32GE', 'Stamford UC1274D'],
+  ['200kW', 'TAD733GE', 'Stamford UC1274E'],
+  ['250kW', 'TAD734GE', 'Stamford HC1444C'],
+  ['300kW', 'TAD941GE', 'Stamford HC1444D'],
+  ['400kW', 'TAD1341GE', 'Stamford HC1544C'],
+  ['550kW', 'TAD1344GE', 'Stamford HC1544D'],
+  ['600kW', 'TAD1641GE', 'Stamford HC1544E'],
+  ['800kW', 'TWD1643GE', 'Stamford HC1544F'],
+  ['1000kW', 'TWD1644GE', 'Stamford HC1544E'],
+  ['1500kW', 'سفارشی', 'Stamford P734E'],
+  ['2000–2500kW', 'قرارداد ترکیبی', 'Stamford سفارشی'],
 ]
 
 function Capacities({ items }: { items: string[] }) {
@@ -209,21 +224,23 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
       ],
     },
   ]
+  const stabilizerThreePhase = ['2000VA', '3000VA', '3500VA', '6000VA', '8000VA', '10000VA', '12000VA', '15000VA', '18000VA', '20000VA', '25000VA', '30000VA']
+  const stabilizerSinglePhase = ['20kVA', '30kVA', '45kVA', '60kVA', '90kVA', '100kVA', '120kVA', '150kVA', '160kVA', '200kVA', '250kVA', '300kVA', '330kVA', '400kVA', '450kVA', '500kVA', '600kVA', '700kVA', '800kVA', '900kVA', '1000kVA']
   const stabilizerChildren: CatalogNode[] = [
-    {
-      title: copy.singlePhase,
-      children: [
-        { title: fa ? 'رله‌ای' : 'Relay', items: capacitiesVA },
-        { title: fa ? 'سرووموتوری' : 'Servo motor', items: ['5kVA', '8kVA', '10kVA', '12kVA', '15kVA', '20kVA'] },
-      ],
-    },
     {
       title: copy.threePhase,
       children: [
-        { title: fa ? 'سرووموتوری' : 'Servo motor', items: threePhaseKVA },
-        { title: fa ? 'استاتیک' : 'Static', items: threePhaseKVA },
-        { title: fa ? 'هایبرید' : 'Hybrid', items: threePhaseKVA },
-        { title: fa ? 'استاتیک صنعتی' : 'Industrial static', items: ['20kVA', '30kVA', '60kVA', '100kVA', '150kVA', '200kVA', '300kVA', '500kVA'] },
+        { title: fa ? 'رله‌ای' : 'Relay', items: stabilizerThreePhase },
+        { title: fa ? 'سرووموتوری' : 'Servo motor', items: stabilizerThreePhase },
+        { title: fa ? 'استاتیک' : 'Static', items: stabilizerThreePhase },
+        { title: fa ? 'هایبرید' : 'Hybrid', items: stabilizerThreePhase },
+      ],
+    },
+    {
+      title: copy.singlePhase,
+      children: [
+        { title: fa ? 'استاتیک' : 'Static', items: stabilizerSinglePhase },
+        { title: fa ? 'سرووموتوری' : 'Servo motor', items: stabilizerSinglePhase },
       ],
     },
   ]
@@ -247,28 +264,32 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
             {
               title: 'Stamford + Volvo',
               headers: [copy.power, copy.engine, copy.alternator],
-              rows: [
-                ['120kW', 'Volvo', 'Stamford'],
-                ['160kW', 'Volvo', 'Stamford'],
-                ['200kW', 'Volvo', 'Stamford'],
-                ['250kW', 'Volvo', 'Stamford'],
-                ['300kW', 'Volvo', 'Stamford'],
-                ['400kW', 'Volvo', 'Stamford'],
-                ['500kW', 'Volvo', 'Stamford'],
-                ['600kW', 'Volvo', 'Stamford'],
-                ['800kW', 'Volvo', 'Stamford'],
-                ['1000kW', 'Volvo', 'Stamford'],
-              ],
+              rows: volvoRows,
             },
           ],
         },
         {
           title: copy.solarProjects,
-          note: fa ? 'برندهای محصولات خورشیدی' : 'Solar equipment brands',
           children: [
-            { title: 'LONGi Solar', note: 'Hi-MO 7 / Hi-MO X6' },
-            { title: 'Trina Solar', note: 'Vertex N / Vertex S+' },
+            {
+              title: 'On Grid',
+              children: [
+                { title: fa ? 'مبدلات عمومی' : 'General converters', note: '20kW' },
+                { title: fa ? 'اینورتر خورشیدی' : 'Solar inverter', note: '500kW' },
+              ],
+            },
+            {
+              title: 'Off Grid',
+              children: [
+                { title: fa ? 'مبدلات عمومی' : 'General converters', note: '20kW' },
+                { title: fa ? 'اینورتر خورشیدی' : 'Solar inverter', note: '500kW' },
+              ],
+            },
           ],
+        },
+        {
+          title: fa ? 'برندهای محصولات خورشیدی' : 'Solar product brands',
+          note: 'LONGi Solar · Hi-MO 7 / Hi-MO X6 · Trina Solar · Vertex N / Vertex S+',
         },
       ],
     },
