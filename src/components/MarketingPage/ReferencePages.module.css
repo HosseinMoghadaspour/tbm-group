@@ -206,10 +206,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.catalogTree > .family:first-child .branchGrid > .branchNode:nth-child(2) {
-  grid-column: span 2;
-}
-
 .catalogTree > .family:first-child .branchGrid > .branchNode:nth-child(2) .nestedGrid {
   grid-template-columns: 1fr;
 }
@@ -1041,8 +1037,8 @@
 
 @media (max-width: 1120px) {
   .catalogTree {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 14px;
+    grid-template-columns: 1.16fr .88fr .92fr 1.3fr;
+    gap: 9px;
   }
 
   .servicesLayout {
@@ -1310,10 +1306,6 @@
   .branchGrid,
   .catalogTree > .family:first-child .branchGrid {
     grid-template-columns: 1fr;
-  }
-
-  .catalogTree > .family:first-child .branchGrid > .branchNode:nth-child(2) {
-    grid-column: auto;
   }
 
   .nestedGrid {
