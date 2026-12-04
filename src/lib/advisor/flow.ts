@@ -219,6 +219,7 @@ export function getNextAdvisorQuestion(
 
   if (profile.productCategory === 'generator') {
     if (!profile.application) return text(locale, questions.application)
+    if (profile.phase === 'unknown') return text(locale, questions.phase)
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
     if (!profile.projectData?.runtimeHoursPerDay) return text(locale, questions.runtime)
     if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
@@ -228,6 +229,7 @@ export function getNextAdvisorQuestion(
   if (profile.productCategory === 'solar') {
     if (!profile.projectData?.objective) return text(locale, questions.solarObjective)
     if (!profile.city) return text(locale, questions.solarSite)
+    if (profile.phase === 'unknown') return text(locale, questions.phase)
     if (!profile.projectData?.monthlyConsumptionKWh && !profile.projectData?.dailyConsumptionKWh) return text(locale, questions.solarConsumption)
     if (!profile.projectData?.siteAreaSqm || !profile.projectData.roofType || !profile.projectData.shading) return text(locale, questions.solarSite)
     const solarObjective = (profile.projectData.objective || '').toLowerCase()
@@ -246,6 +248,8 @@ export function getNextAdvisorQuestion(
   }
 
   if (profile.productCategory === 'variac') {
+    if (profile.phase === 'unknown') return text(locale, questions.phase)
+    if (profile.phase === 'three' && !profile.threePhaseBalancedConfirmed) return text(locale, questions.threePhase)
     if (
       !profile.projectData?.inputVoltage ||
       !profile.projectData.outputVoltageMin ||
