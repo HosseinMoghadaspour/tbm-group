@@ -50,6 +50,12 @@ export const ChatConversations: CollectionConfig = {
       admin: { description: 'Structured technical and commercial context extracted from the conversation.' },
     },
     {
+      name: 'recommendations',
+      type: 'json',
+      label: 'Pre-screen SKU candidates',
+      admin: { description: 'Preliminary technical pre-screen only; final approval is required from a TBM engineer.' },
+    },
+    {
       name: 'humanEscalation',
       type: 'checkbox',
       defaultValue: false,
