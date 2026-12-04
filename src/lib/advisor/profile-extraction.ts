@@ -339,7 +339,7 @@ function sanitizeProfile(value: unknown): AdvisorProfile {
   }
 
   if (!profile.totalLoadVA && profile.loads.length) {
-    profile.totalLoadVA = calculateApparentPowerVA(profile.loads)
+    profile.totalLoadVA = calculateApparentPowerVA(profile.loads, profile.simultaneousUse)
   }
 
   return profile
