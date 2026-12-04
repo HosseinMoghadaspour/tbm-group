@@ -167,7 +167,8 @@ describe('Smart Power Advisor recommendation rules', () => {
     })
 
     expect(result.candidates).toHaveLength(1)
-    expect(result.candidates[0].technicalFitPercent).toBeGreaterThanOrEqual(85)
+    expect(result.candidates[0].technicalFitPercent).toBeNull()
+    expect(result.requiresEngineer).toBe(true)
     expect(result.candidates[0].availability).toBe('unknown')
     expect(result.candidates[0].overallScore).toBeNull()
     expect(result.candidates[0].requiresStockCheck).toBe(true)
