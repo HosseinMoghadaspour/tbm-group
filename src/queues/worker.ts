@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { anthropic, CHAT_MODEL } from '@/lib/anthropic'
 import { redisConnection } from './connection'
+import { notifyTBMSalesTeam } from '@/lib/advisor/notifications'
 import { QUEUE_NAME } from './queue'
 
 type LeadCreatedData = {
@@ -13,6 +14,10 @@ type LeadCreatedData = {
   name: string
   phone: string
   locale?: string | null
+  leadScore?: string | null
+  requestType?: string | null
+  productCategory?: string | null
+  urgency?: string | null
 }
 
 type SummarizeChatData = {
@@ -20,10 +25,29 @@ type SummarizeChatData = {
 }
 
 async function handleLeadCreated(data: LeadCreatedData) {
-  // TODO: plug in an SMS / Telegram / email provider here to alert the sales
-  // team the moment a visitor leaves their number. For now this just logs,
-  // and the lead is already visible in Payload Admin > Leads.
-  console.log(`[leads] New callback request from "${data.name}" (${data.phone}), locale=${data.locale}`)
+  const critical = data.leadScore === 'HOT' || data.leadScore === 'TECHNICAL' || data.urgency === 'urgent' || data.urgency === 'sos'
+
+  if (!critical) {
+    console.log(`[leads] Lead ${data.id} saved with score ${data.leadScore || 'INFORMATION'}; no urgent notification required.`)
+    return
+  }
+
+  const result = await notifyTBMSalesTeam({
+    leadId: data.id,
+    name: data.name,
+    phone: data.phone,
+    locale: data.locale || 'fa',
+    leadScore: data.leadScore || 'TECHNICAL',
+    requestType: data.requestType || 'unknown',
+    productCategory: data.productCategory || 'unknown',
+    urgency: data.urgency || 'unknown',
+  })
+
+  if (result.delivered) {
+    console.log(`[leads] Priority notification delivered for lead ${data.id} (HTTP ${result.status}).`)
+  } else {
+    console.warn(`[leads] Priority lead ${data.id} is saved in CRM but no notification was sent: ${result.reason}`)
+  }
 }
 
 async function handleSummarizeChat(data: SummarizeChatData) {
