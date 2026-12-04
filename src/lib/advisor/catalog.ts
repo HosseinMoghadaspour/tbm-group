@@ -53,6 +53,7 @@ export async function getVerifiedAdvisorCatalog(locale: Locale): Promise<Advisor
       for (const rawSKU of entries) {
         const item = asRecord(rawSKU)
         const sku = optionalString(item.sku)
+        const engineeringVerified = item.engineeringVerified === true
         const slug = optionalString(doc.slug)
         const title = optionalString(content.title)
         const category = item.category
@@ -61,6 +62,7 @@ export async function getVerifiedAdvisorCatalog(locale: Locale): Promise<Advisor
 
         if (
           !sku ||
+          !engineeringVerified ||
           !slug ||
           !title ||
           typeof category !== 'string' ||
@@ -76,6 +78,7 @@ export async function getVerifiedAdvisorCatalog(locale: Locale): Promise<Advisor
           productSlug: slug,
           productTitle: title,
           category: category as ProductCategory,
+          engineeringVerified,
           technology: optionalString(item.technology),
           phase,
           capacityVA,
@@ -120,6 +123,7 @@ export function formatVerifiedCatalogForAI(skus: AdvisorSKU[]): string {
     'SKU: ' + sku.sku,
     'Product: ' + sku.productTitle + ' (/' + sku.productSlug + ')',
     'Category: ' + sku.category,
+    'Engineering verified: ' + sku.engineeringVerified,
     'Technology: ' + (sku.technology || 'not specified'),
     'Phase: ' + sku.phase,
     'Capacity VA: ' + sku.capacityVA,
