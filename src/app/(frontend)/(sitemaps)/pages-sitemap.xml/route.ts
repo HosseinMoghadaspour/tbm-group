@@ -3,6 +3,8 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { routing } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
+import { productCatalog } from '@/data/marketing'
+import { getCMSProductCatalog } from '@/utilities/cmsContent'
 
 const RESERVED_SLUGS = new Set([
   'home',
@@ -17,17 +19,6 @@ const RESERVED_SLUGS = new Set([
   'search',
 ])
 
-const PRODUCT_SLUGS = [
-  'hybrid-stabilizer',
-  'servo-stabilizer',
-  'relay-stabilizer',
-  'static-stabilizer',
-  'ups',
-  'special-ups',
-  'generator-avr',
-  'industrial-panels',
-]
-
 const STATIC_ROUTES = [
   '',
   '/about',
@@ -37,7 +28,6 @@ const STATIC_ROUTES = [
   '/contact',
   '/faq',
   '/posts',
-  ...PRODUCT_SLUGS.map((slug) => '/products/' + slug),
 ]
 
 export async function GET() {
@@ -70,5 +60,25 @@ export async function GET() {
       })),
     )
 
-  return getServerSideSitemap([...staticEntries, ...cmsEntries])
+  // Include both bundled fallback products and every published CMS product,
+  // so newly added product slugs are discoverable without editing this route.
+  const productEntriesByLocale = await Promise.all(
+    routing.locales.map(async (locale) => {
+      const products = new Map(
+        (productCatalog[locale] ?? []).map((product) => [product.slug, product] as const),
+      )
+      for (const product of await getCMSProductCatalog(locale)) {
+        products.set(product.slug, product)
+      }
+      return [...products.keys()].map((slug) => ({
+        loc: siteUrl + '/' + locale + '/products/' + slug,
+      }))
+    }),
+  )
+
+  const uniqueEntries = new Map(
+    [...staticEntries, ...productEntriesByLocale.flat(), ...cmsEntries].map((entry) => [entry.loc, entry] as const),
+  )
+
+  return getServerSideSitemap([...uniqueEntries.values()])
 }

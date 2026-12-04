@@ -43,15 +43,22 @@ export const generateMeta = async (args: {
     locale && locale !== 'fa'
       ? doc?.title || 'TBM Group'
       : doc?.meta?.title || doc?.title || 'TBM Group'
-  const articleExcerpt =
-    doc && 'content' in doc ? createExcerpt(doc.content) : ''
+  const pageContent =
+    doc && 'content' in doc
+      ? doc.content
+      : doc && 'layout' in doc
+        ? doc.layout
+        : undefined
+  const contentExcerpt = pageContent ? createExcerpt(pageContent) : ''
   const description =
     locale && locale !== 'fa'
-      ? articleExcerpt ||
+      ? contentExcerpt ||
+        doc?.meta?.description ||
         (doc?.title
           ? String(doc.title) + ' | TBM Group'
           : 'TBM Industrial Group — power electronics, voltage stabilizers and UPS systems.')
       : doc?.meta?.description ||
+        contentExcerpt ||
         (doc?.title
           ? String(doc.title) + ' | TBM Group'
           : 'گروه صنعتی TBM؛ تجهیزات الکترونیک قدرت، استابلایزر و UPS.')

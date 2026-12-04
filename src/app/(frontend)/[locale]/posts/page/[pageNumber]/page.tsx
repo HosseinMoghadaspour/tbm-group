@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { Pagination } from '@/components/Pagination'
+import { getServerSideURL } from '@/utilities/getURL'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import PageClient from '../../page.client'
@@ -52,9 +53,47 @@ export default async function PostsPageNumber({ params }: Args) {
 
   if (page > posts.totalPages) notFound()
   const t = copy[locale] ?? copy.fa
+  const baseUrl = getServerSideURL()
+  const pageUrl = baseUrl + '/' + locale + '/posts/page/' + pageNumber
+  const archiveSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': pageUrl + '#webpage',
+        url: pageUrl,
+        name: t.title + ' – ' + pageNumber,
+        description: t.description,
+        inLanguage: locale,
+        isPartOf: { '@id': baseUrl + '/#website' },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: posts.docs.length,
+          itemListElement: posts.docs.map((post, index) => ({
+            '@type': 'ListItem',
+            position: (page - 1) * 9 + index + 1,
+            item: {
+              '@type': 'Article',
+              headline: post.title,
+              url: baseUrl + '/' + locale + '/posts/' + post.slug,
+            },
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی', item: baseUrl + '/' + locale },
+          { '@type': 'ListItem', position: 2, name: locale === 'en' ? 'Articles' : locale === 'ar' ? 'المقالات' : 'مقالات', item: baseUrl + '/' + locale + '/posts' },
+          { '@type': 'ListItem', position: 3, name: pageNumber, item: pageUrl },
+        ],
+      },
+    ],
+  }
 
   return (
     <main className={styles.archivePage} dir={locale === 'en' ? 'ltr' : 'rtl'}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(archiveSchema).replace(/</g, '\\u003c') }} />
       <PageClient />
       <section className={styles.archiveHero}>
         <div className={styles.archiveHeroInner}>

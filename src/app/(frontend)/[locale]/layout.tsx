@@ -51,8 +51,16 @@ export default async function RootLayout({ children, params }: Args) {
         name: 'TBM Industrial Group',
         alternateName: ['گروه صنعتی TBM', 'TBM Group'],
         url: siteUrl + '/',
+        description: 'TBM Industrial Group, operating since Iranian year 1386 (2007/2008), designs and manufactures power electronics equipment and supplies voltage stabilizers, UPS systems and industrial electrical solutions.',
+        logo: siteUrl + '/tbm-group-logo.png',
+        image: siteUrl + '/tbm-group-logo.png',
         email: 'info@tbmgroup.ir',
         telephone: ['+98-21-88700280', '+98-61-42329070'],
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: 32.375985,
+          longitude: 48.392542,
+        },
         contactPoint: [
           {
             '@type': 'ContactPoint',
@@ -76,7 +84,6 @@ export default async function RootLayout({ children, params }: Args) {
           addressRegion: 'خوزستان',
           addressCountry: 'IR',
         },
-        logo: siteUrl + '/tbm-group-logo.png',
         areaServed: { '@type': 'Country', name: 'Iran' },
       },
       {
@@ -96,6 +103,7 @@ export default async function RootLayout({ children, params }: Args) {
       lang={locale}
       dir={dir}
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
     >
       <head>
         <InitTheme />
@@ -129,7 +137,7 @@ export const metadata: Metadata = {
     template: '%s | TBM Group',
   },
   description:
-    'گروه صنعتی TBM از سال ۱۳۷۹ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی و تأمین‌کننده UPS، تابلو برق و قطعات تخصصی است.',
+    'گروه صنعتی TBM از سال ۱۳۸۶ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی و تأمین‌کننده UPS، تابلو برق و قطعات تخصصی است.',
   applicationName: 'TBM Group',
   openGraph: mergeOpenGraph(),
   twitter: { card: 'summary_large_image' },

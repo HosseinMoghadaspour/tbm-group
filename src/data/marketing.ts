@@ -53,7 +53,7 @@ export const marketingPages: Record<Locale, Record<'about' | 'products' | 'servi
     about: {
       eyebrow: 'درباره گروه صنعتی TBM',
       title: 'تجربه و تخصص در طراحی و تولید تجهیزات الکترونیک قدرت',
-      intro: 'گروه صنعتی TBM از سال ۱۳۷۹ در حوزه کنترل، تثبیت و ذخیره انرژی الکتریکی فعالیت می‌کند و راهکارهای برق صنعتی و نیمه‌صنعتی را متناسب با نیاز مصرف‌کنندگان ارائه می‌دهد.',
+      intro: 'گروه صنعتی TBM از سال ۱۳۸۶ در حوزه کنترل، تثبیت و ذخیره انرژی الکتریکی فعالیت می‌کند و راهکارهای برق صنعتی و نیمه‌صنعتی را متناسب با نیاز مصرف‌کنندگان ارائه می‌دهد.',
       image: images.factory,
       primaryCta: 'مشاهده محصولات',
       secondaryCta: 'ارتباط با کارشناسان',
@@ -64,7 +64,7 @@ export const marketingPages: Record<Locale, Record<'about' | 'products' | 'servi
         'در کنار طراحی و تأمین تجهیزات، خدمات نصب، راه‌اندازی، آموزش و پشتیبانی پس از فروش نیز برای همراهی مشتریان در نظر گرفته شده است.',
       ],
       highlights: [
-        { title: 'آغاز فعالیت از ۱۳۷۹', description: 'فعالیت تخصصی در زمینه کنترل، تثبیت و ذخیره انرژی الکتریکی' },
+        { title: 'آغاز فعالیت از ۱۳۸۶', description: 'فعالیت تخصصی در زمینه کنترل، تثبیت و ذخیره انرژی الکتریکی' },
         { title: 'طراحی و تولید', description: 'توسعه ادوات الکترونیک قدرت و محصولات با برند TBM' },
         { title: 'مشاوره فنی', description: 'بررسی نوع مصرف، ظرفیت موردنیاز و شرایط برق محل نصب' },
         { title: 'خدمات پس از فروش', description: 'گارانتی متناسب با محصول، تأمین قطعات و پیگیری خدمات' },
@@ -184,7 +184,7 @@ export const marketingPages: Record<Locale, Record<'about' | 'products' | 'servi
     about: {
       eyebrow: 'About TBM Industrial Group',
       title: 'Experience in power electronics design and manufacturing',
-      intro: 'Founded in 2000, TBM Industrial Group works in electrical energy control, stabilization and storage, providing power solutions for industrial and commercial applications.',
+      intro: 'Founded in 2007, TBM Industrial Group works in electrical energy control, stabilization and storage, providing power solutions for industrial and commercial applications.',
       image: images.factory,
       primaryCta: 'Explore products',
       secondaryCta: 'Talk to our team',
@@ -195,7 +195,7 @@ export const marketingPages: Record<Locale, Record<'about' | 'products' | 'servi
         'Alongside product design and supply, installation, commissioning, user training and after-sales support can be coordinated according to the product and order.',
       ],
       highlights: [
-        { title: 'Established in 2000', description: 'Specialized activity in electrical energy control, stabilization and storage' },
+        { title: 'Established in 2007', description: 'Specialized activity in electrical energy control, stabilization and storage' },
         { title: 'Design and manufacturing', description: 'Power electronics equipment and products under the TBM brand' },
         { title: 'Technical consultation', description: 'Review of load type, required capacity and site power conditions' },
         { title: 'After-sales support', description: 'Product-specific warranty, parts and service follow-up' },
@@ -315,7 +315,7 @@ export const marketingPages: Record<Locale, Record<'about' | 'products' | 'servi
     about: {
       eyebrow: 'عن مجموعة TBM الصناعية',
       title: 'خبرة في تصميم وتصنيع معدات إلكترونيات القدرة',
-      intro: 'تعمل مجموعة TBM الصناعية منذ عام 2000 في مجال التحكم بالطاقة الكهربائية وتثبيتها وتخزينها، وتقدم حلولاً لتطبيقات الطاقة الصناعية والتجارية.',
+      intro: 'تعمل مجموعة TBM الصناعية منذ عام 2007 في مجال التحكم بالطاقة الكهربائية وتثبيتها وتخزينها، وتقدم حلولاً لتطبيقات الطاقة الصناعية والتجارية.',
       image: images.factory,
       primaryCta: 'استكشف المنتجات',
       secondaryCta: 'تواصل مع فريقنا',
@@ -326,7 +326,7 @@ export const marketingPages: Record<Locale, Record<'about' | 'products' | 'servi
         'إلى جانب تصميم المعدات وتوريدها، يمكن تنسيق خدمات التركيب والتشغيل والتدريب والدعم بعد البيع وفقاً للمنتج والطلب.',
       ],
       highlights: [
-        { title: 'تأسست عام 2000', description: 'نشاط متخصص في التحكم بالطاقة الكهربائية وتثبيتها وتخزينها' },
+        { title: 'تأسست عام 2007', description: 'نشاط متخصص في التحكم بالطاقة الكهربائية وتثبيتها وتخزينها' },
         { title: 'التصميم والتصنيع', description: 'معدات إلكترونيات القدرة ومنتجات تحمل علامة TBM' },
         { title: 'استشارة فنية', description: 'مراجعة نوع الحمل والقدرة المطلوبة وظروف الكهرباء في الموقع' },
         { title: 'خدمات ما بعد البيع', description: 'ضمان حسب المنتج ومتابعة القطع والخدمات' },

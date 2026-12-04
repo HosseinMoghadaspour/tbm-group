@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/routing'
 import type { MarketingPageData, ProductData } from '@/data/marketing'
 import type { HomeCopy } from '@/data/home-content'
 import { contactContent, type ContactCopy } from '@/data/contact-content'
+import { normalizeOfficialStartYearValue } from '@/utilities/normalizeOfficialStartYear'
 import type { FaqGroup } from '@/data/faq-content'
 
 type RecordValue = Record<string, unknown>
@@ -38,7 +39,16 @@ export async function getCMSPage(slug: string, locale: Locale): Promise<SitePage
       pagination: false,
       where: { slug: { equals: slug } },
     })
-    return result.docs[0] ?? null
+    const page = result.docs[0] ?? null
+    if (!page || slug !== 'about') return page
+
+    // Previously seeded CMS content can outlive bundled copy. Normalize only
+    // the About page's textual content so older start-year claims don't leak
+    // into the public localized page or its metadata.
+    return {
+      ...page,
+      content: normalizeOfficialStartYearValue(page.content, locale) as RecordValue,
+    }
   } catch {
     // A newly deployed app can render from the bundled starter content before
     // the initial CMS seed has been run.
@@ -151,9 +161,10 @@ export async function getCMSHomeCopy(locale: Locale): Promise<HomeCopy | null> {
       overrideAccess: false,
     })
 
-    const hero = asRecord(raw.hero)
+    const hero = asRecord(normalizeOfficialStartYearValue(raw.hero, locale))
     const products = asRecord(raw.products)
-    const about = asRecord(raw.about)
+    const about = asRecord(normalizeOfficialStartYearValue(raw.about, locale))
+    const stats = normalizeOfficialStartYearValue(raw.stats, locale)
     const sectors = asRecord(raw.sectors)
     const services = asRecord(raw.services)
     const contact = asRecord(raw.contact)
@@ -186,7 +197,7 @@ export async function getCMSHomeCopy(locale: Locale): Promise<HomeCopy | null> {
       aboutEyebrow: asText(about.eyebrow),
       aboutTitle: asText(about.title),
       aboutText: textItems(about.paragraphs),
-      stats: asArray(raw.stats).map((item) => ({
+      stats: asArray(stats).map((item) => ({
         value: asText(asRecord(item).value),
         label: asText(asRecord(item).label),
       })),

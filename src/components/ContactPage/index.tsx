@@ -20,13 +20,14 @@ import { ContactRequestForm } from './ContactRequestForm'
 import styles from './contact.module.css'
 
 import { contactContent, type ContactCopy } from '@/data/contact-content'
+import { getServerSideURL } from '@/utilities/getURL'
 
 const mapUrl = 'https://www.google.com/maps/search/?api=1&query=32.375985%2C48.392542'
 
 export function ContactPage({ locale, content }: { locale: Locale; content?: ContactCopy | null }) {
   const t = content ?? contactContent[locale] ?? contactContent.fa
   const rtl = locale !== 'en'
-  const baseUrl = 'https://tbmgroup.ir'
+  const baseUrl = getServerSideURL()
   const pageUrl = baseUrl + '/' + locale + '/contact'
   const { emailAddresses, phoneNumbers } = t
   const tel = (number: string) => {
@@ -44,8 +45,16 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
         alternateName: ['TBM Industrial Group', 'TBM Group'],
         url: baseUrl + '/',
         email: emailAddresses.main,
-        telephone: Object.values(phoneNumbers).filter(Boolean).map(tel),
-        faxNumber: tel(phoneNumbers.fax),
+        telephone: [...new Set([
+          phoneNumbers.tehran,
+          phoneNumbers.dezful,
+          phoneNumbers.salesPrimary,
+          phoneNumbers.salesSecondary,
+          phoneNumbers.afterSales,
+          phoneNumbers.emergency,
+        ].filter(Boolean).map(tel))],
+        faxNumber: phoneNumbers.fax ? tel(phoneNumbers.fax) : undefined,
+        image: baseUrl + '/tbm-group-logo.png',
         address: {
           '@type': 'PostalAddress',
           streetAddress: 'خیابان امام سجاد، نبش شهید مؤمن، پلاک ۷۷/۷۹',

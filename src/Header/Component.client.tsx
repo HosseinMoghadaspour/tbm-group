@@ -43,6 +43,11 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
   const labels = locale === 'en' ? 'en' : locale === 'ar' ? 'ar' : 'fa'
+  const accessibility = locale === 'en'
+    ? { open: 'Open navigation', close: 'Close navigation', main: 'Main navigation', language: 'Language', home: 'Home' }
+    : locale === 'ar'
+      ? { open: 'فتح القائمة', close: 'إغلاق القائمة', main: 'القائمة الرئيسية', language: 'اللغة', home: 'الرئيسية' }
+      : { open: 'باز کردن منو', close: 'بستن منو', main: 'ناوبری اصلی', language: 'زبان', home: 'صفحه اصلی' }
   const navItems: NavigationItem[] = navigation?.length
     ? navigation
     : fallbackNavigation.map((item) => ({ id: item.id, href: item.href, label: item[labels] }))
@@ -52,7 +57,7 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
   return (
     <header className={scrolled ? styles.header + ' ' + styles.headerScrolled : styles.header}>
       <div className={styles.headerInner}>
-        <Link className={styles.brand} href="/" aria-label="TBM Group - Home">
+        <Link className={styles.brand} href="/" aria-label={"TBM Group - " + accessibility.home}>
           <Image
             src={logo}
             alt="TBM Group"
@@ -60,13 +65,14 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
             height={59}
             priority
             className={styles.brandLogo}
+            style={{ height: 'auto' }}
           />
         </Link>
 
         <button
           type="button"
           className={styles.menuButton}
-          aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+          aria-label={menuOpen ? accessibility.close : accessibility.open}
           aria-expanded={menuOpen}
           aria-controls="primary-navigation"
           onClick={() => setMenuOpen((open) => !open)}
@@ -77,7 +83,7 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
         <nav
           id="primary-navigation"
           className={menuOpen ? styles.nav + ' ' + styles.navOpen : styles.nav}
-          aria-label="Main navigation"
+          aria-label={accessibility.main}
         >
           {navItems.map((item) => (
             <Link
@@ -114,7 +120,7 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
           >
             <Search size={17} />
           </Link>
-          <div className={styles.languageSwitch} aria-label="Language">
+          <div className={styles.languageSwitch} aria-label={accessibility.language}>
             {(['fa', 'en', 'ar'] as Locale[]).map((item) => (
               <Link
                 aria-label={item === 'fa' ? 'فارسی' : item === 'en' ? 'English' : 'العربية'}

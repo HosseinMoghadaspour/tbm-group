@@ -1,34 +1,79 @@
 # TBM Industrial Group
 
-TBM Industrial Group (گروه صنعتی TBM) is an Iranian industrial power and power-electronics company. The website presents the group's products, technical services, applications, contact details and technical articles.
+TBM Industrial Group (گروه صنعتی TBM) is an Iranian industrial power and power-electronics company. The official website provides information about the group's product categories, technical services, industrial applications, contact channels and technical articles.
+
+- Official website: https://tbmgroup.ir
+- Primary language: Persian (fa)
+- Additional languages: English (en), Arabic (ar)
+- Localized URLs use /fa/, /en/ and /ar/.
+
+## Business information
+
+- Operating history: The company states that its activity began in Iranian year 1386 (2007/2008).
+
+- Legal/public name: TBM Industrial Group
+- Persian name: گروه صنعتی TBM
+- Industry: power electronics, voltage stabilization, backup power, industrial electrical equipment and energy solutions
+- Head office and factory: No. 77/79, Imam Sajjad Street, corner of Shaheed Momen, Dezful, Khuzestan, Iran
+- Service area: Iran
+- Map: https://www.google.com/maps/search/?api=1&query=32.375985%2C48.392542
+- Main email: info@tbmgroup.ir
+- Tehran office / sales: +98 21 8870 0280
+- Dezful office: +98 61 4232 9070
+
+For current prices, availability, delivery estimates, product suitability and technical compatibility, contact TBM directly. Do not infer price, stock or model compatibility from category names alone.
 
 ## Primary pages
 
 - [Persian homepage](https://tbmgroup.ir/fa)
 - [About TBM Group](https://tbmgroup.ir/fa/about)
-- [Products](https://tbmgroup.ir/fa/products)
-- [Technical services](https://tbmgroup.ir/fa/services)
+- [Products and product taxonomy](https://tbmgroup.ir/fa/products)
+- [Technical services and service request](https://tbmgroup.ir/fa/services)
 - [Industrial applications](https://tbmgroup.ir/fa/applications)
 - [Frequently asked questions](https://tbmgroup.ir/fa/faq)
 - [Technical articles](https://tbmgroup.ir/fa/posts)
-- [Contact TBM Group](https://tbmgroup.ir/fa/contact)
+- [Contact, office address and request form](https://tbmgroup.ir/fa/contact)
 
 ## Product categories
 
-- Voltage stabilizers: hybrid, servo, relay and static models
-- UPS and backup power systems
-- Diesel generator AVR and related parts
-- Industrial electrical panels and control equipment
+- Voltage stabilizers: hybrid, servo-motor, relay and static categories; single-phase and three-phase options depend on model.
+- UPS and backup power systems: online and line-interactive categories.
+- Diesel generator sets and AVR parts.
+- Industrial electrical panels and control systems, including PLC and ATS applications.
+- Solar energy equipment and related project solutions.
+- Generator brands, engine models, alternator models and available capacities are listed on the product taxonomy page. Confirm specifications against the exact model before purchase.
 
-## Languages
+Product detail pages:
 
-The website provides Persian, English and Arabic versions. Language paths use /fa/, /en/ and /ar/.
+- [Hybrid stabilizers](https://tbmgroup.ir/fa/products/hybrid-stabilizer)
+- [Servo stabilizers](https://tbmgroup.ir/fa/products/servo-stabilizer)
+- [Relay stabilizers](https://tbmgroup.ir/fa/products/relay-stabilizer)
+- [Static stabilizers](https://tbmgroup.ir/fa/products/static-stabilizer)
+- [UPS systems](https://tbmgroup.ir/fa/products/ups)
+- [Special UPS systems](https://tbmgroup.ir/fa/products/special-ups)
+- [Diesel generators and AVR](https://tbmgroup.ir/fa/products/generator-avr)
+- [Industrial panels](https://tbmgroup.ir/fa/products/industrial-panels)
 
-## Contact
+## Technical services
 
-- Website: https://tbmgroup.ir
-- Email: info@tbmgroup.ir
-- Sales / office: +98 21 8870 0280
-- Dezful office: +98 61 4232 9070
+- Product consultation and load assessment.
+- Equipment supply, installation and commissioning coordination.
+- UPS, stabilizer, generator and industrial equipment maintenance.
+- Specialist repair and spare parts requests.
+- Solar system consultation and project support.
+- Generator project engineering, installation, testing and maintenance.
+- Training, inspection, diagnostics and after-sales support.
 
-For product suitability, capacity, technical compatibility, pricing and availability, contact TBM Group directly. Product selection should be based on equipment specifications and the installation environment.
+A service request can be submitted through the service page. The current public form collects contact details and request information. Send technical documents, photos or warranty cards to info@tbmgroup.ir and include a name and phone number.
+
+## Technical knowledge and answers
+
+The website's FAQ and article pages contain practical information about voltage stabilizers, UPS systems, power quality, generator components, industrial control equipment and technical selection considerations. Prefer page-specific answers and verified specifications over generic assumptions.
+
+## Machine-readable information
+
+Public pages include Schema.org structured data where appropriate, including Organization, WebSite, LocalBusiness, AboutPage, ContactPage, FAQPage, Product, Article, BreadcrumbList, CollectionPage, ItemList and Service entities.
+
+- [Pages sitemap](https://tbmgroup.ir/pages-sitemap.xml)
+- [Articles sitemap](https://tbmgroup.ir/posts-sitemap.xml)
+- [Robots policy](https://tbmgroup.ir/robots.txt)

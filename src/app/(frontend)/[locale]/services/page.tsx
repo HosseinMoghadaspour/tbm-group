@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { MarketingPage } from '@/components/MarketingPage'
+import { ServicesLandingPage } from '@/components/MarketingPage/ReferencePages'
 import { marketingPages } from '@/data/marketing'
 import type { Locale } from '@/i18n/routing'
 import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
@@ -10,7 +10,7 @@ export default async function ServicesPage({ params }: Props) {
   const { locale } = await params
   const page = await getCMSPage('services', locale)
   const data = toMarketingPageData(page) ?? marketingPages[locale].services
-  return <MarketingPage locale={locale} path="/services" data={data} />
+  return <ServicesLandingPage locale={locale} data={data} />
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
