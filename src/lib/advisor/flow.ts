@@ -229,7 +229,7 @@ export function getNextAdvisorQuestion(
   if (!profile.confirmedByCustomer) return text(locale, questions.summary)
   if (profile.intent === 'price_quote' && !profile.budget) return text(locale, questions.budget)
   if (profile.purchaseTimeframe === 'unknown') return text(locale, questions.timeframe)
-  if (profile.urgency === 'normal') return text(locale, questions.urgency)
+  if (profile.urgency === 'unknown') return text(locale, questions.urgency)
 
   return null
 }
