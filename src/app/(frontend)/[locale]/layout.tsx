@@ -51,7 +51,7 @@ export default async function RootLayout({ children, params }: Args) {
         name: 'TBM Industrial Group',
         alternateName: ['گروه صنعتی TBM', 'TBM Group'],
         url: siteUrl + '/',
-        description: 'TBM Industrial Group designs and manufactures power electronics equipment and supplies voltage stabilizers, UPS systems and industrial electrical solutions.',
+        description: 'TBM Industrial Group, operating since Iranian year 1386 (2007/2008), designs and manufactures power electronics equipment and supplies voltage stabilizers, UPS systems and industrial electrical solutions.',
         logo: siteUrl + '/tbm-group-logo.png',
         image: siteUrl + '/tbm-group-logo.png',
         email: 'info@tbmgroup.ir',
