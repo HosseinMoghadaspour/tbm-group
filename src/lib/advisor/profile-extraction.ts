@@ -215,6 +215,9 @@ const cleanText = (value: unknown, max = 500): string | null =>
 const nullableNumber = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
 
+const finiteNullableNumber = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null
+
 const stringArray = (value: unknown, maxItems = 12): string[] =>
   Array.isArray(value)
     ? value.filter((item): item is string => typeof item === 'string').map((item) => item.trim().slice(0, 250)).filter(Boolean).slice(0, maxItems)
@@ -252,7 +255,7 @@ function sanitizeProfile(value: unknown): AdvisorProfile {
   const urgency =
     typeof record.urgency === 'string' && allowedUrgencies.has(record.urgency)
       ? record.urgency as AdvisorProfile['urgency']
-      : 'normal'
+      : 'unknown'
 
   const profile: AdvisorProfile = {
     intent,
@@ -278,8 +281,8 @@ function sanitizeProfile(value: unknown): AdvisorProfile {
             runtimeHoursPerDay: nullableNumber(project.runtimeHoursPerDay),
             portable: typeof project.portable === 'boolean' ? project.portable : null,
             electricStart: typeof project.electricStart === 'boolean' ? project.electricStart : null,
-            altitudeMeters: nullableNumber(project.altitudeMeters),
-            ambientTemperatureC: nullableNumber(project.ambientTemperatureC),
+            altitudeMeters: finiteNullableNumber(project.altitudeMeters),
+            ambientTemperatureC: finiteNullableNumber(project.ambientTemperatureC),
             noiseLimitDB: nullableNumber(project.noiseLimitDB),
             canopy: typeof project.canopy === 'boolean' ? project.canopy : null,
             atsRequired: typeof project.atsRequired === 'boolean' ? project.atsRequired : null,
@@ -329,7 +332,7 @@ function sanitizeProfile(value: unknown): AdvisorProfile {
     modelNumbers: stringArray(record.modelNumbers),
     serialOrNameplateText: cleanText(record.serialOrNameplateText, 1500),
     confirmedByCustomer: record.confirmedByCustomer === true,
-    confidence: nullableNumber(record.confidence),
+    confidence: typeof record.confidence === 'number' && Number.isFinite(record.confidence) && record.confidence >= 0 && record.confidence <= 100 ? record.confidence : null,
     missingInformation: stringArray(record.missingInformation),
     engineerReviewReasons: stringArray(record.engineerReviewReasons),
     summary: cleanText(record.summary, 1000),
