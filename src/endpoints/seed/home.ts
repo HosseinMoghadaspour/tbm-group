@@ -18,7 +18,7 @@ const richText = {
       },
       {
         type: 'paragraph',
-        children: [{ type: 'text', detail: 0, format: 0, mode: 'normal', style: '', text: 'طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی از سال ۱۳۷۹.', version: 1 }],
+        children: [{ type: 'text', detail: 0, format: 0, mode: 'normal', style: '', text: 'طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی از سال ۱۳۸۶.', version: 1 }],
         direction: null,
         format: '',
         indent: 0,
@@ -74,7 +74,7 @@ export const home = ({ metaImage }: HomeArgs): RequiredDataFromCollectionSlug<'p
   layout: [],
   meta: {
     title: 'گروه صنعتی TBM | تجهیزات الکترونیک قدرت و برق صنعتی',
-    description: 'گروه صنعتی TBM از سال ۱۳۷۹ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی است.',
+    description: 'گروه صنعتی TBM از سال ۱۳۸۶ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی است.',
     image: metaImage.id,
   },
   title: 'صفحه اصلی گروه صنعتی TBM',
