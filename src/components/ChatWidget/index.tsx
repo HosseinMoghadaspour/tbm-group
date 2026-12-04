@@ -20,10 +20,10 @@ import {
 } from 'lucide-react'
 
 import type { Locale } from '@/i18n/routing'
-import type { AdvisorIntent } from '@/lib/advisor/types'
+import type { AdvisorIntent, RecommendationCandidate } from '@/lib/advisor/types'
 import styles from './ChatWidget.module.css'
 
-type Message = { role: 'user' | 'assistant'; content: string }
+type Message = { role: 'user' | 'assistant'; content: string; candidates?: RecommendationCandidate[] }
 type Suggestion = { label: string; prompt?: string; openLeadForm?: boolean; intent: AdvisorIntent }
 type LeadFields = { name: string; phone: string; email: string; company: string; city: string }
 type VoiceState = 'idle' | 'listening' | 'unsupported' | 'error'
@@ -85,6 +85,15 @@ type ChatCopy = {
   imageAnalyzing: string
   imageError: string
   imagePrompt: string
+  candidateHeading: string
+  candidatePending: string
+  candidateCapacity: string
+  candidateTechnology: string
+  candidateWarranty: string
+  candidateStockUnknown: string
+  candidateView: string
+  candidateDatasheet: string
+  candidateRequest: string
 }
 
 const copy: Record<Locale, ChatCopy> = {
@@ -138,6 +147,15 @@ const copy: Record<Locale, ChatCopy> = {
     imageAnalyzing: 'در حال خواندن مشخصات تصویر...',
     imageError: 'تحلیل تصویر انجام نشد. تصویر واضح‌تری ارسال کنید یا اطلاعات پلاک را دستی بنویسید.',
     imagePrompt: 'اطلاعات زیر به‌صورت اولیه از تصویر استخراج شده‌اند؛ موارد را قطعی فرض نکنید و ابتدا از من بخواهید آن‌ها را تأیید کنم:\n',
+    candidateHeading: 'گزینه‌های اولیه برای بررسی فنی',
+    candidatePending: 'پیش‌غربالگری اولیه؛ تأیید نهایی با کارشناس مهندسی TBM',
+    candidateCapacity: 'ظرفیت',
+    candidateTechnology: 'تکنولوژی',
+    candidateWarranty: 'گارانتی',
+    candidateStockUnknown: 'موجودی و زمان تحویل هنوز از انبار تأیید نشده است',
+    candidateView: 'مشاهده محصول',
+    candidateDatasheet: 'دیتاشیت',
+    candidateRequest: 'درخواست بررسی کارشناس',
   },
   en: {
     bubbleLabel: 'Chat with the TBM Smart Power Advisor',
@@ -189,6 +207,15 @@ const copy: Record<Locale, ChatCopy> = {
     imageAnalyzing: 'Reading the image...',
     imageError: 'Image analysis failed. Try a clearer image or type the nameplate details.',
     imagePrompt: 'The following information was provisionally extracted from an image. Do not treat it as confirmed; ask me to verify it first:\n',
+    candidateHeading: 'Preliminary candidates for technical review',
+    candidatePending: 'Pre-screen only; final approval is required from a TBM engineer',
+    candidateCapacity: 'Capacity',
+    candidateTechnology: 'Technology',
+    candidateWarranty: 'Warranty',
+    candidateStockUnknown: 'Stock and delivery have not been verified by the inventory system',
+    candidateView: 'View product',
+    candidateDatasheet: 'Datasheet',
+    candidateRequest: 'Request engineer review',
   },
   ar: {
     bubbleLabel: 'محادثة مع مستشار الطاقة الذكي من TBM',
@@ -240,6 +267,15 @@ const copy: Record<Locale, ChatCopy> = {
     imageAnalyzing: 'جارٍ قراءة الصورة...',
     imageError: 'تعذر تحليل الصورة. أرسل صورة أوضح أو اكتب بيانات لوحة المواصفات.',
     imagePrompt: 'المعلومات التالية مستخرجة مبدئياً من صورة. لا تعتبرها مؤكدة واطلب مني التحقق منها أولاً:\n',
+    candidateHeading: 'خيارات أولية للمراجعة الفنية',
+    candidatePending: 'فحص أولي فقط؛ الاعتماد النهائي من مهندس TBM',
+    candidateCapacity: 'السعة',
+    candidateTechnology: 'التقنية',
+    candidateWarranty: 'الضمان',
+    candidateStockUnknown: 'لم يتم التحقق من المخزون وموعد التسليم من النظام',
+    candidateView: 'عرض المنتج',
+    candidateDatasheet: 'ورقة البيانات',
+    candidateRequest: 'طلب مراجعة مهندس',
   },
 }
 
@@ -313,6 +349,17 @@ export function ChatWidget({ locale }: { locale: Locale }) {
 
       if (!response.ok || !response.body) throw new Error('Chat request failed')
 
+      const rawCandidates = response.headers.get('X-TBM-Advisor-Candidates')
+      let candidates: RecommendationCandidate[] = []
+      if (rawCandidates) {
+        try {
+          const parsed = JSON.parse(decodeURIComponent(rawCandidates))
+          if (Array.isArray(parsed)) candidates = parsed.slice(0, 3) as RecommendationCandidate[]
+        } catch {
+          candidates = []
+        }
+      }
+
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
       let assistantText = ''
@@ -325,7 +372,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
       }
 
       assistantText += decoder.decode()
-      setMessages([...nextMessages, { role: 'assistant', content: assistantText }])
+      setMessages([...nextMessages, { role: 'assistant', content: assistantText, candidates }])
       reader.releaseLock()
     } catch {
       setMessages([...nextMessages, { role: 'assistant', content: t.error }])
@@ -501,10 +548,48 @@ export function ChatWidget({ locale }: { locale: Locale }) {
             {messages.map((message, index) => (
               <div className={message.role === 'user' ? styles.userRow : styles.assistantRow} key={index}>
                 {message.role === 'assistant' && <span className={styles.messageAvatar}><Bot size={15} /></span>}
-                <div className={message.role === 'user' ? styles.userMessage : styles.assistantMessage}>
-                  {message.content || (isStreaming && index === messages.length - 1 ? (
-                    <span className={styles.typing} aria-label={t.sending}><i /><i /><i /></span>
-                  ) : '')}
+                <div className={styles.messageContent}>
+                  <div className={message.role === 'user' ? styles.userMessage : styles.assistantMessage}>
+                    {message.content || (isStreaming && index === messages.length - 1 ? (
+                      <span className={styles.typing} aria-label={t.sending}><i /><i /><i /></span>
+                    ) : '')}
+                  </div>
+                  {message.role === 'assistant' && message.candidates?.length ? (
+                    <div className={styles.candidateList}>
+                      <h3>{t.candidateHeading}</h3>
+                      {message.candidates.slice(0, 3).map((candidate) => {
+                        const productHref = candidate.productUrl?.startsWith('/')
+                          ? candidate.productUrl
+                          : '/' + locale + '/products/' + candidate.productSlug
+                        const datasheetHref = candidate.datasheetUrl?.startsWith('https://')
+                          ? candidate.datasheetUrl
+                          : null
+                        return (
+                          <article className={styles.candidateCard} key={candidate.sku}>
+                            <div className={styles.candidateTop}>
+                              <strong>{candidate.productTitle}</strong>
+                              <span>{candidate.sku}</span>
+                            </div>
+                            <div className={styles.candidateSpecs}>
+                              <span>{t.candidateCapacity}: {new Intl.NumberFormat(locale === 'fa' ? 'fa-IR' : locale).format(candidate.capacityVA)} VA</span>
+                              {candidate.technology ? <span>{t.candidateTechnology}: {candidate.technology}</span> : null}
+                              {candidate.warrantyMonths ? <span>{t.candidateWarranty}: {candidate.warrantyMonths} {locale === 'fa' ? 'ماه' : locale === 'ar' ? 'شهر' : 'months'}</span> : null}
+                            </div>
+                            <p className={styles.candidatePending}>{t.candidatePending}</p>
+                            <p className={styles.candidateStock}>{t.candidateStockUnknown}</p>
+                            <ul className={styles.candidateReasons}>
+                              {candidate.technicalReasons.slice(0, 3).map((reason) => <li key={reason}>{reason}</li>)}
+                            </ul>
+                            <div className={styles.candidateActions}>
+                              <a href={productHref}>{t.candidateView}</a>
+                              {datasheetHref ? <a href={datasheetHref} target="_blank" rel="noopener noreferrer">{t.candidateDatasheet}</a> : null}
+                              <button type="button" onClick={() => { setSelectedIntent('human_expert'); setShowLeadForm(true); setLeadStatus('idle') }}>{t.candidateRequest}</button>
+                            </div>
+                          </article>
+                        )
+                      })}
+                    </div>
+                  ) : null}
                 </div>
               </div>
             ))}
