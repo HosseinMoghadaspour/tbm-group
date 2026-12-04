@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
-import type { MarketingPageData } from '@/data/marketing'
+import { marketingPages, type MarketingPageData } from '@/data/marketing'
 import { getServerSideURL } from '@/utilities/getURL'
 import { ServiceRequestForm } from './ServiceRequestForm'
 import styles from './ReferencePages.module.css'
@@ -164,7 +164,8 @@ const volvoRows = [
   ['800kW', 'TWD1643GE', 'Stamford HC1544F'],
   ['1000kW', 'TWD1644GE', 'Stamford HC1544E'],
   ['1500kW', 'سفارشی', 'Stamford P734E'],
-  ['2000–2500kW', 'قرارداد ترکیبی', 'Stamford سفارشی'],
+  ['2000kW', 'قرارداد ترکیبی', 'Stamford سفارشی'],
+  ['2500kW', 'قرارداد ترکیبی', 'Stamford سفارشی'],
 ]
 
 function Capacities({ items }: { items: string[] }) {
@@ -250,7 +251,7 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
       id: 'project',
       title: copy.project,
       icon: Factory,
-      image: data.cards[6]?.image || data.image,
+      image: marketingPages[locale].projects.image,
       branches: [
         { title: copy.subProjects, items: capacitiesKVA },
         {
@@ -564,7 +565,7 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
     <main className={styles.servicesPage} dir={rtl ? 'rtl' : 'ltr'}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
       <section className={styles.servicesHero}>
-        <Image src={data.image} alt={copy.title} fill priority sizes="100vw" className={styles.servicesHeroImage} />
+        <Image src={marketingPages[locale].about.image} alt={copy.title} fill priority sizes="100vw" className={styles.servicesHeroImage} />
         <div className={styles.servicesHeroShade} />
         <div className={styles.servicesHeroInner}>
           <p className={styles.servicesEyebrow}>{copy.eyebrow}</p>
@@ -627,7 +628,7 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
 
           <section className={styles.projectService}>
             <div className={styles.projectVisual}>
-              <Image src={data.image} alt={copy.projectTitle} fill sizes="(max-width: 720px) 100vw, 30vw" />
+              <Image src={marketingPages[locale].products.cards[6].image} alt={copy.projectTitle} fill sizes="(max-width: 720px) 100vw, 30vw" />
             </div>
             <div className={styles.projectCopy}>
               <h2>{copy.projectTitle}</h2>
