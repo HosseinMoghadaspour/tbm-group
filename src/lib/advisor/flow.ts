@@ -55,6 +55,16 @@ const questions = {
     en: 'How many minutes or hours should the equipment continue operating during a power outage?',
     ar: 'كم دقيقة أو ساعة يجب أن تستمر الأجهزة في العمل أثناء انقطاع الكهرباء؟',
   },
+  motorPresence: {
+    fa: 'آیا در بار مصرفی، پمپ، کمپرسور، آسانسور یا موتور الکتریکی وجود دارد؟',
+    en: 'Does the load include a pump, compressor, elevator or other electric motor?',
+    ar: 'هل يتضمن الحمل مضخة أو ضاغطاً أو مصعداً أو محركاً كهربائياً آخر؟',
+  },
+  motorDetails: {
+    fa: 'توان بزرگ‌ترین موتور و روش راه‌اندازی آن (مستقیم، ستاره-مثلث، سافت‌استارتر یا اینورتر) چیست؟',
+    en: 'What is the largest motor rating and its starting method (DOL, star-delta, soft starter or VFD)?',
+    ar: 'ما قدرة أكبر محرك وطريقة تشغيله (مباشر، نجمة-مثلث، بادئ ناعم أو مغير تردد)؟',
+  },
   battery: {
     fa: 'برای محاسبه اولیه زمان پشتیبانی، تعداد باتری‌ها، ولتاژ هر باتری، ظرفیت Ah و ولتاژ DC Bus دستگاه را می‌دانید؟ اگر ندارید، مدل UPS را بفرمایید تا کارشناس بررسی کند.',
     en: 'For a preliminary runtime calculation, do you know the battery count, each battery voltage, Ah rating and the UPS DC-bus voltage? If not, share the UPS model for engineer review.',
@@ -110,6 +120,11 @@ const questions = {
     en: 'What are the input voltage, required output range, load current and required regulation accuracy?',
     ar: 'ما جهد الدخل ونطاق جهد الخرج المطلوب وتيار الحمل ودقة التنظيم المطلوبة؟',
   },
+  protector: {
+    fa: 'محافظ را برای یک دستگاه می‌خواهید یا کل مدار؟ هدف فقط قطع برق هنگام ولتاژ نامناسب است یا نوسان پیوسته هم دارید؟',
+    en: 'Do you need protection for one device or an entire circuit? Is disconnection during abnormal voltage enough, or do you also have continuous voltage fluctuation?',
+    ar: 'هل تحتاج إلى الحماية لجهاز واحد أم لدائرة كاملة؟ هل يكفي فصل التيار عند الجهد غير الطبيعي أم توجد أيضاً تقلبات مستمرة؟',
+  },
   summary: {
     fa: 'اطلاعاتی که تا اینجا ثبت کرده‌ام را خلاصه می‌کنم. لطفاً تأیید کنید یا هر مورد نادرست را اصلاح کنید تا تحلیل فنی را ادامه دهیم.',
     en: 'I will summarize the requirements captured so far. Please confirm or correct any item before we proceed with the technical assessment.',
@@ -136,9 +151,7 @@ export function getNextAdvisorQuestion(
 
   if (!profile.productCategory) return text(locale, questions.category)
 
-  if (profile.engineerReviewReasons.length || profile.urgency === 'sos') {
-    return text(locale, questions.expert)
-  }
+  if (profile.urgency === 'sos') return text(locale, questions.expert)
 
   if (profile.productCategory === 'ups') {
     if (!profile.application) return text(locale, questions.application)
@@ -169,20 +182,23 @@ export function getNextAdvisorQuestion(
     if (!profile.application) return text(locale, questions.application)
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
     if (!profile.projectData?.runtimeHoursPerDay) return text(locale, questions.runtime)
-    if (!profile.hasMotorLoads) return text(locale, questions.largestMotor)
+    if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
+    if (profile.hasMotorLoads && (!profile.projectData?.largestMotorKW || !profile.projectData.startingMethod)) return text(locale, questions.motorDetails)
   }
 
   if (profile.productCategory === 'solar') {
     if (!profile.projectData?.objective) return text(locale, questions.solarObjective)
     if (!profile.city) return text(locale, questions.solarSite)
     if (!profile.projectData?.monthlyConsumptionKWh && !profile.projectData?.dailyConsumptionKWh) return text(locale, questions.solarConsumption)
-    if (!profile.projectData?.siteAreaSqm) return text(locale, questions.solarSite)
+    if (!profile.projectData?.siteAreaSqm || !profile.projectData.roofType) return text(locale, questions.solarSite)
+    if (!profile.projectData.shading) return text(locale, questions.solarSite)
+    if (profile.productCategory === 'solar' && profile.projectData.objective?.toLowerCase().includes('off') && !profile.projectData.backupAutonomyDays) return text(locale, questions.runtime)
   }
 
   if (profile.productCategory === 'diesel_project') {
     if (!profile.projectData?.projectType || !profile.totalLoadVA) return text(locale, questions.dieselProject)
     if (!profile.projectData.largestMotorKW || !profile.projectData.startingMethod) return text(locale, questions.largestMotor)
-    if (!profile.projectData.altitudeMeters || !profile.projectData.ambientTemperatureC) return text(locale, questions.projectConditions)
+    if (profile.projectData.altitudeMeters === null || profile.projectData.altitudeMeters === undefined || profile.projectData.ambientTemperatureC === null || profile.projectData.ambientTemperatureC === undefined) return text(locale, questions.projectConditions)
   }
 
   if (profile.productCategory === 'variac') {
@@ -192,6 +208,22 @@ export function getNextAdvisorQuestion(
       !profile.projectData.outputVoltageMax ||
       !profile.projectData.currentAmps
     ) return text(locale, questions.variac)
+  }
+
+  if (profile.productCategory === 'protector') {
+    if (!profile.problemSymptom) return text(locale, questions.protector)
+    if (profile.phase === 'unknown') return text(locale, questions.phase)
+    if (!profile.breakerAmps) return text(locale, questions.breaker)
+  }
+
+  if (profile.productCategory === 'diesel_project' && profile.engineerReviewReasons.length) {
+    return text(locale, questions.expert)
+  }
+  if (profile.productCategory === 'solar' && profile.engineerReviewReasons.length) {
+    return text(locale, questions.expert)
+  }
+  if (profile.intent === 'industrial_project' && profile.engineerReviewReasons.length) {
+    return text(locale, questions.expert)
   }
 
   if (!profile.confirmedByCustomer) return text(locale, questions.summary)
