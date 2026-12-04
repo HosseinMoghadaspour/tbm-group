@@ -8,6 +8,23 @@ import type {
 const isFinitePositive = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0
 
+export function calculateApparentPowerFromVoltageCurrent(input: {
+  voltage: number
+  currentAmps: number
+  phase: 'single' | 'three'
+}): number | null {
+  const { voltage, currentAmps, phase } = input
+  if (!isFinitePositive(voltage) || !isFinitePositive(currentAmps)) return null
+
+  const apparentPower = phase === 'three'
+    ? Math.sqrt(3) * voltage * currentAmps
+    : voltage * currentAmps
+
+  return Number.isFinite(apparentPower) && apparentPower > 0
+    ? Math.ceil(apparentPower)
+    : null
+}
+
 export function calculateApparentPowerVA(loads: AdvisorLoadItem[]): number | null {
   if (!loads.length) return null
 
@@ -67,15 +84,68 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
   const hasLoads = profile.loads.length > 0 || isFinitePositive(profile.totalLoadW)
   if (!hasLoads) missingInformation.push('loadDetails')
 
+  const measuredCurrentVA =
+    profile.phase !== 'unknown' &&
+    isFinitePositive(profile.measuredLoadVoltage) &&
+    isFinitePositive(profile.measuredLoadCurrentAmps)
+      ? calculateApparentPowerFromVoltageCurrent({
+          voltage: profile.measuredLoadVoltage,
+          currentAmps: profile.measuredLoadCurrentAmps,
+          phase: profile.phase,
+        })
+      : null
+
   const estimatedLoadVA =
     isFinitePositive(profile.totalLoadVA)
       ? Math.ceil(profile.totalLoadVA)
       : profile.loads.length
         ? calculateApparentPowerVA(profile.loads)
-        : null
+        : measuredCurrentVA
 
   if (hasLoads && estimatedLoadVA === null) {
     missingInformation.push('powerFactorOrVerifiedVA')
+  }
+
+  let estimatedRuntimeMinutes: number | null = null
+  if (profile.productCategory === 'ups' && profile.requiredRuntimeMinutes) {
+    if (!isFinitePositive(profile.totalLoadW)) missingInformation.push('totalLoadW')
+    if (!isFinitePositive(profile.batteryCount)) missingInformation.push('batteryCount')
+    if (!isFinitePositive(profile.batteryVoltage)) missingInformation.push('batteryVoltage')
+    if (!isFinitePositive(profile.batteryAh)) missingInformation.push('batteryAh')
+    if (!isFinitePositive(profile.dcBusVoltage)) missingInformation.push('dcBusVoltage')
+    if (!isFinitePositive(profile.inverterEfficiency) || profile.inverterEfficiency! > 1) {
+      missingInformation.push('verifiedInverterEfficiency')
+    }
+    if (!isFinitePositive(profile.usableDepthOfDischarge) || profile.usableDepthOfDischarge! > 1) {
+      missingInformation.push('verifiedDepthOfDischarge')
+    }
+
+    if (
+      isFinitePositive(profile.totalLoadW) &&
+      isFinitePositive(profile.batteryCount) &&
+      isFinitePositive(profile.batteryVoltage) &&
+      isFinitePositive(profile.batteryAh) &&
+      isFinitePositive(profile.inverterEfficiency) &&
+      profile.inverterEfficiency <= 1 &&
+      isFinitePositive(profile.usableDepthOfDischarge) &&
+      profile.usableDepthOfDischarge <= 1
+    ) {
+      estimatedRuntimeMinutes = estimateBatteryRuntimeMinutes({
+        loadW: profile.totalLoadW,
+        batteryCount: profile.batteryCount,
+        batteryVoltage: profile.batteryVoltage,
+        batteryAh: profile.batteryAh,
+        inverterEfficiency: profile.inverterEfficiency,
+        usableDepthOfDischarge: profile.usableDepthOfDischarge,
+      })
+    }
+
+    if (estimatedRuntimeMinutes !== null && estimatedRuntimeMinutes < profile.requiredRuntimeMinutes) {
+      escalationReasons.push('The provided battery configuration does not meet the requested runtime estimate.')
+    }
+    if (estimatedRuntimeMinutes !== null) {
+      escalationReasons.push('Battery series/parallel arrangement and DC-bus compatibility must be confirmed by a TBM engineer.')
+    }
   }
 
   if (profile.productCategory === 'stabilizer') {
@@ -93,10 +163,6 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
     }
   }
 
-  if (profile.productCategory === 'ups' && profile.requiredRuntimeMinutes) {
-    escalationReasons.push('Battery bank and runtime must be validated against a verified UPS DC bus and battery configuration.')
-  }
-
   if (
     profile.productCategory === 'diesel_project' ||
     profile.productCategory === 'solar' ||
@@ -107,6 +173,24 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
 
   if (profile.phase === 'three' && profile.productCategory === 'ups') {
     escalationReasons.push('Three-phase UPS projects require an engineer to confirm topology and load conditions.')
+  }
+
+  if (
+    profile.hasMotorLoads &&
+    (profile.productCategory === 'ups' ||
+      profile.productCategory === 'generator' ||
+      profile.productCategory === 'diesel_project')
+  ) {
+    escalationReasons.push('Motor starting demand and transient response require engineering verification.')
+  }
+
+  const application = (profile.application || '').toLowerCase()
+  if (/hospital|بیمارستان|مستشفى|medical critical|تجهیزات پزشکی حیاتی|طبی حساس|data.?cent(er|re)|دیتاسنتر|مركز البيانات/.test(application)) {
+    escalationReasons.push('Critical medical or data-centre application requires a qualified TBM engineer.')
+  }
+
+  if (profile.confidence !== null && profile.confidence < 70) {
+    escalationReasons.push('The extracted requirement confidence is below the automatic recommendation threshold.')
   }
 
   if (profile.urgency === 'sos') {
@@ -121,6 +205,7 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
     missingInformation: [...new Set(missingInformation)],
     escalationReasons: uniqueEscalationReasons,
     estimatedLoadVA,
+    estimatedRuntimeMinutes,
   }
 }
 
