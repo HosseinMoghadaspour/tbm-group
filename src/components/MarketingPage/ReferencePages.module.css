@@ -387,40 +387,6 @@
   line-height: 1.7;
 }
 
-.catalogCta {
-  width: min(1380px, calc(100% - 44px));
-  margin: 12px auto 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 3px;
-}
-
-.catalogCta p {
-  margin: 0;
-  color: #c5ced7;
-  font-size: 11px;
-  line-height: 1.8;
-}
-
-.catalogCta a,
-.servicesBottomCta a {
-  min-height: 39px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: 1px solid var(--ref-gold);
-  border-radius: 6px;
-  color: #10243a;
-  background: linear-gradient(135deg, #efd18f, #b8893d);
-  font-size: 10px;
-  font-weight: 850;
-  white-space: nowrap;
-}
-
 /* Services page */
 .servicesHero {
   position: relative;
@@ -1144,13 +1110,6 @@
 
   .benefit p {
     font-size: 8px;
-  }
-
-  .catalogCta {
-    width: calc(100% - 28px);
-    align-items: flex-start;
-    flex-direction: column;
-    margin-top: 13px;
   }
 
   .servicesHero {
