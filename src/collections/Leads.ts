@@ -6,7 +6,7 @@ export const Leads: CollectionConfig = {
   slug: 'leads',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'phone', 'status', 'locale', 'createdAt'],
+    defaultColumns: ['name', 'phone', 'leadScore', 'urgency', 'status', 'locale', 'createdAt'],
     description: 'Visitors who left their phone number to be called back by sales.',
   },
   access: {
@@ -32,6 +32,34 @@ export const Leads: CollectionConfig = {
       name: 'email',
       type: 'email',
     },
+    { name: 'company', type: 'text', label: 'Company' },
+    { name: 'city', type: 'text', label: 'City' },
+    { name: 'customerType', type: 'text', label: 'Customer type' },
+    { name: 'requestType', type: 'text', label: 'Request type' },
+    { name: 'productCategory', type: 'text', label: 'Product category' },
+    { name: 'budget', type: 'text', label: 'Budget' },
+    { name: 'purchaseTimeframe', type: 'text', label: 'Purchase timeframe' },
+    { name: 'urgency', type: 'text', label: 'Urgency' },
+    {
+      name: 'leadScore',
+      type: 'text',
+      defaultValue: 'INFORMATION',
+      label: 'AI lead classification',
+      admin: { position: 'sidebar', description: 'HOT / WARM / TECHNICAL / INFORMATION' },
+    },
+    {
+      name: 'technicalProfile',
+      type: 'json',
+      label: 'Engineering profile',
+      admin: { description: 'Structured requirements extracted from the advisor conversation.' },
+    },
+    {
+      name: 'recommendations',
+      type: 'json',
+      label: 'Technical recommendations',
+      admin: { description: 'Only verified SKU matches; inventory and price remain unconfirmed until ERP integration.' },
+    },
+    { name: 'conversationSessionId', type: 'text', label: 'Advisor conversation session' },
     {
       name: 'message',
       type: 'textarea',
