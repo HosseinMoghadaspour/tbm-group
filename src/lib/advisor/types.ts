@@ -87,6 +87,8 @@ export type AdvisorProfile = {
   maxInputVoltage?: number | null
   requiredRuntimeMinutes?: number | null
   batteryCount?: number | null
+  batterySeriesCount?: number | null
+  batteryParallelStrings?: number | null
   batteryVoltage?: number | null
   batteryAh?: number | null
   dcBusVoltage?: number | null
@@ -94,6 +96,7 @@ export type AdvisorProfile = {
   usableDepthOfDischarge?: number | null
   measuredLoadVoltage?: number | null
   measuredLoadCurrentAmps?: number | null
+  threePhaseBalancedConfirmed?: boolean
   budget?: string | null
   purchaseTimeframe: PurchaseTimeframe
   urgency: Urgency
