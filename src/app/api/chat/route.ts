@@ -12,6 +12,7 @@ import { enqueueSummarizeChat } from '@/queues/queue'
 import { extractAdvisorProfile } from '@/lib/advisor/profile-extraction'
 import { getVerifiedAdvisorCatalog, formatVerifiedCatalogForAI } from '@/lib/advisor/catalog'
 import { assessEngineeringReadiness } from '@/lib/advisor/engineering'
+import { getNextAdvisorQuestion } from '@/lib/advisor/flow'
 import { recommendVerifiedSKUs } from '@/lib/advisor/recommendations'
 import type { AdvisorProfile } from '@/lib/advisor/types'
 
@@ -96,8 +97,9 @@ async function logConversation(
 function buildAdvisorStateContext(input: {
   profile: AdvisorProfile | null
   catalog: Awaited<ReturnType<typeof getVerifiedAdvisorCatalog>>
+  locale: Locale
 }) {
-  const { profile, catalog } = input
+  const { profile, catalog, locale } = input
   if (!profile) {
     return [
       'VISITOR ENGINEERING PROFILE:',
@@ -106,6 +108,7 @@ function buildAdvisorStateContext(input: {
   }
 
   const assessment = assessEngineeringReadiness(profile)
+  const nextQuestion = getNextAdvisorQuestion(profile, locale)
   const match = profile.confirmedByCustomer && assessment.readyForTechnicalMatch
     ? recommendVerifiedSKUs({ profile, skus: catalog })
     : null
@@ -116,6 +119,9 @@ function buildAdvisorStateContext(input: {
     '',
     'ENGINEERING READINESS:',
     JSON.stringify(assessment),
+    '',
+    'NEXT REQUIRED CONVERSATION STEP (ask only this one question; do not jump ahead):',
+    nextQuestion || 'No required question remains. Follow the confirmed requirement and verified-SKU match policy.',
     '',
     'DETERMINISTIC VERIFIED-SKU MATCH:',
     match ? JSON.stringify(match) : 'Not run: requirements have not been confirmed or mandatory engineering information is missing.',
@@ -179,7 +185,7 @@ export async function POST(req: NextRequest) {
 
   const profile = extractedProfile ?? existing?.advisorProfile ?? null
   const catalog = await getVerifiedAdvisorCatalog(locale)
-  const stateContext = buildAdvisorStateContext({ profile, catalog })
+  const stateContext = buildAdvisorStateContext({ profile, catalog, locale })
   const catalogContext = formatVerifiedCatalogForAI(catalog)
 
   const system = [
