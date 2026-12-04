@@ -98,7 +98,7 @@ export default async function SearchPage({ params, searchParams }: Args) {
   const articles = (results.docs ?? []) as CardPostData[]
   const terms = normalize(query).split(' ').filter(Boolean)
   const productsBySlug = new Map(
-    (productCatalog[locale] ?? []).map((product) => [product.slug, product]),
+    (productCatalog[locale] ?? []).map((product) => [product.slug, product] as const),
   )
   // Published CMS content takes precedence over bundled fallback products.
   for (const product of cmsProducts) productsBySlug.set(product.slug, product)
