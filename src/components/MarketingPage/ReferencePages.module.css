@@ -1092,6 +1092,10 @@
     gap: 8px;
   }
 
+  .catalogTree > .family:first-child .branchGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .branchNode > h3 {
     font-size: 10px;
   }
@@ -1287,8 +1291,13 @@
 }
 
 @media (max-width: 390px) {
-  .branchGrid {
+  .branchGrid,
+  .catalogTree > .family:first-child .branchGrid {
     grid-template-columns: 1fr;
+  }
+
+  .catalogTree > .family:first-child .branchGrid > .branchNode:nth-child(2) {
+    grid-column: auto;
   }
 
   .nestedGrid {
