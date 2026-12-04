@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
       .join('\n')
       .slice(0, 1800)
 
-    const lead = await payload.create({
+    const leadData: Record<string, unknown> = {
       collection: 'leads',
       overrideAccess: true,
       data: {
@@ -120,7 +120,12 @@ export async function POST(req: NextRequest) {
         technicalProfile: profile || undefined,
         recommendations: recommendations || undefined,
         conversationSessionId: sessionId,
-      },
+      }
+
+    const lead = await payload.create({
+      collection: 'leads',
+      overrideAccess: true,
+      data: leadData as never,
     })
 
     if (conversation) {
@@ -132,7 +137,7 @@ export async function POST(req: NextRequest) {
           leadId: String(lead.id),
           humanEscalation: Boolean(engineering?.requiresEngineer),
           escalationReason: engineering?.escalationReasons.join('\n') || '',
-        },
+        } as never,
       })
     }
 
