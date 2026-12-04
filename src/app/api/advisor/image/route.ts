@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server'
+import sharp from 'sharp'
 import { anthropic, CHAT_MODEL } from '@/lib/anthropic'
 import { routing, type Locale } from '@/i18n/routing'
 
@@ -8,6 +9,11 @@ const supportedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const maxImageBytes = 4 * 1024 * 1024
 
 export async function POST(req: NextRequest) {
+  const contentLength = Number(req.headers.get('content-length') || 0)
+  if (Number.isFinite(contentLength) && contentLength > maxImageBytes + 256 * 1024) {
+    return Response.json({ error: 'The image request is too large.' }, { status: 413 })
+  }
+
   let form: FormData
   try {
     form = await req.formData()
@@ -40,6 +46,17 @@ export async function POST(req: NextRequest) {
 
   try {
     const bytes = Buffer.from(await file.arrayBuffer())
+    const metadata = await sharp(bytes, { limitInputPixels: 20_000_000 }).metadata()
+    const expectedFormat = file.type === 'image/jpeg' ? 'jpeg' : file.type === 'image/png' ? 'png' : 'webp'
+
+    if (metadata.format !== expectedFormat || !metadata.width || !metadata.height) {
+      return Response.json({ error: 'The uploaded file content does not match the declared image type.' }, { status: 415 })
+    }
+
+    if (metadata.width > 8000 || metadata.height > 8000) {
+      return Response.json({ error: 'The image dimensions are too large.' }, { status: 413 })
+    }
+
     const base64 = bytes.toString('base64')
 
     const response = await anthropic.messages.create({
