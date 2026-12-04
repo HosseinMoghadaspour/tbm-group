@@ -189,7 +189,6 @@ export function getNextAdvisorQuestion(
     if (!profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.loads)
     if (profile.loads.length && !profile.totalLoadVA && !profile.totalLoadW) return text(locale, questions.powerFactor)
     if (profile.totalLoadW && !profile.totalLoadVA) return text(locale, questions.powerFactor)
-    if (profile.totalLoadW && !profile.totalLoadVA) return text(locale, questions.powerFactor)
     if (!profile.requiredRuntimeMinutes) return text(locale, questions.runtime)
     if (!profile.batteryCount || !profile.batteryVoltage || !profile.batteryAh || !profile.dcBusVoltage) {
       return text(locale, questions.battery)
@@ -207,7 +206,6 @@ export function getNextAdvisorQuestion(
     if (!profile.minInputVoltage) return text(locale, questions.minVoltage)
     if (!profile.maxInputVoltage) return text(locale, questions.maxVoltage)
     if (!profile.breakerAmps) return text(locale, questions.breaker)
-    if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads && !profile.projectData?.startingMethod) return text(locale, questions.motorDetails)
     if (profile.simultaneousUse === null) return text(locale, questions.simultaneous)
@@ -234,6 +232,7 @@ export function getNextAdvisorQuestion(
 
   if (profile.productCategory === 'diesel_project') {
     if (!profile.projectData?.projectType || (!profile.totalLoadVA && !profile.totalLoadW && !profile.loads.length)) return text(locale, questions.dieselProject)
+    if (profile.phase === 'unknown') return text(locale, questions.phase)
     if (profile.hasMotorLoads === undefined) return text(locale, questions.motorPresence)
     if (profile.hasMotorLoads && (!profile.projectData.largestMotorKW || !profile.projectData.startingMethod)) return text(locale, questions.largestMotor)
     if (profile.projectData.altitudeMeters === null || profile.projectData.altitudeMeters === undefined || profile.projectData.ambientTemperatureC === null || profile.projectData.ambientTemperatureC === undefined || profile.projectData.noiseLimitDB === null || profile.projectData.noiseLimitDB === undefined) return text(locale, questions.projectConditions)
