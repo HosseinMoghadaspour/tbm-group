@@ -181,10 +181,34 @@
 }
 
 .branchGrid {
+  position: relative;
+  padding-top: 8px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   align-items: start;
   gap: 8px;
+}
+
+.branchGrid::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: rgba(201, 159, 78, .82);
+}
+
+.catalogTree > .family:first-child .branchGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.catalogTree > .family:first-child .branchGrid > .branchNode:nth-child(2) {
+  grid-column: span 2;
+}
+
+.catalogTree > .family:first-child .branchGrid > .branchNode:nth-child(2) .nestedGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .branchNode,
@@ -889,6 +913,11 @@
   font: inherit;
   font-size: 10px;
   transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.requestField small {
+  color: #e8a39a;
+  font-size: 9px;
 }
 
 .requestField textarea {
