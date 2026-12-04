@@ -13,6 +13,7 @@ import { extractAdvisorProfile } from '@/lib/advisor/profile-extraction'
 import { getVerifiedAdvisorCatalog, formatVerifiedCatalogForAI } from '@/lib/advisor/catalog'
 import { assessEngineeringReadiness } from '@/lib/advisor/engineering'
 import { getNextAdvisorQuestion } from '@/lib/advisor/flow'
+import { consumeAdvisorRateLimit, getAdvisorRequestKey } from '@/lib/advisor/rate-limit'
 import { recommendVerifiedSKUs } from '@/lib/advisor/recommendations'
 import type { AdvisorProfile } from '@/lib/advisor/types'
 
@@ -170,6 +171,18 @@ export async function POST(req: NextRequest) {
   const locale: Locale = routing.locales.includes(body.locale as Locale)
     ? (body.locale as Locale)
     : routing.defaultLocale
+  const limit = consumeAdvisorRateLimit({
+    key: 'chat:' + getAdvisorRequestKey(req, sessionId),
+    limit: 24,
+    windowMs: 60_000,
+  })
+  if (!limit.allowed) {
+    return Response.json(
+      { error: 'Too many chat requests. Please pause and try again.' },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
+    )
+  }
+
   const messages = sanitizeMessages(body.messages)
   if (!messages) return new Response('Invalid chat messages', { status: 400 })
 
