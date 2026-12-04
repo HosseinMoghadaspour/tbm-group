@@ -111,12 +111,6 @@ export async function POST(req: NextRequest) {
       : null
     const engineering = profile ? assessEngineeringReadiness(profile) : null
     const humanRequested = requestedIntent === 'human_expert' || requestedIntent === 'industrial_project'
-    const leadAssessment = humanRequested
-      ? { score: 'TECHNICAL' as const, reasons: ['Visitor explicitly requested human or project-engineering support.'] }
-      : profile
-        ? assessLead(profile, true, false)
-        : { score: 'INFORMATION' as const, reasons: ['No structured advisor profile was available when the request was submitted.'] }
-
     const recommendations =
       profile && profile.confirmedByCustomer && engineering?.readyForTechnicalMatch
         ? recommendVerifiedSKUs({
@@ -124,6 +118,24 @@ export async function POST(req: NextRequest) {
             skus: await getVerifiedAdvisorCatalog(locale),
           })
         : null
+    const requiresEngineer = Boolean(
+      engineering?.requiresEngineer || recommendations?.requiresEngineer || humanRequested,
+    )
+    const leadAssessment = requiresEngineer
+      ? {
+          score: 'TECHNICAL' as const,
+          reasons: [
+            ...(engineering?.escalationReasons ?? []),
+            ...(recommendations?.requiresEngineer && recommendations.reason ? [recommendations.reason] : []),
+            ...(humanRequested ? ['Visitor explicitly requested human or project-engineering support.'] : []),
+          ],
+        }
+      : profile
+        ? assessLead(profile, true, false)
+        : {
+            score: 'INFORMATION' as const,
+            reasons: ['No structured advisor profile was available when the request was submitted.'],
+          }
 
     const latestUserMessage = conversation?.messages
       ?.filter((item) => item.role === 'user')
@@ -168,8 +180,8 @@ export async function POST(req: NextRequest) {
         overrideAccess: true,
         data: {
           leadId: String(lead.id),
-          humanEscalation: Boolean(engineering?.requiresEngineer) || humanRequested,
-          escalationReason: engineering?.escalationReasons.join('\n') || (humanRequested ? 'Human specialist requested by visitor.' : ''),
+          humanEscalation: requiresEngineer,
+          escalationReason: leadAssessment.reasons.join('\n'),
         } as never,
       })
     }
@@ -179,7 +191,7 @@ export async function POST(req: NextRequest) {
         accepted: true,
         leadId: String(lead.id),
         leadScore: leadAssessment.score,
-        requiresEngineer: Boolean(engineering?.requiresEngineer) || humanRequested,
+        requiresEngineer,
       },
       { status: 201 },
     )
