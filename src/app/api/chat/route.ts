@@ -76,13 +76,26 @@ async function logConversation(
     } | undefined
     const savedProfile = profile ?? existingDoc?.advisorProfile ?? null
     const assessment = savedProfile ? assessEngineeringReadiness(savedProfile) : null
+    const privateCatalog = savedProfile ? await getVerifiedAdvisorCatalog(locale) : []
+    const recommendationResult =
+      savedProfile && savedProfile.confirmedByCustomer && assessment?.readyForTechnicalMatch
+        ? recommendVerifiedSKUs({ profile: savedProfile, skus: privateCatalog })
+        : null
+    const escalationReasons = [
+      ...(assessment?.escalationReasons ?? []),
+      ...(recommendationResult?.requiresEngineer && recommendationResult.reason
+        ? [recommendationResult.reason]
+        : []),
+    ]
+    const humanEscalation = Boolean(assessment?.requiresEngineer || recommendationResult?.requiresEngineer)
     const data = {
       sessionId,
       locale,
       messages,
       ...(savedProfile ? { advisorProfile: savedProfile } : {}),
-      humanEscalation: assessment?.requiresEngineer ?? false,
-      escalationReason: assessment?.escalationReasons.join('\n') || '',
+      ...(recommendationResult ? { recommendations: recommendationResult } : {}),
+      humanEscalation,
+      escalationReason: [...new Set(escalationReasons)].join('\n'),
     }
 
     const conversationId = existingDoc
