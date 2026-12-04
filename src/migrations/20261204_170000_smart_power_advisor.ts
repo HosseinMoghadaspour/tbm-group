@@ -22,6 +22,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
 
     ALTER TABLE "chat_conversations"
       ADD COLUMN "advisor_profile" jsonb,
+      ADD COLUMN "recommendations" jsonb,
       ADD COLUMN "human_escalation" boolean DEFAULT false,
       ADD COLUMN "escalation_reason" varchar,
       ADD COLUMN "lead_id" varchar;
@@ -56,6 +57,7 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
       DROP COLUMN IF EXISTS "conversation_session_id";
 
     ALTER TABLE "chat_conversations"
+      DROP COLUMN IF EXISTS "recommendations",
       DROP COLUMN IF EXISTS "advisor_profile",
       DROP COLUMN IF EXISTS "human_escalation",
       DROP COLUMN IF EXISTS "escalation_reason",
