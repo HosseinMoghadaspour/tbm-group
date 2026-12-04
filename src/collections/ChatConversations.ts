@@ -6,7 +6,7 @@ export const ChatConversations: CollectionConfig = {
   slug: 'chat-conversations',
   admin: {
     useAsTitle: 'sessionId',
-    defaultColumns: ['sessionId', 'locale', 'updatedAt'],
+    defaultColumns: ['sessionId', 'locale', 'humanEscalation', 'updatedAt'],
     description: 'Transcripts logged from the AI support widget, for review by the team.',
   },
   access: {
@@ -43,6 +43,32 @@ export const ChatConversations: CollectionConfig = {
         readOnly: true,
       },
     },
+    {
+      name: 'advisorProfile',
+      type: 'json',
+      label: 'Structured advisor profile',
+      admin: { description: 'Structured technical and commercial context extracted from the conversation.' },
+    },
+    {
+      name: 'recommendations',
+      type: 'json',
+      label: 'Pre-screen SKU candidates',
+      admin: { description: 'Preliminary technical pre-screen only; final approval is required from a TBM engineer.' },
+    },
+    {
+      name: 'humanEscalation',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Requires human engineer',
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'escalationReason',
+      type: 'textarea',
+      label: 'Engineer escalation reason',
+      admin: { position: 'sidebar' },
+    },
+    { name: 'leadId', type: 'text', label: 'Created lead ID', admin: { position: 'sidebar', readOnly: true } },
     {
       name: 'messages',
       type: 'array',

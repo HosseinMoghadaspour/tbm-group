@@ -31,6 +31,16 @@ export const Products: CollectionConfig = {
     { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
     { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { position: 'sidebar' } },
     {
+      name: 'advisorData',
+      type: 'json',
+      label: 'مشخصات فنی SKU برای مشاور هوشمند',
+      access: { read: authenticated },
+      admin: {
+        description:
+          'فقط برای کاربران پنل قابل مشاهده است. JSON شامل آرایه skus باشد؛ هر SKU باید sku, category, phase, capacityVA و engineeringVerified: true داشته باشد. تطبیق خودکار فعلاً فقط برای استابلایزر با technology, inputVoltageMin و inputVoltageMax انجام می‌شود. برای stabilizer همچنین inputVoltageMin و inputVoltageMax لازم است. قیمت و موجودی لحظه‌ای را اینجا وارد نکنید؛ آن‌ها باید از ERP/Inventory API خوانده شوند.',
+      },
+    },
+    {
       name: 'content',
       type: 'group',
       localized: true,
