@@ -395,10 +395,6 @@ export function ProductCatalogPage({ locale, data }: { locale: Locale; data: Mar
         })}
       </section>
 
-      <div className={styles.catalogCta}>
-        <p>{locale === 'en' ? 'Need help choosing a product?' : locale === 'ar' ? 'هل تحتاج إلى مساعدة في اختيار المنتج؟' : 'برای انتخاب محصول و ظرفیت مناسب نیاز به راهنمایی دارید؟'}</p>
-        <Link href="/contact#contact-form">{data.primaryCta}<ArrowUpLeft size={16} /></Link>
-      </div>
     </main>
   )
 }
