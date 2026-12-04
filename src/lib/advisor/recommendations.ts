@@ -22,30 +22,35 @@ export function recommendVerifiedSKUs(input: {
       ? profile.totalLoadVA
       : null
 
-  if (profile.productCategory === 'protector') {
+  // The first calibrated, auto-match rule set is intentionally limited to
+  // stabilizers. Other categories need different engineering checks such as
+  // UPS topology/runtime, generator inrush, solar yield or Variac duty.
+  if (profile.productCategory !== 'stabilizer') {
     return {
       candidates: [],
       excluded: skus.length,
       requiresEngineer: true,
-      reason: 'Protector matching requires a verified ampere-rating and protection-threshold SKU schema; no automatic recommendation is enabled for this category yet.',
+      reason: 'Automated SKU matching is not yet calibrated for this category. A TBM engineer must validate the application and exact technical configuration.',
     }
   }
 
-  if (!profile.productCategory || profile.phase === 'unknown' || !requiredCapacityVA) {
+  if (
+    !profile.productCategory ||
+    profile.phase === 'unknown' ||
+    !requiredCapacityVA ||
+    !profile.confirmedByCustomer ||
+    !profile.application ||
+    profile.hasMotorLoads !== false ||
+    profile.simultaneousUse === null ||
+    !profile.minInputVoltage ||
+    !profile.maxInputVoltage ||
+    !profile.technologyPreference
+  ) {
     return {
       candidates: [],
       excluded: skus.length,
       requiresEngineer: true,
-      reason: 'Category, phase and a verified apparent-load value are required before matching.',
-    }
-  }
-
-  if (profile.productCategory === 'stabilizer' && (!profile.minInputVoltage || !profile.maxInputVoltage)) {
-    return {
-      candidates: [],
-      excluded: skus.length,
-      requiresEngineer: true,
-      reason: 'Minimum and maximum input-voltage measurements are required for stabilizer matching.',
+      reason: 'A confirmed single/stated phase, load, use case, technology, voltage range and non-motor load profile are required before automatic stabilizer matching.',
     }
   }
 
@@ -53,7 +58,13 @@ export function recommendVerifiedSKUs(input: {
   let excluded = 0
 
   for (const sku of skus) {
-    if (sku.category !== profile.productCategory || sku.phase !== profile.phase) {
+    if (
+      !sku.engineeringVerified ||
+      sku.category !== 'stabilizer' ||
+      sku.phase !== profile.phase ||
+      !sku.technology ||
+      sku.technology.toLowerCase() !== profile.technologyPreference.toLowerCase()
+    ) {
       excluded += 1
       continue
     }
@@ -64,44 +75,34 @@ export function recommendVerifiedSKUs(input: {
     }
 
     if (
-      profile.technologyPreference &&
-      (!sku.technology || sku.technology.toLowerCase() !== profile.technologyPreference.toLowerCase())
+      typeof sku.inputVoltageMin !== 'number' ||
+      typeof sku.inputVoltageMax !== 'number' ||
+      sku.inputVoltageMin > profile.minInputVoltage ||
+      sku.inputVoltageMax < profile.maxInputVoltage
     ) {
       excluded += 1
       continue
     }
 
-    // A restriction requires specialist review; it is not safe to silently
-    // rank the SKU as an automatic recommendation.
     if (sku.technicalRestrictions?.length) {
       excluded += 1
       continue
     }
 
-    if (profile.productCategory === 'stabilizer') {
-      if (
-        typeof sku.inputVoltageMin !== 'number' ||
-        typeof sku.inputVoltageMax !== 'number' ||
-        sku.inputVoltageMin > profile.minInputVoltage! ||
-        sku.inputVoltageMax < profile.maxInputVoltage!
-      ) {
-        excluded += 1
-        continue
-      }
+    const capacityRatio = sku.capacityVA / requiredCapacityVA
+    if (capacityRatio > 2.5) {
+      excluded += 1
+      continue
     }
 
-    const capacityRatio = sku.capacityVA / requiredCapacityVA
+    // Transparent pre-screen score based on five verified criteria:
+    // category 20, phase 15, capacity margin 30, voltage-range coverage 20,
+    // and exact technology 15. It is not a substitute for final engineering approval.
     const capacityScore =
-      capacityRatio <= 1.2 ? 35 :
-      capacityRatio <= 1.5 ? 30 :
-      capacityRatio <= 2 ? 25 : 18
-    const hasInputRangeRequirement = profile.productCategory === 'stabilizer'
-    const applicableTechnicalWeight = hasInputRangeRequirement ? 100 : 85
-    const score = 25 + 25 + capacityScore + (hasInputRangeRequirement ? 15 : 0)
-    const technicalFitPercent = Math.min(
-      100,
-      Math.round((score / applicableTechnicalWeight) * 100),
-    )
+      capacityRatio <= 1.25 ? 30 :
+      capacityRatio <= 1.5 ? 27 :
+      capacityRatio <= 2 ? 21 : 15
+    const technicalFitPercent = 20 + 15 + capacityScore + 20 + 15
 
     if (technicalFitPercent < 85) {
       excluded += 1
@@ -109,12 +110,13 @@ export function recommendVerifiedSKUs(input: {
     }
 
     const reasons = [
-      'Product category and electrical phase match the stated requirement.',
-      'Verified nominal capacity is not below the calculated load.',
+      'The product SKU has been explicitly engineering-verified in the TBM admin catalog.',
+      'Product category, electrical phase and requested stabilizer technology match.',
+      'Verified rated capacity covers the stated apparent load within the configured sizing range.',
+      'The verified input-voltage range covers the measured site minimum and maximum.',
+      'No unresolved SKU-specific technical restrictions are recorded.',
     ]
-    if (profile.productCategory === 'stabilizer') {
-      reasons.push('The verified input-voltage regulation range covers the measured site voltage range.')
-    }
+
     candidates.push({
       sku: sku.sku,
       productSlug: sku.productSlug,
@@ -129,8 +131,6 @@ export function recommendVerifiedSKUs(input: {
       deliveryDays: null,
       warrantyMonths: sku.warrantyMonths ?? null,
       commercialPriority: clampPriority(sku.commercialPriority),
-      // Inventory, delivery and budget data are not connected in this deployment.
-      // An overall commercial score would therefore be misleading.
       overallScore: null,
       requiresStockCheck: true,
     })
@@ -140,7 +140,6 @@ export function recommendVerifiedSKUs(input: {
     if (b.technicalFitPercent !== a.technicalFitPercent) {
       return b.technicalFitPercent - a.technicalFitPercent
     }
-    // Commercial priority is a tie-breaker only after technical qualification.
     return b.commercialPriority - a.commercialPriority
   })
 
@@ -149,7 +148,7 @@ export function recommendVerifiedSKUs(input: {
     excluded,
     requiresEngineer: candidates.length === 0,
     reason: candidates.length
-      ? 'Technical matching is based only on verified SKU data; inventory, delivery and price remain unconfirmed.'
-      : 'No verified SKU satisfies the engineering filters. Refer the case to a TBM specialist.',
+      ? 'These are preliminary technical matches. Live stock, delivery, service score, budget and price are not connected; final sizing and installation must still be confirmed.'
+      : 'No engineering-verified SKU passed every stabilizer filter. Refer the case to a TBM specialist.',
   }
 }
