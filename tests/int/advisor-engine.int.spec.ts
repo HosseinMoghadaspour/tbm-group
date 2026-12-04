@@ -75,6 +75,27 @@ describe('Smart Power Advisor engineering calculations', () => {
         { quantity: 1, wattsEach: 1000, powerFactor: 1.2 },
       ]),
     ).toBeNull()
+
+    expect(
+      calculateApparentPowerVA([
+        { quantity: 1, wattsEach: 1000, powerFactor: 1 },
+        { quantity: 1, wattsEach: 500, powerFactor: 1 },
+      ]),
+    ).toBeNull()
+
+    expect(
+      calculateApparentPowerVA([
+        { quantity: 1, wattsEach: 1000, powerFactor: 1 },
+        { quantity: 1, wattsEach: 500, powerFactor: 1 },
+      ], true),
+    ).toBe(1500)
+
+    expect(
+      calculateApparentPowerVA([
+        { quantity: 1, wattsEach: 1000, powerFactor: 1, simultaneous: true },
+        { quantity: 1, wattsEach: 500, powerFactor: 1, simultaneous: false },
+      ], false),
+    ).toBe(1000)
   })
 
   it('uses the single-phase and balanced three-phase apparent-power formulas', () => {
