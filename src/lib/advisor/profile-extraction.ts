@@ -105,7 +105,7 @@ const tool = {
         type: 'string',
         enum: ['today', 'this_week', 'this_month', 'one_to_three_months', 'researching', 'unknown'],
       },
-      urgency: { type: 'string', enum: ['normal', 'important', 'urgent', 'sos'] },
+      urgency: { type: 'string', enum: ['unknown', 'normal', 'important', 'urgent', 'sos'] },
       installationLocation: { type: ['string', 'null'] },
       hasMotorLoads: { type: ['boolean', 'null'] },
       simultaneousUse: { type: ['boolean', 'null'] },
@@ -194,7 +194,7 @@ const allowedTimeframes = new Set([
   'unknown',
 ])
 
-const allowedUrgencies = new Set(['normal', 'important', 'urgent', 'sos'])
+const allowedUrgencies = new Set(['unknown', 'normal', 'important', 'urgent', 'sos'])
 
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
