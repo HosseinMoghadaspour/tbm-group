@@ -164,7 +164,7 @@ export type RecommendationCandidate = {
   technology?: string
   phase: 'single' | 'three'
   capacityVA: number
-  technicalFitPercent: number
+  technicalFitPercent: number | null
   technicalReasons: string[]
   availability: 'unknown' | InventoryStatus
   deliveryDays: number | null
