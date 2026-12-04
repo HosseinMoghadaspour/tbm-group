@@ -118,6 +118,7 @@ export type AdvisorSKU = {
   productSlug: string
   productTitle: string
   category: ProductCategory
+  engineeringVerified: boolean
   technology?: string
   phase: 'single' | 'three'
   capacityVA: number
