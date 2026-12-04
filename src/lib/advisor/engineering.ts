@@ -82,6 +82,10 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
 
   if (!profile.productCategory) missingInformation.push('productCategory')
   if (profile.phase === 'unknown') missingInformation.push('phase')
+  if (profile.confidence === null) missingInformation.push('confidence')
+  if (profile.phase === 'three' && !profile.threePhaseBalancedConfirmed && (profile.measuredLoadCurrentAmps || profile.productCategory === 'stabilizer' || profile.productCategory === 'variac')) {
+    missingInformation.push('threePhaseBalanceConfirmation')
+  }
 
   const hasLoads =
     profile.loads.length > 0 ||
@@ -209,7 +213,7 @@ export function assessEngineeringReadiness(profile: AdvisorProfile): Engineering
   if (profile.productCategory === 'stabilizer') {
     if (!profile.technologyPreference) missingInformation.push('technologyPreference')
     if (profile.hasMotorLoads === undefined) missingInformation.push('hasMotorLoads')
-    if (profile.simultaneousUse === null) missingInformation.push('simultaneousUse')
+    if (profile.simultaneousUse !== true && profile.simultaneousUse !== false) missingInformation.push('simultaneousUse')
     if (!isFinitePositive(profile.minInputVoltage)) missingInformation.push('minInputVoltage')
     if (!isFinitePositive(profile.maxInputVoltage)) missingInformation.push('maxInputVoltage')
     if (
