@@ -1,8 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { assessLead } from '@/lib/advisor/engineering'
-import { assessEngineeringReadiness } from '@/lib/advisor/engineering'
+import { assessLead, assessEngineeringReadiness } from '@/lib/advisor/engineering'
 import { getVerifiedAdvisorCatalog } from '@/lib/advisor/catalog'
 import { recommendVerifiedSKUs } from '@/lib/advisor/recommendations'
 import type { AdvisorProfile, AdvisorLocale, AdvisorIntent } from '@/lib/advisor/types'
@@ -112,10 +111,10 @@ export async function POST(req: NextRequest) {
       : null
     const engineering = profile ? assessEngineeringReadiness(profile) : null
     const humanRequested = requestedIntent === 'human_expert' || requestedIntent === 'industrial_project'
-    const leadAssessment = profile
-      ? assessLead(profile, true)
-      : humanRequested
-        ? { score: 'TECHNICAL' as const, reasons: ['Visitor explicitly requested human or project-engineering support.'] }
+    const leadAssessment = humanRequested
+      ? { score: 'TECHNICAL' as const, reasons: ['Visitor explicitly requested human or project-engineering support.'] }
+      : profile
+        ? assessLead(profile, true, false)
         : { score: 'INFORMATION' as const, reasons: ['No structured advisor profile was available when the request was submitted.'] }
 
     const recommendations =
@@ -143,7 +142,7 @@ export async function POST(req: NextRequest) {
       company,
       city,
       customerType: profile?.customerType || '',
-      requestType: profile?.intent || requestedIntent,
+      requestType: requestedIntent !== 'unknown' ? requestedIntent : profile?.intent || 'unknown',
       productCategory: profile?.productCategory || '',
       budget: profile?.budget || '',
       purchaseTimeframe: profile?.purchaseTimeframe || 'unknown',
