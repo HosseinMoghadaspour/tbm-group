@@ -72,6 +72,19 @@ test.describe('Localized public pages: desktop and mobile', () => {
             await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/i)
           } else {
             await expect(page.locator('link[rel="alternate"][hreflang="fa-IR"]')).toHaveAttribute('href', /\/fa(?:\/|$)/)
+            const validStructuredData = await page.evaluate(() => {
+              const scripts = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
+              if (scripts.length === 0) return false
+              return scripts.every((script) => {
+                try {
+                  const parsed = JSON.parse(script.textContent || '')
+                  return parsed && parsed['@context'] === 'https://schema.org'
+                } catch {
+                  return false
+                }
+              })
+            })
+            expect(validStructuredData, \`\${path} should expose valid Schema.org JSON-LD\`).toBe(true)
           }
         }
       })
