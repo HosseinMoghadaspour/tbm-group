@@ -260,4 +260,9 @@ describe('Smart Power Advisor conversation flow and lead scoring', () => {
     const result = assessLead(makeProfile(), true)
     expect(result.score).toBe('WARM')
   })
+
+  it('classifies a near-term, contactable lead as HOT only after stock verification', () => {
+    const result = assessLead(makeProfile(), true, true)
+    expect(result.score).toBe('HOT')
+  })
 })
