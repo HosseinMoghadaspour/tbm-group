@@ -151,6 +151,7 @@ export async function POST(req: NextRequest) {
       technicalProfile: profile || undefined,
       recommendations: recommendations || undefined,
       conversationSessionId: sessionId,
+      contactConsentAt: new Date().toISOString(),
     }
 
     
