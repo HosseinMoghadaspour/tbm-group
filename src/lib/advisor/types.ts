@@ -52,6 +52,14 @@ export type AdvisorProfile = {
   minInputVoltage?: number | null
   maxInputVoltage?: number | null
   requiredRuntimeMinutes?: number | null
+  batteryCount?: number | null
+  batteryVoltage?: number | null
+  batteryAh?: number | null
+  dcBusVoltage?: number | null
+  inverterEfficiency?: number | null
+  usableDepthOfDischarge?: number | null
+  measuredLoadVoltage?: number | null
+  measuredLoadCurrentAmps?: number | null
   budget?: string | null
   purchaseTimeframe: PurchaseTimeframe
   urgency: Urgency
@@ -132,6 +140,7 @@ export type EngineeringAssessment = {
   missingInformation: string[]
   escalationReasons: string[]
   estimatedLoadVA: number | null
+  estimatedRuntimeMinutes: number | null
 }
 
 export type LeadAssessment = {
