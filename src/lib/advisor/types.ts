@@ -23,7 +23,7 @@ export type ProductCategory =
   | 'other'
 
 export type Phase = 'single' | 'three' | 'unknown'
-export type Urgency = 'normal' | 'important' | 'urgent' | 'sos'
+export type Urgency = 'unknown' | 'normal' | 'important' | 'urgent' | 'sos'
 export type PurchaseTimeframe = 'today' | 'this_week' | 'this_month' | 'one_to_three_months' | 'researching' | 'unknown'
 export type LeadScore = 'HOT' | 'WARM' | 'TECHNICAL' | 'INFORMATION'
 
