@@ -985,7 +985,7 @@ export interface Form {
   createdAt: string;
 }
 /**
- * Visitors who left their phone number to be called back by sales.
+ * Advisor leads and the sales follow-up pipeline.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
@@ -1039,7 +1039,46 @@ export interface Lead {
    * The page the visitor submitted this form from.
    */
   sourcePath?: string | null;
-  status?: ('new' | 'contacted' | 'closed') | null;
+  /**
+   * Sales pipeline stage. Existing "closed" records are retained as legacy values.
+   */
+  status?:
+    | (
+        | 'new'
+        | 'contacted'
+        | 'qualified'
+        | 'quoted'
+        | 'negotiation'
+        | 'won'
+        | 'lost'
+        | 'nurture'
+        | 'disqualified'
+        | 'closed'
+      )
+    | null;
+  assignedTo?: (number | null) | User;
+  /**
+   * Set a date and time when the sales team should contact this lead again.
+   */
+  nextFollowUpAt?: string | null;
+  /**
+   * Set when the lead is marked Won, Lost or Disqualified.
+   */
+  closedAt?: string | null;
+  /**
+   * Enter the exact approved SKU only after the sale is confirmed.
+   */
+  wonSku?: string | null;
+  /**
+   * Record a reason when a lead is marked Lost. This is used for reviewed sales reporting.
+   */
+  lossReason?:
+    | ('price' | 'technical_fit' | 'availability' | 'competitor' | 'timing' | 'no_response' | 'cancelled' | 'other')
+    | null;
+  /**
+   * Internal follow-up notes. Do not store passwords or unnecessary sensitive personal data.
+   */
+  salesNotes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1898,6 +1937,12 @@ export interface LeadsSelect<T extends boolean = true> {
   locale?: T;
   sourcePath?: T;
   status?: T;
+  assignedTo?: T;
+  nextFollowUpAt?: T;
+  closedAt?: T;
+  wonSku?: T;
+  lossReason?: T;
+  salesNotes?: T;
   updatedAt?: T;
   createdAt?: T;
 }
