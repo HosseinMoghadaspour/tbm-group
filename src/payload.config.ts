@@ -49,7 +49,7 @@ const advisorMetricsEndpoint: Endpoint = {
     const dueFollowUpWhere = {
       and: [
         { nextFollowUpAt: { less_than_equal: now.toISOString() } },
-        { status: { not_in: ['won', 'lost', 'disqualified'] } },
+        { status: { not_in: ['won', 'lost', 'disqualified', 'closed'] } },
       ],
     }
 
