@@ -7,11 +7,11 @@ export const aboutContentFa = {
   tagline:
     'پیشرو در ارائه راهکارهای هوشمند تأمین انرژی، حفاظت الکتریکی و زیرساخت‌های برق صنعتی',
   heroImage:
-    'https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&w=1800&q=88',
+    '/images/tbm/power-infrastructure.webp',
   storyImage:
-    'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=88',
+    '/images/tbm/industrial-panels.webp',
   productImage:
-    'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=85',
+    '/images/tbm/power-electronics.webp',
   primaryCta: 'مشاهده محصولات',
   secondaryCta: 'ارتباط با کارشناسان',
   facts: [

@@ -24,6 +24,32 @@ const textItems = (value: unknown): string[] =>
     .map((item) => asText(item.text))
     .filter(Boolean)
 
+const localUnsplashImages: Record<string, string> = {
+  'photo-1473341304170-971dccb5ac1e': '/images/tbm/power-infrastructure.webp',
+  'photo-1581092160607-ee22621dd758': '/images/tbm/power-electronics.webp',
+  'photo-1581092921461-eab62e97a780': '/images/tbm/backup-power.webp',
+  'photo-1513828583688-c52646db42da': '/images/tbm/power-infrastructure.webp',
+  'photo-1581092918056-0c4c3acd3789': '/images/tbm/industrial-panels.webp',
+  'photo-1567789884554-0b844b597180': '/images/tbm/industrial-panels.webp',
+  'photo-1581092335878-2d9ff86ca2bf': '/images/tbm/power-electronics.webp',
+  'photo-1516937941344-00b4e0337589': '/images/tbm/power-infrastructure.webp',
+  'photo-1558494949-ef010cbdcc31': '/images/tbm/backup-power.webp',
+  'photo-1584982751601-97dcc096659c': '/images/tbm/backup-power.webp',
+  'photo-1497366754035-f200968a6e72': '/images/tbm/power-infrastructure.webp',
+}
+
+function normalizeCMSImageURL(value: unknown, fallback = '/images/tbm/power-infrastructure.webp'): string {
+  const url = asText(value).trim()
+  if (!url) return fallback
+
+  const unsplashPhoto = url.match(/^https?:\/\/images\.unsplash\.com\/(photo-[^/?#]+)/i)?.[1]
+  if (!unsplashPhoto) return url
+
+  // Older CMS records may still contain Unsplash URLs. Replace known legacy
+  // photos with same-origin assets so visitors in Iran never need Unsplash.
+  return localUnsplashImages[unsplashPhoto] ?? fallback
+}
+
 export async function getCMSPage(slug: string, locale: Locale): Promise<SitePageDoc | null> {
   try {
     const payload = await getPayload({ config })
@@ -67,7 +93,7 @@ export function toMarketingPageData(page: SitePageDoc | null): MarketingPageData
     eyebrow: asText(content.eyebrow),
     title: asText(content.title),
     intro: asText(content.intro),
-    image: asText(content.image),
+    image: normalizeCMSImageURL(content.image),
     primaryCta: asText(content.primaryCta),
     secondaryCta: asText(content.secondaryCta),
     introTitle: asText(content.introTitle),
@@ -83,7 +109,7 @@ export function toMarketingPageData(page: SitePageDoc | null): MarketingPageData
       return {
         title: asText(card.title),
         description: asText(card.description),
-        image: asText(card.image),
+        image: normalizeCMSImageURL(card.image),
         href: asText(card.href) || undefined,
         tag: asText(card.tag) || undefined,
       }
@@ -129,7 +155,7 @@ export async function getCMSProductCatalog(locale: Locale): Promise<ProductData[
         category: asText(content.category),
         excerpt: asText(content.excerpt),
         description: textItems(content.description),
-        image: asText(content.image),
+        image: normalizeCMSImageURL(content.image),
         features: textItems(content.features),
         applications: textItems(content.applications),
         faqs: asArray(content.faqs).map((item) => ({
@@ -174,8 +200,8 @@ export async function getCMSHomeCopy(locale: Locale): Promise<HomeCopy | null> {
     return {
       eyebrow: asText(hero.eyebrow),
       title: asText(hero.title),
-      heroImage: asText(hero.heroImage) || undefined,
-      aboutImage: asText(about.image) || undefined,
+      heroImage: normalizeCMSImageURL(hero.heroImage),
+      aboutImage: normalizeCMSImageURL(about.image),
       metaTitle: asText(hero.metaTitle) || undefined,
       metaDescription: asText(hero.metaDescription) || undefined,
       description: asText(hero.description),
@@ -190,7 +216,7 @@ export async function getCMSHomeCopy(locale: Locale): Promise<HomeCopy | null> {
         return {
           title: asText(card.title),
           description: asText(card.description),
-          image: asText(card.image),
+          image: normalizeCMSImageURL(card.image),
           alt: asText(card.alt),
         }
       }),
@@ -208,7 +234,7 @@ export async function getCMSHomeCopy(locale: Locale): Promise<HomeCopy | null> {
         return {
           title: asText(card.title),
           description: asText(card.description),
-          image: asText(card.image),
+          image: normalizeCMSImageURL(card.image),
           alt: asText(card.alt),
         }
       }),

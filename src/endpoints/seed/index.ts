@@ -1,4 +1,6 @@
 import type { Payload, PayloadRequest, File } from 'payload'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 import type { Form, Media } from '@/payload-types'
 
 import { contactForm as contactFormData } from './contact-form'
@@ -62,22 +64,10 @@ export const seed = async ({
   payload.logger.info('Preparing TBM industrial media...')
 
   const [image1File, image2File, image3File, heroFile] = await Promise.all([
-    fetchFileByURL(
-      'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1600&q=85',
-      'tbm-voltage-stabilizer',
-    ),
-    fetchFileByURL(
-      'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=85',
-      'tbm-ups-server-infrastructure',
-    ),
-    fetchFileByURL(
-      'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1600&q=85',
-      'tbm-industrial-control-panel',
-    ),
-    fetchFileByURL(
-      'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=2000&q=85',
-      'tbm-industrial-energy-infrastructure',
-    ),
+    readLocalImageFile('power-electronics.webp', 'tbm-voltage-stabilizer'),
+    readLocalImageFile('backup-power.webp', 'tbm-ups-server-infrastructure'),
+    readLocalImageFile('industrial-panels.webp', 'tbm-industrial-control-panel'),
+    readLocalImageFile('power-infrastructure.webp', 'tbm-industrial-energy-infrastructure'),
   ])
 
   const [image1Doc, image2Doc, image3Doc, heroDoc] = await Promise.all([
@@ -322,21 +312,14 @@ async function findOrCreateMedia(
   })
 }
 
-async function fetchFileByURL(url: string, filename: string): Promise<File> {
-  const response = await fetch(url, { method: 'GET' })
-
-  if (!response.ok) {
-    throw new Error('Failed to fetch image asset, status: ' + response.status)
-  }
-
-  const data = await response.arrayBuffer()
-  const mimetype = response.headers.get('content-type')?.split(';')[0] || 'image/jpeg'
-  const extension = mimetype.split('/')[1] || 'jpeg'
+async function readLocalImageFile(assetName: string, filename: string): Promise<File> {
+  const assetPath = path.join(process.cwd(), 'public', 'images', 'tbm', assetName)
+  const data = await readFile(assetPath)
 
   return {
-    name: filename + '.' + extension,
-    data: Buffer.from(data),
-    mimetype,
+    name: filename + '.webp',
+    data,
+    mimetype: 'image/webp',
     size: data.byteLength,
   }
 }

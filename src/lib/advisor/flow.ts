@@ -160,6 +160,11 @@ const questions = {
     en: 'What are the expected daily operating hours and required fuel-tank capacity? Is a canopy, ATS, synchronization, or custom exhaust and ventilation design required?',
     ar: 'ما ساعات التشغيل اليومية المتوقعة وسعة خزان الوقود المطلوبة؟ وهل تحتاج إلى كابينة أو ATS أو تزامن أو تصميم خاص للعادم والتهوية؟',
   },
+  generatorFeatures: {
+    fa: 'برای انتخاب موتور برق، حداکثر صدای قابل قبول چند دسی‌بل است؟ دستگاه باید ثابت باشد یا قابل‌حمل، و استارت آن دستی باشد یا الکتریکی؟',
+    en: 'For the generator, what is the maximum acceptable noise level in dB? Should it be stationary or portable, and should it use manual or electric start?',
+    ar: 'ما الحد الأقصى المقبول لمستوى الضوضاء بالديسيبل؟ هل يجب أن يكون المولد ثابتاً أم محمولاً، وهل يكون التشغيل يدوياً أم كهربائياً؟',
+  },
   variacDuty: {
     fa: 'واریابل به‌صورت دائم کار می‌کند یا مقطعی؟ دقت تنظیم موردنیاز چند درصد است؟',
     en: 'Will the Variac operate continuously or intermittently, and what regulation accuracy is required?',
@@ -224,7 +229,7 @@ export function getNextAdvisorQuestion(
       return text(locale, questions.battery)
     }
     if (!profile.inverterEfficiency || !profile.usableDepthOfDischarge) {
-      return text(locale, profile.modelNumbers.length ? questions.expert : questions.batteryTechnical)
+      return text(locale, (profile.modelNumbers?.length ?? 0) > 0 ? questions.expert : questions.batteryTechnical)
     }
   }
 
