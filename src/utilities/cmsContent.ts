@@ -42,7 +42,7 @@ function normalizeCMSImageURL(value: unknown, fallback = '/images/tbm/power-infr
   const url = asText(value).trim()
   if (!url) return fallback
 
-  const unsplashPhoto = url.match(/^https?:\\/\\/images\\.unsplash\\.com\\/(photo-[^/?#]+)/i)?.[1]
+  const unsplashPhoto = url.match(/^https?:\/\/images\.unsplash\.com\/(photo-[^/?#]+)/i)?.[1]
   if (!unsplashPhoto) return url
 
   // Older CMS records may still contain Unsplash URLs. Replace known legacy
