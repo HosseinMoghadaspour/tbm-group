@@ -8,6 +8,7 @@ on:
       - fix/self-hosted-cairo-font
       - fix/resolve-cairo-merge-conflict
       - main
+      - feat/advisor-sales-operations
   workflow_dispatch:
 
 permissions:
