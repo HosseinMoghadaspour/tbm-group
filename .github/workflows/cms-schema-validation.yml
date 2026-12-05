@@ -9,6 +9,16 @@ on:
       - fix/resolve-cairo-merge-conflict
       - main
       - feat/advisor-sales-operations
+    paths:
+      - 'src/collections/**'
+      - 'src/globals/**'
+      - 'src/fields/**'
+      - 'src/plugins/**'
+      - 'src/payload.config.ts'
+      - 'src/migrations/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/cms-schema-validation.yml'
   workflow_dispatch:
 
 permissions:
@@ -214,11 +224,14 @@ jobs:
                       )
                       sys.exit(exit_code)
 
+                  # With --skip-empty, Payload exits successfully without
+                  # creating a file when the schema is already up to date.
+                  # That is a valid no-op, not a failed migration.
                   print(
-                      "[ci] Payload migrate:create exited without a confirmed migration file.",
-                      file=sys.stderr,
+                      "[ci] Payload migrate:create completed without a new migration file "
+                      "(no schema changes detected).",
+                      flush=True,
                   )
-                  sys.exit(1)
           finally:
               os.close(master_fd)
           PY
