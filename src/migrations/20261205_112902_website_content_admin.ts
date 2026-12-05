@@ -26,6 +26,11 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   
   ALTER TABLE "leads" ALTER COLUMN "status" SET DATA TYPE text;
   ALTER TABLE "leads" ALTER COLUMN "status" SET DEFAULT 'new'::text;
+  -- Preserve records when rolling back by mapping the new pipeline stages
+  -- to the legacy terminal state before restoring the old enum.
+  UPDATE "leads"
+    SET "status" = 'closed'
+    WHERE "status" NOT IN ('new', 'contacted', 'closed');
   DROP TYPE "public"."enum_leads_status";
   CREATE TYPE "public"."enum_leads_status" AS ENUM('new', 'contacted', 'closed');
   ALTER TABLE "leads" ALTER COLUMN "status" SET DEFAULT 'new'::"public"."enum_leads_status";
