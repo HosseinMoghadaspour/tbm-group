@@ -118,8 +118,22 @@ Lead classes:
 
 No SMS/Telegram/email notification is claimed unless the optional webhook confirms delivery.
 
-## 8. First implementation limits
+## Phase 2: sales operations and learning-loop data
+
+The admin dashboard now includes an authenticated Smart Advisor sales summary. It reports total and recent leads, lead classifications, overdue follow-ups, the current pipeline by stage, and a won-deal rate. The rate is calculated only from explicitly marked `won` and `lost` leads; legacy `closed` records and still-open leads are excluded from its denominator.
+
+The Leads collection adds the following sales workflow fields:
+- `status`: new, contacted, qualified, quoted, negotiation, won, lost, nurture or disqualified. The legacy `closed` value remains readable for existing records.
+- `assignedTo` and `nextFollowUpAt`: ownership and the next planned customer contact.
+- `closedAt`, `wonSku` and `lossReason`: manually recorded outcomes and feedback. Only enter `wonSku` after the sale is confirmed.
+- `salesNotes`: internal sales follow-up notes.
+
+The dashboard endpoint is served through Payload and requires an authenticated admin session. It returns aggregate counts only; it does not expose lead names, phone numbers or conversation transcripts.
+
+This is structured outcome capture for a future Learning Loop, not automatic model training. Sales staff must record accurate stages and outcomes. Any future model evaluation or training must use reviewed outcome labels and an approved privacy/retention policy. The win-rate metric is descriptive and should not be treated as a measure of AI recommendation quality until enough attributable, reviewed cases exist.
+
+## 9. First implementation limits
 
 The first implementation provides guided intent paths, structured profile extraction, deterministic calculations, engineering escalation, private SKU catalog access, stabilizer pre-screening, Lead storage, optional notification webhook, browser voice input and consent-based transient image analysis.
 
-It does not yet provide live stock, delivery, price, atomic reservation, proforma document creation, persistent image attachments, a sales dashboard, post-sale learning loop or automatic model matching for every product family. These capabilities depend on verified company data and the missing external system contracts.
+It does not yet provide live stock, delivery, price, atomic reservation, proforma document creation, persistent image attachments, a post-sale learning model or automatic model matching for every product family. The Phase 2 dashboard captures sales outcomes but does not train or fine-tune a model. The remaining capabilities depend on verified company data and the missing external system contracts.

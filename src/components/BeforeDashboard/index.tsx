@@ -1,10 +1,25 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useTranslation } from '@payloadcms/ui'
 import { Banner } from '@payloadcms/ui/elements/Banner'
 import { SeedButton } from './SeedButton'
 import './index.scss'
+
+type AdvisorMetrics = {
+  totalLeads: number
+  last30Days: number
+  hotLeads: number
+  warmLeads: number
+  technicalLeads: number
+  informationLeads: number
+  overdueFollowUps: number
+  wonLeads: number
+  lostLeads: number
+  winRate: number | null
+  stages: Record<string, number>
+}
 
 const links = [
   { href: '/admin/collections/site-pages', key: 'pages', label: { fa: 'صفحات سایت', en: 'Website pages', ar: 'صفحات الموقع' }, description: { fa: 'درباره ما، خدمات، کاربردها و تماس با ما', en: 'About, services, applications and contact pages', ar: 'من نحن والخدمات ومجالات الاستخدام والاتصال' } },
@@ -22,6 +37,29 @@ const copy = {
     hint: 'نکته مهم: زبان رابط پنل با زبان محتوای سایت متفاوت است. انتخاب‌گر «زبان پنل» فقط ظاهر مدیریت را عوض می‌کند؛ انتخاب‌گر locale داخل هر سند، نسخه فارسی، انگلیسی یا عربی محتوا را ویرایش می‌کند.',
     seed: 'ورود محتوای اولیه',
     site: 'مشاهده وب‌سایت',
+    salesTitle: 'عملکرد فروش مشاور هوشمند',
+    salesDescription: 'نمای کلی Leadها و پیگیری‌های ثبت‌شده در CRM. این آمار از داده‌های واقعی ثبت‌شده در پنل محاسبه می‌شود.',
+    openLeads: 'مدیریت سرنخ‌های فروش',
+    loading: 'در حال دریافت آمار فروش…',
+    unavailable: 'دریافت آمار ممکن نشد. دسترسی ورود به پنل و اتصال API را بررسی کنید.',
+    total: 'کل سرنخ‌ها',
+    last30: '۳۰ روز اخیر',
+    hot: 'آماده پیگیری سریع',
+    warm: 'نیازمند پرورش',
+    technical: 'نیازمند بررسی مهندس',
+    information: 'اطلاع‌رسانی',
+    overdue: 'پیگیری‌های عقب‌افتاده',
+    winRate: 'نرخ برد معاملات',
+    pipeline: 'قیف فروش',
+    stageNew: 'جدید',
+    stageContacted: 'تماس گرفته‌شده',
+    stageQualified: 'تأیید نیاز',
+    stageQuoted: 'پیشنهاد قیمت',
+    stageNegotiation: 'مذاکره',
+    stageWon: 'موفق',
+    stageLost: 'از دست‌رفته',
+    stageNurture: 'پیگیری آتی',
+    stageDisqualified: 'نامرتبط',
   },
   en: {
     title: 'TBM website management',
@@ -29,6 +67,29 @@ const copy = {
     hint: 'Important: Admin interface language and website content locale are separate. “Admin language” changes the dashboard interface; the locale selector in each document changes its Persian, English or Arabic content.',
     seed: 'Import starter content',
     site: 'View website',
+    salesTitle: 'Smart Advisor sales performance',
+    salesDescription: 'Overview of CRM leads and recorded follow-ups. Metrics are calculated from actual records in the admin panel.',
+    openLeads: 'Manage sales leads',
+    loading: 'Loading sales metrics…',
+    unavailable: 'Could not load metrics. Check admin authentication and API availability.',
+    total: 'Total leads',
+    last30: 'Last 30 days',
+    hot: 'Priority follow-up',
+    warm: 'Nurture',
+    technical: 'Engineer review',
+    information: 'Information',
+    overdue: 'Overdue follow-ups',
+    winRate: 'Won deal rate',
+    pipeline: 'Sales pipeline',
+    stageNew: 'New',
+    stageContacted: 'Contacted',
+    stageQualified: 'Qualified',
+    stageQuoted: 'Quotation',
+    stageNegotiation: 'Negotiation',
+    stageWon: 'Won',
+    stageLost: 'Lost',
+    stageNurture: 'Nurture',
+    stageDisqualified: 'Disqualified',
   },
   ar: {
     title: 'إدارة موقع TBM',
@@ -36,14 +97,90 @@ const copy = {
     hint: 'ملاحظة مهمة: لغة واجهة لوحة الإدارة تختلف عن لغة محتوى الموقع. يغيّر “لغة اللوحة” واجهة الإدارة فقط، بينما يغيّر محدد اللغة داخل كل مستند النسخة الفارسية أو الإنجليزية أو العربية.',
     seed: 'استيراد المحتوى الأولي',
     site: 'عرض الموقع',
+    salesTitle: 'أداء مبيعات المستشار الذكي',
+    salesDescription: 'نظرة عامة على العملاء المحتملين والمتابعات المسجلة في CRM. تُحسب المؤشرات من السجلات الفعلية في لوحة الإدارة.',
+    openLeads: 'إدارة العملاء المحتملين',
+    loading: 'جارٍ تحميل مؤشرات المبيعات…',
+    unavailable: 'تعذر تحميل المؤشرات. تحقق من تسجيل الدخول واتصال API.',
+    total: 'إجمالي العملاء المحتملين',
+    last30: 'آخر 30 يوماً',
+    hot: 'متابعة ذات أولوية',
+    warm: 'متابعة لاحقة',
+    technical: 'مراجعة مهندس',
+    information: 'معلومات',
+    overdue: 'متابعات متأخرة',
+    winRate: 'معدل الصفقات الناجحة',
+    pipeline: 'مسار المبيعات',
+    stageNew: 'جديد',
+    stageContacted: 'تم التواصل',
+    stageQualified: 'تم التأهيل',
+    stageQuoted: 'عرض سعر',
+    stageNegotiation: 'تفاوض',
+    stageWon: 'ناجح',
+    stageLost: 'خاسر',
+    stageNurture: 'متابعة لاحقة',
+    stageDisqualified: 'غير مؤهل',
   },
 }
+
+const pipelineStages = [
+  ['new', 'stageNew'],
+  ['contacted', 'stageContacted'],
+  ['qualified', 'stageQualified'],
+  ['quoted', 'stageQuoted'],
+  ['negotiation', 'stageNegotiation'],
+  ['won', 'stageWon'],
+  ['lost', 'stageLost'],
+  ['nurture', 'stageNurture'],
+  ['disqualified', 'stageDisqualified'],
+] as const
 
 export default function BeforeDashboard() {
   const { i18n } = useTranslation()
   const locale = (i18n.language || 'fa').split('-')[0] as 'fa' | 'en' | 'ar'
   const t = copy[locale] ?? copy.fa
   const rtl = locale !== 'en'
+  const [metrics, setMetrics] = useState<AdvisorMetrics | null>(null)
+  const [metricsState, setMetricsState] = useState<'loading' | 'ready' | 'error'>('loading')
+
+  useEffect(() => {
+    let cancelled = false
+
+    void fetch('/api/advisor/metrics', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Unable to load advisor metrics')
+        return (await response.json()) as AdvisorMetrics
+      })
+      .then((data) => {
+        if (!cancelled) {
+          setMetrics(data)
+          setMetricsState('ready')
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setMetricsState('error')
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const metricCards = metrics
+    ? [
+        { label: t.total, value: metrics.totalLeads },
+        { label: t.last30, value: metrics.last30Days },
+        { label: t.hot, value: metrics.hotLeads },
+        { label: t.warm, value: metrics.warmLeads },
+        { label: t.technical, value: metrics.technicalLeads },
+        { label: t.information, value: metrics.informationLeads },
+        { label: t.overdue, value: metrics.overdueFollowUps },
+        { label: t.winRate, value: metrics.winRate === null ? '—' : metrics.winRate + '%' },
+      ]
+    : []
 
   return (
     <section className="tbm-admin-dashboard" dir={rtl ? 'rtl' : 'ltr'}>
@@ -59,6 +196,44 @@ export default function BeforeDashboard() {
       <Banner className="tbm-admin-dashboard__notice" type="info">
         <p>{t.hint}</p>
       </Banner>
+
+      <section className="tbm-admin-sales" aria-labelledby="tbm-sales-title" aria-busy={metricsState === 'loading'}>
+        <div className="tbm-admin-sales__header">
+          <div>
+            <h3 id="tbm-sales-title">{t.salesTitle}</h3>
+            <p>{t.salesDescription}</p>
+          </div>
+          <Link href="/admin/collections/leads">{t.openLeads} ↗</Link>
+        </div>
+
+        {metricsState === 'loading' && <p className="tbm-admin-sales__state">{t.loading}</p>}
+        {metricsState === 'error' && <p className="tbm-admin-sales__state" role="alert">{t.unavailable}</p>}
+
+        {metrics && (
+          <>
+            <div className="tbm-admin-sales__metrics">
+              {metricCards.map((metric) => (
+                <div className="tbm-admin-sales__metric" key={metric.label}>
+                  <span>{metric.label}</span>
+                  <strong>{metric.value}</strong>
+                </div>
+              ))}
+            </div>
+            <div className="tbm-admin-sales__pipeline">
+              <h4>{t.pipeline}</h4>
+              <div className="tbm-admin-sales__stages">
+                {pipelineStages.map(([stage, label]) => (
+                  <div className="tbm-admin-sales__stage" key={stage}>
+                    <span>{t[label]}</span>
+                    <strong>{metrics.stages[stage] ?? 0}</strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+
       <div className="tbm-admin-dashboard__grid">
         {links.map((item) => (
           <a className="tbm-admin-dashboard__card" href={item.href} key={item.key}>

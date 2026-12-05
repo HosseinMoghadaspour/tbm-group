@@ -6,8 +6,8 @@ export const Leads: CollectionConfig = {
   slug: 'leads',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'phone', 'leadScore', 'urgency', 'status', 'locale', 'createdAt'],
-    description: 'Visitors who left their phone number to be called back by sales.',
+    defaultColumns: ['name', 'phone', 'leadScore', 'status', 'assignedTo', 'nextFollowUpAt', 'createdAt'],
+    description: 'Advisor leads and the sales follow-up pipeline.',
   },
   access: {
     // Anyone can submit a lead from the public site, but only logged-in
@@ -90,10 +90,81 @@ export const Leads: CollectionConfig = {
       options: [
         { label: 'New', value: 'new' },
         { label: 'Contacted', value: 'contacted' },
-        { label: 'Closed', value: 'closed' },
+        { label: 'Qualified', value: 'qualified' },
+        { label: 'Quotation prepared', value: 'quoted' },
+        { label: 'Negotiation', value: 'negotiation' },
+        { label: 'Won', value: 'won' },
+        { label: 'Lost', value: 'lost' },
+        { label: 'Nurture / follow up later', value: 'nurture' },
+        { label: 'Disqualified', value: 'disqualified' },
+        { label: 'Closed (legacy)', value: 'closed' },
       ],
       admin: {
         position: 'sidebar',
+        description: 'Sales pipeline stage. Existing "closed" records are retained as legacy values.',
+      },
+    },
+    {
+      name: 'assignedTo',
+      type: 'relationship',
+      relationTo: 'users',
+      label: 'Assigned sales owner',
+      admin: {
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'nextFollowUpAt',
+      type: 'date',
+      label: 'Next follow-up',
+      admin: {
+        position: 'sidebar',
+        description: 'Set a date and time when the sales team should contact this lead again.',
+        date: { pickerAppearance: 'dayAndTime' },
+      },
+    },
+    {
+      name: 'closedAt',
+      type: 'date',
+      label: 'Outcome recorded at',
+      admin: {
+        position: 'sidebar',
+        description: 'Set when the lead is marked Won, Lost or Disqualified.',
+        date: { pickerAppearance: 'dayAndTime' },
+      },
+    },
+    {
+      name: 'wonSku',
+      type: 'text',
+      label: 'Purchased SKU',
+      admin: {
+        description: 'Enter the exact approved SKU only after the sale is confirmed.',
+      },
+    },
+    {
+      name: 'lossReason',
+      type: 'select',
+      label: 'Loss reason',
+      options: [
+        { label: 'Price / budget', value: 'price' },
+        { label: 'Technical fit', value: 'technical_fit' },
+        { label: 'Availability / delivery', value: 'availability' },
+        { label: 'Competitor selected', value: 'competitor' },
+        { label: 'Purchase postponed', value: 'timing' },
+        { label: 'No response', value: 'no_response' },
+        { label: 'Cancelled by customer', value: 'cancelled' },
+        { label: 'Other / not specified', value: 'other' },
+      ],
+      admin: {
+        description: 'Record a reason when a lead is marked Lost. This is used for reviewed sales reporting.',
+      },
+    },
+    {
+      name: 'salesNotes',
+      type: 'textarea',
+      label: 'Internal sales notes',
+      admin: {
+        description: 'Internal follow-up notes. Do not store passwords or unnecessary sensitive personal data.',
       },
     },
   ],

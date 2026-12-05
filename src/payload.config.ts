@@ -4,7 +4,7 @@ import { en } from '@payloadcms/translations/languages/en'
 import { fa } from '@payloadcms/translations/languages/fa'
 import sharp from 'sharp'
 import path from 'path'
-import { buildConfig, PayloadRequest } from 'payload'
+import { buildConfig, type Endpoint, type PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
@@ -26,13 +26,101 @@ import { getServerSideURL } from './utilities/getURL'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const advisorMetricsEndpoint: Endpoint = {
+  path: '/advisor/metrics',
+  method: 'get',
+  handler: async (req) => {
+    if (!req.user) {
+      return Response.json({ error: 'Authentication required.' }, { status: 401 })
+    }
+
+    const countLeads = async (where?: Record<string, unknown>) => {
+      const result = await req.payload.count({
+        collection: 'leads',
+        ...(where ? { where: where as never } : {}),
+        overrideAccess: true,
+        req,
+      })
+      return result.totalDocs
+    }
+
+    const now = new Date()
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString()
+    const dueFollowUpWhere = {
+      and: [
+        { nextFollowUpAt: { less_than_equal: now.toISOString() } },
+        { status: { not_in: ['won', 'lost', 'disqualified', 'closed'] } },
+      ],
+    }
+
+    const stages = [
+      'new',
+      'contacted',
+      'qualified',
+      'quoted',
+      'negotiation',
+      'won',
+      'lost',
+      'nurture',
+      'disqualified',
+      'closed',
+    ] as const
+
+    const [
+      totalLeads,
+      last30Days,
+      hotLeads,
+      warmLeads,
+      technicalLeads,
+      informationLeads,
+      overdueFollowUps,
+      wonLeads,
+      lostLeads,
+      stageCounts,
+    ] = await Promise.all([
+      countLeads(),
+      countLeads({ createdAt: { greater_than_equal: thirtyDaysAgo } }),
+      countLeads({ leadScore: { equals: 'HOT' } }),
+      countLeads({ leadScore: { equals: 'WARM' } }),
+      countLeads({ leadScore: { equals: 'TECHNICAL' } }),
+      countLeads({ leadScore: { equals: 'INFORMATION' } }),
+      countLeads(dueFollowUpWhere),
+      countLeads({ status: { equals: 'won' } }),
+      countLeads({ status: { equals: 'lost' } }),
+      Promise.all(
+        stages.map(async (stage) => [stage, await countLeads({ status: { equals: stage } })] as const),
+      ),
+    ])
+
+    const decidedLeads = wonLeads + lostLeads
+    const winRate = decidedLeads > 0 ? Math.round((wonLeads / decidedLeads) * 100) : null
+
+    return Response.json(
+      {
+        totalLeads,
+        last30Days,
+        hotLeads,
+        warmLeads,
+        technicalLeads,
+        informationLeads,
+        overdueFollowUps,
+        wonLeads,
+        lostLeads,
+        winRate,
+        stages: Object.fromEntries(stageCounts),
+      },
+      { headers: { 'Cache-Control': 'private, no-store' } },
+    )
+  },
+}
+
 export default buildConfig({
   admin: {
     components: {
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
       beforeLogin: ['@/components/BeforeLogin'],
-      // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
+      // The `BeforeDashboard` component renders the 'welcome' block that you see when you first visit the Admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
       beforeDashboard: ['@/components/BeforeDashboard#default'],
       beforeNavLinks: ['@/components/AdminLanguageSwitcher#AdminLanguageSwitcher'],
@@ -89,6 +177,7 @@ export default buildConfig({
     },
   }),
   collections: [SitePages, Products, Pages, Posts, Media, Categories, Users, Leads, ChatConversations],
+  endpoints: [advisorMetricsEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [HomePage, Header, Footer],
   plugins,
@@ -107,8 +196,7 @@ export default buildConfig({
         if (!secret) return false
 
         // If there is no logged in user, then check
-        // for the Vercel Cron secret to be present as an
-        // Authorization header:
+        // for the Vercel Cron secret to be present in the Authorization header:
         const authHeader = req.headers.get('authorization')
         return authHeader === `Bearer ${secret}`
       },
