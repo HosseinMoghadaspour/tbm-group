@@ -87,13 +87,6 @@ jobs:
           python3 - <<'PY'
           import os
           import pty
-          import select
-          import subprocess
-          import sys
-          import time
-
-          import os
-          import pty
           import re
           import select
           import signal
@@ -151,7 +144,7 @@ jobs:
                       # marker is printed and the generated file exists.
                       if b"Done." in output:
                           match = re.search(
-                              rb"Migration created at ([^\\r\\n\\x1b]+\\.ts)",
+                              rb"Migration created at ([^\r\n\x1b]+\.ts)",
                               output,
                           )
                           if match:
@@ -167,7 +160,7 @@ jobs:
                   now = time.monotonic()
                   if now >= next_enter:
                       try:
-                          os.write(master_fd, b"\\r")
+                          os.write(master_fd, b"\r")
                           enter_count += 1
                       except OSError:
                           break
