@@ -1,5 +1,9 @@
-import type { AccessArgs } from 'payload'
+type AuthenticatedArgs = {
+  req: {
+    user?: unknown | null
+  }
+}
 
-export const authenticated = ({ req: { user } }: AccessArgs): boolean => {
+export const authenticated = ({ req: { user } }: AuthenticatedArgs): boolean => {
   return Boolean(user)
 }
