@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useTranslation } from '@payloadcms/ui'
 import { Banner } from '@payloadcms/ui/elements/Banner'
 import { SeedButton } from './SeedButton'
@@ -202,7 +203,7 @@ export default function BeforeDashboard() {
             <h3 id="tbm-sales-title">{t.salesTitle}</h3>
             <p>{t.salesDescription}</p>
           </div>
-          <a href="/admin/collections/leads">{t.openLeads} ↗</a>
+          <Link href="/admin/collections/leads">{t.openLeads} ↗</Link>
         </div>
 
         {metricsState === 'loading' && <p className="tbm-admin-sales__state">{t.loading}</p>}
