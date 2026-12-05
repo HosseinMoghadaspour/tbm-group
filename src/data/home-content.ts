@@ -39,17 +39,17 @@ export type HomeCopy = {
 }
 
 const image = {
-  hero: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=2200&q=88',
-  stabilizer: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=82',
-  ups: 'https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=900&q=82',
-  generator: 'https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=900&q=82',
-  panel: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=900&q=82',
-  winding: 'https://images.unsplash.com/photo-1567789884554-0b844b597180?auto=format&fit=crop&w=900&q=82',
-  components: 'https://images.unsplash.com/photo-1581092335878-2d9ff86ca2bf?auto=format&fit=crop&w=900&q=82',
-  oil: 'https://images.unsplash.com/photo-1516937941344-00b4e0337589?auto=format&fit=crop&w=1000&q=82',
-  factory: 'https://images.unsplash.com/photo-1567789884554-0b844b597180?auto=format&fit=crop&w=1000&q=82',
-  data: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1000&q=82',
-  healthcare: 'https://images.unsplash.com/photo-1584982751601-97dcc096659c?auto=format&fit=crop&w=1000&q=82',
+  hero: '/images/tbm/power-infrastructure.webp',
+  stabilizer: '/images/tbm/power-electronics.webp',
+  ups: '/images/tbm/backup-power.webp',
+  generator: '/images/tbm/power-infrastructure.webp',
+  panel: '/images/tbm/industrial-panels.webp',
+  winding: '/images/tbm/power-electronics.webp',
+  components: '/images/tbm/power-electronics.webp',
+  oil: '/images/tbm/power-infrastructure.webp',
+  factory: '/images/tbm/industrial-panels.webp',
+  data: '/images/tbm/backup-power.webp',
+  healthcare: '/images/tbm/backup-power.webp',
 }
 
 export const homeImages = image

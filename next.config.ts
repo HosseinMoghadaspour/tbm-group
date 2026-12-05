@@ -28,10 +28,12 @@ const nextConfig: NextConfig = {
       {
         pathname: '/tbm-group-logo.png',
       },
+      {
+        pathname: '/images/tbm/**',
+      },
     ],
     qualities: [75, 82, 85, 86, 100],
     remotePatterns: [
-      { protocol: 'https', hostname: 'images.unsplash.com' },
       ...[NEXT_PUBLIC_SERVER_URL].map((item) => {
         const url = new URL(item)
 
