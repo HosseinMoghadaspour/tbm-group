@@ -270,3 +270,42 @@
 .candidateActions button { border-color:#176f7b;color:#fff;background:#176f7b; }
 .candidateActions a:hover { border-color:#8ac6c5;background:#f4fbf9; }
 .candidateActions button:hover { background:#125d68; }
+
+
+/* Homepage layout: the preview is rendered in the hero, so only the open
+   conversation panel is shown here and it aligns to the left-side preview. */
+.widgetHome,
+.widgetHomeOpen {
+  position: fixed;
+  z-index: 80;
+  left: clamp(14px, 2vw, 28px);
+  right: auto;
+  top: 104px;
+  bottom: auto;
+  align-items: flex-start;
+}
+.launcherHomeHidden { display: none !important; }
+.widgetHomeOpen .panel {
+  width: min(390px, calc(100vw - 28px));
+  height: min(630px, calc(100dvh - 126px));
+  min-height: min(440px, calc(100dvh - 126px));
+  transform-origin: top left;
+}
+@media (max-width: 760px) {
+  .widgetHome,
+  .widgetHomeOpen {
+    left: 12px;
+    right: 12px;
+  }
+  .widgetHomeOpen {
+    top: auto;
+    bottom: 12px;
+    align-items: stretch;
+  }
+  .widgetHomeOpen .panel {
+    width: 100%;
+    height: min(660px, calc(100dvh - 94px));
+    min-height: min(410px, calc(100dvh - 94px));
+    transform-origin: bottom left;
+  }
+}
