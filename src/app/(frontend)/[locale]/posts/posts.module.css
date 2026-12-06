@@ -17,11 +17,11 @@
 .archivePage * { box-sizing: border-box; }
 .archiveHero {
   position: relative;
-  min-height: 330px;
+  min-height: 0;
   display: flex;
   align-items: center;
   overflow: hidden;
-  padding: 105px 24px 30px;
+  padding: 84px 24px 14px;
   border-bottom: 1px solid rgba(214, 177, 111, .21);
   background: #071a2c;
 }
@@ -47,7 +47,7 @@
   text-align: center;
 }
 .heroEyebrow {
-  display: inline-flex;
+  display: none;
   align-items: center;
   justify-content: center;
   gap: 7px;
@@ -60,21 +60,21 @@
 .archiveHeroInner h1 {
   margin: 0;
   color: #fff;
-  font-size: clamp(31px, 4vw, 45px);
+  font-size: clamp(32px, 3.8vw, 40px);
   font-weight: 950;
-  line-height: 1.45;
+  line-height: 1.35;
   text-shadow: 0 4px 18px rgba(0, 0, 0, .28);
 }
 .archiveHeroInner > p {
   max-width: 720px;
-  margin: 7px auto 17px;
+  margin: 5px auto 10px;
   color: rgba(237, 243, 248, .78);
-  font-size: 12px;
-  line-height: 2;
+  font-size: 11px;
+  line-height: 1.75;
 }
 .searchForm {
   width: min(610px, 100%);
-  min-height: 43px;
+  min-height: 36px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -93,7 +93,7 @@
 .searchForm input {
   width: 100%;
   min-width: 0;
-  min-height: 33px;
+  min-height: 28px;
   border: 0;
   outline: 0;
   color: #fff;
@@ -107,7 +107,7 @@
 .searchForm button {
   flex: 0 0 auto;
   min-width: 37px;
-  min-height: 34px;
+  min-height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -125,7 +125,7 @@
 }
 .searchForm button:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .heroMeta {
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
@@ -140,7 +140,7 @@
 .topicSection {
   width: min(1280px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 17px 0 14px;
+  padding: 8px 0 14px;
 }
 .sectionHeadingCompact,.blockHeading {
   display: flex;
@@ -629,7 +629,7 @@
   .topicSection,.contentLayout,.benefitsBar { width: calc(100% - 36px); }
 }
 @media (max-width: 820px) {
-  .archiveHero { min-height: 315px; padding: 102px 20px 27px; }
+  .archiveHero { min-height: 0; padding: 78px 20px 18px; }
   .heroShade {
     background: linear-gradient(90deg, rgba(5, 19, 32, .52), rgba(5, 20, 34, .88)),
       linear-gradient(180deg, rgba(3, 15, 26, .15), rgba(5, 20, 34, .85));
@@ -641,7 +641,7 @@
   .guideCard li p { font-size: 8px; }
 }
 @media (max-width: 620px) {
-  .archiveHero { min-height: 330px; padding: 100px 15px 23px; }
+  .archiveHero { min-height: 0; padding: 78px 15px 18px; }
   .heroPhoto { object-position: 30% center; }
   .archiveHeroInner h1 { font-size: 31px; }
   .archiveHeroInner > p { max-width: 430px; font-size: 10px; line-height: 1.9; }

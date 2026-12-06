@@ -256,7 +256,7 @@ export function PostsArchiveExplorer({
       <section className={styles.archiveHero}>
         <Image
           className={styles.heroPhoto}
-          src="/images/tbm/power-infrastructure.webp"
+          src="/images/tbm/industrial-panels.webp"
           alt={locale === 'en' ? 'Industrial power equipment at TBM' : locale === 'ar' ? 'معدات الطاقة الصناعية لدى TBM' : 'تجهیزات برق صنعتی گروه TBM'}
           fill priority sizes="100vw"
         />
