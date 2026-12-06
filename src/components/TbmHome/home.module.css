@@ -72,7 +72,7 @@
 .visualLabel strong { display:block; font-size:15px; letter-spacing:.1em; }
 .visualLabel small { display:block; margin-top:2px; color:rgba(255,255,255,.64); font-size:9px; }
 .heroFeatureBar {
-  position:absolute; z-index:5; inset-inline:50%; inset-block-end:0; transform:translateX(50%);
+  position:absolute; z-index:5; right:50%; left:auto; inset-block-end:0; transform:translateX(50%);
   width:min(1280px,calc(100% - 52px)); min-height:76px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
   align-items:center; padding:10px 15px; border:1px solid rgba(237,207,142,.18); border-bottom:0;
   border-radius:14px 14px 0 0; color:#fff; background:rgba(9,27,46,.94); backdrop-filter:blur(16px);
@@ -224,7 +224,7 @@
   .visualProduct { width:90px; height:112px; }
   .visualLabel { inset-block-end:10px; padding:7px 10px; }
   .visualCaption { inset-block-start:0; }
-  .heroFeatureBar { position:relative; inset:auto; transform:none; width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:0; min-height:0; padding:9px 12px; }
+  .heroFeatureBar { position:relative; inset:auto; right:auto; left:auto; transform:none; width:100%; grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:0; min-height:0; padding:9px 12px; }
   .heroFeature { justify-content:flex-start; min-height:43px; font-size:9px; padding:4px 7px; }
   .heroFeature:nth-child(odd) { border-inline-start:0; }
   .heroFeature:last-child { grid-column:1/-1; justify-content:center; }
