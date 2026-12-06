@@ -272,8 +272,7 @@
 .candidateActions button:hover { background:#125d68; }
 
 
-/* Homepage layout: the preview is rendered in the hero, so only the open
-   conversation panel is shown here and it aligns to the left-side preview. */
+/* The homepage uses its floating assistant preview as the launcher. */
 .widgetHome,
 .widgetHomeOpen {
   position: fixed;

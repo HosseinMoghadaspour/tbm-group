@@ -13,8 +13,9 @@ export function ScrollMotion() {
 
     gsap.registerPlugin(ScrollTrigger)
 
-    // This component deliberately renders no wrapper. In particular, it must not
-    // wrap server-rendered JSON-LD script elements in a client component.
+    const cleanups: Array<() => void> = []
+
+    // Keep this component wrapper-free so it never wraps server-rendered JSON-LD.
     const context = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('[data-motion="hero"]').forEach((element, index) => {
         gsap.fromTo(
@@ -30,6 +31,102 @@ export function ScrollMotion() {
             clearProps: 'filter',
           },
         )
+      })
+
+      gsap.utils.toArray<HTMLElement>('[data-motion="depth"]').forEach((element) => {
+        gsap.fromTo(
+          element,
+          { autoAlpha: 0, y: 28, scale: 0.96, rotationY: -8, rotationX: 5 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            scale: 1,
+            rotationY: 0,
+            rotationX: 0,
+            duration: 1.15,
+            ease: 'power3.out',
+            clearProps: 'filter',
+          },
+        )
+
+        const main = element.querySelector<HTMLElement>('.visualMain')
+        const product = element.querySelector<HTMLElement>('.visualProduct')
+        const supportsPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+        if (!supportsPointer || !main || !product) return
+
+        const onPointerMove = (event: PointerEvent) => {
+          const bounds = element.getBoundingClientRect()
+          const x = (event.clientX - bounds.left) / bounds.width - 0.5
+          const y = (event.clientY - bounds.top) / bounds.height - 0.5
+
+          gsap.to(main, {
+            rotationY: -5 + x * 12,
+            rotationX: 1 - y * 9,
+            x: x * 10,
+            y: y * 7,
+            duration: 0.55,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          })
+          gsap.to(product, {
+            x: x * -18,
+            y: y * -12,
+            rotation: 4 + x * 4,
+            duration: 0.65,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          })
+        }
+
+        const onPointerLeave = () => {
+          gsap.to(main, {
+            rotationY: -5,
+            rotationX: 1,
+            x: 0,
+            y: 0,
+            duration: 0.8,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          })
+          gsap.to(product, {
+            x: 0,
+            y: 0,
+            rotation: 4,
+            duration: 0.8,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          })
+        }
+
+        element.addEventListener('pointermove', onPointerMove)
+        element.addEventListener('pointerleave', onPointerLeave)
+        cleanups.push(() => {
+          element.removeEventListener('pointermove', onPointerMove)
+          element.removeEventListener('pointerleave', onPointerLeave)
+        })
+      })
+
+      gsap.utils.toArray<HTMLElement>('[data-motion="chat-float"]').forEach((element) => {
+        gsap.to(element, {
+          y: -7,
+          rotationY: 2,
+          duration: 4.2,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        })
+      })
+
+      gsap.utils.toArray<HTMLElement>('[data-motion="ambient"]').forEach((element) => {
+        gsap.to(element, {
+          y: -13,
+          rotation: 3,
+          duration: 5.5,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        })
       })
 
       gsap.utils.toArray<HTMLElement>('[data-motion="reveal"]').forEach((element) => {
@@ -77,12 +174,92 @@ export function ScrollMotion() {
           },
         )
       })
+
+      gsap.utils.toArray<HTMLElement>('[data-motion="depth-stagger"]').forEach((group) => {
+        const items = Array.from(group.children) as HTMLElement[]
+        if (!items.length) return
+
+        gsap.fromTo(
+          items,
+          {
+            autoAlpha: 0,
+            y: 30,
+            z: -45,
+            scale: 0.94,
+            rotationX: 8,
+            transformPerspective: 1000,
+            transformOrigin: 'center bottom',
+          },
+          {
+            autoAlpha: 1,
+            y: 0,
+            z: 0,
+            scale: 1,
+            rotationX: 0,
+            duration: 0.9,
+            stagger: 0.1,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: group,
+              start: 'top 88%',
+              once: true,
+            },
+          },
+        )
+      })
+
+      const supportsPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      if (supportsPointer) {
+        gsap.utils.toArray<HTMLElement>('[data-motion-tilt="true"]').forEach((group) => {
+          Array.from(group.children).forEach((child) => {
+            const card = child as HTMLElement
+
+            const onPointerMove = (event: PointerEvent) => {
+              const bounds = card.getBoundingClientRect()
+              const x = (event.clientX - bounds.left) / bounds.width - 0.5
+              const y = (event.clientY - bounds.top) / bounds.height - 0.5
+
+              gsap.to(card, {
+                rotationY: x * 9,
+                rotationX: y * -8,
+                z: 18,
+                scale: 1.015,
+                transformPerspective: 1000,
+                duration: 0.35,
+                ease: 'power2.out',
+                overwrite: 'auto',
+              })
+            }
+
+            const onPointerLeave = () => {
+              gsap.to(card, {
+                rotationY: 0,
+                rotationX: 0,
+                z: 0,
+                scale: 1,
+                duration: 0.5,
+                ease: 'power3.out',
+                overwrite: 'auto',
+              })
+            }
+
+            card.addEventListener('pointermove', onPointerMove)
+            card.addEventListener('pointerleave', onPointerLeave)
+            cleanups.push(() => {
+              card.removeEventListener('pointermove', onPointerMove)
+              card.removeEventListener('pointerleave', onPointerLeave)
+            })
+          })
+        })
+      }
     }, document.body)
 
     const refreshId = window.setTimeout(() => ScrollTrigger.refresh(), 120)
 
     return () => {
       window.clearTimeout(refreshId)
+      cleanups.forEach((cleanup) => cleanup())
       context.revert()
     }
   }, [pathname])
