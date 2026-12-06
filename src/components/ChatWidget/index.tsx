@@ -20,7 +20,6 @@ import {
 } from 'lucide-react'
 
 import type { Locale } from '@/i18n/routing'
-import { usePathname } from '@/i18n/navigation'
 import type { AdvisorIntent, RecommendationCandidate } from '@/lib/advisor/types'
 import styles from './ChatWidget.module.css'
 
@@ -283,8 +282,6 @@ const copy: Record<Locale, ChatCopy> = {
 const emptyLead: LeadFields = { name: '', phone: '', email: '', company: '', city: '' }
 
 export function ChatWidget({ locale }: { locale: Locale }) {
-  const pathname = usePathname()
-  const isHome = pathname === '/'
   const t = copy[locale] ?? copy.fa
   const isRtl = locale !== 'en'
   const [open, setOpen] = useState(false)
@@ -495,7 +492,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className={isHome ? (open ? styles.widgetHomeOpen : styles.widgetHome) : styles.widget} dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className={styles.widget} dir={isRtl ? 'rtl' : 'ltr'}>
       {open && (
         <section className={styles.panel} aria-label={t.title}>
           <header className={styles.panelHeader}>
@@ -698,7 +695,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
 
       <button
         type="button"
-        className={open ? styles.launcherOpen : isHome ? styles.launcherHomeHidden : styles.launcher}
+        className={open ? styles.launcherOpen : styles.launcher}
         aria-label={open ? t.close : t.bubbleLabel}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
