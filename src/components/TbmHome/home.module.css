@@ -95,8 +95,8 @@
 .sectionHeading h2 { margin:0; color:var(--navy); font-size:clamp(24px,2.7vw,34px); font-weight:900; line-height:1.6; }
 .sectionHeading>p:last-child { margin:7px auto 0; color:var(--muted); font-size:12px; line-height:2; }
 .productGrid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
-.productCard { min-width:0; overflow:hidden; display:flex; flex-direction:column; border:1px solid #e8e3d8; border-radius:13px; color:inherit; background:#fff; text-decoration:none; box-shadow:0 6px 20px rgba(15,31,47,.045); transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease; }
-.productCard:hover { transform:translateY(-5px); border-color:rgba(201,157,85,.65); box-shadow:0 15px 30px rgba(15,31,47,.11); }
+.productCard { min-width:0; overflow:hidden; display:flex; flex-direction:column; border:1px solid #e8e3d8; border-radius:13px; color:inherit; background:#fff; text-decoration:none; box-shadow:0 6px 20px rgba(15,31,47,.045); transition:border-color .24s ease,box-shadow .24s ease; }
+.productCard:hover { border-color:rgba(201,157,85,.65); box-shadow:0 15px 30px rgba(15,31,47,.11); }
 .productImageWrap { position:relative; height:164px; overflow:hidden; background:linear-gradient(145deg,#f3f2ee,#e3e2dd); }
 .productImage { object-fit:cover; object-position:center; transition:transform .5s ease; }
 .productCard:hover .productImage { transform:scale(1.055); }
@@ -125,8 +125,8 @@
 
 .projectsSection { padding:0 0 50px; }
 .projectGrid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:13px; }
-.projectCard { min-width:0; overflow:hidden; border:1px solid #e8e3d9; border-radius:12px; color:inherit; background:#fff; text-decoration:none; box-shadow:0 7px 20px rgba(14,31,48,.05); transition:transform .23s ease,box-shadow .23s ease; }
-.projectCard:hover { transform:translateY(-4px); box-shadow:0 16px 28px rgba(14,31,48,.11); }
+.projectCard { min-width:0; overflow:hidden; border:1px solid #e8e3d9; border-radius:12px; color:inherit; background:#fff; text-decoration:none; box-shadow:0 7px 20px rgba(14,31,48,.05); transition:box-shadow .23s ease; }
+.projectCard:hover { box-shadow:0 16px 28px rgba(14,31,48,.11); }
 .projectImageWrap { position:relative; height:150px; overflow:hidden; background:#e7e5e0; }
 .projectImage { object-fit:cover; transition:transform .45s ease; }
 .projectCard:hover .projectImage { transform:scale(1.045); }
@@ -251,7 +251,7 @@
 .visualMain { transform-style: preserve-3d; will-change: transform; }
 .visualProduct { transform: translateZ(58px) rotate(4deg); will-change: transform; }
 .heroOrb { transform-style: preserve-3d; will-change: transform; }
-.productCard,.projectCard { transform-style: preserve-3d; perspective: 1000px; will-change: transform; }
+.productCard,.projectCard { transform-style: preserve-3d; perspective: 1000px; }
 .productImageWrap,.projectImageWrap { transform-style: preserve-3d; }
 @media (prefers-reduced-motion: reduce) {
   .heroOrb,.visualMain,.visualProduct,.productCard,.projectCard { will-change: auto; }
