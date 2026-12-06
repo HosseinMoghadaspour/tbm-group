@@ -107,6 +107,23 @@ export async function TbmHome({ locale }: { locale: Locale }) {
             <div className={styles.visualLabel}><span><Zap size={15} /></span><div><strong>TBM</strong><small>{locale === 'en' ? 'Industrial power solutions' : locale === 'ar' ? 'حلول الطاقة الصناعية' : 'راهکارهای برق صنعتی'}</small></div></div>
           </div>
         </div>
+        <aside className={styles.advisorPreview} data-motion="chat-float">
+          <div className={styles.advisorHead}>
+            <span className={styles.advisorAvatar}><Bot size={27} /></span>
+            <div>
+              <strong>{t.ai}</strong>
+              <small>{locale === 'en' ? 'Engineering assistant' : locale === 'ar' ? 'مساعد هندسي' : 'مشاور مهندسی و انتخاب محصول'}</small>
+            </div>
+            <span className={styles.beta}>AI</span>
+          </div>
+          <p>{locale === 'en' ? 'Ask about stabilizers, UPS, generators or technical services.' : locale === 'ar' ? 'اسأل عن مثبتات الجهد وأنظمة UPS والمولدات والخدمات الفنية.' : 'درباره استابلایزر، UPS، ژنراتور و خدمات فنی سؤال کنید.'}</p>
+          <div className={styles.advisorOptions}>
+            <span><CheckCircle2 size={13} />{locale === 'en' ? 'Product selection' : locale === 'ar' ? 'اختيار المنتج' : 'مشاوره و راهنمایی محصولات'}</span>
+            <span><CheckCircle2 size={13} />{locale === 'en' ? 'Technical requirements' : locale === 'ar' ? 'المتطلبات الفنية' : 'جمع‌آوری مشخصات فنی'}</span>
+            <span><CheckCircle2 size={13} />{locale === 'en' ? 'Expert follow-up' : locale === 'ar' ? 'متابعة المختصين' : 'ارتباط با کارشناس'}</span>
+          </div>
+          <OpenChatButton className={styles.advisorButton} label={t.aiButton} />
+        </aside>
         <div className={styles.heroFeatureBar}>
           {t.features.map((item, i) => { const icons = [Headset, ShieldCheck, CircuitBoard, Wrench, Building2]; const Icon = icons[i]; return <div className={styles.heroFeature} key={item}><span><Icon size={19} /></span><strong>{item}</strong></div> })}
         </div>
