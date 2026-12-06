@@ -248,7 +248,7 @@ export function PostsArchiveExplorer({
     getPostCategorySlugs(post).forEach((slug) => categoryCounts.set(slug, (categoryCounts.get(slug) || 0) + 1))
   })
   const selectedCategory = categories.find((category) => category.slug === categorySlug)
-  const featuredPosts = posts.slice(0, 3)
+  const featuredPosts = posts
   const isFiltered = Boolean(query || categorySlug)
 
   return (
