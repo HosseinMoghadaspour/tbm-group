@@ -87,7 +87,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
     <main className={styles.home} dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
       <section className={styles.hero}>
-        <Image src="/images/tbm/power-infrastructure.webp" alt="TBM industrial power equipment" fill priority sizes="100vw" quality={90} className={styles.heroImage} />
+        <Image src="/images/tbm/power-infrastructure.webp" alt="TBM industrial power equipment" fill priority sizes="100vw" quality={86} className={styles.heroImage} />
         <div className={styles.heroOverlay} /><div className={styles.heroGrid} />
         <div className={styles.heroOrb} aria-hidden="true"><span className={styles.heroOrbCore} /><span className={styles.heroOrbRing} /><span className={styles.heroOrbRingAlt} /><span className={styles.heroOrbDot} /></div>
         <div className={styles.heroInner}>
