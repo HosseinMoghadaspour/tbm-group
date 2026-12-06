@@ -89,7 +89,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
       <section className={styles.hero}>
         <Image src="/images/tbm/power-infrastructure.webp" alt="TBM industrial power equipment" fill priority sizes="100vw" quality={86} className={styles.heroImage} />
         <div className={styles.heroOverlay} /><div className={styles.heroGrid} />
-        <div className={styles.heroOrb} aria-hidden="true"><span className={styles.heroOrbCore} /><span className={styles.heroOrbRing} /><span className={styles.heroOrbRingAlt} /><span className={styles.heroOrbDot} /></div>
+        <div className={styles.heroOrb} aria-hidden="true" data-motion="ambient"><span className={styles.heroOrbCore} /><span className={styles.heroOrbRing} /><span className={styles.heroOrbRingAlt} /><span className={styles.heroOrbDot} /></div>
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}><span />TBM INDUSTRIAL GROUP</p><h1>{t.title}</h1><p className={styles.heroDescription}>{t.description}</p>
@@ -100,7 +100,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
               <div><Sparkles size={25} /><strong>{t.innovation}</strong><small>{locale === 'en' ? 'Engineering-led solutions' : locale === 'ar' ? 'حلول هندسية متخصصة' : 'راهکارهای مهندسی و هوشمند'}</small></div>
             </div>
           </div>
-          <div className={styles.heroVisual}>
+          <div className={styles.heroVisual} data-motion="depth">
             <div className={styles.visualCaption}><span />POWER ELECTRONICS / TBM</div>
             <div className={styles.visualMain}><Image src="https://tbmgroup.ir/wp-content/uploads/2019/03/TBM_slaid2-1-510x354.png" alt="TBM diesel generator" fill sizes="(max-width: 800px) 78vw, 39vw" className={styles.visualMainImage} /></div>
             <div className={styles.visualProduct}><Image src="https://tbmgroup.ir/wp-content/uploads/2022/05/Hybrid-TBM-Stabilizer-247x296.jpg" alt="TBM hybrid voltage stabilizer" fill sizes="150px" className={styles.visualProductImage} /></div>
@@ -112,12 +112,6 @@ export async function TbmHome({ locale }: { locale: Locale }) {
         </div>
       </section>
 
-      <aside className={styles.advisorPreview}>
-        <div className={styles.advisorHead}><span className={styles.advisorAvatar}><Bot size={27} /></span><div><strong>{t.ai}</strong><small>{locale === 'en' ? 'Engineering assistant' : locale === 'ar' ? 'مساعد هندسي' : 'مشاور مهندسی و انتخاب محصول'}</small></div><span className={styles.beta}>AI</span></div>
-        <p>{locale === 'en' ? 'Ask about stabilizers, UPS, generators or technical services.' : locale === 'ar' ? 'اسأل عن مثبتات الجهد وأنظمة UPS والمولدات والخدمات الفنية.' : 'درباره استابلایزر، UPS، ژنراتور و خدمات فنی سؤال کنید.'}</p>
-        <div className={styles.advisorOptions}><span><CheckCircle2 size={13} />{locale === 'en' ? 'Product selection' : locale === 'ar' ? 'اختيار المنتج' : 'مشاوره و راهنمایی محصولات'}</span><span><CheckCircle2 size={13} />{locale === 'en' ? 'Technical requirements' : locale === 'ar' ? 'المتطلبات الفنية' : 'جمع‌آوری مشخصات فنی'}</span><span><CheckCircle2 size={13} />{locale === 'en' ? 'Expert follow-up' : locale === 'ar' ? 'متابعة المختصين' : 'ارتباط با کارشناس'}</span></div>
-        <OpenChatButton className={styles.advisorButton} label={t.aiButton} />
-      </aside>
 
       <aside className={styles.quickDock}>
         <a href="https://wa.me/989058630442" target="_blank" rel="noreferrer" aria-label="WhatsApp"><span className={styles.whatsappMark}>◉</span></a>
@@ -126,7 +120,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
 
       <section className={styles.productsSection} id="products">
         <div className={styles.sectionHeading}><p className={styles.sectionEyebrow}>{locale === 'en' ? 'SOLUTIONS & EQUIPMENT' : locale === 'ar' ? 'الحلول والمعدات' : 'راهکارها و تجهیزات'}</p><h2>{t.products}</h2><p>{t.productsIntro}</p></div>
-        <div className={styles.productGrid}>
+        <div className={styles.productGrid} data-motion="depth-stagger" data-motion-tilt="true">
           {products.map((item, i) => { const Icon = item.icon; return <Link className={styles.productCard} href={item.href} key={i}>
             <div className={styles.productImageWrap}><Image src={item.image} alt={item.title[li(locale)]} fill sizes="(max-width: 640px) 46vw, (max-width: 980px) 30vw, 16vw" className={styles.productImage} /><span className={styles.productNumber}>0{i + 1}</span><span className={styles.productIcon}><Icon size={17} /></span></div>
             <div className={styles.productBody}><h3>{item.title[li(locale)]}</h3><p>{item.desc[li(locale)]}</p><span className={styles.productLink}>{t.view}<ArrowLeft size={14} /></span></div>
@@ -141,7 +135,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
 
       <section className={styles.projectsSection}>
         <div className={styles.sectionHeading}><p className={styles.sectionEyebrow}>{locale === 'en' ? 'ENGINEERING IN PRACTICE' : locale === 'ar' ? 'الخبرة الهندسية في التطبيق' : 'توان مهندسی در میدان عمل'}</p><h2>{t.projects}</h2><p>{t.projectsIntro}</p></div>
-        <div className={styles.projectGrid}>{projects.map((item, i) => <Link className={styles.projectCard} href="/applications" key={i}>
+        <div className={styles.projectGrid} data-motion="depth-stagger" data-motion-tilt="true">{projects.map((item, i) => <Link className={styles.projectCard} href="/applications" key={i}>
           <div className={styles.projectImageWrap}><Image src={item.image} alt={item.title[li(locale)]} fill sizes="(max-width: 680px) 88vw, (max-width: 1000px) 44vw, 20vw" className={styles.projectImage} /><span className={styles.projectIndex}>0{i + 1}</span></div>
           <div className={styles.projectBody}><h3>{item.title[li(locale)]}</h3><p>{item.desc[li(locale)]}</p><span><ArrowLeft size={15} /></span></div>
         </Link>)}</div>
