@@ -1,65 +1,125 @@
 import type { Metadata } from 'next'
-import { CollectionArchive } from '@/components/CollectionArchive'
-import { Link } from '@/i18n/navigation'
-import { Pagination } from '@/components/Pagination'
 import { getServerSideURL } from '@/utilities/getURL'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import PageClient from './page.client'
+import { PostsArchiveExplorer } from './PostsArchiveExplorer'
+import type { Category, Media, Post } from '@/payload-types'
 import type { Locale } from '@/i18n/routing'
-import styles from './posts.module.css'
 
 export const revalidate = 600
 
-type Args = { params: Promise<{ locale: Locale }> }
+type SearchParams = { q?: string | string[]; category?: string | string[] }
+type Args = {
+  params: Promise<{ locale: Locale }>
+  searchParams?: Promise<SearchParams>
+}
+
+type ArchivePost = Pick<Post, 'id' | 'title' | 'slug' | 'categories' | 'meta' | 'heroImage' | 'publishedAt'>
+type ArchiveCategory = Pick<Category, 'id' | 'title' | 'slug'>
+type ArchiveVideo = Pick<Media, 'id' | 'alt' | 'url' | 'mimeType' | 'filename' | 'thumbnailURL'>
 
 const copy = {
   fa: {
-    eyebrow: 'دانش و راهنمای تخصصی',
-    title: 'مقالات و راهنماهای برق و الکترونیک قدرت',
-    description: 'مطالب آموزشی و راهنماهای تخصصی برای شناخت بهتر استابلایزر، UPS، کیفیت برق، تجهیزات کنترلی و انتخاب راهکار مناسب.',
-    empty: 'هنوز مقاله‌ای منتشر نشده است.',
-    count: 'مقاله منتشرشده',
-    emptyHelp: 'در این فاصله می‌توانید محصولات و خدمات تخصصی TBM را بررسی کنید.',
-    products: 'مشاهده محصولات',
+    title: 'مقالات و آموزش‌ها | گروه صنعتی TBM',
+    description: 'مرکز دانش فنی گروه صنعتی TBM؛ راهنمای انتخاب، استفاده و نگهداری تجهیزات الکترونیک قدرت، استابلایزر، UPS و برق صنعتی.',
   },
   en: {
-    eyebrow: 'Knowledge and technical guides',
-    title: 'Industrial power and power electronics articles',
-    description: 'Guides and technical articles about voltage stabilizers, UPS systems, power quality, control equipment and selecting suitable solutions.',
-    empty: 'No articles have been published yet.',
-    count: 'published articles',
-    emptyHelp: 'Explore TBM products and technical services in the meantime.',
-    products: 'Explore products',
+    title: 'Articles & Training | TBM Industrial Group',
+    description: 'TBM technical knowledge center with guides to selecting, operating and maintaining power electronics, voltage stabilizers, UPS and industrial power equipment.',
   },
   ar: {
-    eyebrow: 'المعرفة والأدلة الفنية',
-    title: 'مقالات وأدلة الطاقة الصناعية وإلكترونيات القدرة',
-    description: 'مقالات وأدلة فنية حول مثبتات الجهد وأنظمة UPS وجودة الطاقة ومعدات التحكم واختيار الحل المناسب.',
-    empty: 'لم يتم نشر مقالات بعد.',
-    count: 'مقال منشور',
-    emptyHelp: 'يمكنك في هذه الأثناء استكشاف منتجات وخدمات TBM الفنية.',
-    products: 'استكشف المنتجات',
+    title: 'المقالات والتدريب | مجموعة TBM الصناعية',
+    description: 'مركز المعرفة الفنية لمجموعة TBM، مع أدلة اختيار وتشغيل وصيانة إلكترونيات القدرة ومثبتات الجهد وأنظمة UPS ومعدات الطاقة الصناعية.',
   },
-} satisfies Record<Locale, Record<string, string>>
+} satisfies Record<Locale, { title: string; description: string }>
 
-export default async function PostsPage({ params }: Args) {
+export default async function PostsPage({ params, searchParams }: Args) {
   const { locale } = await params
-  const t = copy[locale] ?? copy.fa
+  const rawSearch: SearchParams = searchParams ? await searchParams : {}
+  const queryValue = Array.isArray(rawSearch.q) ? rawSearch.q[0] : rawSearch.q
+  const categoryValue = Array.isArray(rawSearch.category) ? rawSearch.category[0] : rawSearch.category
+  const query = typeof queryValue === 'string' ? queryValue.trim().slice(0, 100) : ''
+  const categorySlug = typeof categoryValue === 'string' ? categoryValue.trim().slice(0, 80) : ''
+
   const payload = await getPayload({ config: configPromise })
-  const posts = await payload.find({
-    collection: 'posts',
-    depth: 1,
-    limit: 9,
-    page: 1,
-    sort: '-publishedAt',
+  const categoriesResult = await payload.find({
+    collection: 'categories',
+    depth: 0,
+    limit: 30,
+    sort: 'title',
+    pagination: false,
     locale,
     overrideAccess: false,
-    select: { title: true, slug: true, categories: true, meta: true },
+    select: { title: true, slug: true },
   })
+  const categories = categoriesResult.docs as ArchiveCategory[]
+  const selectedCategory = categories.find((category) => category.slug === categorySlug)
+
+  const conditions: Record<string, unknown>[] = []
+  if (query) {
+    conditions.push({
+      or: [
+        { title: { like: query } },
+        { 'meta.description': { like: query } },
+      ],
+    })
+  }
+  if (selectedCategory) {
+    conditions.push({ categories: { equals: selectedCategory.id } })
+  }
+  const where = conditions.length === 1 ? conditions[0] : conditions.length > 1 ? { and: conditions } : undefined
+
+  const [postsResult, directoryResult, mediaResult] = await Promise.all([
+    payload.find({
+      collection: 'posts',
+      depth: 1,
+      limit: 9,
+      page: 1,
+      sort: '-publishedAt',
+      locale,
+      overrideAccess: false,
+      ...(where ? { where: where as never } : {}),
+      select: { title: true, slug: true, categories: true, meta: true, heroImage: true, publishedAt: true },
+    }),
+    payload.find({
+      collection: 'posts',
+      depth: 1,
+      limit: 100,
+      page: 1,
+      sort: '-publishedAt',
+      locale,
+      overrideAccess: false,
+      select: { title: true, slug: true, categories: true, meta: true, heroImage: true, publishedAt: true },
+    }),
+    payload.find({
+      collection: 'media',
+      depth: 0,
+      limit: 40,
+      page: 1,
+      sort: '-createdAt',
+      overrideAccess: false,
+      where: { mimeType: { like: 'video' } },
+      select: { alt: true, url: true, mimeType: true, filename: true, thumbnailURL: true },
+    }),
+  ])
+
+  const posts = postsResult.docs as unknown as ArchivePost[]
+  const directoryPosts = directoryResult.docs as unknown as ArchivePost[]
+  const videos = mediaResult.docs
+    .filter((item) => Boolean(item.mimeType?.startsWith('video/')))
+    .map((item) => ({
+      id: item.id,
+      alt: item.alt,
+      url: item.url,
+      mimeType: item.mimeType,
+      filename: item.filename,
+      thumbnailURL: item.thumbnailURL,
+    })) as ArchiveVideo[]
 
   const baseUrl = getServerSideURL()
   const pageUrl = baseUrl + '/' + locale + '/posts'
+  const description = copy[locale].description
   const archiveSchema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -67,14 +127,14 @@ export default async function PostsPage({ params }: Args) {
         '@type': 'CollectionPage',
         '@id': pageUrl + '#webpage',
         url: pageUrl,
-        name: t.title,
-        description: t.description,
+        name: copy[locale].title,
+        description,
         inLanguage: locale,
         isPartOf: { '@id': baseUrl + '/#website' },
         mainEntity: {
           '@type': 'ItemList',
-          numberOfItems: posts.docs.length,
-          itemListElement: posts.docs.map((post, index) => ({
+          numberOfItems: postsResult.docs.length,
+          itemListElement: postsResult.docs.map((post, index) => ({
             '@type': 'ListItem',
             position: index + 1,
             item: {
@@ -89,63 +149,42 @@ export default async function PostsPage({ params }: Args) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی', item: baseUrl + '/' + locale },
-          { '@type': 'ListItem', position: 2, name: t.title, item: pageUrl },
+          { '@type': 'ListItem', position: 2, name: locale === 'en' ? 'Articles & Training' : locale === 'ar' ? 'المقالات والتدريب' : 'مقالات و آموزش‌ها', item: pageUrl },
         ],
       },
     ],
   }
 
   return (
-    <main className={styles.archivePage} dir={locale === 'en' ? 'ltr' : 'rtl'}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(archiveSchema).replace(/</g, '\\u003c') }} />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(archiveSchema).replace(/</g, '\\u003c') }}
+      />
       <PageClient />
-      <section className={styles.archiveHero}>
-        <div className={styles.archiveHeroInner}>
-          <p>{t.eyebrow}</p>
-          <h1>{t.title}</h1>
-          <span>{t.description}</span>
-          <div className={styles.archiveMeta}>
-            <strong>{new Intl.NumberFormat(locale === 'fa' ? 'fa-IR' : locale).format(posts.totalDocs)}</strong>
-            <small>{t.count}</small>
-          </div>
-        </div>
-      </section>
-
-      {posts.docs.length > 0 ? (
-        <>
-          <section className={styles.archiveContent} aria-label={t.title}>
-            <CollectionArchive posts={posts.docs} />
-          </section>
-          {posts.totalPages > 1 && posts.page && (
-            <div className={styles.archivePagination}>
-              <Pagination page={posts.page} totalPages={posts.totalPages} locale={locale} />
-            </div>
-          )}
-        </>
-      ) : (
-        <div className={styles.emptyState}>
-          <h2>{t.empty}</h2>
-          <p>{t.emptyHelp}</p>
-          <Link href="/products">{t.products}</Link>
-        </div>
-      )}
-    </main>
+      <PostsArchiveExplorer
+        categories={categories}
+        posts={posts}
+        directoryPosts={directoryPosts}
+        videos={videos}
+        locale={locale}
+        query={query}
+        categorySlug={selectedCategory?.slug || ''}
+        page={1}
+        totalPages={postsResult.totalPages}
+        totalDocs={postsResult.totalDocs}
+      />
+    </>
   )
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { locale } = await params
-  const t = copy[locale] ?? copy.fa
   const canonical = '/' + locale + '/posts'
-  const title =
-    locale === 'en'
-      ? 'Articles and Technical Guides | TBM Group'
-      : locale === 'ar'
-        ? 'المقالات والأدلة الفنية | TBM'
-        : 'مقالات و راهنماهای تخصصی | گروه صنعتی TBM'
+  const t = copy[locale]
 
   return {
-    title,
+    title: t.title,
     description: t.description,
     alternates: {
       canonical,
