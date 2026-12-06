@@ -298,11 +298,11 @@
 }
 @media(max-width:760px) {
   .advisorPreview {
-    position:fixed;
+    position:absolute;
     left:12px;
     right:auto;
     top:auto;
-    bottom:18px;
+    bottom:158px;
     width:min(228px,58vw);
     padding:10px;
   }
