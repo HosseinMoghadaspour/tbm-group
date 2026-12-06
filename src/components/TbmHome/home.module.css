@@ -83,23 +83,6 @@
 .heroFeature>span { flex:0 0 34px; width:34px; height:34px; display:grid; place-items:center; border:1px solid rgba(201,157,85,.46); border-radius:50%; color:var(--goldLight); }
 .heroFeature strong { font-weight:700; }
 
-.advisorPreview {
-  position:absolute; z-index:30; left:max(24px,calc((100vw - 1280px)/2)); right:auto; top:318px; width:265px; padding:15px;
-  border:1px solid rgba(221,176,95,.55); border-radius:16px; color:#fff;
-  background:linear-gradient(155deg,rgba(8,26,44,.98),rgba(15,43,62,.98));
-  box-shadow:0 22px 55px rgba(1,12,24,.34),0 0 0 5px rgba(201,157,85,.06);
-}
-.advisorHead { display:flex; align-items:center; gap:9px; }
-.advisorAvatar { flex:0 0 40px; width:40px; height:40px; display:grid; place-items:center; border:1px solid rgba(42,186,197,.7); border-radius:12px; color:#8de2e4; background:rgba(36,170,183,.12); box-shadow:0 0 22px rgba(34,171,184,.14); }
-.advisorHead strong { display:block; color:#fff; font-size:12px; }
-.advisorHead small { display:block; margin-top:3px; color:rgba(255,255,255,.56); font-size:9px; }
-.beta { margin-inline-start:auto; padding:3px 7px; border:1px solid rgba(237,207,142,.42); border-radius:5px; color:var(--goldLight); font-size:9px; font-weight:900; }
-.advisorPreview>p { margin:12px 0; color:rgba(255,255,255,.72); font-size:10px; line-height:1.9; }
-.advisorOptions { display:grid; gap:7px; padding:10px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(255,255,255,.045); }
-.advisorOptions span { display:flex; align-items:center; gap:7px; color:rgba(255,255,255,.76); font-size:9px; }
-.advisorOptions svg { color:var(--goldLight); }
-.advisorButton { width:100%; min-height:37px; display:flex; align-items:center; justify-content:center; gap:7px; margin-top:10px; border:0; border-radius:8px; color:#17283b; background:linear-gradient(130deg,#f0d49e,#ba8d48); font:inherit; font-size:10px; font-weight:900; cursor:pointer; transition:transform .2s ease,filter .2s ease; }
-.advisorButton:hover { transform:translateY(-2px); filter:brightness(1.06); }
 .quickDock { position:fixed; z-index:35; left:14px; right:auto; top:45%; display:grid; gap:4px; padding:7px; border:1px solid rgba(201,157,85,.3); border-radius:14px; background:rgba(10,28,46,.94); box-shadow:0 12px 34px rgba(4,17,30,.22); }
 .quickDock a { width:39px; height:39px; display:grid; place-items:center; border-radius:9px; color:#f0d49b; transition:color .2s ease,background .2s ease,transform .2s ease; }
 .quickDock a:hover { color:#fff; background:rgba(201,157,85,.18); transform:translateY(-2px); }
@@ -197,7 +180,6 @@
 .assuranceBar svg { flex:0 0 auto; color:#b28a4b; }
 
 @media(max-width:1120px) {
-  .advisorPreview { width:230px; left:18px; right:auto; top:350px; }
   .heroInner { grid-template-columns:minmax(0,1fr) minmax(300px,.85fr); gap:28px; }
   .heroPillars { max-width:440px; }
   .visualMain { height:290px; }
@@ -228,12 +210,6 @@
   .heroFeature { justify-content:flex-start; min-height:43px; font-size:9px; padding:4px 7px; }
   .heroFeature:nth-child(odd) { border-inline-start:0; }
   .heroFeature:last-child { grid-column:1/-1; justify-content:center; }
-  .advisorPreview { position:relative; top:auto; bottom:auto; left:auto; right:auto; width:calc(100% - 32px); margin:-24px auto 18px; padding:10px; }
-  .advisorPreview>p,.advisorOptions { display:none; }
-  .advisorHead strong { font-size:10px; }
-  .advisorHead small { font-size:8px; }
-  .advisorAvatar { width:33px; height:33px; flex-basis:33px; }
-  .advisorButton { min-height:31px; margin-top:7px; font-size:9px; }
   .quickDock { display:none; }
   .productsSection,.projectsSection,.statsSection,.actionCards,.assuranceBar { width:calc(100% - 30px); }
   .productsSection { padding:43px 0 28px; }
@@ -263,10 +239,20 @@
 @media(max-width:390px) {
   .heroInner { width:calc(100% - 26px); }
   .heroActions>a { flex:1; padding:0 12px; font-size:11px; }
-  .advisorPreview { width:55vw; }
   .productImageWrap { height:125px; }
   .actionCard { gap:7px; padding:14px 11px; }
   .crmVisual,.aiVisual { min-width:80px; flex-basis:31%; }
   .contactPhoto { min-width:76px; }
   .cardCopy p,.contactCardCopy p { font-size:9px; }
+}
+
+/* Subtle depth cues: the hero image stack and cards respond to pointer movement. */
+.heroVisual { perspective: 1200px; transform-style: preserve-3d; }
+.visualMain { transform-style: preserve-3d; will-change: transform; }
+.visualProduct { transform: translateZ(58px) rotate(4deg); will-change: transform; }
+.heroOrb { transform-style: preserve-3d; will-change: transform; }
+.productCard,.projectCard { transform-style: preserve-3d; perspective: 1000px; will-change: transform; }
+.productImageWrap,.projectImageWrap { transform-style: preserve-3d; }
+@media (prefers-reduced-motion: reduce) {
+  .heroOrb,.visualMain,.visualProduct,.productCard,.projectCard { will-change: auto; }
 }
