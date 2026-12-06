@@ -70,7 +70,7 @@ export default async function PostsPageNumber({ params, searchParams }: Args) {
     })
   }
   if (selectedCategory) {
-    conditions.push({ categories: { contains: selectedCategory.id } })
+    conditions.push({ categories: { equals: selectedCategory.id } })
   }
   const where = conditions.length === 1 ? conditions[0] : conditions.length > 1 ? { and: conditions } : undefined
 
