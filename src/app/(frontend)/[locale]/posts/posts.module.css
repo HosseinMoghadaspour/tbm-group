@@ -625,7 +625,6 @@
 
 @media (max-width: 1120px) {
   .contentLayout { grid-template-columns: minmax(0, 1fr) 220px; }
-  .categoryGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .featuredImage { height: 112px; }
   .topicSection,.contentLayout,.benefitsBar { width: calc(100% - 36px); }
 }

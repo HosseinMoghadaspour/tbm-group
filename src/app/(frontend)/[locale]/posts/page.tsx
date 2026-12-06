@@ -9,9 +9,10 @@ import type { Locale } from '@/i18n/routing'
 
 export const revalidate = 600
 
+type SearchParams = { q?: string | string[]; category?: string | string[] }
 type Args = {
   params: Promise<{ locale: Locale }>
-  searchParams?: Promise<{ q?: string | string[]; category?: string | string[] }>
+  searchParams?: Promise<SearchParams>
 }
 
 type ArchivePost = Pick<Post, 'id' | 'title' | 'slug' | 'categories' | 'meta' | 'heroImage' | 'publishedAt'>
@@ -34,10 +35,8 @@ const copy = {
 } satisfies Record<Locale, { title: string; description: string }>
 
 export default async function PostsPage({ params, searchParams }: Args) {
-  const [{ locale }, rawSearch] = await Promise.all([
-    params,
-    searchParams || Promise.resolve({}),
-  ])
+  const { locale } = await params
+  const rawSearch: SearchParams = searchParams ? await searchParams : {}
   const queryValue = Array.isArray(rawSearch.q) ? rawSearch.q[0] : rawSearch.q
   const categoryValue = Array.isArray(rawSearch.category) ? rawSearch.category[0] : rawSearch.category
   const query = typeof queryValue === 'string' ? queryValue.trim().slice(0, 100) : ''
@@ -96,10 +95,11 @@ export default async function PostsPage({ params, searchParams }: Args) {
     payload.find({
       collection: 'media',
       depth: 0,
-      limit: 60,
+      limit: 40,
       page: 1,
       sort: '-createdAt',
       overrideAccess: false,
+      where: { mimeType: { like: 'video' } },
       select: { alt: true, url: true, mimeType: true, filename: true, thumbnailURL: true },
     }),
   ])
