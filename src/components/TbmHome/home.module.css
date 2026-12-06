@@ -228,7 +228,7 @@
   .heroFeature { justify-content:flex-start; min-height:43px; font-size:9px; padding:4px 7px; }
   .heroFeature:nth-child(odd) { border-inline-start:0; }
   .heroFeature:last-child { grid-column:1/-1; justify-content:center; }
-  .advisorPreview { top:auto; bottom:82px; inset-inline-start:16px; width:min(230px,57vw); padding:10px; }
+  .advisorPreview { position:relative; top:auto; bottom:auto; inset-inline-start:auto; width:calc(100% - 32px); margin:-24px auto 18px; padding:10px; }
   .advisorPreview>p,.advisorOptions { display:none; }
   .advisorHead strong { font-size:10px; }
   .advisorHead small { font-size:8px; }
