@@ -107,6 +107,17 @@ export function ScrollMotion() {
         })
       })
 
+      gsap.utils.toArray<HTMLElement>('[data-motion="chat-float"]').forEach((element) => {
+        gsap.to(element, {
+          y: -7,
+          rotationY: 2,
+          duration: 4.2,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        })
+      })
+
       gsap.utils.toArray<HTMLElement>('[data-motion="ambient"]').forEach((element) => {
         gsap.to(element, {
           y: -13,
