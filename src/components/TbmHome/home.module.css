@@ -262,7 +262,7 @@
 .advisorPreview {
   position: absolute;
   z-index: 30;
-  left: max(24px, calc((100vw - 1280px) / 2));
+  left: max(72px, calc((100vw - 1280px) / 2 + 36px));
   right: auto;
   top: 318px;
   width: 265px;
@@ -294,7 +294,7 @@
 }
 .advisorButton:hover { transform:translateY(-2px); filter:brightness(1.06); }
 @media(max-width:1120px) {
-  .advisorPreview { width:230px; left:18px; top:350px; }
+  .advisorPreview { width:230px; left:72px; top:350px; }
 }
 @media(max-width:760px) {
   .advisorPreview {
