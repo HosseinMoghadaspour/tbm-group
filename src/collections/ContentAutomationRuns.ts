@@ -1,5 +1,6 @@
 import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
+import { publishPrivateContentAsset } from '@/lib/content-automation/publish-assets'
 
 const websiteGroup = {
   fa: 'استودیوی هوشمند محتوا',
@@ -81,104 +82,127 @@ const publishApprovedContent: CollectionAfterChangeHook = async ({
     return doc
   }
 
-  const coverPrompt = typeof doc.coverPrompt === 'string' ? doc.coverPrompt.trim() : ''
-  const coverMediaId = doc.coverMedia && typeof doc.coverMedia === 'object'
-    ? doc.coverMedia.id
-    : doc.coverMedia
-
-  if (coverPrompt && !coverMediaId && doc.contentType !== 'slides_only') {
-    throw new Error('This run requested an AI cover image. Upload or attach a cover image before approving it.')
+  const getRelationId = (value: unknown): number | null => {
+    if (typeof value === 'number' && Number.isSafeInteger(value)) return value
+    if (value && typeof value === 'object' && 'id' in value) {
+      const id = (value as { id?: unknown }).id
+      return typeof id === 'number' && Number.isSafeInteger(id) ? id : null
+    }
+    return null
   }
 
-  const postId =
-    doc.generatedPost && typeof doc.generatedPost === 'object'
-      ? doc.generatedPost.id
-      : doc.generatedPost
-
-  const presentationIds = Array.isArray(doc.presentationFiles)
-    ? doc.presentationFiles
-        .map((item: unknown) => {
-          if (typeof item === 'number') return item
-          if (item && typeof item === 'object' && 'id' in item) {
-            const id = (item as { id?: unknown }).id
-            return typeof id === 'number' ? id : null
-          }
-          return null
-        })
-        .filter((id: number | null): id is number => id !== null)
+  const coverPrompt = typeof doc.coverPrompt === 'string' ? doc.coverPrompt.trim() : ''
+  const coverAssetId = getRelationId(doc.coverAsset)
+  const presentationAssetIds = Array.isArray(doc.presentationAssets)
+    ? [...new Set(doc.presentationAssets.map(getRelationId).filter((id): id is number => id !== null))]
     : []
+  const postId = getRelationId(doc.generatedPost)
+
+  if (coverPrompt && !coverAssetId && doc.contentType !== 'slides_only') {
+    throw new Error('This run requested an AI cover image. Upload or attach a cover image before approving it.')
+  }
 
   if (doc.contentType !== 'slides_only' && !postId) {
     throw new Error('This run has no generated article. Retry generation or create and attach the article draft before approving it.')
   }
-  if (doc.contentType !== 'article' && presentationIds.length === 0) {
+  if (doc.contentType !== 'article' && presentationAssetIds.length === 0) {
     throw new Error('This run has no PowerPoint file. Upload or attach the presentation before approving it.')
   }
 
-  // Only assets attached to a real public article become publicly readable.
-  // A slides-only package remains private in Media while still being accessible
-  // to authenticated admins from the review record.
-  const mediaIdsToPublish = postId
-    ? [...new Set([coverMediaId, ...presentationIds].filter((id): id is number => typeof id === 'number'))]
-    : []
-  for (const mediaId of mediaIdsToPublish) {
-    await req.payload.update({
-      collection: 'media',
-      id: mediaId,
-      overrideAccess: true,
-      req,
-      data: { privateUntilApproved: false },
-    })
-  }
+  try {
+    let publicCoverMediaId: number | null = null
+    const publicPresentationIds: number[] = []
 
-  if (postId) {
+    // A standalone slide package remains private in the authenticated review
+    // collection; only assets attached to a real public article are promoted.
+    if (postId) {
+      if (coverAssetId) {
+        publicCoverMediaId = await publishPrivateContentAsset(req.payload, coverAssetId, 'cover')
+      }
+
+      for (const assetId of presentationAssetIds) {
+        publicPresentationIds.push(
+          await publishPrivateContentAsset(req.payload, assetId, 'presentation'),
+        )
+      }
+
+      await req.payload.update({
+        collection: 'posts',
+        id: postId,
+        locale: 'fa',
+        overrideAccess: true,
+        req,
+        data: {
+          ...(publicCoverMediaId
+            ? { heroImage: publicCoverMediaId, meta: { image: publicCoverMediaId } }
+            : {}),
+          downloadablePresentations: publicPresentationIds,
+          _status: 'published',
+          publishedAt: new Date().toISOString(),
+        } as never,
+      })
+    }
+
+    const publicArticlePublished = Boolean(postId)
     await req.payload.update({
-      collection: 'posts',
-      id: postId,
-      locale: 'fa',
+      collection: 'content-automation-runs',
+      id: doc.id,
       overrideAccess: true,
       req,
       data: {
-        ...(coverMediaId ? { heroImage: coverMediaId, meta: { image: coverMediaId } } : {}),
-        downloadablePresentations: presentationIds,
-        _status: 'published',
-        publishedAt: new Date().toISOString(),
-      } as never,
+        status: publicArticlePublished ? 'published' : 'approved',
+        approvedAt: new Date().toISOString(),
+        approvedBy: req.user?.id,
+        publishedAt: publicArticlePublished ? new Date().toISOString() : null,
+        errorMessage: null,
+      },
     })
-  }
 
-  await req.payload.update({
-    collection: 'content-automation-runs',
-    id: doc.id,
-    overrideAccess: true,
-    req,
-    data: {
-      status: 'published',
-      approvedAt: new Date().toISOString(),
-      approvedBy: req.user?.id,
-      publishedAt: postId ? new Date().toISOString() : null,
-    },
-  })
+    const sourcePlanId = getRelationId(doc.plan)
+    if (sourcePlanId) {
+      await req.payload.update({
+        collection: 'content-automation-plans',
+        id: sourcePlanId,
+        overrideAccess: true,
+        req,
+        data: {
+          lastRunStatus: publicArticlePublished ? 'published' : 'approved / private assets',
+        },
+      })
+    }
 
-  const sourcePlanId = doc.plan && typeof doc.plan === 'object' ? doc.plan.id : doc.plan
-  if (sourcePlanId) {
+    req.payload.logger.info({
+      runId: doc.id,
+      postId: postId || null,
+      approvedBy: req.user?.id || null,
+      msg: publicArticlePublished
+        ? 'AI-generated article and its approved assets were published.'
+        : 'AI-generated standalone presentation was approved and remains private.',
+    })
+
+    return doc
+  } catch (error) {
+    // Do not leave a run stuck in "approved" when public asset promotion or
+    // article publication fails. An administrator can correct the asset and
+    // approve the run again.
     await req.payload.update({
-      collection: 'content-automation-plans',
-      id: sourcePlanId,
+      collection: 'content-automation-runs',
+      id: doc.id,
       overrideAccess: true,
       req,
-      data: { lastRunStatus: 'published' },
+      data: {
+        status: 'awaiting_review',
+        errorMessage: error instanceof Error ? error.message.slice(0, 4000) : 'Could not publish approved content.',
+      },
+    }).catch((rollbackError) => {
+      req.payload.logger.error({
+        err: rollbackError,
+        runId: doc.id,
+        msg: 'Could not roll back the content run after approval failed.',
+      })
     })
+    throw error
   }
-
-  req.payload.logger.info({
-    runId: doc.id,
-    postId: postId || null,
-    approvedBy: req.user?.id || null,
-    msg: 'AI-generated content approved by an admin and published.',
-  })
-
-  return doc
 }
 
 export const ContentAutomationRuns: CollectionConfig = {
@@ -275,17 +299,17 @@ export const ContentAutomationRuns: CollectionConfig = {
       admin: { description: 'Open and edit the linked draft before approving this run.' },
     },
     {
-      name: 'coverMedia',
+      name: 'coverAsset',
       type: 'relationship',
-      relationTo: 'media',
-      label: { fa: 'تصویر شاخص', en: 'Cover image', ar: 'صورة الغلاف' },
+      relationTo: 'content-automation-assets',
+      label: { fa: 'تصویر شاخص خصوصی', en: 'Private cover image', ar: 'صورة غلاف خاصة' },
     },
     {
-      name: 'presentationFiles',
+      name: 'presentationAssets',
       type: 'relationship',
-      relationTo: 'media',
+      relationTo: 'content-automation-assets',
       hasMany: true,
-      label: { fa: 'فایل‌های ارائه', en: 'Presentation files', ar: 'ملفات العرض' },
+      label: { fa: 'فایل‌های ارائه خصوصی', en: 'Private presentation files', ar: 'ملفات العروض الخاصة' },
     },
     {
       name: 'imageStatus',

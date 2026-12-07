@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 import { Categories } from './collections/Categories'
 import { ChatConversations } from './collections/ChatConversations'
 import { ContentAutomationPlans } from './collections/ContentAutomationPlans'
+import { ContentAutomationAssets } from './collections/ContentAutomationAssets'
 import { ContentAutomationRuns } from './collections/ContentAutomationRuns'
 import { Leads } from './collections/Leads'
 import { Media } from './collections/Media'
@@ -182,7 +183,7 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL,
     },
   }),
-  collections: [SitePages, Products, Pages, Posts, Media, Categories, Users, Leads, ChatConversations, ContentAutomationPlans, ContentAutomationRuns],
+  collections: [SitePages, Products, Pages, Posts, Media, Categories, Users, Leads, ChatConversations, ContentAutomationPlans, ContentAutomationRuns, ContentAutomationAssets],
   endpoints: [advisorMetricsEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [HomePage, Header, Footer],

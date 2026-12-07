@@ -1,7 +1,15 @@
+import { mkdir, rm, writeFile } from 'node:fs/promises'
+import path from 'node:path'
 import { inflateRawSync } from 'node:zlib'
-import { describe, expect, it } from 'vitest'
+import type { Payload } from 'payload'
+import { describe, expect, it, vi } from 'vitest'
 import { calculateNextContentRun, isValidRunTime, isValidTimeZone } from '@/lib/content-automation/schedule'
 import { createPresentation } from '@/lib/content-automation/presentation'
+import {
+  PRIVATE_CONTENT_ASSET_DIRECTORY,
+  publishPrivateContentAsset,
+  resolvePrivateContentAssetPath,
+} from '@/lib/content-automation/publish-assets'
 
 describe('AI content automation scheduling', () => {
   it('calculates a daily run using the plan timezone rather than the server timezone', () => {
@@ -107,5 +115,71 @@ describe('AI content presentation generation', () => {
     expect(entries.has('ppt/slides/slide2.xml')).toBe(true)
     expect(entries.get('ppt/presentation.xml')?.toString()).toContain('cx="12192000" cy="6858000"')
     expect(entries.get('ppt/slides/slide1.xml')?.toString()).toContain('راهنمای برق صنعتی')
+  })
+})
+
+
+describe('Private AI content assets', () => {
+  it('resolves private asset paths only inside the dedicated non-public directory', () => {
+    expect(resolvePrivateContentAssetPath('tbm-private-test.pptx')).toBe(
+      path.join(PRIVATE_CONTENT_ASSET_DIRECTORY, 'tbm-private-test.pptx'),
+    )
+    expect(() => resolvePrivateContentAssetPath('../public/secret.pptx')).toThrow()
+    expect(() => resolvePrivateContentAssetPath('nested/secret.pptx')).toThrow()
+    expect(() => resolvePrivateContentAssetPath('..')).toThrow()
+  })
+
+  it('copies a private presentation into public Media only when promotion is requested', async () => {
+    const filename = 'tbm-private-promotion-test.pptx'
+    const filePath = resolvePrivateContentAssetPath(filename)
+    const fileBytes = Buffer.from('private-pptx-test-content')
+    await mkdir(PRIVATE_CONTENT_ASSET_DIRECTORY, { recursive: true })
+    await writeFile(filePath, fileBytes)
+
+    const createMock = vi.fn().mockResolvedValue({ id: 721 })
+    const payload = {
+      findByID: vi.fn().mockResolvedValue({
+        id: 41,
+        filename,
+        alt: 'Private test presentation',
+        mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        assetType: 'presentation',
+      }),
+      find: vi.fn().mockResolvedValue({ docs: [] }),
+      create: createMock,
+    } as unknown as Payload
+
+    try {
+      const publicMediaId = await publishPrivateContentAsset(payload, 41, 'presentation')
+
+      expect(publicMediaId).toBe(721)
+      expect(createMock).toHaveBeenCalledOnce()
+      const createArgs = createMock.mock.calls[0]?.[0] as {
+        collection: string
+        file: { name: string; data: Buffer; mimetype: string }
+      }
+      expect(createArgs.collection).toBe('media')
+      expect(createArgs.file.name).toBe(filename)
+      expect(createArgs.file.mimetype).toContain('presentation')
+      expect(createArgs.file.data.equals(fileBytes)).toBe(true)
+    } finally {
+      await rm(filePath, { force: true })
+    }
+  })
+
+  it('rejects promotion when the private asset type does not match the requested purpose', async () => {
+    const payload = {
+      findByID: vi.fn().mockResolvedValue({
+        id: 42,
+        filename: 'cover.webp',
+        assetType: 'cover',
+      }),
+      find: vi.fn(),
+      create: vi.fn(),
+    } as unknown as Payload
+
+    await expect(publishPrivateContentAsset(payload, 42, 'presentation')).rejects.toThrow(
+      'is not a presentation asset',
+    )
   })
 })

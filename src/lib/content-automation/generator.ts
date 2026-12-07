@@ -39,8 +39,8 @@ type ContentRun = {
   status: string
   plan?: number | { id: number } | null
   generatedPost?: number | { id: number } | null
-  coverMedia?: number | { id: number } | null
-  presentationFiles?: (number | { id: number })[] | null
+  coverAsset?: number | { id: number } | null
+  presentationAssets?: (number | { id: number })[] | null
   topic?: string | null
   contentType?: string | null
   coverPrompt?: string | null
@@ -483,12 +483,12 @@ async function loadApprovedContext(payload: Payload, plan: ContentPlan) {
   }
 }
 
-async function saveMedia(
+async function savePrivateAsset(
   payload: Payload,
-  input: { filename: string; alt: string; data: Buffer; mimetype: string },
+  input: { filename: string; alt: string; assetType: 'cover' | 'presentation'; data: Buffer; mimetype: string },
 ) {
   const existing = await payload.find({
-    collection: 'media',
+    collection: 'content-automation-assets',
     depth: 0,
     limit: 1,
     overrideAccess: true,
@@ -504,9 +504,9 @@ async function saveMedia(
   }
 
   return payload.create({
-    collection: 'media',
+    collection: 'content-automation-assets',
     overrideAccess: true,
-    data: { alt: input.alt, privateUntilApproved: true },
+    data: { alt: input.alt, assetType: input.assetType },
     file,
   })
 }
@@ -560,7 +560,6 @@ async function createOrUpdatePost(
   run: ContentRun,
   plan: ContentPlan,
   articles: Partial<Record<Locale, LocalizedArticle>>,
-  coverMediaId: number | null,
 ) {
   const fa = articles.fa
   if (!fa) throw new Error('Persian article content is required to create a website post.')
@@ -583,11 +582,11 @@ async function createOrUpdatePost(
     _status: 'draft' as const,
     content: buildArticleContent(fa, 'fa'),
     ...(categoryId ? { categories: [categoryId] } : {}),
-    ...(coverMediaId ? { heroImage: coverMediaId } : {}),
+    heroImage: null,
     meta: {
       title: fa.title,
       description: fa.description,
-      ...(coverMediaId ? { image: coverMediaId } : {}),
+      image: null,
     },
   }
 
@@ -623,7 +622,7 @@ async function createOrUpdatePost(
         meta: {
           title: article.title,
           description: article.description,
-          ...(coverMediaId ? { image: coverMediaId } : {}),
+          image: null,
         },
       } as never,
     })
@@ -678,38 +677,39 @@ export async function generateContentRun(payload: Payload, runId: number) {
 
     const contentType = plan.contentType || 'article_with_slides'
     const shouldGenerateCover = Boolean(plan.generateCoverImage) && contentType !== 'slides_only'
-    let coverMediaId = asId(run.coverMedia)
+    let coverAssetId = asId(run.coverAsset)
     let imageStatus: 'not_requested' | 'generated' | 'missing_configuration' | 'failed' = shouldGenerateCover
       ? 'failed'
       : 'not_requested'
 
     let imageError = ''
     if (shouldGenerateCover) {
-      if (coverMediaId) {
+      if (coverAssetId) {
         imageStatus = 'generated'
       } else if (result.coverPrompt) {
         try {
           const savedCover = await payload.find({
-            collection: 'media',
+            collection: 'content-automation-assets',
             depth: 0,
             limit: 1,
             overrideAccess: true,
             where: { filename: { equals: 'tbm-ai-cover-' + privateAssetToken(runId, 'cover') + '.webp' } },
           })
           if (savedCover.docs[0]) {
-            coverMediaId = Number(savedCover.docs[0].id)
+            coverAssetId = Number(savedCover.docs[0].id)
             imageStatus = 'generated'
           } else {
             const image = await generateCoverImage(result.coverPrompt, runId)
             imageStatus = image.status
             if (image.buffer) {
-              const media = await saveMedia(payload, {
+              const asset = await savePrivateAsset(payload, {
                 filename: 'tbm-ai-cover-' + privateAssetToken(runId, 'cover') + '.webp',
                 alt: articles.fa?.title || plan.topic,
+                assetType: 'cover',
                 data: image.buffer,
                 mimetype: 'image/webp',
               })
-              coverMediaId = Number(media.id)
+              coverAssetId = Number(asset.id)
             }
           }
         } catch (error) {
@@ -725,20 +725,12 @@ export async function generateContentRun(payload: Payload, runId: number) {
 
     if (shouldCreateArticle) {
       if (!postId) {
-        const post = await createOrUpdatePost(payload, run, plan, articles, coverMediaId)
+        const post = await createOrUpdatePost(payload, run, plan, articles)
         postId = Number(post.id)
-      } else if (coverMediaId) {
-        await payload.update({
-          collection: 'posts',
-          id: postId,
-          locale: 'fa',
-          overrideAccess: true,
-          data: { heroImage: coverMediaId, meta: { image: coverMediaId } } as never,
-        })
       }
     }
 
-    const files: number[] = (run.presentationFiles || [])
+    const files: number[] = (run.presentationAssets || [])
       .map((item) => asId(item))
       .filter((id): id is number => Boolean(id))
 
@@ -749,44 +741,35 @@ export async function generateContentRun(payload: Payload, runId: number) {
         if (!article) continue
         slidesByLocale[locale] = article.slides
 
-        const existingMedia = await payload.find({
-          collection: 'media',
+        const existingAsset = await payload.find({
+          collection: 'content-automation-assets',
           depth: 0,
           limit: 1,
           overrideAccess: true,
           where: { filename: { equals: 'tbm-ai-slides-' + privateAssetToken(runId, 'slides', locale) + '-' + locale + '.pptx' } },
         })
-        if (existingMedia.docs[0]) {
-          const mediaId = Number(existingMedia.docs[0].id)
-          if (!files.includes(mediaId)) files.push(mediaId)
+        if (existingAsset.docs[0]) {
+          const assetId = Number(existingAsset.docs[0].id)
+          if (!files.includes(assetId)) files.push(assetId)
           continue
         }
 
         const deck = createPresentation(article.slides, locale as PresentationLocale)
-        const media = await saveMedia(payload, {
+        const asset = await savePrivateAsset(payload, {
           filename: 'tbm-ai-slides-' + privateAssetToken(runId, 'slides', locale) + '-' + locale + '.pptx',
           alt: (article.title || plan.topic) + ' – ' + localeLabels[locale],
+          assetType: 'presentation',
           data: deck,
           mimetype: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
         })
-        const mediaId = Number(media.id)
-        if (!files.includes(mediaId)) files.push(mediaId)
+        const assetId = Number(asset.id)
+        if (!files.includes(assetId)) files.push(assetId)
       }
     } else {
       for (const locale of requiredLocales) {
         const article = articles[locale]
         if (article) slidesByLocale[locale] = article.slides
       }
-    }
-
-    if (shouldCreateArticle && postId && files.length > 0) {
-      await payload.update({
-        collection: 'posts',
-        id: postId,
-        locale: 'fa',
-        overrideAccess: true,
-        data: { downloadablePresentations: files } as never,
-      })
     }
 
     const reviewNotes: string[] = []
@@ -806,8 +789,8 @@ export async function generateContentRun(payload: Payload, runId: number) {
       overrideAccess: true,
       data: {
         ...(postId ? { generatedPost: postId } : {}),
-        ...(coverMediaId ? { coverMedia: coverMediaId } : {}),
-        presentationFiles: files,
+        ...(coverAssetId ? { coverAsset: coverAssetId } : {}),
+        presentationAssets: files,
         slidesByLocale,
         coverPrompt: shouldGenerateCover ? result.coverPrompt : null,
         imageStatus,
@@ -821,9 +804,10 @@ export async function generateContentRun(payload: Payload, runId: number) {
     })
 
     const canAutoPublish =
+      Boolean(postId) &&
       Boolean(plan.autoPublish) &&
       Boolean(plan.referenceNotes?.trim()) &&
-      (!shouldGenerateCover || Boolean(coverMediaId)) &&
+      (!shouldGenerateCover || Boolean(coverAssetId)) &&
       imageStatus !== 'failed' &&
       imageStatus !== 'missing_configuration'
 
@@ -851,8 +835,8 @@ export async function generateContentRun(payload: Payload, runId: number) {
       runId,
       status: canAutoPublish ? 'published' : 'awaiting_review',
       postId,
-      coverMediaId,
-      presentationFileIds: files,
+      coverAssetId,
+      presentationAssetIds: files,
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown content generation error'

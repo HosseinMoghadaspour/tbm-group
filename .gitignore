@@ -7,8 +7,9 @@ node_modules
 next-env.d.ts
 .vercel
 
-# Payload default media upload directory
+# Payload upload directories
 public/media/
+private/content-automation-assets/
 
 public/robots.txt
 public/sitemap*.xml

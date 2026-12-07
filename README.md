@@ -322,8 +322,8 @@ CONTENT_IMAGE_MODEL=gpt-image-2.6-flare
 
 - Anthropic generates the article copy, translations and slide outline.
 - OpenAI Image API generates the wide article cover artwork.
-- Payload stores drafts, generated images, presentations, review history and job records in its CMS database.
-- AI-generated cover images and PowerPoint files are marked private in the Media collection until an administrator approves the run. The approval hook makes those assets public and attaches them to the published article.
+- Payload stores drafts, review history and job records in its CMS database. Generated images and PowerPoint files are first stored in the authenticated `content-automation-assets` collection under `private/content-automation-assets/`, outside Next.js `public/`.
+- On approval, the server copies only assets linked to a real article into the public Media collection and attaches the public copies to the published post. A slides-only run remains approved in the private review area; it is not marked as publicly published.
 - The image provider is optional. Without `OPENAI_API_KEY`, the article and slide package can still be generated, but the run is held for manual review and a cover must be attached before approval.
 
 ### Scheduling and deployment
@@ -338,10 +338,12 @@ The scheduler is disabled by default. Enable it only after both AI provider cred
 2. Create a plan with its topic, editorial brief, approved reference notes, category, languages, deliverables, timezone and recurrence.
 3. Save the plan and enable its schedule. Use **Generate now** to queue a one-off run.
 4. Review the result in **AI Content Studio → Generated content runs**.
-5. Open and edit the linked article draft, replace or adjust the cover image, and download or replace the PowerPoint files as needed.
-6. Set the run status to **Approved** only when ready. The approval hook publishes the linked article. Runs without an article (slides-only) are marked published when the approved package is accepted.
+5. Open and edit the linked article draft, replace or adjust the private cover asset, and download or replace the private PowerPoint files as needed.
+6. Set the run status to **Approved** only when ready. The approval hook promotes approved files to public Media and publishes the linked article. Slides-only runs remain approved and private because they have no public article.
 
-Automatic publication is off by default. A plan must explicitly enable it, include administrator-approved reference notes and successfully generate any requested cover image. Drafts and slide files remain reviewable in Payload.
+Automatic publication is off by default. A plan must explicitly enable it, include administrator-approved reference notes, produce an article and successfully generate any requested cover image. Slides-only runs always remain private for administrator review.
+
+The deployment must keep `private/content-automation-assets/` writable and on persistent private storage. Do not expose this directory through the web server, CDN or a public static-file mount. On ephemeral/serverless hosting, configure a private object-storage adapter for this collection before enabling content generation.
 
 ### Editorial safety
 
