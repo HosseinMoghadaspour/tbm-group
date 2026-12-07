@@ -180,7 +180,8 @@ export const GenerateContentRunTask: TaskConfig = {
     { name: 'status', type: 'text', required: true },
   ],
   handler: async ({ input, req }) => {
-    const runId = Number(input.runId)
+    const taskInput = input as { runId?: unknown }
+    const runId = Number(taskInput.runId)
     if (!Number.isSafeInteger(runId) || runId <= 0) {
       throw new Error('Invalid content automation run ID.')
     }

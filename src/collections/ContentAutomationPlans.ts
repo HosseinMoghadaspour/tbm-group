@@ -215,7 +215,7 @@ export const ContentAutomationPlans: CollectionConfig = {
           defaultValue: '09:00',
           required: true,
           label: { fa: 'ساعت اجرا (HH:mm)', en: 'Run time (HH:mm)', ar: 'وقت التنفيذ (HH:mm)' },
-          validate: (value) =>
+          validate: (value: unknown) =>
             typeof value === 'string' && /^([01]\d|2[0-3]):([0-5]\d)$/.test(value)
               ? true
               : 'Use 24-hour HH:mm time, for example 09:30.',
