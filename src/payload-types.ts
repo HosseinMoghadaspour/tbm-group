@@ -76,6 +76,8 @@ export interface Config {
     users: User;
     leads: Lead;
     'chat-conversations': ChatConversation;
+    'content-automation-plans': ContentAutomationPlan;
+    'content-automation-runs': ContentAutomationRun;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -102,6 +104,8 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     'chat-conversations': ChatConversationsSelect<false> | ChatConversationsSelect<true>;
+    'content-automation-plans': ContentAutomationPlansSelect<false> | ContentAutomationPlansSelect<true>;
+    'content-automation-runs': ContentAutomationRunsSelect<false> | ContentAutomationRunsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -121,11 +125,13 @@ export interface Config {
     'home-page': HomePage;
     header: Header;
     footer: Footer;
+    'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'fa' | 'en' | 'ar';
   widgets: {
@@ -134,6 +140,8 @@ export interface Config {
   user: User;
   jobs: {
     tasks: {
+      pollContentAutomation: TaskPollContentAutomation;
+      generateContentRun: TaskGenerateContentRun;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -454,6 +462,10 @@ export interface Post {
     };
     [k: string]: unknown;
   };
+  /**
+   * Downloadable PowerPoint files generated for this article. They appear on the public article page.
+   */
+  downloadablePresentations?: (number | Media)[] | null;
   relatedPosts?: (number | Post)[] | null;
   categories?: (number | Category)[] | null;
   meta?: {
@@ -488,6 +500,10 @@ export interface Post {
 export interface Media {
   id: number;
   alt?: string | null;
+  /**
+   * AI-generated media stays private until its content run is approved.
+   */
+  privateUntilApproved?: boolean | null;
   caption?: {
     root: {
       type: string;
@@ -1134,6 +1150,107 @@ export interface ChatConversation {
   createdAt: string;
 }
 /**
+ * Define recurring AI content production. Generated content is sent to review by default.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-automation-plans".
+ */
+export interface ContentAutomationPlan {
+  id: number;
+  title: string;
+  enabled?: boolean | null;
+  /**
+   * A recurring editorial theme, not a fixed article title.
+   */
+  topic: string;
+  /**
+   * Explain the audience, intent, tone, desired outcome and any strict content boundaries.
+   */
+  editorialBrief: string;
+  /**
+   * Approved facts and source material the AI may rely on. Do not paste credentials or private customer data.
+   */
+  referenceNotes?: string | null;
+  category?: (number | null) | Category;
+  contentType: 'article' | 'article_with_slides' | 'slides_only';
+  localeMode: 'fa-en-ar' | 'fa';
+  generateCoverImage?: boolean | null;
+  /**
+   * Disabled by default. Enable only after the editorial process is trusted.
+   */
+  autoPublish?: boolean | null;
+  frequency: 'daily' | 'weekdays' | 'weekly' | 'monthly';
+  runTime: string;
+  /**
+   * Examples: Asia/Tehran, Asia/Baku, Europe/London.
+   */
+  timeZone: string;
+  daysOfWeek?: ('0' | '1' | '2' | '3' | '4' | '5' | '6')[] | null;
+  dayOfMonth?: number | null;
+  nextRunAt?: string | null;
+  lastRunAt?: string | null;
+  lastRunStatus?: string | null;
+  runsCount?: number | null;
+  /**
+   * Check this box and save to queue one run immediately.
+   */
+  generateNow?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Review AI-generated articles, cover images and editable slides. Approving a run publishes its linked draft article.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-automation-runs".
+ */
+export interface ContentAutomationRun {
+  id: number;
+  title: string;
+  plan?: (number | null) | ContentAutomationPlan;
+  createdBy?: (number | null) | User;
+  status: 'queued' | 'generating' | 'awaiting_review' | 'approved' | 'published' | 'rejected' | 'failed';
+  contentType?: ('article' | 'article_with_slides' | 'slides_only') | null;
+  topic?: string | null;
+  dedupeKey?: string | null;
+  trigger?: ('scheduled' | 'manual') | null;
+  scheduledFor?: string | null;
+  /**
+   * Open and edit the linked draft before approving this run.
+   */
+  generatedPost?: (number | null) | Post;
+  coverMedia?: (number | null) | Media;
+  presentationFiles?: (number | Media)[] | null;
+  imageStatus?: ('not_requested' | 'generated' | 'missing_configuration' | 'failed') | null;
+  coverPrompt?: string | null;
+  /**
+   * Editable slide outline and speaker notes for each generated language.
+   */
+  slidesByLocale?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  aiProvider?: string | null;
+  aiModel?: string | null;
+  generatedAt?: string | null;
+  approvedBy?: (number | null) | User;
+  approvedAt?: string | null;
+  publishedAt?: string | null;
+  reviewNotes?: string | null;
+  /**
+   * Check and save to queue this failed run again.
+   */
+  retryNow?: boolean | null;
+  errorMessage?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -1276,7 +1393,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'schedulePublish';
+        taskSlug: 'inline' | 'pollContentAutomation' | 'generateContentRun' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1309,10 +1426,19 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'pollContentAutomation' | 'generateContentRun' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1358,6 +1484,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'chat-conversations';
         value: number | ChatConversation;
+      } | null)
+    | ({
+        relationTo: 'content-automation-plans';
+        value: number | ContentAutomationPlan;
+      } | null)
+    | ({
+        relationTo: 'content-automation-runs';
+        value: number | ContentAutomationRun;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1751,6 +1885,7 @@ export interface PostsSelect<T extends boolean = true> {
   title?: T;
   heroImage?: T;
   content?: T;
+  downloadablePresentations?: T;
   relatedPosts?: T;
   categories?: T;
   meta?:
@@ -1780,6 +1915,7 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  privateUntilApproved?: T;
   caption?: T;
   folder?: T;
   updatedAt?: T;
@@ -1966,6 +2102,66 @@ export interface ChatConversationsSelect<T extends boolean = true> {
         content?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-automation-plans_select".
+ */
+export interface ContentAutomationPlansSelect<T extends boolean = true> {
+  title?: T;
+  enabled?: T;
+  topic?: T;
+  editorialBrief?: T;
+  referenceNotes?: T;
+  category?: T;
+  contentType?: T;
+  localeMode?: T;
+  generateCoverImage?: T;
+  autoPublish?: T;
+  frequency?: T;
+  runTime?: T;
+  timeZone?: T;
+  daysOfWeek?: T;
+  dayOfMonth?: T;
+  nextRunAt?: T;
+  lastRunAt?: T;
+  lastRunStatus?: T;
+  runsCount?: T;
+  generateNow?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-automation-runs_select".
+ */
+export interface ContentAutomationRunsSelect<T extends boolean = true> {
+  title?: T;
+  plan?: T;
+  createdBy?: T;
+  status?: T;
+  contentType?: T;
+  topic?: T;
+  dedupeKey?: T;
+  trigger?: T;
+  scheduledFor?: T;
+  generatedPost?: T;
+  coverMedia?: T;
+  presentationFiles?: T;
+  imageStatus?: T;
+  coverPrompt?: T;
+  slidesByLocale?: T;
+  aiProvider?: T;
+  aiModel?: T;
+  generatedAt?: T;
+  approvedBy?: T;
+  approvedAt?: T;
+  publishedAt?: T;
+  reviewNotes?: T;
+  retryNow?: T;
+  errorMessage?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2197,6 +2393,7 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  meta?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2403,6 +2600,24 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: number;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page_select".
  */
 export interface HomePageSelect<T extends boolean = true> {
@@ -2558,6 +2773,16 @@ export interface FooterSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -2565,6 +2790,29 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPollContentAutomation".
+ */
+export interface TaskPollContentAutomation {
+  input?: unknown;
+  output: {
+    queuedRuns: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskGenerateContentRun".
+ */
+export interface TaskGenerateContentRun {
+  input: {
+    runId: string;
+  };
+  output: {
+    runId: string;
+    status: string;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
