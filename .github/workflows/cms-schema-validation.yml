@@ -96,6 +96,7 @@ jobs:
           TERM: xterm-256color
         run: |
           python3 - <<'PY'
+          import glob
           import os
           import pty
           import re
@@ -105,6 +106,7 @@ jobs:
           import sys
           import time
 
+          existing_migrations = set(glob.glob("src/migrations/*.ts"))
           master_fd, slave_fd = pty.openpty()
           env = os.environ.copy()
           env["CI"] = "false"
@@ -201,7 +203,39 @@ jobs:
                       flush=True,
                   )
               else:
-                  if process.poll() is None:
+                  # Payload can finish generating UP/DOWN statements for an
+                  # unchanged schema while its interactive terminal process
+                  # remains alive. Treat this as a no-op only when no new
+                  # migration file was actually written.
+                  new_migrations = sorted(
+                      set(glob.glob("src/migrations/*.ts")) - existing_migrations
+                  )
+                  no_schema_changes = (
+                      b"Migration DOWN statements generation complete." in output
+                      and b"Migration created at " not in output
+                      and not new_migrations
+                  )
+
+                  if no_schema_changes:
+                      if process.poll() is None:
+                          try:
+                              os.killpg(process.pid, signal.SIGTERM)
+                          except ProcessLookupError:
+                              pass
+                          try:
+                              process.wait(timeout=5)
+                          except subprocess.TimeoutExpired:
+                              try:
+                                  os.killpg(process.pid, signal.SIGKILL)
+                              except ProcessLookupError:
+                                  pass
+                              process.wait()
+                      print(
+                          "[ci] Payload migrate:create completed without a new migration file "
+                          "(no schema changes detected).",
+                          flush=True,
+                      )
+                  elif process.poll() is None:
                       try:
                           os.killpg(process.pid, signal.SIGTERM)
                       except ProcessLookupError:
@@ -216,23 +250,20 @@ jobs:
                           process.wait()
                       print("[ci] Payload migrate:create timed out before generating a migration file.", file=sys.stderr)
                       sys.exit(1)
+                  else:
+                      exit_code = process.wait()
+                      if exit_code:
+                          print(
+                              f"[ci] Payload migrate:create exited with code {exit_code}.",
+                              file=sys.stderr,
+                          )
+                          sys.exit(exit_code)
 
-                  exit_code = process.wait()
-                  if exit_code:
                       print(
-                          f"[ci] Payload migrate:create exited with code {exit_code}.",
-                          file=sys.stderr,
+                          "[ci] Payload migrate:create completed without a new migration file "
+                          "(no schema changes detected).",
+                          flush=True,
                       )
-                      sys.exit(exit_code)
-
-                  # With --skip-empty, Payload exits successfully without
-                  # creating a file when the schema is already up to date.
-                  # That is a valid no-op, not a failed migration.
-                  print(
-                      "[ci] Payload migrate:create completed without a new migration file "
-                      "(no schema changes detected).",
-                      flush=True,
-                  )
           finally:
               os.close(master_fd)
           PY
