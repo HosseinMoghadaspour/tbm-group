@@ -78,6 +78,7 @@ export interface Config {
     'chat-conversations': ChatConversation;
     'content-automation-plans': ContentAutomationPlan;
     'content-automation-runs': ContentAutomationRun;
+    'content-automation-assets': ContentAutomationAsset;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -106,6 +107,7 @@ export interface Config {
     'chat-conversations': ChatConversationsSelect<false> | ChatConversationsSelect<true>;
     'content-automation-plans': ContentAutomationPlansSelect<false> | ContentAutomationPlansSelect<true>;
     'content-automation-runs': ContentAutomationRunsSelect<false> | ContentAutomationRunsSelect<true>;
+    'content-automation-assets': ContentAutomationAssetsSelect<false> | ContentAutomationAssetsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -500,10 +502,6 @@ export interface Post {
 export interface Media {
   id: number;
   alt?: string | null;
-  /**
-   * AI-generated media stays private until its content run is approved.
-   */
-  privateUntilApproved?: boolean | null;
   caption?: {
     root: {
       type: string;
@@ -1219,8 +1217,8 @@ export interface ContentAutomationRun {
    * Open and edit the linked draft before approving this run.
    */
   generatedPost?: (number | null) | Post;
-  coverMedia?: (number | null) | Media;
-  presentationFiles?: (number | Media)[] | null;
+  coverAsset?: (number | null) | ContentAutomationAsset;
+  presentationAssets?: (number | ContentAutomationAsset)[] | null;
   imageStatus?: ('not_requested' | 'generated' | 'missing_configuration' | 'failed') | null;
   coverPrompt?: string | null;
   /**
@@ -1249,6 +1247,28 @@ export interface ContentAutomationRun {
   errorMessage?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * AI-generated images and presentations remain outside the public directory until an administrator approves the content run.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-automation-assets".
+ */
+export interface ContentAutomationAsset {
+  id: number;
+  alt: string;
+  assetType: 'cover' | 'presentation';
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1492,6 +1512,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'content-automation-runs';
         value: number | ContentAutomationRun;
+      } | null)
+    | ({
+        relationTo: 'content-automation-assets';
+        value: number | ContentAutomationAsset;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1915,7 +1939,6 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
-  privateUntilApproved?: T;
   caption?: T;
   folder?: T;
   updatedAt?: T;
@@ -2148,8 +2171,8 @@ export interface ContentAutomationRunsSelect<T extends boolean = true> {
   trigger?: T;
   scheduledFor?: T;
   generatedPost?: T;
-  coverMedia?: T;
-  presentationFiles?: T;
+  coverAsset?: T;
+  presentationAssets?: T;
   imageStatus?: T;
   coverPrompt?: T;
   slidesByLocale?: T;
@@ -2164,6 +2187,25 @@ export interface ContentAutomationRunsSelect<T extends boolean = true> {
   errorMessage?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-automation-assets_select".
+ */
+export interface ContentAutomationAssetsSelect<T extends boolean = true> {
+  alt?: T;
+  assetType?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
