@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
-import { anthropic, CHAT_MODEL } from '@/lib/anthropic'
+import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
 import { createPresentation, type PresentationLocale, type PresentationSlide } from './presentation'
 
 type Locale = 'fa' | 'en' | 'ar'
@@ -355,7 +355,7 @@ async function generateEditorialPackage(plan: ContentPlan, context: Record<strin
   const requiredLocales: Locale[] = plan.localeMode === 'fa' ? ['fa'] : localeOrder
   const model = process.env.CONTENT_AI_MODEL?.trim() || CHAT_MODEL
   const toolName = 'submit_tbm_editorial_package'
-  const response = await anthropic.messages.create({
+  const response = await getAnthropicClient().messages.create({
     model,
     max_tokens: 8192,
     system: [

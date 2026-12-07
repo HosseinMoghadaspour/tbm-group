@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 import {
-  anthropic,
+  getAnthropicClient,
   CHAT_MODEL,
   SUPPORT_SYSTEM_PROMPT,
 } from '@/lib/anthropic'
@@ -259,7 +259,7 @@ export async function POST(req: NextRequest) {
 
   let stream
   try {
-    stream = anthropic.messages.stream({
+    stream = getAnthropicClient().messages.stream({
       model: CHAT_MODEL,
       max_tokens: 1400,
       system,

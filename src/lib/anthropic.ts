@@ -1,8 +1,28 @@
 import Anthropic from '@anthropic-ai/sdk'
 
-export const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-})
+let anthropicClient: Anthropic | undefined
+
+/**
+ * Create the Anthropic SDK client only when a server-side request needs it.
+ * Payload config and CMS tooling import application modules in test/build
+ * environments; eager construction makes browser-like tests fail on import.
+ */
+export function getAnthropicClient(): Anthropic {
+  if (typeof window !== 'undefined') {
+    throw new Error('The Anthropic client is available only in the server runtime.')
+  }
+
+  const apiKey = process.env.ANTHROPIC_API_KEY?.trim()
+  if (!apiKey) {
+    throw new Error('ANTHROPIC_API_KEY is not configured.')
+  }
+
+  if (!anthropicClient) {
+    anthropicClient = new Anthropic({ apiKey })
+  }
+
+  return anthropicClient
+}
 
 export const CHAT_MODEL = 'claude-sonnet-5'
 

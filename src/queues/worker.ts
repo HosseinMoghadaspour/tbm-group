@@ -4,7 +4,7 @@ import { Worker, type Job } from 'bullmq'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
-import { anthropic, CHAT_MODEL } from '@/lib/anthropic'
+import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
 import { redisConnection } from './connection'
 import { notifyTBMSalesTeam } from '@/lib/advisor/notifications'
 import { QUEUE_NAME } from './queue'
@@ -64,7 +64,7 @@ async function handleSummarizeChat(data: SummarizeChatData) {
     .map((m) => `${m.role === 'user' ? 'Visitor' : 'Assistant'}: ${m.content}`)
     .join('\n')
 
-  const response = await anthropic.messages.create({
+  const response = await getAnthropicClient().messages.create({
     model: CHAT_MODEL,
     max_tokens: 200,
     messages: [
