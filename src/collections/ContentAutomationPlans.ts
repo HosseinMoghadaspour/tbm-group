@@ -227,7 +227,7 @@ export const ContentAutomationPlans: CollectionConfig = {
           required: true,
           label: { fa: 'منطقه زمانی', en: 'IANA time zone', ar: 'المنطقة الزمنية' },
           admin: { description: 'Examples: Asia/Tehran, Asia/Baku, Europe/London.' },
-          validate: (value) => {
+          validate: (value: unknown) => {
             if (typeof value !== 'string' || !value.trim()) return 'A time zone is required.'
             try {
               new Intl.DateTimeFormat('en-US', { timeZone: value }).format(new Date())
