@@ -115,7 +115,12 @@ const publishApprovedContent: CollectionAfterChangeHook = async ({
     throw new Error('This run has no PowerPoint file. Upload or attach the presentation before approving it.')
   }
 
-  const mediaIdsToPublish = [...new Set([coverMediaId, ...presentationIds].filter((id): id is number => typeof id === 'number'))]
+  // Only assets attached to a real public article become publicly readable.
+  // A slides-only package remains private in Media while still being accessible
+  // to authenticated admins from the review record.
+  const mediaIdsToPublish = postId
+    ? [...new Set([coverMediaId, ...presentationIds].filter((id): id is number => typeof id === 'number'))]
+    : []
   for (const mediaId of mediaIdsToPublish) {
     await req.payload.update({
       collection: 'media',
