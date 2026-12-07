@@ -155,6 +155,17 @@ const publishApprovedContent: CollectionAfterChangeHook = async ({
     },
   })
 
+  const sourcePlanId = doc.plan && typeof doc.plan === 'object' ? doc.plan.id : doc.plan
+  if (sourcePlanId) {
+    await req.payload.update({
+      collection: 'content-automation-plans',
+      id: sourcePlanId,
+      overrideAccess: true,
+      req,
+      data: { lastRunStatus: 'published' },
+    })
+  }
+
   req.payload.logger.info({
     runId: doc.id,
     postId: postId || null,

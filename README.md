@@ -311,26 +311,26 @@ The Payload admin includes a scheduled content-production workflow for TBM artic
 
 Add these server-only variables to the deployment environment:
 
-\`\`\`env
+```env
 ANTHROPIC_API_KEY=...
 OPENAI_API_KEY=...
 CONTENT_AUTOMATION_ENABLED=true
 CONTENT_AUTOMATION_SCHEDULER_INSTANCE=true
 CONTENT_AI_MODEL=claude-sonnet-5
 CONTENT_IMAGE_MODEL=gpt-image-2.6-flare
-\`\`\`
+```
 
 - Anthropic generates the article copy, translations and slide outline.
 - OpenAI Image API generates the wide article cover artwork.
 - Payload stores drafts, generated images, presentations, review history and job records in its CMS database.
 - AI-generated cover images and PowerPoint files are marked private in the Media collection until an administrator approves the run. The approval hook makes those assets public and attaches them to the published article.
-- The image provider is optional. Without \`OPENAI_API_KEY\`, the article and slide package can still be generated, but the run is held for manual review and a cover must be attached before approval.
+- The image provider is optional. Without `OPENAI_API_KEY`, the article and slide package can still be generated, but the run is held for manual review and a cover must be attached before approval.
 
 ### Scheduling and deployment
 
 The scheduler is disabled by default. Enable it only after both AI provider credentials and the deployment environment are ready.
 
-\`CONTENT_AUTOMATION_ENABLED\` enables the job runner. \`CONTENT_AUTOMATION_SCHEDULER_INSTANCE\` should be true on one long-running Node.js instance only. Do not enable the scheduler on every replica. Payload's \`autoRun\` handles both schedule polling and job execution for the \`content-automation\` queue. For serverless deployments, keep CONTENT_AUTOMATION_SCHEDULER_INSTANCE=false and configure the platform cron to call GET /api/payload-jobs/run?queue=content-automation every minute with Authorization: Bearer <CRON_SECRET>. The existing Payload catch-all API route exposes this runner. Do not also enable autoRun on a serverless deployment.
+`CONTENT_AUTOMATION_ENABLED` enables the job runner. `CONTENT_AUTOMATION_SCHEDULER_INSTANCE` should be true on one long-running Node.js instance only. Do not enable the scheduler on every replica. Payload's `autoRun` handles both schedule polling and job execution for the `content-automation` queue. For serverless deployments, keep CONTENT_AUTOMATION_SCHEDULER_INSTANCE=false and configure the platform cron to call GET /api/payload-jobs/run?queue=content-automation every minute with Authorization: Bearer <CRON_SECRET>. The existing Payload catch-all API route exposes this runner. Do not also enable autoRun on a serverless deployment.
 
 ### Admin workflow
 

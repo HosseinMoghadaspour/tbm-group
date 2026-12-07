@@ -742,7 +742,7 @@ export async function generateContentRun(payload: Payload, runId: number) {
       .map((item) => asId(item))
       .filter((id): id is number => Boolean(id))
 
-    let slidesByLocale: Partial<Record<Locale, PresentationSlide[]>> = {}
+    const slidesByLocale: Partial<Record<Locale, PresentationSlide[]>> = {}
     if (contentType !== 'article') {
       for (const locale of requiredLocales) {
         const article = articles[locale]
