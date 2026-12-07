@@ -93,9 +93,13 @@ const publishApprovedContent: CollectionAfterChangeHook = async ({
 
   const coverPrompt = typeof doc.coverPrompt === 'string' ? doc.coverPrompt.trim() : ''
   const coverAssetId = getRelationId(doc.coverAsset)
-  const presentationAssetIds = Array.isArray(doc.presentationAssets)
-    ? [...new Set(doc.presentationAssets.map(getRelationId).filter((id): id is number => id !== null))]
+  const rawPresentationAssets: unknown[] = Array.isArray(doc.presentationAssets)
+    ? (doc.presentationAssets as unknown[])
     : []
+  const validPresentationAssetIds = rawPresentationAssets
+    .map((asset: unknown): number | null => getRelationId(asset))
+    .filter((id: number | null): id is number => id !== null)
+  const presentationAssetIds: number[] = [...new Set(validPresentationAssetIds)]
   const postId = getRelationId(doc.generatedPost)
 
   if (coverPrompt && !coverAssetId && doc.contentType !== 'slides_only') {
