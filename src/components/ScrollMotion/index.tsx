@@ -51,6 +51,9 @@ export function ScrollMotion() {
 
         const main = element.querySelector<HTMLElement>('.visualMain')
         const product = element.querySelector<HTMLElement>('.visualProduct')
+        const parallaxLayers = Array.from(
+          element.querySelectorAll<HTMLElement>('[data-depth]'),
+        ).filter((layer) => layer !== main && layer !== product)
         const supportsPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
         if (!supportsPointer || !main || !product) return
@@ -77,6 +80,19 @@ export function ScrollMotion() {
             ease: 'power3.out',
             overwrite: 'auto',
           })
+
+          // Depth layers (halo, orbit rings, floating chips) drift at
+          // different strengths to sell the three-dimensional scene.
+          parallaxLayers.forEach((layer) => {
+            const depth = Number(layer.dataset.depth || 12)
+            gsap.to(layer, {
+              x: x * depth,
+              y: y * depth,
+              duration: 0.7,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            })
+          })
         }
 
         const onPointerLeave = () => {
@@ -96,6 +112,16 @@ export function ScrollMotion() {
             duration: 0.8,
             ease: 'power3.out',
             overwrite: 'auto',
+          })
+
+          parallaxLayers.forEach((layer) => {
+            gsap.to(layer, {
+              x: 0,
+              y: 0,
+              duration: 0.9,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            })
           })
         }
 
@@ -209,11 +235,37 @@ export function ScrollMotion() {
         )
       })
 
+      gsap.utils.toArray<HTMLElement>('[data-motion="scroll-3d"]').forEach((element) => {
+        gsap.fromTo(
+          element,
+          {
+            rotateX: 7,
+            y: 42,
+            scale: 0.975,
+            transformPerspective: 1300,
+            transformOrigin: 'center top',
+          },
+          {
+            rotateX: 0,
+            y: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: element,
+              start: 'top 92%',
+              end: 'top 58%',
+              scrub: 0.8,
+            },
+          },
+        )
+      })
+
       const supportsPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
       if (supportsPointer) {
         gsap.utils.toArray<HTMLElement>('[data-motion-tilt="true"]').forEach((group) => {
           Array.from(group.children).forEach((child) => {
             const card = child as HTMLElement
+            const shine = card.querySelector<HTMLElement>('[data-shine]')
 
             const onPointerMove = (event: PointerEvent) => {
               const bounds = card.getBoundingClientRect()
@@ -230,6 +282,12 @@ export function ScrollMotion() {
                 ease: 'power2.out',
                 overwrite: 'auto',
               })
+
+              if (shine) {
+                shine.style.setProperty('--shine-x', `${(x + 0.5) * 100}%`)
+                shine.style.setProperty('--shine-y', `${(y + 0.5) * 100}%`)
+                shine.style.opacity = '1'
+              }
             }
 
             const onPointerLeave = () => {
@@ -242,6 +300,8 @@ export function ScrollMotion() {
                 ease: 'power3.out',
                 overwrite: 'auto',
               })
+
+              if (shine) shine.style.opacity = '0'
             }
 
             card.addEventListener('pointermove', onPointerMove)

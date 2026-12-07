@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { ArrowLeft, ArrowUpLeft, Award, BatteryCharging, Bot, Building2, CheckCircle2, CircuitBoard, Factory, Gauge, Headset, Mail, MapPin, PhoneCall, ShieldCheck, Sparkles, Wrench, Zap } from 'lucide-react'
+import { InfiniteCardSlider } from '@/components/InfiniteCardSlider'
 import { OpenChatButton } from '@/components/OpenChatButton'
 import { contactContent } from '@/data/contact-content'
 import type { Locale } from '@/i18n/routing'
@@ -89,10 +90,15 @@ export async function TbmHome({ locale }: { locale: Locale }) {
       <section className={styles.hero}>
         <Image src="/images/tbm/power-infrastructure.webp" alt="TBM industrial power equipment" fill priority sizes="100vw" quality={86} className={styles.heroImage} />
         <div className={styles.heroOverlay} /><div className={styles.heroGrid} />
+        <div className={styles.heroFloor} aria-hidden="true" />
+        <div className={`${styles.heroBeam} ${styles.heroBeamOne}`} aria-hidden="true" />
+        <div className={`${styles.heroBeam} ${styles.heroBeamTwo}`} aria-hidden="true" />
         <div className={styles.heroOrb} aria-hidden="true" data-motion="ambient"><span className={styles.heroOrbCore} /><span className={styles.heroOrbRing} /><span className={styles.heroOrbRingAlt} /><span className={styles.heroOrbDot} /></div>
         <div className={styles.heroInner}>
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}><span />TBM INDUSTRIAL GROUP</p><h1>{t.title}</h1><p className={styles.heroDescription}>{t.description}</p>
+          <div className={styles.heroCopy} data-motion="hero">
+            <p className={styles.eyebrow}><span className={styles.eyebrowLine} /><span className={styles.liveDot} />TBM INDUSTRIAL GROUP</p>
+            <h1><span className={styles.heroTitle}>{t.title}</span></h1>
+            <p className={styles.heroDescription}>{t.description}</p>
             <div className={styles.heroActions}><Link className={styles.primaryButton} href="/products">{t.productsCta}<ArrowUpLeft size={17} /></Link><Link className={styles.secondaryButton} href="/about">{t.about}<ArrowUpLeft size={17} /></Link></div>
             <div className={styles.heroPillars}>
               <div><Award size={25} /><strong>{t.quality}</strong><small>{locale === 'en' ? 'Product-specific warranty' : locale === 'ar' ? 'ضمان حسب المنتج' : 'گارانتی متناسب با محصول'}</small></div>
@@ -101,10 +107,20 @@ export async function TbmHome({ locale }: { locale: Locale }) {
             </div>
           </div>
           <div className={styles.heroVisual} data-motion="depth">
-            <div className={styles.visualCaption}><span />POWER ELECTRONICS / TBM</div>
+            <div className={styles.visualHalo} aria-hidden="true" />
+            <div className={styles.visualRings} data-depth="12" aria-hidden="true"><i /><i /><i /></div>
+            <div className={styles.visualCaption} data-depth="8"><span />POWER ELECTRONICS / TBM</div>
             <div className={styles.visualMain}><Image src="https://tbmgroup.ir/wp-content/uploads/2019/03/TBM_slaid2-1-510x354.png" alt="TBM diesel generator" fill sizes="(max-width: 800px) 78vw, 39vw" className={styles.visualMainImage} /></div>
-            <div className={styles.visualProduct}><Image src="https://tbmgroup.ir/wp-content/uploads/2022/05/Hybrid-TBM-Stabilizer-247x296.jpg" alt="TBM hybrid voltage stabilizer" fill sizes="150px" className={styles.visualProductImage} /></div>
-            <div className={styles.visualLabel}><span><Zap size={15} /></span><div><strong>TBM</strong><small>{locale === 'en' ? 'Industrial power solutions' : locale === 'ar' ? 'حلول الطاقة الصناعية' : 'راهکارهای برق صنعتی'}</small></div></div>
+            <div className={styles.visualProduct} data-depth="26"><Image src="https://tbmgroup.ir/wp-content/uploads/2022/05/Hybrid-TBM-Stabilizer-247x296.jpg" alt="TBM hybrid voltage stabilizer" fill sizes="150px" className={styles.visualProductImage} /></div>
+            <div className={styles.visualLabel} data-depth="18"><span><Zap size={15} /></span><div><strong>TBM</strong><small>{locale === 'en' ? 'Industrial power solutions' : locale === 'ar' ? 'حلول الطاقة الصناعية' : 'راهکارهای برق صنعتی'}</small></div></div>
+            <div className={`${styles.visualChip} ${styles.chipTop}`} data-depth="34">
+              <span><Award size={15} /></span>
+              <div><strong>{t.stats[0][0]}</strong><small>{t.stats[0][1]}</small></div>
+            </div>
+            <div className={`${styles.visualChip} ${styles.chipBottom}`} data-depth="30">
+              <span><ShieldCheck size={15} /></span>
+              <div><strong>{t.stats[2][0]}</strong><small>{t.stats[2][1]}</small></div>
+            </div>
           </div>
         </div>
         <div className={styles.heroFeatureBar}>
@@ -122,6 +138,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
         <div className={styles.sectionHeading}><p className={styles.sectionEyebrow}>{locale === 'en' ? 'SOLUTIONS & EQUIPMENT' : locale === 'ar' ? 'الحلول والمعدات' : 'راهکارها و تجهیزات'}</p><h2>{t.products}</h2><p>{t.productsIntro}</p></div>
         <div className={styles.productGrid} data-motion="depth-stagger" data-motion-tilt="true">
           {products.map((item, i) => { const Icon = item.icon; return <Link className={styles.productCard} href={item.href} key={i}>
+            <span className={styles.cardShine} data-shine aria-hidden="true" />
             <div className={styles.productImageWrap}><Image src={item.image} alt={item.title[li(locale)]} fill sizes="(max-width: 640px) 46vw, (max-width: 980px) 30vw, 16vw" className={styles.productImage} /><span className={styles.productNumber}>0{i + 1}</span><span className={styles.productIcon}><Icon size={17} /></span></div>
             <div className={styles.productBody}><h3>{item.title[li(locale)]}</h3><p>{item.desc[li(locale)]}</p><span className={styles.productLink}>{t.view}<ArrowLeft size={14} /></span></div>
           </Link> })}
@@ -129,31 +146,37 @@ export async function TbmHome({ locale }: { locale: Locale }) {
         <div className={styles.productsFooter}><Link href="/products" className={styles.outlineButton}>{t.all}<ArrowLeft size={15} /></Link></div>
       </section>
 
-      <section className={styles.statsSection}><div className={styles.statsBrand}><Image src="/tbm-group-logo.png" alt="TBM Group" width={104} height={55} /></div>
+      <section className={styles.statsSection} data-motion="scroll-3d"><div className={styles.statsBrand}><Image src="/tbm-group-logo.png" alt="TBM Group" width={104} height={55} /></div>
         {t.stats.map(([value, label]) => <div className={styles.stat} key={label}><strong>{value}</strong><span>{label}</span></div>)}
       </section>
 
-      <section className={styles.projectsSection}>
+      <section className={styles.gallerySection}>
         <div className={styles.sectionHeading}><p className={styles.sectionEyebrow}>{locale === 'en' ? 'ENGINEERING IN PRACTICE' : locale === 'ar' ? 'الخبرة الهندسية في التطبيق' : 'توان مهندسی در میدان عمل'}</p><h2>{t.projects}</h2><p>{t.projectsIntro}</p></div>
-        <div className={styles.projectGrid} data-motion="depth-stagger" data-motion-tilt="true">{projects.map((item, i) => <Link className={styles.projectCard} href="/applications" key={i}>
-          <div className={styles.projectImageWrap}><Image src={item.image} alt={item.title[li(locale)]} fill sizes="(max-width: 680px) 88vw, (max-width: 1000px) 44vw, 20vw" className={styles.projectImage} /><span className={styles.projectIndex}>0{i + 1}</span></div>
-          <div className={styles.projectBody}><h3>{item.title[li(locale)]}</h3><p>{item.desc[li(locale)]}</p><span><ArrowLeft size={15} /></span></div>
-        </Link>)}</div>
+        <InfiniteCardSlider
+          items={projects.map((item) => ({
+            title: item.title[li(locale)],
+            description: item.desc[li(locale)],
+            image: item.image,
+            href: '/applications',
+          }))}
+          locale={locale}
+          viewLabel={t.view}
+        />
         <div className={styles.projectsFooter}><Link href="/applications" className={styles.outlineButton}>{t.projectsCta}<ArrowLeft size={15} /></Link></div>
       </section>
 
-      <section className={styles.actionCards}>
-        <article className={styles.actionCard}><div className={styles.cardCopy}><span className={styles.cardEyebrow}>TBM CUSTOMER CARE</span><h2>{t.crm}</h2><p>{t.crmText}</p>
+      <section className={styles.actionCards} data-motion="scroll-3d" data-motion-tilt="true">
+        <article className={styles.actionCard}><span className={styles.cardShine} data-shine aria-hidden="true" /><div className={styles.cardCopy}><span className={styles.cardEyebrow}>TBM CUSTOMER CARE</span><h2>{t.crm}</h2><p>{t.crmText}</p>
           <ul><li><CheckCircle2 size={14} />{locale === 'en' ? 'Consultation and sales requests' : locale === 'ar' ? 'طلبات الاستشارة والمبيعات' : 'ثبت درخواست مشاوره و فروش'}</li><li><CheckCircle2 size={14} />{locale === 'en' ? 'Service and support follow-up' : locale === 'ar' ? 'متابعة الخدمة والدعم' : 'پیگیری خدمات و پشتیبانی'}</li><li><CheckCircle2 size={14} />{locale === 'en' ? 'Customer request tracking' : locale === 'ar' ? 'متابعة طلبات العملاء' : 'مسیر مشخص برای ارتباط با مشتری'}</li></ul>
           <Link href="/contact#contact-form" className={styles.cardButton}>{t.crmButton}<ArrowUpLeft size={15} /></Link></div>
           <div className={styles.crmVisual}><div className={styles.crmWindow}><div className={styles.crmWindowTop}><i /><i /><i /><span>TBM CRM</span></div><div className={styles.crmMetric}><b /><b /><b /></div><div className={styles.crmChart}><i /><i /><i /><i /><i /><i /></div><div className={styles.crmRows}><i /><i /><i /></div></div><span className={styles.crmSeal}>CRM</span></div>
         </article>
-        <article className={styles.actionCard}><div className={styles.aiVisual}><span className={styles.aiVisualRing} /><span className={styles.aiVisualRingAlt} /><span className={styles.aiRobot}><Bot size={65} strokeWidth={1.2} /></span><i /><i /><i /></div>
+        <article className={styles.actionCard}><span className={styles.cardShine} data-shine aria-hidden="true" /><div className={styles.aiVisual}><span className={styles.aiVisualRing} /><span className={styles.aiVisualRingAlt} /><span className={styles.aiRobot}><Bot size={65} strokeWidth={1.2} /></span><i /><i /><i /></div>
           <div className={styles.cardCopy}><span className={styles.cardEyebrow}>SMART POWER ADVISOR</span><h2>{t.ai}</h2><p>{t.aiText}</p>
             <ul><li><CheckCircle2 size={14} />{locale === 'en' ? 'Guided product selection' : locale === 'ar' ? 'اختيار المنتجات بإرشاد' : 'مشاوره هوشمند محصولات'}</li><li><CheckCircle2 size={14} />{locale === 'en' ? 'Technical requirements' : locale === 'ar' ? 'جمع المتطلبات الفنية' : 'استعلام فنی و مرحله‌ای'}</li><li><CheckCircle2 size={14} />{locale === 'en' ? 'Engineer escalation when needed' : locale === 'ar' ? 'إحالة إلى المهندس عند الحاجة' : 'ارجاع به کارشناس در صورت نیاز'}</li></ul>
             <OpenChatButton className={styles.cardButton} label={t.aiButton} /></div>
         </article>
-        <article className={styles.actionCard}><div className={styles.contactCardCopy}><span className={styles.cardEyebrow}>TALK TO TBM</span><h2>{t.contact}</h2><p>{t.contactText}</p>
+        <article className={styles.actionCard}><span className={styles.cardShine} data-shine aria-hidden="true" /><div className={styles.contactCardCopy}><span className={styles.cardEyebrow}>TALK TO TBM</span><h2>{t.contact}</h2><p>{t.contactText}</p>
           <a href={'tel:' + phoneHref}><PhoneCall size={16} /><bdi>{c.phoneNumbers.tehran}</bdi></a><a href={'mailto:' + c.emailAddresses.main}><Mail size={16} />{c.emailAddresses.main}</a><span className={styles.contactAddress}><MapPin size={16} />{c.address}</span>
           <Link href="/contact" className={styles.cardButton}>{t.contactButton}<ArrowUpLeft size={15} /></Link></div>
           <div className={styles.contactPhoto}><Image src="https://tbmgroup.ir/wp-content/uploads/2023/12/new-product-225x400.jpg" alt="TBM products and exhibition" fill sizes="160px" className={styles.contactPhotoImage} /></div>
