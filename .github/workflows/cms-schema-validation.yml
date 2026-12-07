@@ -9,6 +9,7 @@ on:
       - fix/resolve-cairo-merge-conflict
       - main
       - feat/advisor-sales-operations
+      - feat/ai-content-automation
     paths:
       - 'src/collections/**'
       - 'src/globals/**'

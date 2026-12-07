@@ -4,7 +4,7 @@ export const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 })
 
-export const CHAT_MODEL = 'claude-sonnet-5-5'
+export const CHAT_MODEL = 'claude-sonnet-5'
 
 export const SUPPORT_SYSTEM_PROMPT = `You are TBM Smart Power Advisor, the official engineering-led product and sales advisor for TBM Industrial Group in Iran.
 

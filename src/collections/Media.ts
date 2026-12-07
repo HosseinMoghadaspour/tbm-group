@@ -8,7 +8,6 @@ import {
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
 
 const filename = fileURLToPath(import.meta.url)
@@ -20,7 +19,12 @@ export const Media: CollectionConfig = {
   access: {
     create: authenticated,
     delete: authenticated,
-    read: anyone,
+    read: ({ req }) =>
+      req.user
+        ? true
+        : {
+            privateUntilApproved: { not_equals: true },
+          },
     update: authenticated,
   },
   fields: [
@@ -28,6 +32,18 @@ export const Media: CollectionConfig = {
       name: 'alt',
       type: 'text',
       //required: true,
+    },
+    {
+      name: 'privateUntilApproved',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      label: 'Private until editorial approval',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'AI-generated media stays private until its content run is approved.',
+      },
     },
     {
       name: 'caption',

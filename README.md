@@ -301,3 +301,48 @@ You can also deploy your app manually, check out the [deployment documentation](
 ## Questions
 
 If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+
+
+## AI Content Studio
+
+The Payload admin includes a scheduled content-production workflow for TBM articles, cover images and editable PowerPoint decks.
+
+### Configure the providers
+
+Add these server-only variables to the deployment environment:
+
+\`\`\`env
+ANTHROPIC_API_KEY=...
+OPENAI_API_KEY=...
+CONTENT_AUTOMATION_ENABLED=true
+CONTENT_AUTOMATION_SCHEDULER_INSTANCE=true
+CONTENT_AI_MODEL=claude-sonnet-5
+CONTENT_IMAGE_MODEL=gpt-image-2.6-flare
+\`\`\`
+
+- Anthropic generates the article copy, translations and slide outline.
+- OpenAI Image API generates the wide article cover artwork.
+- Payload stores drafts, generated images, presentations, review history and job records in its CMS database.
+- AI-generated cover images and PowerPoint files are marked private in the Media collection until an administrator approves the run. The approval hook makes those assets public and attaches them to the published article.
+- The image provider is optional. Without \`OPENAI_API_KEY\`, the article and slide package can still be generated, but the run is held for manual review and a cover must be attached before approval.
+
+### Scheduling and deployment
+
+The scheduler is disabled by default. Enable it only after both AI provider credentials and the deployment environment are ready.
+
+\`CONTENT_AUTOMATION_ENABLED\` enables the job runner. \`CONTENT_AUTOMATION_SCHEDULER_INSTANCE\` should be true on one long-running Node.js instance only. Do not enable the scheduler on every replica. Payload's \`autoRun\` handles both schedule polling and job execution for the \`content-automation\` queue. For serverless deployments, keep CONTENT_AUTOMATION_SCHEDULER_INSTANCE=false and configure the platform cron to call GET /api/payload-jobs/run?queue=content-automation every minute with Authorization: Bearer <CRON_SECRET>. The existing Payload catch-all API route exposes this runner. Do not also enable autoRun on a serverless deployment.
+
+### Admin workflow
+
+1. Open **AI Content Studio → Content automation plans**.
+2. Create a plan with its topic, editorial brief, approved reference notes, category, languages, deliverables, timezone and recurrence.
+3. Save the plan and enable its schedule. Use **Generate now** to queue a one-off run.
+4. Review the result in **AI Content Studio → Generated content runs**.
+5. Open and edit the linked article draft, replace or adjust the cover image, and download or replace the PowerPoint files as needed.
+6. Set the run status to **Approved** only when ready. The approval hook publishes the linked article. Runs without an article (slides-only) are marked published when the approved package is accepted.
+
+Automatic publication is off by default. A plan must explicitly enable it, include administrator-approved reference notes and successfully generate any requested cover image. Drafts and slide files remain reviewable in Payload.
+
+### Editorial safety
+
+The AI is instructed not to invent TBM SKUs, specifications, certifications, customers, project references, prices, inventory, warranty claims or engineering designs. It may only repeat company-specific facts supplied in approved reference notes or public CMS records. Review company-specific and technical claims before publication.

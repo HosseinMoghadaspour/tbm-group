@@ -42,6 +42,7 @@ export const Posts: CollectionConfig<'posts'> = {
     title: true,
     slug: true,
     categories: true,
+    downloadablePresentations: true,
     meta: {
       image: true,
       description: true,
@@ -106,6 +107,20 @@ export const Posts: CollectionConfig<'posts'> = {
         },
         {
           fields: [
+            {
+              name: 'downloadablePresentations',
+              type: 'relationship',
+              relationTo: 'media',
+              hasMany: true,
+              label: {
+                fa: 'فایل‌های ارائه و اسلاید',
+                en: 'Presentation and slide files',
+                ar: 'ملفات العروض والشرائح',
+              },
+              admin: {
+                description: 'Downloadable PowerPoint files generated for this article. They appear on the public article page.',
+              },
+            },
             {
               name: 'relatedPosts',
               type: 'relationship',

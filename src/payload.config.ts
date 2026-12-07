@@ -9,6 +9,8 @@ import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
 import { ChatConversations } from './collections/ChatConversations'
+import { ContentAutomationPlans } from './collections/ContentAutomationPlans'
+import { ContentAutomationRuns } from './collections/ContentAutomationRuns'
 import { Leads } from './collections/Leads'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
@@ -22,6 +24,10 @@ import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
+import { CONTENT_AUTOMATION_QUEUE, GenerateContentRunTask, PollContentAutomationTask } from './lib/content-automation/tasks'
+
+const contentAutomationEnabled = process.env.CONTENT_AUTOMATION_ENABLED === 'true'
+const contentAutomationSchedulerInstance = process.env.CONTENT_AUTOMATION_SCHEDULER_INSTANCE === 'true'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -176,7 +182,7 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL,
     },
   }),
-  collections: [SitePages, Products, Pages, Posts, Media, Categories, Users, Leads, ChatConversations],
+  collections: [SitePages, Products, Pages, Posts, Media, Categories, Users, Leads, ChatConversations, ContentAutomationPlans, ContentAutomationRuns],
   endpoints: [advisorMetricsEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [HomePage, Header, Footer],
@@ -201,6 +207,12 @@ export default buildConfig({
         return authHeader === `Bearer ${secret}`
       },
     },
-    tasks: [],
+    tasks: [PollContentAutomationTask, GenerateContentRunTask],
+    // Payload autoRun needs a long-lived Node process. In a multi-instance
+    // deployment, set CONTENT_AUTOMATION_SCHEDULER_INSTANCE=true on one instance only.
+    autoRun: contentAutomationEnabled && contentAutomationSchedulerInstance
+      ? [{ cron: '* * * * *', queue: CONTENT_AUTOMATION_QUEUE, limit: 3 }]
+      : [],
+    shouldAutoRun: async () => contentAutomationEnabled && contentAutomationSchedulerInstance,
   },
 })
