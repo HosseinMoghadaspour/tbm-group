@@ -1,4 +1,4 @@
-import { anthropic, CHAT_MODEL } from '@/lib/anthropic'
+import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
 import type { AdvisorProfile, AdvisorLocale } from './types'
 import { assessEngineeringReadiness, calculateApparentPowerVA } from './engineering'
 
@@ -357,7 +357,7 @@ export async function extractAdvisorProfile(
       .map((message) => (message.role === 'user' ? 'Visitor: ' : 'Assistant: ') + message.content.slice(0, 5000))
       .join('\n')
 
-    const response = await anthropic.messages.create({
+    const response = await getAnthropicClient().messages.create({
       model: CHAT_MODEL,
       max_tokens: 1400,
       tools: [tool as never],

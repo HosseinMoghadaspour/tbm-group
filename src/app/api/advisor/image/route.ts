@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server'
-import { anthropic, CHAT_MODEL } from '@/lib/anthropic'
+import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
 import { routing, type Locale } from '@/i18n/routing'
 import { consumeAdvisorRateLimit, getAdvisorRequestKey } from '@/lib/advisor/rate-limit'
 
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
 
     const base64 = bytes.toString('base64')
 
-    const response = await anthropic.messages.create({
+    const response = await getAnthropicClient().messages.create({
       model: CHAT_MODEL,
       max_tokens: 1000,
       system: [

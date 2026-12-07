@@ -13,6 +13,8 @@ import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { getServerSideURL } from '@/utilities/getURL'
+import { FileDown } from 'lucide-react'
+import type { Media } from '@/payload-types'
 
 const extractText = (value: unknown): string => {
   if (typeof value === 'string') return value
@@ -62,6 +64,13 @@ export default async function PostPage({ params }: Args) {
     .slice(0, 32)
     .join(' ')
   const articleDescription = post.meta?.description || articleExcerpt || String(post.title)
+  const presentationRelations = (post as PostType & {
+    downloadablePresentations?: (number | Media)[] | null
+  }).downloadablePresentations || []
+  const presentationFiles = presentationRelations
+    .map((item) => typeof item === 'object' && item !== null ? item : null)
+    .filter((item): item is Media => Boolean(item?.url))
+    .filter((item) => !item.filename || item.filename.endsWith('-' + locale + '.pptx'))
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -110,6 +119,29 @@ export default async function PostPage({ params }: Args) {
           <div className="prose prose-lg mx-auto max-w-[52rem] prose-headings:font-extrabold prose-headings:text-[#0a1e32] prose-a:text-[#a77b3c] prose-blockquote:border-[#c99d55] prose-img:rounded-xl">
             <RichText data={post.content} enableGutter={false} />
           </div>
+          {presentationFiles.length > 0 && (
+            <section className="mx-auto mt-10 max-w-[52rem] rounded-xl border border-[#d9c59f] bg-[#f8f5ee] p-5 md:p-7" aria-label={locale === 'en' ? 'Presentation downloads' : locale === 'ar' ? 'تنزيلات العروض' : 'دریافت فایل‌های ارائه'}>
+              <h2 className="m-0 text-lg font-extrabold text-[#0a1e32]">
+                {locale === 'en' ? 'Download presentation files' : locale === 'ar' ? 'تنزيل ملفات العرض' : 'دریافت فایل‌های ارائه'}
+              </h2>
+              <p className="mt-2 text-sm leading-7 text-[#687789]">
+                {locale === 'en' ? 'Editable PowerPoint files prepared alongside this article.' : locale === 'ar' ? 'ملفات PowerPoint قابلة للتحرير تم إعدادها مع هذا المقال.' : 'فایل‌های پاورپوینت قابل ویرایش که همراه این مقاله آماده شده‌اند.'}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {presentationFiles.map((file) => (
+                  <a
+                    key={file.id}
+                    href={file.url || '#'}
+                    download={file.filename || undefined}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#102a43] px-4 text-xs font-bold text-white no-underline transition hover:bg-[#1a3b58]"
+                  >
+                    <FileDown size={16} />
+                    {file.alt || file.filename || (locale === 'en' ? 'Download PowerPoint' : locale === 'ar' ? 'تنزيل العرض' : 'دریافت پاورپوینت')}
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
           {post.relatedPosts && post.relatedPosts.length > 0 && (
             <RelatedPosts
               className="mx-auto mt-16 max-w-[62rem]"
@@ -154,6 +186,7 @@ const queryPostBySlug = cache(async ({ slug, locale }: { slug: string; locale: L
     draft,
     limit: 1,
     locale,
+    depth: 2,
     overrideAccess: draft,
     pagination: false,
     where: { slug: { equals: slug } },
