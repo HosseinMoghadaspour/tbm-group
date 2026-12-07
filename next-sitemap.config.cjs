@@ -17,6 +17,7 @@ module.exports = {
   exclude: [
     '/pages-sitemap.xml',
     '/posts-sitemap.xml',
+    '/presentations-sitemap.xml',
     '/admin',
     '/admin/*',
     '/api/*',
@@ -41,6 +42,7 @@ module.exports = {
     additionalSitemaps: [
       SITE_URL + '/pages-sitemap.xml',
       SITE_URL + '/posts-sitemap.xml',
+      SITE_URL + '/presentations-sitemap.xml',
     ],
   },
 }

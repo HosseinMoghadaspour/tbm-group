@@ -16,8 +16,10 @@ import { Leads } from './collections/Leads'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
+import { Presentations } from './collections/Presentations'
 import { SitePages } from './collections/SitePages'
 import { Products } from './collections/Products'
+import { ContentAISettings } from './globals/ContentAISettings/config'
 import { HomePage } from './globals/HomePage/config'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
@@ -183,10 +185,10 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL,
     },
   }),
-  collections: [SitePages, Products, Pages, Posts, Media, Categories, Users, Leads, ChatConversations, ContentAutomationPlans, ContentAutomationRuns, ContentAutomationAssets],
+  collections: [SitePages, Products, Pages, Posts, Presentations, Media, Categories, Users, Leads, ChatConversations, ContentAutomationPlans, ContentAutomationRuns, ContentAutomationAssets],
   endpoints: [advisorMetricsEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [HomePage, Header, Footer],
+  globals: [HomePage, Header, Footer, ContentAISettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

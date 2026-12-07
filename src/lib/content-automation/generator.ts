@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
+import { sendContentAutomationAlert } from './alerts'
 import { createPresentation, type PresentationLocale, type PresentationSlide } from './presentation'
 
 type Locale = 'fa' | 'en' | 'ar'
@@ -31,8 +32,15 @@ type ContentPlan = {
   contentType?: 'article' | 'article_with_slides' | 'slides_only' | null
   localeMode?: 'fa' | 'fa-en-ar' | null
   generateCoverImage?: boolean | null
+  publishMode?: 'review' | 'auto' | null
+  // Legacy field kept so runs created before the publishMode migration still work.
   autoPublish?: boolean | null
   category?: number | { id: number } | null
+}
+type ContentAISettings = {
+  enabled?: boolean | null
+  approvedFacts?: string | null
+  defaultReferenceNotes?: string | null
 }
 type ContentRun = {
   id: number
@@ -355,9 +363,15 @@ async function generateEditorialPackage(plan: ContentPlan, context: Record<strin
   const requiredLocales: Locale[] = plan.localeMode === 'fa' ? ['fa'] : localeOrder
   const model = process.env.CONTENT_AI_MODEL?.trim() || CHAT_MODEL
   const toolName = 'submit_tbm_editorial_package'
+  const configuredMaxTokens = Number(process.env.CONTENT_AI_MAX_TOKENS || 0)
+  const maxTokens =
+    Number.isFinite(configuredMaxTokens) && configuredMaxTokens >= 8192
+      ? Math.min(configuredMaxTokens, 32000)
+      : 16000
+
   const response = await getAnthropicClient().messages.create({
     model,
-    max_tokens: 8192,
+    max_tokens: maxTokens,
     system: [
       'You are the editorial AI for TBM Industrial Group, an industrial power-electronics company.',
       'Produce accurate, original, practical educational content for a professional B2B audience.',
@@ -511,27 +525,34 @@ async function savePrivateAsset(
   })
 }
 
+export function buildCoverImageRequest(prompt: string) {
+  return {
+    model: process.env.CONTENT_IMAGE_MODEL?.trim() || 'gpt-image-1',
+    prompt:
+      prompt +
+      ' Wide horizontal hero image for an industrial technical article. No text, no letters, no logo, no watermark.',
+    // gpt-image-1 supports 1024x1024, 1536x1024 and 1024x1536. Request a
+    // landscape source and crop it to an exact 16:9 cover with sharp below.
+    size: '1536x1024',
+    quality: 'high',
+    output_format: 'png',
+    n: 1,
+  }
+}
+
 async function generateCoverImage(prompt: string, runId: number) {
   const apiKey = process.env.OPENAI_API_KEY?.trim()
-  if (!apiKey) {
+  if (!apiKey || /^(YOUR_|ci-only|placeholder)/i.test(apiKey)) {
     return { status: 'missing_configuration' as const, buffer: null }
   }
 
-  const model = process.env.CONTENT_IMAGE_MODEL?.trim() || 'gpt-image-2.6-flare'
   const response = await fetch('https://api.openai.com/v1/images/generations', {
     method: 'POST',
     headers: {
       Authorization: 'Bearer ' + apiKey,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      model,
-      prompt: prompt + ' Wide horizontal hero image for an industrial technical article. No text, no letters, no logo, no watermark.',
-      size: '1536x864',
-      quality: 'high',
-      output_format: 'webp',
-      n: 1,
-    }),
+    body: JSON.stringify(buildCoverImageRequest(prompt)),
     signal: AbortSignal.timeout(120_000),
   })
 
@@ -540,15 +561,32 @@ async function generateCoverImage(prompt: string, runId: number) {
     throw new Error('Image generation failed with HTTP ' + response.status + ': ' + details.slice(0, 500))
   }
 
-  const json = (await response.json()) as { data?: { b64_json?: string }[] }
-  const encoded = json.data?.[0]?.b64_json
-  if (!encoded) throw new Error('The image provider returned no image data for run ' + runId + '.')
+  const json = (await response.json()) as {
+    data?: { b64_json?: string; url?: string }[]
+    error?: { message?: string }
+  }
+  if (json.error?.message) {
+    throw new Error('Image generation failed: ' + json.error.message)
+  }
 
-  const original = Buffer.from(encoded, 'base64')
+  let original: Buffer | null = null
+  const encoded = json.data?.[0]?.b64_json
+  if (encoded) {
+    original = Buffer.from(encoded, 'base64')
+  } else if (json.data?.[0]?.url) {
+    const imageResponse = await fetch(json.data[0].url, { signal: AbortSignal.timeout(60_000) })
+    if (!imageResponse.ok) {
+      throw new Error('Could not download the generated image (HTTP ' + imageResponse.status + ').')
+    }
+    original = Buffer.from(await imageResponse.arrayBuffer())
+  }
+
+  if (!original) throw new Error('The image provider returned no image data for run ' + runId + '.')
   if (original.byteLength < 1000) throw new Error('The generated cover image is unexpectedly small.')
+
   const buffer = await sharp(original)
     .rotate()
-    .resize({ width: 1600, height: 900, fit: 'inside', withoutEnlargement: true })
+    .resize({ width: 1600, height: 900, fit: 'cover', position: 'centre' })
     .webp({ quality: 86, effort: 4 })
     .toBuffer()
 
@@ -654,6 +692,29 @@ export async function generateContentRun(payload: Payload, runId: number) {
     overrideAccess: true,
   }) as unknown as ContentPlan
 
+  const settings = (await payload.findGlobal({
+    slug: 'content-ai-settings',
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as ContentAISettings
+
+  if (settings.enabled === false) {
+    throw new Error('AI content generation is paused in the Content AI settings.')
+  }
+
+  const approvedReferenceNotes = [
+    plan.referenceNotes?.trim(),
+    settings.defaultReferenceNotes?.trim(),
+    settings.approvedFacts?.trim(),
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+
+  const planForGeneration: ContentPlan = {
+    ...plan,
+    referenceNotes: approvedReferenceNotes || plan.referenceNotes,
+  }
+
   await payload.update({
     collection: 'content-automation-runs',
     id: runId,
@@ -667,8 +728,8 @@ export async function generateContentRun(payload: Payload, runId: number) {
   })
 
   try {
-    const context = await loadApprovedContext(payload, plan)
-    const { result, model } = await generateEditorialPackage(plan, context)
+    const context = await loadApprovedContext(payload, planForGeneration)
+    const { result, model } = await generateEditorialPackage(planForGeneration, context)
     const requiredLocales: Locale[] = plan.localeMode === 'fa' ? ['fa'] : localeOrder
     const articles: Partial<Record<Locale, LocalizedArticle>> = {}
     for (const locale of requiredLocales) {
@@ -779,9 +840,12 @@ export async function generateContentRun(payload: Payload, runId: number) {
       reviewNotes.push('Cover image generation did not complete. Review the error and attach a suitable image before approval.')
       if (imageError) reviewNotes.push(imageError.slice(0, 1000))
     }
-    if (!plan.referenceNotes?.trim()) {
-      reviewNotes.push('No additional administrator-approved reference notes were supplied. Verify any company-specific or product-specific statements before publishing.')
+    if (!approvedReferenceNotes) {
+      reviewNotes.push('No administrator-approved reference notes or company facts were supplied. Verify any company-specific or product-specific statements before publishing.')
     }
+
+    const imageModel = process.env.CONTENT_IMAGE_MODEL?.trim() || 'gpt-image-1'
+    const imageGenerated = Boolean(coverAssetId)
 
     await payload.update({
       collection: 'content-automation-runs',
@@ -794,8 +858,8 @@ export async function generateContentRun(payload: Payload, runId: number) {
         slidesByLocale,
         coverPrompt: shouldGenerateCover ? result.coverPrompt : null,
         imageStatus,
-        aiProvider: plan.generateCoverImage ? 'Anthropic + OpenAI Images' : 'Anthropic',
-        aiModel: model + (plan.generateCoverImage ? ' / ' + (process.env.CONTENT_IMAGE_MODEL?.trim() || 'gpt-image-2.6-flare') : ''),
+        aiProvider: imageGenerated ? 'Anthropic + OpenAI Images' : 'Anthropic',
+        aiModel: model + (imageGenerated ? ' / ' + imageModel : ''),
         generatedAt: new Date().toISOString(),
         reviewNotes: reviewNotes.join('\n'),
         status: 'awaiting_review',
@@ -803,10 +867,13 @@ export async function generateContentRun(payload: Payload, runId: number) {
       } as never,
     })
 
+    const autoPublishRequested = plan.publishMode === 'auto' || plan.autoPublish === true
+    const hasPublishableDeliverable =
+      Boolean(postId) || (contentType === 'slides_only' && files.length > 0)
     const canAutoPublish =
-      Boolean(postId) &&
-      Boolean(plan.autoPublish) &&
-      Boolean(plan.referenceNotes?.trim()) &&
+      autoPublishRequested &&
+      hasPublishableDeliverable &&
+      Boolean(approvedReferenceNotes) &&
       (!shouldGenerateCover || Boolean(coverAssetId)) &&
       imageStatus !== 'failed' &&
       imageStatus !== 'missing_configuration'
@@ -855,6 +922,7 @@ export async function generateContentRun(payload: Payload, runId: number) {
       overrideAccess: true,
       data: { lastRunStatus: 'failed' },
     }).catch(() => undefined)
+    await sendContentAutomationAlert(payload, { runId, planId, message })
     throw error
   }
 }

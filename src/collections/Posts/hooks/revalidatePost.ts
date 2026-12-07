@@ -4,6 +4,16 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Post } from '../../../payload-types'
 
+const locales = ['fa', 'en', 'ar'] as const
+
+const revalidatePostPaths = (slug: string) => {
+  for (const locale of locales) {
+    revalidatePath(`/${locale}/posts/${slug}`)
+    revalidatePath(`/${locale}/posts`)
+  }
+  revalidateTag('posts-sitemap', 'max')
+}
+
 export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   doc,
   previousDoc,
@@ -11,33 +21,22 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
 }) => {
   if (!context.disableRevalidate) {
     if (doc._status === 'published') {
-      const path = `/posts/${doc.slug}`
-
-      payload.logger.info(`Revalidating post at path: ${path}`)
-
-      revalidatePath(path)
-      revalidateTag('posts-sitemap', 'max')
+      payload.logger.info(`Revalidating post at path: /posts/${doc.slug}`)
+      revalidatePostPaths(doc.slug)
     }
 
     // If the post was previously published, we need to revalidate the old path
     if (previousDoc._status === 'published' && doc._status !== 'published') {
-      const oldPath = `/posts/${previousDoc.slug}`
-
-      payload.logger.info(`Revalidating old post at path: ${oldPath}`)
-
-      revalidatePath(oldPath)
-      revalidateTag('posts-sitemap', 'max')
+      payload.logger.info(`Revalidating old post at path: /posts/${previousDoc.slug}`)
+      revalidatePostPaths(previousDoc.slug)
     }
   }
   return doc
 }
 
 export const revalidateDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { context } }) => {
-  if (!context.disableRevalidate) {
-    const path = `/posts/${doc?.slug}`
-
-    revalidatePath(path)
-    revalidateTag('posts-sitemap', 'max')
+  if (!context.disableRevalidate && doc?.slug) {
+    revalidatePostPaths(doc.slug)
   }
 
   return doc

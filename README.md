@@ -298,6 +298,20 @@ Before deploying your app, you need to:
 
 You can also deploy your app manually, check out the [deployment documentation](https://payloadcms.com/docs/production/deployment) for full details.
 
+### Self-hosting with Docker Compose
+
+`docker-compose.yml` starts Postgres, Redis, a one-off migration service, the Next.js app and the BullMQ worker:
+
+```bash
+docker compose up -d --build
+```
+
+- The `app` service runs `pnpm build && pnpm start` after the migration service completes, so static pages are generated against a migrated database.
+- The `app` service is the only instance with `CONTENT_AUTOMATION_SCHEDULER_INSTANCE=true`.
+- `public/media` and `private/content-automation-assets` are persistent volumes; keep both writable and private.
+- `DATABASE_URL` and `REDIS_URL` are overridden inside Compose to use the service names, so the same `.env` can still be used for local development.
+- Do not expose the `private` volume through a CDN or public static mount.
+
 ## Questions
 
 If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
@@ -317,14 +331,16 @@ OPENAI_API_KEY=...
 CONTENT_AUTOMATION_ENABLED=true
 CONTENT_AUTOMATION_SCHEDULER_INSTANCE=true
 CONTENT_AI_MODEL=claude-sonnet-5
-CONTENT_IMAGE_MODEL=gpt-image-2.6-flare
+CONTENT_AI_MAX_TOKENS=16000
+CONTENT_IMAGE_MODEL=gpt-image-1
 ```
 
-- Anthropic generates the article copy, translations and slide outline.
-- OpenAI Image API generates the wide article cover artwork.
+- Anthropic generates the article copy, translations and slide outline. Use a model ID that exists in your Anthropic account.
+- OpenAI Image API generates the wide article cover artwork. The default `gpt-image-1` request uses `1536x1024` and is cropped to an exact 16:9 cover with sharp.
 - Payload stores drafts, review history and job records in its CMS database. Generated images and PowerPoint files are first stored in the authenticated `content-automation-assets` collection under `private/content-automation-assets/`, outside Next.js `public/`.
 - On approval, the server copies only assets linked to a real article into the public Media collection and attaches the public copies to the published post. A slides-only run remains approved in the private review area; it is not marked as publicly published.
 - The image provider is optional. Without `OPENAI_API_KEY`, the article and slide package can still be generated, but the run is held for manual review and a cover must be attached before approval.
+- Before scheduling unattended production, fill **AI Content Studio → AI content settings** with approved company facts and default reference notes. The AI may only repeat company facts supplied there or in a plan's own reference notes.
 
 ### Scheduling and deployment
 
@@ -334,14 +350,18 @@ The scheduler is disabled by default. Enable it only after both AI provider cred
 
 ### Admin workflow
 
-1. Open **AI Content Studio → Content automation plans**.
-2. Create a plan with its topic, editorial brief, approved reference notes, category, languages, deliverables, timezone and recurrence.
-3. Save the plan and enable its schedule. Use **Generate now** to queue a one-off run.
-4. Review the result in **AI Content Studio → Generated content runs**.
-5. Open and edit the linked article draft, replace or adjust the private cover asset, and download or replace the private PowerPoint files as needed.
-6. Set the run status to **Approved** only when ready. The approval hook promotes approved files to public Media and publishes the linked article. Slides-only runs remain approved and private because they have no public article.
+1. Open **AI Content Studio → AI content settings** and save the approved company facts and default reference notes.
+2. Open **AI Content Studio → Content automation plans**.
+3. Create a plan with its topic, editorial brief, category, languages, deliverables, timezone and recurrence.
+4. Choose the publishing mode:
+   - **Review before publishing** keeps every result as a draft until an administrator approves it.
+   - **Automatic publishing with guardrails** publishes only when generation succeeds, approved reference notes exist, and any requested cover image was generated.
+5. Save the plan and enable its schedule. Use **Generate now** to queue a one-off run.
+6. Review results in **AI Content Studio → Generated content runs**.
+7. Open and edit the linked article draft, replace or adjust the private cover asset, and download or replace the private PowerPoint files as needed.
+8. Set the run status to **Approved** when using review mode. The approval hook promotes approved files to public Media, publishes the linked article, and creates public presentation records. A slides-only run creates presentation records without a public article.
 
-Automatic publication is off by default. A plan must explicitly enable it, include administrator-approved reference notes, produce an article and successfully generate any requested cover image. Slides-only runs always remain private for administrator review.
+Automatic publication is off by default. Slides are published on both the article page and the public `/[locale]/presentations` pages.
 
 The deployment must keep `private/content-automation-assets/` writable and on persistent private storage. Do not expose this directory through the web server, CDN or a public static-file mount. On ephemeral/serverless hosting, configure a private object-storage adapter for this collection before enabling content generation.
 

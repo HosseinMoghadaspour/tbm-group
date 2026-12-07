@@ -116,19 +116,29 @@ const publishApprovedContent: CollectionAfterChangeHook = async ({
   try {
     let publicCoverMediaId: number | null = null
     const publicPresentationIds: number[] = []
+    const presentationRecordIds: number[] = []
 
-    // A standalone slide package remains private in the authenticated review
-    // collection; only assets attached to a real public article are promoted.
+    // Promote private assets only at approval time. A slides-only run has no
+    // article, but its deck still becomes a public presentation record.
+    if (coverAssetId) {
+      publicCoverMediaId = await publishPrivateContentAsset(req.payload, coverAssetId, 'cover')
+    }
+
+    for (const assetId of presentationAssetIds) {
+      publicPresentationIds.push(
+        await publishPrivateContentAsset(req.payload, assetId, 'presentation'),
+      )
+    }
+
     if (postId) {
-      if (coverAssetId) {
-        publicCoverMediaId = await publishPrivateContentAsset(req.payload, coverAssetId, 'cover')
-      }
-
-      for (const assetId of presentationAssetIds) {
-        publicPresentationIds.push(
-          await publishPrivateContentAsset(req.payload, assetId, 'presentation'),
-        )
-      }
+      const currentPost = (await req.payload.findByID({
+        collection: 'posts',
+        id: postId,
+        locale: 'fa',
+        depth: 0,
+        overrideAccess: true,
+        req,
+      })) as unknown as { meta?: Record<string, unknown> | null }
 
       await req.payload.update({
         collection: 'posts',
@@ -138,7 +148,12 @@ const publishApprovedContent: CollectionAfterChangeHook = async ({
         req,
         data: {
           ...(publicCoverMediaId
-            ? { heroImage: publicCoverMediaId, meta: { image: publicCoverMediaId } }
+            ? {
+                heroImage: publicCoverMediaId,
+                // Merge instead of replacing the SEO group, so the generated
+                // title and description are preserved.
+                meta: { ...(currentPost.meta || {}), image: publicCoverMediaId },
+              }
             : {}),
           downloadablePresentations: publicPresentationIds,
           _status: 'published',
@@ -147,17 +162,81 @@ const publishApprovedContent: CollectionAfterChangeHook = async ({
       })
     }
 
+    if (doc.contentType !== 'article' && publicPresentationIds.length > 0) {
+      const slidesByLocale = (doc.slidesByLocale || {}) as Record<
+        string,
+        Array<{ title?: string; subtitle?: string }>
+      >
+
+      for (const mediaId of publicPresentationIds) {
+        const media = (await req.payload.findByID({
+          collection: 'media',
+          id: mediaId,
+          depth: 0,
+          overrideAccess: true,
+          req,
+        })) as unknown as { filename?: string | null }
+        const localeMatch = /-(fa|en|ar)\.pptx$/i.exec(media.filename || '')
+        const locale = (localeMatch?.[1]?.toLowerCase() || 'fa') as 'fa' | 'en' | 'ar'
+        const slides = Array.isArray(slidesByLocale[locale]) ? slidesByLocale[locale] : []
+        const title = slides[0]?.title?.trim() || doc.title
+        const description =
+          slides[0]?.subtitle?.trim() || (doc as unknown as { topic?: string }).topic || ''
+        const slug = 'ai-deck-' + doc.id + '-' + locale
+
+        const existingPresentation = await req.payload.find({
+          collection: 'presentations',
+          where: { slug: { equals: slug } },
+          limit: 1,
+          overrideAccess: true,
+          req,
+        })
+
+        const presentationData = {
+          title,
+          slug,
+          description,
+          locale,
+          file: mediaId,
+          ...(publicCoverMediaId ? { coverImage: publicCoverMediaId } : {}),
+          ...(postId ? { relatedPost: postId } : {}),
+          publishedAt: new Date().toISOString(),
+        }
+
+        const presentation = existingPresentation.docs[0]
+          ? await req.payload.update({
+              collection: 'presentations',
+              id: existingPresentation.docs[0].id,
+              locale,
+              overrideAccess: true,
+              req,
+              data: presentationData as never,
+            })
+          : await req.payload.create({
+              collection: 'presentations',
+              locale,
+              overrideAccess: true,
+              req,
+              data: presentationData as never,
+            })
+
+        presentationRecordIds.push(Number(presentation.id))
+      }
+    }
+
     const publicArticlePublished = Boolean(postId)
+    const published = publicArticlePublished || presentationRecordIds.length > 0
     await req.payload.update({
       collection: 'content-automation-runs',
       id: doc.id,
       overrideAccess: true,
       req,
       data: {
-        status: publicArticlePublished ? 'published' : 'approved',
+        status: published ? 'published' : 'approved',
+        presentationRecords: presentationRecordIds,
         approvedAt: new Date().toISOString(),
         approvedBy: req.user?.id,
-        publishedAt: publicArticlePublished ? new Date().toISOString() : null,
+        publishedAt: published ? new Date().toISOString() : null,
         errorMessage: null,
       },
     })
@@ -170,7 +249,7 @@ const publishApprovedContent: CollectionAfterChangeHook = async ({
         overrideAccess: true,
         req,
         data: {
-          lastRunStatus: publicArticlePublished ? 'published' : 'approved / private assets',
+          lastRunStatus: published ? 'published' : 'approved / private assets',
         },
       })
     }
@@ -178,10 +257,11 @@ const publishApprovedContent: CollectionAfterChangeHook = async ({
     req.payload.logger.info({
       runId: doc.id,
       postId: postId || null,
+      presentationRecordIds,
       approvedBy: req.user?.id || null,
-      msg: publicArticlePublished
-        ? 'AI-generated article and its approved assets were published.'
-        : 'AI-generated standalone presentation was approved and remains private.',
+      msg: published
+        ? 'AI-generated content and its approved assets were published.'
+        : 'AI-generated run was approved with private assets only.',
     })
 
     return doc
@@ -314,6 +394,14 @@ export const ContentAutomationRuns: CollectionConfig = {
       relationTo: 'content-automation-assets',
       hasMany: true,
       label: { fa: 'فایل‌های ارائه خصوصی', en: 'Private presentation files', ar: 'ملفات العروض الخاصة' },
+    },
+    {
+      name: 'presentationRecords',
+      type: 'relationship',
+      relationTo: 'presentations',
+      hasMany: true,
+      label: { fa: 'ارائه‌های عمومی', en: 'Public presentation records', ar: 'سجلات العروض العامة' },
+      admin: { readOnly: true, position: 'sidebar' },
     },
     {
       name: 'imageStatus',

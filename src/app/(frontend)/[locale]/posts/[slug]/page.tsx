@@ -139,6 +139,12 @@ export default async function PostPage({ params }: Args) {
                     {file.alt || file.filename || (locale === 'en' ? 'Download PowerPoint' : locale === 'ar' ? 'تنزيل العرض' : 'دریافت پاورپوینت')}
                   </a>
                 ))}
+                <a
+                  href={'/' + locale + '/presentations'}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#102a43] px-4 text-xs font-bold text-[#102a43] no-underline transition hover:bg-white"
+                >
+                  {locale === 'en' ? 'All presentations' : locale === 'ar' ? 'جميع العروض' : 'همه ارائه‌ها'}
+                </a>
               </div>
             </section>
           )}

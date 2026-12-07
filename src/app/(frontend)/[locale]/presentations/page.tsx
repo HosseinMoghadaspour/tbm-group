@@ -1,0 +1,182 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { getPayload } from 'payload'
+
+import configPromise from '@payload-config'
+import type { Locale } from '@/i18n/routing'
+import { getServerSideURL } from '@/utilities/getURL'
+
+export const revalidate = 600
+
+type Args = {
+  params: Promise<{ locale: Locale }>
+}
+
+type PresentationCard = {
+  id: number
+  title: string
+  slug: string
+  description?: string | null
+  coverImage?: { url?: string | null; alt?: string | null } | number | null
+  file?: { url?: string | null; filename?: string | null; filesize?: number | null } | number | null
+  publishedAt?: string | null
+}
+
+const copy = {
+  fa: {
+    eyebrow: 'مرکز دانش فنی TBM',
+    title: 'ارائه‌ها و اسلایدهای آموزشی',
+    description:
+      'فایل‌های پاورپوینت قابل ویرایش که همراه مقالات فنی گروه صنعتی TBM تهیه شده‌اند.',
+    empty: 'هنوز ارائه‌ای منتشر نشده است.',
+    download: 'دانلود پاورپوینت',
+    view: 'مشاهده جزئیات',
+    articles: 'بازگشت به مقالات',
+  },
+  en: {
+    eyebrow: 'TBM knowledge center',
+    title: 'Technical presentations and slides',
+    description:
+      'Editable PowerPoint decks prepared alongside TBM Industrial Group technical articles.',
+    empty: 'No presentations have been published yet.',
+    download: 'Download PowerPoint',
+    view: 'View details',
+    articles: 'Back to articles',
+  },
+  ar: {
+    eyebrow: 'مركز المعرفة الفني TBM',
+    title: 'العروض التقديمية والشرائح التعليمية',
+    description:
+      'ملفات PowerPoint قابلة للتحرير أُعدت مع مقالات مجموعة TBM الصناعية الفنية.',
+    empty: 'لم يتم نشر أي عرض تقديمي بعد.',
+    download: 'تنزيل PowerPoint',
+    view: 'عرض التفاصيل',
+    articles: 'العودة إلى المقالات',
+  },
+} satisfies Record<Locale, Record<string, string>>
+
+export default async function PresentationsPage({ params }: Args) {
+  const { locale } = await params
+  const payload = await getPayload({ config: configPromise })
+  const result = await payload.find({
+    collection: 'presentations',
+    depth: 1,
+    limit: 60,
+    sort: '-publishedAt',
+    locale,
+    overrideAccess: false,
+    where: { locale: { equals: locale } },
+  })
+
+  const presentations = result.docs as unknown as PresentationCard[]
+  const t = copy[locale]
+
+  return (
+    <main className="container py-14 md:py-20">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-xs font-black tracking-[0.25em] text-[#a77b3c]">{t.eyebrow}</p>
+        <h1 className="mt-3 text-3xl font-black text-[#0a1e32] md:text-5xl">{t.title}</h1>
+        <p className="mt-4 max-w-2xl text-sm leading-8 text-[#687789] md:text-base">
+          {t.description}
+        </p>
+        <div className="mt-6">
+          <Link
+            href={`/${locale}/posts`}
+            className="text-sm font-bold text-[#102a43] underline decoration-[#c99d55] underline-offset-4"
+          >
+            {t.articles}
+          </Link>
+        </div>
+
+        {presentations.length === 0 ? (
+          <p className="mt-12 rounded-xl border border-dashed border-[#d9c59f] bg-[#faf7f1] p-8 text-center text-sm text-[#687789]">
+            {t.empty}
+          </p>
+        ) : (
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {presentations.map((presentation) => {
+              const cover =
+                presentation.coverImage && typeof presentation.coverImage === 'object'
+                  ? presentation.coverImage
+                  : null
+              const file =
+                presentation.file && typeof presentation.file === 'object'
+                  ? presentation.file
+                  : null
+
+              return (
+                <article
+                  key={presentation.id}
+                  className="flex h-full flex-col overflow-hidden rounded-xl border border-[#e8e1d6] bg-white shadow-sm"
+                >
+                  {cover?.url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={cover.url}
+                      alt={cover.alt || presentation.title}
+                      className="aspect-[16/9] w-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="aspect-[16/9] w-full bg-gradient-to-br from-[#0a1e32] via-[#153653] to-[#a77b3c]" />
+                  )}
+                  <div className="flex flex-1 flex-col p-5">
+                    <h2 className="text-lg font-extrabold text-[#0a1e32]">{presentation.title}</h2>
+                    {presentation.description ? (
+                      <p className="mt-2 line-clamp-3 text-sm leading-7 text-[#687789]">
+                        {presentation.description}
+                      </p>
+                    ) : null}
+                    <div className="mt-auto flex flex-wrap gap-3 pt-5">
+                      <Link
+                        href={`/${locale}/presentations/${presentation.slug}`}
+                        className="inline-flex min-h-11 items-center rounded-lg border border-[#102a43] px-4 text-xs font-bold text-[#102a43]"
+                      >
+                        {t.view}
+                      </Link>
+                      {file?.url ? (
+                        <a
+                          href={file.url}
+                          download={file.filename || undefined}
+                          className="inline-flex min-h-11 items-center rounded-lg bg-[#102a43] px-4 text-xs font-bold text-white"
+                        >
+                          {t.download}
+                        </a>
+                      ) : null}
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </main>
+  )
+}
+
+export async function generateMetadata({ params }: Args): Promise<Metadata> {
+  const { locale } = await params
+  const t = copy[locale]
+  const canonical = `/${locale}/presentations`
+  return {
+    title: t.title + ' | TBM Group',
+    description: t.description,
+    alternates: {
+      canonical,
+      languages: {
+        'fa-IR': '/fa/presentations',
+        en: '/en/presentations',
+        ar: '/ar/presentations',
+        'x-default': '/fa/presentations',
+      },
+    },
+    openGraph: {
+      type: 'website',
+      siteName: 'TBM Group',
+      title: t.title,
+      description: t.description,
+      url: getServerSideURL() + canonical,
+    },
+  }
+}

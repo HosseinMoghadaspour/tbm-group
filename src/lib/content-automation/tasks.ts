@@ -1,6 +1,7 @@
 import type { TaskConfig } from 'payload'
 import { calculateNextContentRun } from '@/lib/content-automation/schedule'
 import { generateContentRun } from '@/lib/content-automation/generator'
+import { sendContentAutomationAlert } from '@/lib/content-automation/alerts'
 
 export const CONTENT_AUTOMATION_QUEUE = 'content-automation'
 
@@ -33,6 +34,18 @@ export const PollContentAutomationTask: TaskConfig = {
     { name: 'queuedRuns', type: 'number', required: true },
   ],
   handler: async ({ req }) => {
+    const settings = (await req.payload.findGlobal({
+      slug: 'content-ai-settings',
+      depth: 0,
+      overrideAccess: true,
+      req,
+    })) as unknown as { enabled?: boolean | null }
+
+    // Admin emergency pause: do not create runs while generation is disabled.
+    if (settings?.enabled === false) {
+      return { output: { queuedRuns: 0 } }
+    }
+
     const now = new Date()
     const duePlans = await req.payload.find({
       collection: 'content-automation-plans',
@@ -161,6 +174,14 @@ export const PollContentAutomationTask: TaskConfig = {
             lastRunStatus: 'queue failed',
           },
         }).catch(() => undefined)
+        await sendContentAutomationAlert(req.payload, {
+          planId: plan.id,
+          runId: createdRunId,
+          message:
+            error instanceof Error
+              ? error.message
+              : 'Could not queue a scheduled AI content run.',
+        })
       }
     }
 

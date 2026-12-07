@@ -13,8 +13,10 @@ export function getAnthropicClient(): Anthropic {
   }
 
   const apiKey = process.env.ANTHROPIC_API_KEY?.trim()
-  if (!apiKey) {
-    throw new Error('ANTHROPIC_API_KEY is not configured.')
+  if (!apiKey || /^(YOUR_|ci-only|placeholder)/i.test(apiKey)) {
+    throw new Error(
+      'ANTHROPIC_API_KEY is not configured with a real key. Add it to the server environment before using AI features.',
+    )
   }
 
   if (!anthropicClient) {
@@ -24,7 +26,12 @@ export function getAnthropicClient(): Anthropic {
   return anthropicClient
 }
 
-export const CHAT_MODEL = 'claude-sonnet-5'
+// Model used by the advisor chat and background summaries. Keep it
+// environment-driven so a model rename never requires a code change.
+export const CHAT_MODEL =
+  process.env.CHAT_MODEL?.trim() ||
+  process.env.CONTENT_AI_MODEL?.trim() ||
+  'claude-sonnet-5'
 
 export const SUPPORT_SYSTEM_PROMPT = `You are TBM Smart Power Advisor, the official engineering-led product and sales advisor for TBM Industrial Group in Iran.
 

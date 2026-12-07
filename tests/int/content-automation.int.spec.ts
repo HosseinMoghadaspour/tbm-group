@@ -5,6 +5,7 @@ import type { Payload } from 'payload'
 import { describe, expect, it, vi } from 'vitest'
 import { calculateNextContentRun, isValidRunTime, isValidTimeZone } from '@/lib/content-automation/schedule'
 import { createPresentation } from '@/lib/content-automation/presentation'
+import { buildCoverImageRequest } from '@/lib/content-automation/generator'
 import {
   PRIVATE_CONTENT_ASSET_DIRECTORY,
   publishPrivateContentAsset,
@@ -97,6 +98,17 @@ function readZipEntries(zip: Buffer): Map<string, Buffer> {
 
   return entries
 }
+
+describe('AI cover image request', () => {
+  it('uses a supported OpenAI image size and a real model fallback', () => {
+    const request = buildCoverImageRequest('Industrial electrical panel')
+
+    expect(request.size).toBe('1536x1024')
+    expect(request.model).not.toContain('flare')
+    expect(request.n).toBe(1)
+    expect(request.prompt).toContain('No text')
+  })
+})
 
 describe('AI content presentation generation', () => {
   it('creates an editable 16:9 PowerPoint package with the selected locale', () => {

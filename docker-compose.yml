@@ -10,6 +10,11 @@ services:
       POSTGRES_DB: tbm_group
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tbm -d tbm_group']
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   redis:
     image: redis:7-alpine
@@ -18,7 +23,78 @@ services:
       - '6379:6379'
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Runs committed Payload migrations before the app starts.
+  migrate:
+    build:
+      context: .
+      target: worker
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://tbm:tbm@postgres:5432/tbm_group
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ['pnpm', 'payload', 'migrate']
+    restart: 'no'
+
+  app:
+    build:
+      context: .
+      target: worker
+    # The Next.js build needs the migrated database for static pages, so it runs
+    # at container start after the `migrate` service has completed.
+    command: ['sh', '-c', 'pnpm build && pnpm start']
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://tbm:tbm@postgres:5432/tbm_group
+      REDIS_URL: redis://redis:6379
+      # Only this single long-running instance may poll the content schedule.
+      CONTENT_AUTOMATION_SCHEDULER_INSTANCE: 'true'
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - media_uploads:/app/public/media
+      - private_content:/app/private/content-automation-assets
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      target: worker
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://tbm:tbm@postgres:5432/tbm_group
+      REDIS_URL: redis://redis:6379
+      # The worker must never poll the content schedule.
+      CONTENT_AUTOMATION_SCHEDULER_INSTANCE: 'false'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - media_uploads:/app/public/media
+      - private_content:/app/private/content-automation-assets
+    restart: unless-stopped
 
 volumes:
   postgres_data:
   redis_data:
+  media_uploads:
+  private_content:

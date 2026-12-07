@@ -18,6 +18,7 @@ type PlanDocument = {
   contentType?: 'article' | 'article_with_slides' | 'slides_only' | null
   localeMode?: 'fa' | 'fa-en-ar' | null
   generateCoverImage?: boolean | null
+  publishMode?: 'review' | 'auto' | null
   autoPublish?: boolean | null
   frequency?: 'daily' | 'weekdays' | 'weekly' | 'monthly' | null
   runTime?: string | null
@@ -183,14 +184,34 @@ export const ContentAutomationPlans: CollectionConfig = {
       label: { fa: 'تولید تصویر شاخص با هوش مصنوعی', en: 'Generate AI cover image', ar: 'إنشاء صورة غلاف بالذكاء الاصطناعي' },
     },
     {
+      name: 'publishMode',
+      type: 'select',
+      defaultValue: 'review',
+      required: true,
+      label: { fa: 'حالت انتشار', en: 'Publishing mode', ar: 'وضع النشر' },
+      options: [
+        {
+          label: { fa: 'بازبینی قبل از انتشار', en: 'Review before publishing', ar: 'المراجعة قبل النشر' },
+          value: 'review',
+        },
+        {
+          label: { fa: 'انتشار خودکار با گاردریل', en: 'Automatic publishing with guardrails', ar: 'النشر التلقائي مع ضوابط' },
+          value: 'auto',
+        },
+      ],
+      admin: {
+        position: 'sidebar',
+        description:
+          'Automatic mode publishes only when generation, approved company facts, and the requested cover image all succeed. Otherwise the run waits for review.',
+      },
+    },
+    {
+      // Legacy flag retained for plans created before publishMode existed.
+      // The generator still honors it when publishMode is not set.
       name: 'autoPublish',
       type: 'checkbox',
       defaultValue: false,
-      label: { fa: 'انتشار خودکار پس از تولید', en: 'Publish automatically after generation', ar: 'النشر التلقائي بعد الإنشاء' },
-      admin: {
-        position: 'sidebar',
-        description: 'Disabled by default. Enable only after the editorial process is trusted.',
-      },
+      admin: { hidden: true },
     },
     {
       type: 'collapsible',
