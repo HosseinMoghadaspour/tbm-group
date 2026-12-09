@@ -49,9 +49,15 @@ function makeSKU(overrides: Partial<AdvisorSKU> = {}): AdvisorSKU {
     capacityVA: 7200,
     inputVoltageMin: 140,
     inputVoltageMax: 260,
+    outputVoltageMin: 220,
+    outputVoltageMax: 220,
+    powerFactor: 1,
+    efficiency: 0.95,
     warrantyMonths: 24,
+    serviceScore: 90,
     commercialPriority: 20,
     technicalRestrictions: [],
+    datasheetUrl: 'https://tbmgroup.ir/datasheets/verified-stabilizer.pdf',
     ...overrides,
   }
 }
@@ -188,11 +194,128 @@ describe('Smart Power Advisor recommendation rules', () => {
     })
 
     expect(result.candidates).toHaveLength(1)
-    expect(result.candidates[0].technicalFitPercent).toBeNull()
-    expect(result.requiresEngineer).toBe(true)
+    expect(result.candidates[0].technicalFitPercent).toBeGreaterThanOrEqual(85)
+    expect(result.candidates[0].recommendationStatus).toBe('technically_qualified')
+    expect(result.requiresEngineer).toBe(false)
+    expect(result.technicalQualified).toBe(true)
     expect(result.candidates[0].availability).toBe('unknown')
     expect(result.candidates[0].overallScore).toBeNull()
+    expect(result.candidates[0].overallScoreCoverage).toBe(75)
+    expect(result.candidates[0].confidencePercent).toBeGreaterThanOrEqual(85)
     expect(result.candidates[0].requiresStockCheck).toBe(true)
+    expect(result.candidates[0].tier).toBe('recommended')
+  })
+
+  it('keeps candidates below the configurable technical-fit threshold preliminary', () => {
+    const result = recommendVerifiedSKUs({
+      profile: makeProfile(),
+      skus: [
+        makeSKU({
+          capacityVA: 14400,
+          powerFactor: undefined,
+          efficiency: undefined,
+          outputVoltageMin: undefined,
+          outputVoltageMax: undefined,
+          datasheetUrl: undefined,
+        }),
+      ],
+    })
+
+    expect(result.candidates).toHaveLength(1)
+    expect(result.candidates[0].technicalFitPercent).toBeLessThan(85)
+    expect(result.candidates[0].recommendationStatus).toBe('preliminary')
+    expect(result.candidates[0].tier).toBeUndefined()
+    expect(result.technicalQualified).toBe(false)
+    expect(result.requiresEngineer).toBe(true)
+  })
+
+  it('computes the weighted overall score only when verified component coverage is sufficient', () => {
+    const withStock = recommendVerifiedSKUs({
+      profile: makeProfile(),
+      skus: [makeSKU()],
+      inventory: {
+        'VERIFIED-SKU': {
+          sku: 'VERIFIED-SKU',
+          physicalStock: 10,
+          reservedStock: 2,
+          confirmedPendingOrders: 1,
+          availableStock: 7,
+          deliveryDays: 2,
+          status: 'available',
+          checkedAt: new Date().toISOString(),
+        },
+      },
+    })
+
+    expect(withStock.candidates[0].overallScore).not.toBeNull()
+    expect(withStock.candidates[0].overallScoreCoverage).toBe(90)
+    expect(withStock.candidates[0].availability).toBe('available')
+    expect(withStock.candidates[0].deliveryDays).toBe(2)
+    expect(withStock.candidates[0].requiresStockCheck).toBe(false)
+  })
+
+  it('assigns three distinct presentation tiers from the qualified candidates', () => {
+    const result = recommendVerifiedSKUs({
+      profile: makeProfile(),
+      skus: [
+        makeSKU({ sku: 'CAP-6600', capacityVA: 6600, commercialPriority: 0 }),
+        makeSKU({ sku: 'CAP-7200', capacityVA: 7200, commercialPriority: 50 }),
+        makeSKU({ sku: 'CAP-8400', capacityVA: 8400, commercialPriority: 100 }),
+      ],
+    })
+
+    const tiers = Object.fromEntries(
+      result.candidates.map((candidate) => [candidate.tier, candidate.sku]),
+    )
+    expect(result.candidates).toHaveLength(3)
+    expect(result.technicalQualified).toBe(true)
+    expect(tiers.recommended).toBeDefined()
+    expect(tiers.economic).toBeDefined()
+    expect(tiers.professional).toBeDefined()
+    expect(new Set([tiers.recommended, tiers.economic, tiers.professional]).size).toBe(3)
+  })
+
+  it('uses commercial priority only to break an otherwise equal technical score', () => {
+    const result = recommendVerifiedSKUs({
+      profile: makeProfile(),
+      skus: [
+        makeSKU({ sku: 'LOW-PRIORITY', commercialPriority: 0 }),
+        makeSKU({ sku: 'HIGH-PRIORITY', commercialPriority: 100 }),
+      ],
+    })
+
+    expect(result.candidates[0].tier).toBe('recommended')
+    expect(result.candidates[0].sku).toBe('HIGH-PRIORITY')
+  })
+
+  it('respects the configured threshold and automatic-recommendation switch', () => {
+    const strict = recommendVerifiedSKUs({
+      profile: makeProfile(),
+      skus: [makeSKU()],
+      settings: {
+        automaticRecommendationEnabled: true,
+        technicalFitThreshold: 99,
+        technicalFitWeights: { capacity: 50, voltage: 25, dataCompleteness: 15, technology: 10 },
+        overallWeights: { technical: 60, inventory: 15, service: 10, budget: 10, commercial: 5 },
+        showProvisionalTiers: true,
+      },
+    })
+    expect(strict.technicalQualified).toBe(false)
+    expect(strict.candidates[0].recommendationStatus).toBe('preliminary')
+
+    const disabled = recommendVerifiedSKUs({
+      profile: makeProfile(),
+      skus: [makeSKU()],
+      settings: {
+        automaticRecommendationEnabled: false,
+        technicalFitThreshold: 85,
+        technicalFitWeights: { capacity: 50, voltage: 25, dataCompleteness: 15, technology: 10 },
+        overallWeights: { technical: 60, inventory: 15, service: 10, budget: 10, commercial: 5 },
+        showProvisionalTiers: true,
+      },
+    })
+    expect(disabled.candidates).toHaveLength(0)
+    expect(disabled.requiresEngineer).toBe(true)
   })
 
   it('excludes unverified, under-sized, restricted and voltage-incompatible SKUs', () => {

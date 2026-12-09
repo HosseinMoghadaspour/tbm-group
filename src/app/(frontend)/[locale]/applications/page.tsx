@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { MarketingPage } from '@/components/MarketingPage'
+import { PortfolioPage } from '@/components/PortfolioPage'
 import { marketingPages } from '@/data/marketing'
 import type { Locale } from '@/i18n/routing'
 import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
@@ -8,9 +8,7 @@ type Props = { params: Promise<{ locale: Locale }> }
 
 export default async function ApplicationsPage({ params }: Props) {
   const { locale } = await params
-  const page = await getCMSPage('applications', locale) ?? await getCMSPage('projects', locale)
-  const data = toMarketingPageData(page) ?? marketingPages[locale].projects
-  return <MarketingPage locale={locale} path="/applications" data={data} />
+  return <PortfolioPage locale={locale} />
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

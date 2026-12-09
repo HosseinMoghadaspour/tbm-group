@@ -72,24 +72,24 @@ export default async function PresentationsPage({ params }: Args) {
   const t = copy[locale]
 
   return (
-    <main className="container py-14 md:py-20">
+    <main className="container min-h-screen bg-[#061729] py-14 text-[#f4f7fa] md:py-20">
       <div className="mx-auto max-w-6xl">
-        <p className="text-xs font-black tracking-[0.25em] text-[#a77b3c]">{t.eyebrow}</p>
-        <h1 className="mt-3 text-3xl font-black text-[#0a1e32] md:text-5xl">{t.title}</h1>
-        <p className="mt-4 max-w-2xl text-sm leading-8 text-[#687789] md:text-base">
+        <p className="text-xs font-black tracking-[0.25em] text-[#efd39d]">{t.eyebrow}</p>
+        <h1 className="mt-3 text-3xl font-black text-[#f4f7fa] md:text-5xl">{t.title}</h1>
+        <p className="mt-4 max-w-2xl text-sm leading-8 text-[#aebdcb] md:text-base">
           {t.description}
         </p>
         <div className="mt-6">
           <Link
             href={`/${locale}/posts`}
-            className="text-sm font-bold text-[#102a43] underline decoration-[#c99d55] underline-offset-4"
+            className="text-sm font-bold text-[#efd39d] underline decoration-[#c99d55] underline-offset-4"
           >
             {t.articles}
           </Link>
         </div>
 
         {presentations.length === 0 ? (
-          <p className="mt-12 rounded-xl border border-dashed border-[#d9c59f] bg-[#faf7f1] p-8 text-center text-sm text-[#687789]">
+          <p className="mt-12 rounded-xl border border-dashed border-[#c99d55]/40 bg-[#081f33] p-8 text-center text-sm text-[#aebdcb]">
             {t.empty}
           </p>
         ) : (
@@ -107,7 +107,7 @@ export default async function PresentationsPage({ params }: Args) {
               return (
                 <article
                   key={presentation.id}
-                  className="flex h-full flex-col overflow-hidden rounded-xl border border-[#e8e1d6] bg-white shadow-sm"
+                  className="flex h-full flex-col overflow-hidden rounded-xl border border-[#c99d55]/30 bg-[#081f33] shadow-[0_10px_26px_rgba(0,0,0,.2)]"
                 >
                   {cover?.url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -121,16 +121,16 @@ export default async function PresentationsPage({ params }: Args) {
                     <div className="aspect-[16/9] w-full bg-gradient-to-br from-[#0a1e32] via-[#153653] to-[#a77b3c]" />
                   )}
                   <div className="flex flex-1 flex-col p-5">
-                    <h2 className="text-lg font-extrabold text-[#0a1e32]">{presentation.title}</h2>
+                    <h2 className="text-lg font-extrabold text-[#f4f7fa]">{presentation.title}</h2>
                     {presentation.description ? (
-                      <p className="mt-2 line-clamp-3 text-sm leading-7 text-[#687789]">
+                      <p className="mt-2 line-clamp-3 text-sm leading-7 text-[#aebdcb]">
                         {presentation.description}
                       </p>
                     ) : null}
                     <div className="mt-auto flex flex-wrap gap-3 pt-5">
                       <Link
                         href={`/${locale}/presentations/${presentation.slug}`}
-                        className="inline-flex min-h-11 items-center rounded-lg border border-[#102a43] px-4 text-xs font-bold text-[#102a43]"
+                        className="inline-flex min-h-11 items-center rounded-lg border border-[#c99d55]/40 px-4 text-xs font-bold text-[#efd39d]"
                       >
                         {t.view}
                       </Link>
@@ -138,7 +138,7 @@ export default async function PresentationsPage({ params }: Args) {
                         <a
                           href={file.url}
                           download={file.filename || undefined}
-                          className="inline-flex min-h-11 items-center rounded-lg bg-[#102a43] px-4 text-xs font-bold text-white"
+                          className="inline-flex min-h-11 items-center rounded-lg bg-[#c99d55] px-4 text-xs font-bold text-[#061729]"
                         >
                           {t.download}
                         </a>

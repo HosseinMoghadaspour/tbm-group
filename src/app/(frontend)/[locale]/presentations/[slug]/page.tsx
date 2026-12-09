@@ -80,21 +80,21 @@ export default async function PresentationDetailPage({ params }: Args) {
       : null
 
   return (
-    <main className="container py-14 md:py-20">
+    <main className="container min-h-screen bg-[#061729] py-14 text-[#f4f7fa] md:py-20">
       <article className="mx-auto max-w-4xl">
         <Link
           href={`/${locale}/presentations`}
-          className="text-sm font-bold text-[#102a43] underline decoration-[#c99d55] underline-offset-4"
+          className="text-sm font-bold text-[#efd39d] underline decoration-[#c99d55] underline-offset-4"
         >
           {t.back}
         </Link>
 
         <header className="mt-6">
-          <h1 className="text-3xl font-black leading-tight text-[#0a1e32] md:text-5xl">
+          <h1 className="text-3xl font-black leading-tight text-[#f4f7fa] md:text-5xl">
             {presentation.title}
           </h1>
           {presentation.description ? (
-            <p className="mt-4 text-base leading-8 text-[#687789]">{presentation.description}</p>
+            <p className="mt-4 text-base leading-8 text-[#aebdcb]">{presentation.description}</p>
           ) : null}
         </header>
 
@@ -103,7 +103,7 @@ export default async function PresentationDetailPage({ params }: Args) {
           <img
             src={cover.url}
             alt={cover.alt || presentation.title}
-            className="mt-8 aspect-[16/9] w-full rounded-xl border border-[#e8e1d6] object-cover"
+            className="mt-8 aspect-[16/9] w-full rounded-xl border border-[#c99d55]/30 object-cover"
           />
         ) : null}
 
@@ -112,19 +112,19 @@ export default async function PresentationDetailPage({ params }: Args) {
             <a
               href={file.url}
               download={file.filename || undefined}
-              className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#102a43] px-5 text-sm font-bold text-white transition hover:bg-[#1a3b58]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-[#c99d55] px-5 text-sm font-bold text-[#061729] transition hover:bg-[#efd39d]"
             >
               <FileDown size={18} />
               {t.download}
             </a>
           ) : (
-            <p className="text-sm text-[#687789]">{t.noFile}</p>
+            <p className="text-sm text-[#aebdcb]">{t.noFile}</p>
           )}
 
           {relatedPost?.slug ? (
             <Link
               href={`/${locale}/posts/${relatedPost.slug}`}
-              className="inline-flex min-h-12 items-center rounded-lg border border-[#102a43] px-5 text-sm font-bold text-[#102a43]"
+              className="inline-flex min-h-12 items-center rounded-lg border border-[#c99d55]/40 px-5 text-sm font-bold text-[#efd39d]"
             >
               {t.related}
             </Link>

@@ -20,7 +20,6 @@ import {
 } from 'lucide-react'
 
 import type { Locale } from '@/i18n/routing'
-import { usePathname } from '@/i18n/navigation'
 import type { AdvisorIntent, RecommendationCandidate } from '@/lib/advisor/types'
 import styles from './ChatWidget.module.css'
 
@@ -88,12 +87,33 @@ type ChatCopy = {
   imagePrompt: string
   candidateHeading: string
   candidatePending: string
+  candidateQualified: string
   candidateCapacity: string
   candidateTechnology: string
   candidateWarranty: string
+  candidateFit: string
+  candidateOverall: string
+  candidateConfidence: string
+  candidateScoreCoverage: string
+  candidateTierRecommended: string
+  candidateTierEconomic: string
+  candidateTierProfessional: string
+  candidateEconomicCaveat: string
   candidateStockUnknown: string
+  candidateStockAvailable: string
+  candidateStockLimited: string
+  candidateStockOrderable: string
+  candidateStockProject: string
+  candidateStockUnavailable: string
+  candidateDelivery: string
+  candidateDays: string
+  candidateReasonCapacity: string
+  candidateReasonVoltage: string
+  candidateReasonVerified: string
   candidateView: string
   candidateDatasheet: string
+  candidateQuote: string
+  candidateProforma: string
   candidateRequest: string
 }
 
@@ -148,14 +168,35 @@ const copy: Record<Locale, ChatCopy> = {
     imageAnalyzing: 'در حال خواندن مشخصات تصویر...',
     imageError: 'تحلیل تصویر انجام نشد. تصویر واضح‌تری ارسال کنید یا اطلاعات پلاک را دستی بنویسید.',
     imagePrompt: 'اطلاعات زیر به‌صورت اولیه از تصویر استخراج شده‌اند؛ موارد را قطعی فرض نکنید و ابتدا از من بخواهید آن‌ها را تأیید کنم:\n',
-    candidateHeading: 'گزینه‌های اولیه برای بررسی فنی',
-    candidatePending: 'پیش‌غربالگری اولیه؛ تأیید نهایی با کارشناس مهندسی TBM',
+    candidateHeading: 'گزینه‌های پیشنهادی مشاور هوشمند',
+    candidatePending: 'پیش‌غربالگری اولیه؛ امتیاز فنی زیر آستانه است و تأیید کارشناس TBM لازم است',
+    candidateQualified: 'واجد شرایط فنی؛ موجودی و قیمت هنوز تأیید نشده است',
     candidateCapacity: 'ظرفیت',
     candidateTechnology: 'تکنولوژی',
     candidateWarranty: 'گارانتی',
+    candidateFit: 'تطابق فنی',
+    candidateOverall: 'امتیاز کل',
+    candidateConfidence: 'اطمینان',
+    candidateScoreCoverage: 'پوشش داده‌های امتیاز',
+    candidateTierRecommended: 'پیشنهاد TBM',
+    candidateTierEconomic: 'گزینه اقتصادی',
+    candidateTierProfessional: 'گزینه حرفه‌ای',
+    candidateEconomicCaveat: 'بر پایه کمترین ظرفیت واجد شرایط؛ قیمت تأیید نشده است.',
     candidateStockUnknown: 'موجودی و زمان تحویل هنوز از انبار تأیید نشده است',
+    candidateStockAvailable: 'موجود — قابل تحویل',
+    candidateStockLimited: 'موجودی محدود',
+    candidateStockOrderable: 'قابل سفارش',
+    candidateStockProject: 'تولید پروژه‌ای',
+    candidateStockUnavailable: 'ناموجود',
+    candidateDelivery: 'زمان تحویل',
+    candidateDays: 'روز',
+    candidateReasonCapacity: 'ظرفیت تأییدشده، بار محاسبه‌شده را با حاشیه اطمینان پوشش می‌دهد.',
+    candidateReasonVoltage: 'بازه ولتاژ ورودی تأییدشده، محدوده اندازه‌گیری‌شده محل را پوشش می‌دهد.',
+    candidateReasonVerified: 'این SKU در کاتالوگ فنی تأییدشده TBM ثبت شده است.',
     candidateView: 'مشاهده محصول',
     candidateDatasheet: 'دیتاشیت',
+    candidateQuote: 'استعلام قیمت',
+    candidateProforma: 'درخواست پیش‌فاکتور',
     candidateRequest: 'درخواست بررسی کارشناس',
   },
   en: {
@@ -208,14 +249,35 @@ const copy: Record<Locale, ChatCopy> = {
     imageAnalyzing: 'Reading the image...',
     imageError: 'Image analysis failed. Try a clearer image or type the nameplate details.',
     imagePrompt: 'The following information was provisionally extracted from an image. Do not treat it as confirmed; ask me to verify it first:\n',
-    candidateHeading: 'Preliminary candidates for technical review',
-    candidatePending: 'Pre-screen only; final approval is required from a TBM engineer',
+    candidateHeading: 'Smart Advisor recommendations',
+    candidatePending: 'Preliminary pre-screen; technical fit is below the approval threshold and a TBM engineer must review it',
+    candidateQualified: 'Technically qualified; stock and price are not yet verified',
     candidateCapacity: 'Capacity',
     candidateTechnology: 'Technology',
     candidateWarranty: 'Warranty',
+    candidateFit: 'Technical fit',
+    candidateOverall: 'Overall score',
+    candidateConfidence: 'Confidence',
+    candidateScoreCoverage: 'Score data coverage',
+    candidateTierRecommended: 'TBM recommendation',
+    candidateTierEconomic: 'Economic option',
+    candidateTierProfessional: 'Professional option',
+    candidateEconomicCaveat: 'Lowest qualified capacity; price is not verified.',
     candidateStockUnknown: 'Stock and delivery have not been verified by the inventory system',
+    candidateStockAvailable: 'In stock — ready to deliver',
+    candidateStockLimited: 'Limited stock',
+    candidateStockOrderable: 'Available to order',
+    candidateStockProject: 'Project build',
+    candidateStockUnavailable: 'Out of stock',
+    candidateDelivery: 'Delivery',
+    candidateDays: 'days',
+    candidateReasonCapacity: 'The verified rated capacity covers the calculated load with safety headroom.',
+    candidateReasonVoltage: 'The verified input range covers the measured site voltage window.',
+    candidateReasonVerified: 'This SKU is recorded in the approved TBM technical catalog.',
     candidateView: 'View product',
     candidateDatasheet: 'Datasheet',
+    candidateQuote: 'Request price',
+    candidateProforma: 'Request proforma',
     candidateRequest: 'Request engineer review',
   },
   ar: {
@@ -268,14 +330,35 @@ const copy: Record<Locale, ChatCopy> = {
     imageAnalyzing: 'جارٍ قراءة الصورة...',
     imageError: 'تعذر تحليل الصورة. أرسل صورة أوضح أو اكتب بيانات لوحة المواصفات.',
     imagePrompt: 'المعلومات التالية مستخرجة مبدئياً من صورة. لا تعتبرها مؤكدة واطلب مني التحقق منها أولاً:\n',
-    candidateHeading: 'خيارات أولية للمراجعة الفنية',
-    candidatePending: 'فحص أولي فقط؛ الاعتماد النهائي من مهندس TBM',
+    candidateHeading: 'توصيات المستشار الذكي',
+    candidatePending: 'فحص أولي؛ درجة المطابقة الفنية أقل من الحد وتتطلب مراجعة مهندس TBM',
+    candidateQualified: 'مؤهل فنياً؛ المخزون والسعر غير مؤكدين بعد',
     candidateCapacity: 'السعة',
     candidateTechnology: 'التقنية',
     candidateWarranty: 'الضمان',
+    candidateFit: 'المطابقة الفنية',
+    candidateOverall: 'الدرجة الإجمالية',
+    candidateConfidence: 'الثقة',
+    candidateScoreCoverage: 'تغطية بيانات الدرجة',
+    candidateTierRecommended: 'توصية TBM',
+    candidateTierEconomic: 'الخيار الاقتصادي',
+    candidateTierProfessional: 'الخيار الاحترافي',
+    candidateEconomicCaveat: 'أقل سعة مؤهلة؛ السعر غير مؤكد.',
     candidateStockUnknown: 'لم يتم التحقق من المخزون وموعد التسليم من النظام',
+    candidateStockAvailable: 'متوفر — جاهز للتسليم',
+    candidateStockLimited: 'مخزون محدود',
+    candidateStockOrderable: 'متاح للطلب',
+    candidateStockProject: 'تصنيع لمشروع',
+    candidateStockUnavailable: 'غير متوفر',
+    candidateDelivery: 'التسليم',
+    candidateDays: 'يوم',
+    candidateReasonCapacity: 'السعة المعتمدة تغطي الحمل المحسوب بهامش أمان.',
+    candidateReasonVoltage: 'نطاق الجهد المعتمد يغطي نطاق الجهد المقاس في الموقع.',
+    candidateReasonVerified: 'هذا SKU مسجل في كتالوج TBM الفني المعتمد.',
     candidateView: 'عرض المنتج',
     candidateDatasheet: 'ورقة البيانات',
+    candidateQuote: 'طلب السعر',
+    candidateProforma: 'طلب فاتورة أولية',
     candidateRequest: 'طلب مراجعة مهندس',
   },
 }
@@ -283,8 +366,6 @@ const copy: Record<Locale, ChatCopy> = {
 const emptyLead: LeadFields = { name: '', phone: '', email: '', company: '', city: '' }
 
 export function ChatWidget({ locale }: { locale: Locale }) {
-  const pathname = usePathname()
-  const isHome = pathname === '/'
   const t = copy[locale] ?? copy.fa
   const isRtl = locale !== 'en'
   const [open, setOpen] = useState(false)
@@ -295,6 +376,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   const [leadFields, setLeadFields] = useState<LeadFields>(emptyLead)
   const [leadConsent, setLeadConsent] = useState(false)
   const [selectedIntent, setSelectedIntent] = useState<AdvisorIntent>('unknown')
+  const [selectedCandidateSku, setSelectedCandidateSku] = useState<string | null>(null)
   const [leadStatus, setLeadStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [voiceState, setVoiceState] = useState<VoiceState>('idle')
   const [imageConsent, setImageConsent] = useState(false)
@@ -388,6 +470,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
     setSelectedIntent(suggestion.intent)
     if (suggestion.openLeadForm) {
       setShowLeadForm(true)
+      setSelectedCandidateSku(null)
       setLeadStatus('idle')
       return
     }
@@ -477,6 +560,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
           sessionId: sessionIdRef.current,
           locale,
           intent: selectedIntent,
+          selectedSku: selectedCandidateSku,
           consent: leadConsent,
           message: messages.filter((message) => message.role === 'user').slice(-3).map((message) => message.content).join('\n').slice(0, 1800),
         }),
@@ -495,7 +579,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className={isHome ? (open ? styles.widgetHomeOpen : styles.widgetHome) : styles.widget} dir={isRtl ? 'rtl' : 'ltr'}>
+    <div className={styles.widget} dir={isRtl ? 'rtl' : 'ltr'}>
       {open && (
         <section className={styles.panel} aria-label={t.title}>
           <header className={styles.panelHeader}>
@@ -567,26 +651,97 @@ export function ChatWidget({ locale }: { locale: Locale }) {
                         const datasheetHref = candidate.datasheetUrl?.startsWith('https://')
                           ? candidate.datasheetUrl
                           : null
+                        const tierLabel =
+                          candidate.tier === 'recommended'
+                            ? t.candidateTierRecommended
+                            : candidate.tier === 'economic'
+                              ? t.candidateTierEconomic
+                              : candidate.tier === 'professional'
+                                ? t.candidateTierProfessional
+                                : null
+                        const stockLabel =
+                          candidate.availability === 'available'
+                            ? t.candidateStockAvailable
+                            : candidate.availability === 'limited'
+                              ? t.candidateStockLimited
+                              : candidate.availability === 'orderable'
+                                ? t.candidateStockOrderable
+                                : candidate.availability === 'project_only'
+                                  ? t.candidateStockProject
+                                  : candidate.availability === 'unavailable'
+                                    ? t.candidateStockUnavailable
+                                    : t.candidateStockUnknown
+                        const openLead = (intent: 'price_quote' | 'proforma_invoice' | 'human_expert') => {
+                          setSelectedIntent(intent)
+                          setSelectedCandidateSku(candidate.sku)
+                          setShowLeadForm(true)
+                          setLeadStatus('idle')
+                        }
                         return (
                           <article className={styles.candidateCard} key={candidate.sku}>
                             <div className={styles.candidateTop}>
                               <strong>{candidate.productTitle}</strong>
                               <span>{candidate.sku}</span>
                             </div>
+                            <div className={styles.candidateBadges}>
+                              {tierLabel ? (
+                                <span className={styles.candidateTier} data-tier={candidate.tier}>
+                                  {tierLabel}
+                                </span>
+                              ) : null}
+                              {candidate.technicalFitPercent !== null ? (
+                                <span className={styles.candidateMetric}>
+                                  {t.candidateFit}: {candidate.technicalFitPercent}%
+                                </span>
+                              ) : null}
+                              {candidate.overallScore !== null ? (
+                                <span className={styles.candidateMetric}>
+                                  {t.candidateOverall}: {candidate.overallScore}
+                                </span>
+                              ) : null}
+                              {candidate.confidencePercent !== null ? (
+                                <span className={styles.candidateMetric}>
+                                  {t.candidateConfidence}: {candidate.confidencePercent}%
+                                </span>
+                              ) : null}
+                              {candidate.overallScore !== null && candidate.overallScoreCoverage < 100 ? (
+                                <span className={styles.candidateMetric}>
+                                  {t.candidateScoreCoverage}: {candidate.overallScoreCoverage}%
+                                </span>
+                              ) : null}
+                            </div>
                             <div className={styles.candidateSpecs}>
                               <span>{t.candidateCapacity}: {new Intl.NumberFormat(locale === 'fa' ? 'fa-IR' : locale).format(candidate.capacityVA)} VA</span>
                               {candidate.technology ? <span>{t.candidateTechnology}: {candidate.technology}</span> : null}
                               {candidate.warrantyMonths ? <span>{t.candidateWarranty}: {candidate.warrantyMonths} {locale === 'fa' ? 'ماه' : locale === 'ar' ? 'شهر' : 'months'}</span> : null}
                             </div>
-                            <p className={styles.candidatePending}>{t.candidatePending}</p>
-                            <p className={styles.candidateStock}>{t.candidateStockUnknown}</p>
+                            <p className={styles.candidatePending}>
+                              {candidate.recommendationStatus === 'technically_qualified'
+                                ? t.candidateQualified
+                                : t.candidatePending}
+                            </p>
+                            <p className={styles.candidateStock}>
+                              {stockLabel}
+                              {candidate.deliveryDays !== null && candidate.availability !== 'unknown'
+                                ? ` — ${t.candidateDelivery}: ${candidate.deliveryDays} ${t.candidateDays}`
+                                : ''}
+                            </p>
                             <ul className={styles.candidateReasons}>
-                              {candidate.technicalReasons.slice(0, 3).map((reason) => <li key={reason}>{reason}</li>)}
+                              <li>{t.candidateReasonVerified}</li>
+                              {candidate.technicalFitBreakdown && candidate.technicalFitBreakdown.capacity > 0 ? (
+                                <li>{t.candidateReasonCapacity}</li>
+                              ) : null}
+                              {candidate.technicalFitBreakdown && candidate.technicalFitBreakdown.voltage > 0 ? (
+                                <li>{t.candidateReasonVoltage}</li>
+                              ) : null}
+                              {candidate.tier === 'economic' ? <li>{t.candidateEconomicCaveat}</li> : null}
                             </ul>
                             <div className={styles.candidateActions}>
                               <a href={productHref}>{t.candidateView}</a>
                               {datasheetHref ? <a href={datasheetHref} target="_blank" rel="noopener noreferrer">{t.candidateDatasheet}</a> : null}
-                              <button type="button" onClick={() => { setSelectedIntent('human_expert'); setShowLeadForm(true); setLeadStatus('idle') }}>{t.candidateRequest}</button>
+                              <button type="button" onClick={() => openLead('price_quote')}>{t.candidateQuote}</button>
+                              <button type="button" onClick={() => openLead('proforma_invoice')}>{t.candidateProforma}</button>
+                              <button type="button" onClick={() => openLead('human_expert')}>{t.candidateRequest}</button>
                             </div>
                           </article>
                         )
@@ -698,7 +853,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
 
       <button
         type="button"
-        className={open ? styles.launcherOpen : isHome ? styles.launcherHomeHidden : styles.launcher}
+        className={open ? styles.launcherOpen : styles.launcher}
         aria-label={open ? t.close : t.bubbleLabel}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}

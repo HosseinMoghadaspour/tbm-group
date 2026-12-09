@@ -1,12 +1,7 @@
 import type { CollectionConfig, PayloadRequest } from 'payload'
 import { authenticated } from '@/access/authenticated'
+import { aiGroup } from './adminGroups'
 import { calculateNextContentRun } from '@/lib/content-automation/schedule'
-
-const websiteGroup = {
-  fa: 'استودیوی هوشمند محتوا',
-  en: 'AI Content Studio',
-  ar: 'استوديو المحتوى الذكي',
-}
 
 type PlanDocument = {
   id: number
@@ -100,9 +95,14 @@ export const ContentAutomationPlans: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'title',
-    group: websiteGroup,
+    group: aiGroup,
     defaultColumns: ['title', 'enabled', 'frequency', 'runTime', 'nextRunAt', 'lastRunStatus'],
-    description: 'Define recurring AI content production. Generated content is sent to review by default.',
+    listSearchableFields: ['title', 'topic'],
+    description: {
+      fa: 'برنامه‌های تکرارشونده تولید محتوا با هوش مصنوعی. به‌صورت پیش‌فرض هر خروجی برای بازبینی مدیر ارسال می‌شود و خودکار منتشر نمی‌شود.',
+      en: 'Recurring AI content production plans. By default every output is sent for admin review instead of being published automatically.',
+      ar: 'خطط إنتاج محتوى متكررة بالذكاء الاصطناعي. تُرسل كل مخرجات للمراجعة افتراضياً ولا تُنشر تلقائياً.',
+    },
   },
   access: {
     create: authenticated,
@@ -122,66 +122,14 @@ export const ContentAutomationPlans: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       label: { fa: 'فعال‌سازی زمان‌بندی', en: 'Enable schedule', ar: 'تفعيل الجدولة' },
-      admin: { position: 'sidebar' },
-    },
-    {
-      name: 'topic',
-      type: 'text',
-      required: true,
-      label: { fa: 'موضوع یا حوزه محتوایی', en: 'Topic or content theme', ar: 'الموضوع أو مجال المحتوى' },
-      admin: { description: 'A recurring editorial theme, not a fixed article title.' },
-    },
-    {
-      name: 'editorialBrief',
-      type: 'textarea',
-      required: true,
-      label: { fa: 'دستورالعمل و هدف محتوا', en: 'Editorial brief and goal', ar: 'الموجز التحريري والهدف' },
       admin: {
-        description: 'Explain the audience, intent, tone, desired outcome and any strict content boundaries.',
+        position: 'sidebar',
+        description: {
+          fa: 'اگر خاموش باشد، برنامه در زمان‌بندی اجرا نمی‌شود؛ اجرای دستی همچنان ممکن است.',
+          en: 'When off, the schedule does not run; manual runs are still possible.',
+          ar: 'عند الإيقاف لا تعمل الجدولة؛ يبقى التشغيل اليدوي ممكناً.',
+        },
       },
-    },
-    {
-      name: 'referenceNotes',
-      type: 'textarea',
-      label: { fa: 'اطلاعات مرجع تأییدشده', en: 'Approved reference notes', ar: 'ملاحظات مرجعية معتمدة' },
-      admin: {
-        description: 'Approved facts and source material the AI may rely on. Do not paste credentials or private customer data.',
-      },
-    },
-    {
-      name: 'category',
-      type: 'relationship',
-      relationTo: 'categories',
-      label: { fa: 'دسته مقاله', en: 'Article category', ar: 'فئة المقال' },
-    },
-    {
-      name: 'contentType',
-      type: 'select',
-      defaultValue: 'article_with_slides',
-      required: true,
-      label: { fa: 'نوع خروجی', en: 'Content output', ar: 'نوع المحتوى' },
-      options: [
-        { label: 'مقاله', value: 'article' },
-        { label: 'مقاله + اسلاید', value: 'article_with_slides' },
-        { label: 'فقط ارائه اسلایدی', value: 'slides_only' },
-      ],
-    },
-    {
-      name: 'localeMode',
-      type: 'select',
-      defaultValue: 'fa-en-ar',
-      required: true,
-      label: { fa: 'زبان‌های تولید', en: 'Languages to generate', ar: 'لغات الإنتاج' },
-      options: [
-        { label: 'فارسی، انگلیسی و عربی', value: 'fa-en-ar' },
-        { label: 'فقط فارسی', value: 'fa' },
-      ],
-    },
-    {
-      name: 'generateCoverImage',
-      type: 'checkbox',
-      defaultValue: true,
-      label: { fa: 'تولید تصویر شاخص با هوش مصنوعی', en: 'Generate AI cover image', ar: 'إنشاء صورة غلاف بالذكاء الاصطناعي' },
     },
     {
       name: 'publishMode',
@@ -201,125 +149,241 @@ export const ContentAutomationPlans: CollectionConfig = {
       ],
       admin: {
         position: 'sidebar',
-        description:
-          'Automatic mode publishes only when generation, approved company facts, and the requested cover image all succeed. Otherwise the run waits for review.',
+        description: {
+          fa: 'حالت خودکار فقط وقتی منتشر می‌کند که تولید، حقایق تأییدشده و تصویر شاخص همه موفق باشند؛ در غیر این صورت برای بازبینی می‌ماند.',
+          en: 'Automatic mode publishes only when generation, approved facts and the cover image all succeed. Otherwise the run waits for review.',
+          ar: 'ينشر الوضع التلقائي فقط عند نجاح الإنتاج والحقائق المعتمدة وصورة الغلاف؛ وإلا يبقى للمراجعة.',
+        },
       },
     },
     {
-      // Legacy flag retained for plans created before publishMode existed.
-      // The generator still honors it when publishMode is not set.
       name: 'autoPublish',
       type: 'checkbox',
       defaultValue: false,
       admin: { hidden: true },
     },
     {
-      type: 'collapsible',
-      label: { fa: 'زمان‌بندی تولید', en: 'Production schedule', ar: 'جدول الإنتاج' },
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          name: 'frequency',
-          type: 'select',
-          defaultValue: 'daily',
-          required: true,
-          label: { fa: 'تکرار', en: 'Frequency', ar: 'التكرار' },
-          options: [
-            { label: 'هر روز', value: 'daily' },
-            { label: 'روزهای کاری (دوشنبه تا جمعه)', value: 'weekdays' },
-            { label: 'روزهای انتخابی هفته', value: 'weekly' },
-            { label: 'ماهانه', value: 'monthly' },
+          label: { fa: 'محتوای برنامه', en: 'Content plan', ar: 'خطة المحتوى' },
+          fields: [
+            {
+              name: 'topic',
+              type: 'text',
+              required: true,
+              label: { fa: 'موضوع یا حوزه محتوایی', en: 'Topic or content theme', ar: 'الموضوع أو مجال المحتوى' },
+              admin: {
+                description: {
+                  fa: 'یک موضوع تحریریه تکرارشونده، نه عنوان ثابت مقاله. مثال: راهنمای انتخاب استابلایزر صنعتی',
+                  en: 'A recurring editorial theme, not a fixed article title.',
+                  ar: 'موضوع تحريري متكرر وليس عنوان مقال ثابت.',
+                },
+              },
+            },
+            {
+              name: 'editorialBrief',
+              type: 'textarea',
+              required: true,
+              label: { fa: 'دستورالعمل و هدف محتوا', en: 'Editorial brief and goal', ar: 'الموجز التحريري والهدف' },
+              admin: {
+                description: {
+                  fa: 'مخاطب، هدف، لحن، نتیجه مورد انتظار و محدودیت‌های محتوایی را روشن بنویسید.',
+                  en: 'Explain the audience, intent, tone, desired outcome and any strict content boundaries.',
+                  ar: 'وضّح الجمهور والهدف واللغة والناتج المطلوب وحدود المحتوى.',
+                },
+              },
+            },
+            {
+              name: 'referenceNotes',
+              type: 'textarea',
+              label: { fa: 'اطلاعات مرجع تأییدشده', en: 'Approved reference notes', ar: 'ملاحظات مرجعية معتمدة' },
+              admin: {
+                description: {
+                  fa: 'حقایق و منابع تأییدشده‌ای که هوش مصنوعی مجاز است به آن‌ها تکیه کند. رمز عبور یا اطلاعات خصوصی مشتری وارد نکنید.',
+                  en: 'Approved facts and sources the AI may rely on. Do not paste credentials or private customer data.',
+                  ar: 'حقائق ومصادر معتمدة يمكن للذكاء الاصطناعي الاعتماد عليها. لا تُلصق بيانات اعتماد أو بيانات عملاء خاصة.',
+                },
+              },
+            },
+            {
+              name: 'category',
+              type: 'relationship',
+              relationTo: 'categories',
+              label: { fa: 'دسته مقاله', en: 'Article category', ar: 'فئة المقال' },
+            },
+            {
+              name: 'contentType',
+              type: 'select',
+              defaultValue: 'article_with_slides',
+              required: true,
+              label: { fa: 'نوع خروجی', en: 'Content output', ar: 'نوع المحتوى' },
+              options: [
+                { label: { fa: 'مقاله', en: 'Article', ar: 'مقال' }, value: 'article' },
+                { label: { fa: 'مقاله + اسلاید', en: 'Article + slides', ar: 'مقال + شرائح' }, value: 'article_with_slides' },
+                { label: { fa: 'فقط ارائه اسلایدی', en: 'Slides only', ar: 'شرائح فقط' }, value: 'slides_only' },
+              ],
+            },
+            {
+              name: 'localeMode',
+              type: 'select',
+              defaultValue: 'fa-en-ar',
+              required: true,
+              label: { fa: 'زبان‌های تولید', en: 'Languages to generate', ar: 'لغات الإنتاج' },
+              options: [
+                { label: { fa: 'فارسی، انگلیسی و عربی', en: 'Persian, English and Arabic', ar: 'الفارسية والإنجليزية والعربية' }, value: 'fa-en-ar' },
+                { label: { fa: 'فقط فارسی', en: 'Persian only', ar: 'الفارسية فقط' }, value: 'fa' },
+              ],
+            },
+            {
+              name: 'generateCoverImage',
+              type: 'checkbox',
+              defaultValue: true,
+              label: { fa: 'تولید تصویر شاخص با هوش مصنوعی', en: 'Generate AI cover image', ar: 'إنشاء صورة غلاف بالذكاء الاصطناعي' },
+              admin: {
+                description: {
+                  fa: 'اگر خاموش باشد، تصویر شاخص باید دستی از بخش رسانه اضافه شود.',
+                  en: 'When off, the cover image must be added manually from Media.',
+                  ar: 'عند الإيقاف يجب إضافة صورة الغلاف يدوياً من الوسائط.',
+                },
+              },
+            },
           ],
         },
         {
-          name: 'runTime',
-          type: 'text',
-          defaultValue: '09:00',
-          required: true,
-          label: { fa: 'ساعت اجرا (HH:mm)', en: 'Run time (HH:mm)', ar: 'وقت التنفيذ (HH:mm)' },
-          validate: (value: unknown) =>
-            typeof value === 'string' && /^([01]\d|2[0-3]):([0-5]\d)$/.test(value)
-              ? true
-              : 'Use 24-hour HH:mm time, for example 09:30.',
-        },
-        {
-          name: 'timeZone',
-          type: 'text',
-          defaultValue: 'Asia/Tehran',
-          required: true,
-          label: { fa: 'منطقه زمانی', en: 'IANA time zone', ar: 'المنطقة الزمنية' },
-          admin: { description: 'Examples: Asia/Tehran, Asia/Baku, Europe/London.' },
-          validate: (value: unknown) => {
-            if (typeof value !== 'string' || !value.trim()) return 'A time zone is required.'
-            try {
-              new Intl.DateTimeFormat('en-US', { timeZone: value }).format(new Date())
-              return true
-            } catch {
-              return 'Use a valid IANA time zone, such as Asia/Tehran.'
-            }
-          },
-        },
-        {
-          name: 'daysOfWeek',
-          type: 'select',
-          hasMany: true,
-          label: { fa: 'روزهای هفته برای برنامه هفتگی', en: 'Days for weekly schedule', ar: 'أيام الجدول الأسبوعي' },
-          options: [
-            { label: 'یکشنبه', value: '0' },
-            { label: 'دوشنبه', value: '1' },
-            { label: 'سه‌شنبه', value: '2' },
-            { label: 'چهارشنبه', value: '3' },
-            { label: 'پنجشنبه', value: '4' },
-            { label: 'جمعه', value: '5' },
-            { label: 'شنبه', value: '6' },
+          label: { fa: 'زمان‌بندی', en: 'Schedule', ar: 'الجدولة' },
+          fields: [
+            {
+              name: 'frequency',
+              type: 'select',
+              defaultValue: 'daily',
+              required: true,
+              label: { fa: 'تکرار', en: 'Frequency', ar: 'التكرار' },
+              options: [
+                { label: { fa: 'هر روز', en: 'Every day', ar: 'كل يوم' }, value: 'daily' },
+                { label: { fa: 'روزهای کاری (دوشنبه تا جمعه)', en: 'Weekdays (Mon–Fri)', ar: 'أيام العمل (الاثنين–الجمعة)' }, value: 'weekdays' },
+                { label: { fa: 'روزهای انتخابی هفته', en: 'Selected weekdays', ar: 'أيام محددة من الأسبوع' }, value: 'weekly' },
+                { label: { fa: 'ماهانه', en: 'Monthly', ar: 'شهرياً' }, value: 'monthly' },
+              ],
+            },
+            {
+              name: 'runTime',
+              type: 'text',
+              defaultValue: '09:00',
+              required: true,
+              label: { fa: 'ساعت اجرا (HH:mm)', en: 'Run time (HH:mm)', ar: 'وقت التنفيذ (HH:mm)' },
+              admin: {
+                description: {
+                  fa: 'ساعت را به‌صورت ۲۴ ساعتی و با فرمت HH:mm وارد کنید؛ مثال: 09:30',
+                  en: 'Use 24-hour HH:mm time, for example 09:30.',
+                  ar: 'استخدم تنسيق 24 ساعة HH:mm، مثال 09:30.',
+                },
+              },
+              validate: (value: unknown) =>
+                typeof value === 'string' && /^([01]\d|2[0-3]):([0-5]\d)$/.test(value)
+                  ? true
+                  : 'ساعت را در قالب ۲۴ ساعتی HH:mm وارد کنید؛ مثال: 09:30',
+            },
+            {
+              name: 'timeZone',
+              type: 'text',
+              defaultValue: 'Asia/Tehran',
+              required: true,
+              label: { fa: 'منطقه زمانی', en: 'IANA time zone', ar: 'المنطقة الزمنية' },
+              admin: {
+                description: {
+                  fa: 'نمونه‌ها: Asia/Tehran، Asia/Baku، Europe/London',
+                  en: 'Examples: Asia/Tehran, Asia/Baku, Europe/London.',
+                  ar: 'أمثلة: Asia/Tehran، Asia/Baku، Europe/London.',
+                },
+              },
+              validate: (value: unknown) => {
+                if (typeof value !== 'string' || !value.trim()) return 'منطقه زمانی الزامی است.'
+                try {
+                  new Intl.DateTimeFormat('en-US', { timeZone: value }).format(new Date())
+                  return true
+                } catch {
+                  return 'یک منطقه زمانی معتبر وارد کنید؛ مثال: Asia/Tehran'
+                }
+              },
+            },
+            {
+              name: 'daysOfWeek',
+              type: 'select',
+              hasMany: true,
+              label: { fa: 'روزهای هفته برای برنامه هفتگی', en: 'Days for weekly schedule', ar: 'أيام الجدول الأسبوعي' },
+              options: [
+                { label: { fa: 'یکشنبه', en: 'Sunday', ar: 'الأحد' }, value: '0' },
+                { label: { fa: 'دوشنبه', en: 'Monday', ar: 'الاثنين' }, value: '1' },
+                { label: { fa: 'سه‌شنبه', en: 'Tuesday', ar: 'الثلاثاء' }, value: '2' },
+                { label: { fa: 'چهارشنبه', en: 'Wednesday', ar: 'الأربعاء' }, value: '3' },
+                { label: { fa: 'پنجشنبه', en: 'Thursday', ar: 'الخميس' }, value: '4' },
+                { label: { fa: 'جمعه', en: 'Friday', ar: 'الجمعة' }, value: '5' },
+                { label: { fa: 'شنبه', en: 'Saturday', ar: 'السبت' }, value: '6' },
+              ],
+              admin: { condition: (_, siblingData) => siblingData?.frequency === 'weekly' },
+            },
+            {
+              name: 'dayOfMonth',
+              type: 'number',
+              min: 1,
+              max: 31,
+              defaultValue: 1,
+              label: { fa: 'روز ماه', en: 'Day of month', ar: 'يوم الشهر' },
+              admin: { condition: (_, siblingData) => siblingData?.frequency === 'monthly' },
+            },
           ],
-          admin: { condition: (_, siblingData) => siblingData?.frequency === 'weekly' },
         },
         {
-          name: 'dayOfMonth',
-          type: 'number',
-          min: 1,
-          max: 31,
-          defaultValue: 1,
-          label: { fa: 'روز ماه', en: 'Day of month', ar: 'يوم الشهر' },
-          admin: { condition: (_, siblingData) => siblingData?.frequency === 'monthly' },
-        },
-      ],
-    },
-    {
-      type: 'collapsible',
-      label: { fa: 'وضعیت اجرا', en: 'Execution status', ar: 'حالة التنفيذ' },
-      fields: [
-        {
-          name: 'nextRunAt',
-          type: 'date',
-          label: { fa: 'اجرای بعدی', en: 'Next run', ar: 'التنفيذ التالي' },
-          admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
-        },
-        {
-          name: 'lastRunAt',
-          type: 'date',
-          label: { fa: 'آخرین اجرا', en: 'Last run', ar: 'آخر تنفيذ' },
-          admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
-        },
-        {
-          name: 'lastRunStatus',
-          type: 'text',
-          label: { fa: 'وضعیت آخرین اجرا', en: 'Last run status', ar: 'حالة آخر تنفيذ' },
-          admin: { readOnly: true },
-        },
-        {
-          name: 'runsCount',
-          type: 'number',
-          defaultValue: 0,
-          label: { fa: 'تعداد اجراها', en: 'Runs count', ar: 'عدد مرات التنفيذ' },
-          admin: { readOnly: true },
-        },
-        {
-          name: 'generateNow',
-          type: 'checkbox',
-          defaultValue: false,
-          label: { fa: 'تولید فوری', en: 'Generate now', ar: 'إنشاء الآن' },
-          admin: { description: 'Check this box and save to queue one run immediately.' },
+          label: { fa: 'وضعیت و اجرا', en: 'Status and runs', ar: 'الحالة والتنفيذ' },
+          fields: [
+            {
+              name: 'nextRunAt',
+              type: 'date',
+              label: { fa: 'اجرای بعدی', en: 'Next run', ar: 'التنفيذ التالي' },
+              admin: {
+                readOnly: true,
+                date: { pickerAppearance: 'dayAndTime' },
+                description: {
+                  fa: 'به‌صورت خودکار از روی زمان‌بندی محاسبه می‌شود.',
+                  en: 'Calculated automatically from the schedule.',
+                  ar: 'يُحسب تلقائياً من الجدولة.',
+                },
+              },
+            },
+            {
+              name: 'lastRunAt',
+              type: 'date',
+              label: { fa: 'آخرین اجرا', en: 'Last run', ar: 'آخر تنفيذ' },
+              admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+            },
+            {
+              name: 'lastRunStatus',
+              type: 'text',
+              label: { fa: 'وضعیت آخرین اجرا', en: 'Last run status', ar: 'حالة آخر تنفيذ' },
+              admin: { readOnly: true },
+            },
+            {
+              name: 'runsCount',
+              type: 'number',
+              defaultValue: 0,
+              label: { fa: 'تعداد اجراها', en: 'Runs count', ar: 'عدد مرات التنفيذ' },
+              admin: { readOnly: true },
+            },
+            {
+              name: 'generateNow',
+              type: 'checkbox',
+              defaultValue: false,
+              label: { fa: 'تولید فوری', en: 'Generate now', ar: 'إنشاء الآن' },
+              admin: {
+                description: {
+                  fa: 'تیک را بزنید و ذخیره کنید تا یک اجرا همین حالا در صف قرار بگیرد. پس از ذخیره، تیک به‌صورت خودکار برداشته می‌شود.',
+                  en: 'Check and save to queue one run immediately. The checkbox clears automatically after saving.',
+                  ar: 'حدّد واحفظ لجدولة تنفيذ فوري. يُلغى التحديد تلقائياً بعد الحفظ.',
+                },
+              },
+            },
+          ],
         },
       ],
     },

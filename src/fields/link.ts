@@ -4,13 +4,13 @@ import deepMerge from '@/utilities/deepMerge'
 
 export type LinkAppearances = 'default' | 'outline'
 
-export const appearanceOptions: Record<LinkAppearances, { label: string; value: string }> = {
+export const appearanceOptions: Record<LinkAppearances, { label: { fa: string; en: string; ar: string }; value: string }> = {
   default: {
-    label: 'Default',
+    label: { fa: 'پیش‌فرض', en: 'Default', ar: 'افتراضي' },
     value: 'default',
   },
   outline: {
-    label: 'Outline',
+    label: { fa: 'دور خط', en: 'Outline', ar: 'إطار' },
     value: 'outline',
   },
 }
@@ -40,13 +40,14 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
               width: '50%',
             },
             defaultValue: 'reference',
+            label: { fa: 'نوع لینک', en: 'Link type', ar: 'نوع الرابط' },
             options: [
               {
-                label: 'Internal link',
+                label: { fa: 'لینک داخلی', en: 'Internal link', ar: 'رابط داخلي' },
                 value: 'reference',
               },
               {
-                label: 'Custom URL',
+                label: { fa: 'آدرس دلخواه', en: 'Custom URL', ar: 'رابط مخصص' },
                 value: 'custom',
               },
             ],
@@ -60,7 +61,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
               },
               width: '50%',
             },
-            label: 'Open in new tab',
+            label: { fa: 'باز شدن در تب جدید', en: 'Open in new tab', ar: 'فتح في تبويب جديد' },
           },
         ],
       },
@@ -74,7 +75,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'reference',
       },
-      label: 'Document to link to',
+      label: { fa: 'صفحه یا مقاله مقصد', en: 'Document to link to', ar: 'المستند المرتبط' },
       relationTo: ['pages', 'posts'],
       required: true,
     },
@@ -84,7 +85,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'custom',
       },
-      label: 'Custom URL',
+      label: { fa: 'آدرس دلخواه', en: 'Custom URL', ar: 'رابط مخصص' },
       required: true,
     },
   ]
@@ -109,7 +110,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
           admin: {
             width: '50%',
           },
-          label: 'Label',
+          label: { fa: 'متن لینک', en: 'Label', ar: 'نص الرابط' },
           required: true,
         },
       ],
@@ -129,9 +130,14 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       name: 'appearance',
       type: 'select',
       admin: {
-        description: 'Choose how the link should be rendered.',
+        description: {
+          fa: 'نحوه نمایش دکمه یا لینک در سایت.',
+          en: 'Choose how the link is rendered.',
+          ar: 'اختر كيفية عرض الرابط.',
+        },
       },
       defaultValue: 'default',
+      label: { fa: 'ظاهر دکمه', en: 'Appearance', ar: 'المظهر' },
       options: appearanceOptionsToUse,
     })
   }

@@ -25,10 +25,15 @@ import {
   OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
-import { slugField } from 'payload'
+import { websiteGroup } from '../adminGroups'
+import { adminSlugField } from '@/fields/adminSlugField'
 
 export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
+  labels: {
+    singular: { fa: 'مقاله', en: 'Article', ar: 'مقال' },
+    plural: { fa: 'مقالات و راهنماها', en: 'Articles and guides', ar: 'المقالات والأدلة' },
+  },
   access: {
     create: authenticated,
     delete: authenticated,
@@ -49,7 +54,14 @@ export const Posts: CollectionConfig<'posts'> = {
     },
   },
   admin: {
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', 'categories', '_status', 'updatedAt'],
+    group: websiteGroup,
+    description: {
+      fa: 'مقالات و راهنماهای سایت. پیش‌نویس‌ها تا زمان انتشار در سایت دیده نمی‌شوند. برای ترجمه، زبان محتوا را از بالای فرم تغییر دهید.',
+      en: 'Website articles and guides. Drafts stay private until published.',
+      ar: 'مقالات وأدلة الموقع. تبقى المسودات خاصة حتى النشر.',
+    },
+    listSearchableFields: ['title', 'slug'],
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({
@@ -72,6 +84,7 @@ export const Posts: CollectionConfig<'posts'> = {
       type: 'text',
       localized: true,
       required: true,
+      label: { fa: 'عنوان مقاله', en: 'Article title', ar: 'عنوان المقال' },
     },
     {
       type: 'tabs',
@@ -82,6 +95,14 @@ export const Posts: CollectionConfig<'posts'> = {
               name: 'heroImage',
               type: 'upload',
               relationTo: 'media',
+              label: { fa: 'تصویر شاخص', en: 'Hero image', ar: 'صورة الواجهة' },
+              admin: {
+                description: {
+                  fa: 'تصویر اصلی مقاله. از بخش رسانه انتخاب کنید.',
+                  en: 'Main article image. Choose from Media.',
+                  ar: 'الصورة الرئيسية للمقال. اخترها من الوسائط.',
+                },
+              },
             },
             {
               name: 'content',
@@ -103,7 +124,7 @@ export const Posts: CollectionConfig<'posts'> = {
               required: true,
             },
           ],
-          label: 'Content',
+          label: { fa: 'محتوا', en: 'Content', ar: 'المحتوى' },
         },
         {
           fields: [
@@ -118,7 +139,11 @@ export const Posts: CollectionConfig<'posts'> = {
                 ar: 'ملفات العروض والشرائح',
               },
               admin: {
-                description: 'Downloadable PowerPoint files generated for this article. They appear on the public article page.',
+                description: {
+                  fa: 'فایل‌های پاورپوینت قابل دانلود این مقاله. در صفحه عمومی مقاله نمایش داده می‌شوند.',
+                  en: 'Downloadable PowerPoint files shown on the public article page.',
+                  ar: 'ملفات PowerPoint القابلة للتنزيل تظهر في صفحة المقال العامة.',
+                },
               },
             },
             {
@@ -126,6 +151,11 @@ export const Posts: CollectionConfig<'posts'> = {
               type: 'relationship',
               admin: {
                 position: 'sidebar',
+                description: {
+                  fa: 'مقالات پیشنهادی که در پایان این مقاله نمایش داده می‌شوند.',
+                  en: 'Suggested articles shown at the end of this article.',
+                  ar: 'مقالات مقترحة تظهر في نهاية هذا المقال.',
+                },
               },
               filterOptions: ({ id }) => {
                 return {
@@ -135,6 +165,7 @@ export const Posts: CollectionConfig<'posts'> = {
                 }
               },
               hasMany: true,
+              label: { fa: 'مقالات مرتبط', en: 'Related articles', ar: 'مقالات ذات صلة' },
               relationTo: 'posts',
             },
             {
@@ -142,16 +173,22 @@ export const Posts: CollectionConfig<'posts'> = {
               type: 'relationship',
               admin: {
                 position: 'sidebar',
+                description: {
+                  fa: 'دسته‌بندی‌ها در فهرست مقالات و فیلترها استفاده می‌شوند.',
+                  en: 'Categories are used in the article list and filters.',
+                  ar: 'تُستخدم الفئات في قائمة المقالات والفلاتر.',
+                },
               },
               hasMany: true,
+              label: { fa: 'دسته‌بندی‌ها', en: 'Categories', ar: 'الفئات' },
               relationTo: 'categories',
             },
           ],
-          label: 'Meta',
+          label: { fa: 'ارتباطات', en: 'Relations', ar: 'الارتباطات' },
         },
         {
           name: 'meta',
-          label: 'SEO',
+          label: { fa: 'سئو (SEO)', en: 'SEO', ar: 'SEO' },
           fields: [
             OverviewField({
               titlePath: 'meta.title',
@@ -160,12 +197,22 @@ export const Posts: CollectionConfig<'posts'> = {
             }),
             MetaTitleField({
               hasGenerateFn: true,
+              overrides: {
+                label: { fa: 'عنوان متا (SEO)', en: 'Meta title', ar: 'عنوان الميتا' },
+              },
             }),
             MetaImageField({
               relationTo: 'media',
+              overrides: {
+                label: { fa: 'تصویر متا (SEO)', en: 'Meta image', ar: 'صورة الميتا' },
+              },
             }),
 
-            MetaDescriptionField({}),
+            MetaDescriptionField({
+              overrides: {
+                label: { fa: 'توضیحات متا (SEO)', en: 'Meta description', ar: 'وصف الميتا' },
+              },
+            }),
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,
@@ -181,11 +228,17 @@ export const Posts: CollectionConfig<'posts'> = {
     {
       name: 'publishedAt',
       type: 'date',
+      label: { fa: 'زمان انتشار', en: 'Published at', ar: 'وقت النشر' },
       admin: {
         date: {
           pickerAppearance: 'dayAndTime',
         },
         position: 'sidebar',
+        description: {
+          fa: 'اگر خالی باشد، زمان انتشار هنگام اولین انتشار خودکار ثبت می‌شود.',
+          en: 'If empty, the publish time is filled automatically on first publish.',
+          ar: 'إذا ترك فارغاً، يُسجّل وقت النشر تلقائياً عند أول نشر.',
+        },
       },
       hooks: {
         beforeChange: [
@@ -203,8 +256,14 @@ export const Posts: CollectionConfig<'posts'> = {
       type: 'relationship',
       admin: {
         position: 'sidebar',
+        description: {
+          fa: 'نویسندگان این مقاله را از میان کاربران پنل انتخاب کنید.',
+          en: 'Choose the authors of this article from admin users.',
+          ar: 'اختر مؤلفي هذا المقال من مستخدمي اللوحة.',
+        },
       },
       hasMany: true,
+      label: { fa: 'نویسندگان', en: 'Authors', ar: 'المؤلفون' },
       relationTo: 'users',
     },
     // This field is only used to populate the user data via the `populateAuthors` hook
@@ -231,7 +290,15 @@ export const Posts: CollectionConfig<'posts'> = {
         },
       ],
     },
-    slugField(),
+    adminSlugField({
+      labelFa: 'نشانی مقاله (slug)',
+      labelEn: 'Article URL slug',
+      labelAr: 'معرف المقال (slug)',
+      descriptionFa: 'بخشی از آدرس مقاله؛ فقط حروف انگلیسی، عدد و خط تیره. تغییر آن آدرس مقاله را عوض می‌کند.',
+      descriptionEn: 'Part of the article URL. Changing it changes the live URL.',
+      descriptionAr: 'جزء من رابط المقال. تغييره يغيّر الرابط المباشر.',
+      useAsSlug: 'title',
+    }),
   ],
   hooks: {
     afterChange: [revalidatePost],

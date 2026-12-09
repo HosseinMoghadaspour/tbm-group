@@ -3,11 +3,13 @@
   --navy-2: #102b43;
   --gold: #c99d55;
   --gold-light: #eed19a;
-  --paper: #faf9f6;
-  --muted: #687789;
+  --paper: #061729;
+  --muted: #aebdcb;
   overflow: clip;
-  color: #17273a;
-  background: var(--paper);
+  color: #f4f7fa;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(21, 69, 99, .34), transparent 48rem),
+    var(--paper);
 }
 .hero {
   position: relative;
@@ -80,38 +82,38 @@
 }
 .introCopy h2, .sectionHeader h2, .productDescription h2 {
   margin: 0 0 15px;
-  color: var(--navy);
+  color: #f4f7fa;
   font-size: clamp(25px, 3vw, 35px);
   font-weight: 900;
   line-height: 1.6;
 }
 .introCopy > p:not(.sectionEyebrow), .productDescription > p:not(.sectionEyebrow) { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 2.2; }
 .highlightList { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-content: center; gap: 12px; }
-.highlight { min-height: 130px; padding: 19px 17px; border: 1px solid #e9e3d9; border-radius: 11px; background: #fff; box-shadow: 0 8px 20px rgba(18,37,57,.04); }
-.highlight > span { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 10px; color: #a87a39; background: #f7f0e4; }
-.highlight h3 { margin: 12px 0 5px; color: var(--navy); font-size: 13px; font-weight: 850; line-height: 1.7; }
+.highlight { min-height: 130px; padding: 19px 17px; border: 1px solid rgba(201,157,85,.28); border-radius: 11px; background: #081f33; box-shadow: 0 8px 20px rgba(0,0,0,.16); }
+.highlight > span { width: 37px; height: 37px; display: grid; place-items: center; border: 1px solid rgba(201,157,85,.35); border-radius: 10px; color: var(--gold-light); background: rgba(201,157,85,.12); }
+.highlight h3 { margin: 12px 0 5px; color: #f4f7fa; font-size: 13px; font-weight: 850; line-height: 1.7; }
 .highlight p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.85; }
-.cardsSection { padding: 75px max(24px, calc((100% - 1200px) / 2)); background: #f1efe9; }
+.cardsSection { padding: 75px max(24px, calc((100% - 1200px) / 2)); background: linear-gradient(180deg, rgba(7,28,45,.88), rgba(5,21,34,.96)); border-top: 1px solid rgba(201,157,85,.16); }
 .sectionHeader { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 27px; }
 .sectionHeader .sectionEyebrow { margin-bottom: 6px; }
 .sectionHeader h2 { margin-bottom: 0; }
 .sectionHeader > p { max-width: 500px; margin: 0; color: var(--muted); font-size: 12px; line-height: 2; }
 .cardsGrid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
-.card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid #e7e0d5; border-radius: 12px; background: #fff; box-shadow: 0 8px 21px rgba(18,37,57,.045); transition: transform .22s ease, box-shadow .22s ease; }
-.card:hover { transform: translateY(-5px); box-shadow: 0 17px 36px rgba(18,37,57,.11); }
-.cardImage { position: relative; height: 180px; overflow: hidden; background: #dfe3e5; }
+.card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgba(201,157,85,.28); border-radius: 12px; background: #081f33; box-shadow: 0 10px 26px rgba(0,0,0,.18); transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.card:hover { transform: translateY(-5px); border-color: rgba(238,209,154,.62); box-shadow: 0 18px 40px rgba(0,0,0,.3); }
+.cardImage { position: relative; height: 180px; overflow: hidden; background: #0b263b; }
 .cardImage > img { object-fit: cover; transition: transform .45s ease; }
 .card:hover .cardImage > img { transform: scale(1.05); }
 .cardIcon { position: absolute; bottom: 12px; inset-inline-start: 12px; width: 39px; height: 39px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.34); border-radius: 10px; color: var(--gold-light); background: rgba(9,28,47,.92); }
 .cardBody { flex: 1; display: flex; flex-direction: column; padding: 17px 17px 16px; }
-.cardBody h3 { margin: 0 0 8px; color: var(--navy); font-size: 14px; font-weight: 850; line-height: 1.8; }
+.cardBody h3 { margin: 0 0 8px; color: #f4f7fa; font-size: 14px; font-weight: 850; line-height: 1.8; }
 .cardBody p { flex: 1; margin: 0; color: var(--muted); font-size: 11px; line-height: 2; }
-.cardLink { display: inline-flex; align-items: center; gap: 8px; width: fit-content; margin-top: 17px; color: #9b7036; font-size: 11px; font-weight: 850; text-decoration: none; }
+.cardLink { display: inline-flex; align-items: center; gap: 8px; width: fit-content; margin-top: 17px; color: var(--gold-light); font-size: 11px; font-weight: 850; text-decoration: none; }
 .faqSection { width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 66px 0 20px; }
 .faqSection .sectionHeader { margin-bottom: 20px; }
 .faqGrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; align-items: start; }
-.faqItem { border: 1px solid #e8e0d4; border-radius: 9px; background: #fff; }
-.faqItem summary { position: relative; padding: 15px 17px; padding-inline-end: 43px; color: var(--navy); font-size: 12px; font-weight: 850; line-height: 1.9; cursor: pointer; list-style: none; }
+.faqItem { border: 1px solid rgba(201,157,85,.24); border-radius: 9px; background: #081f33; }
+.faqItem summary { position: relative; padding: 15px 17px; padding-inline-end: 43px; color: #f4f7fa; font-size: 12px; font-weight: 850; line-height: 1.9; cursor: pointer; list-style: none; }
 .faqItem summary::-webkit-details-marker { display: none; }
 .faqItem summary::after { content: '+'; position: absolute; inset-inline-end: 16px; top: 50%; transform: translateY(-50%); color: #ac7b39; font-size: 19px; font-weight: 400; }
 .faqItem[open] summary::after { content: '−'; }
@@ -143,8 +145,8 @@
 .productContent { width: min(1100px, calc(100% - 48px)); margin: 0 auto; }
 .productDescription { max-width: 850px; padding: 72px 0 38px; }
 .productInfoGrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
-.infoPanel { padding: 23px; border: 1px solid #e8e1d6; border-radius: 12px; background: #fff; }
-.infoPanel h2 { margin: 0 0 15px; color: var(--navy); font-size: 17px; font-weight: 900; }
+.infoPanel { padding: 23px; border: 1px solid rgba(201,157,85,.24); border-radius: 12px; background: #081f33; }
+.infoPanel h2 { margin: 0 0 15px; color: #f4f7fa; font-size: 17px; font-weight: 900; }
 .infoPanel ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .infoPanel li { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); font-size: 12px; line-height: 1.9; }
 .infoPanel li svg { flex: 0 0 auto; margin-top: 3px; color: #ac7d3e; }

@@ -1,3 +1,6 @@
+import { TextRowLabel as TextRowLabel_2e3796def8c211f1a3df469fe5939399 } from '@/components/AdminRowLabel'
+import { TitleRowLabel as TitleRowLabel_2e3796def8c211f1a3df469fe5939399 } from '@/components/AdminRowLabel'
+import { QuestionRowLabel as QuestionRowLabel_2e3796def8c211f1a3df469fe5939399 } from '@/components/AdminRowLabel'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -26,13 +29,15 @@ import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/
 import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/RowLabel'
 import { AdminIcon as AdminIcon_f9c9f7175d475499f9d3342a8b7225c9 } from '@/components/AdminBranding'
 import { AdminLogo as AdminLogo_f9c9f7175d475499f9d3342a8b7225c9 } from '@/components/AdminBranding'
-import { default as default_1a7510af427896d367a49dbf838d2de6 } from '@/components/BeforeDashboard'
 import { default as default_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/components/BeforeLogin'
-import { AdminLanguageSwitcher as AdminLanguageSwitcher_6fe9709984e1f80bb613551b816b58fa } from '@/components/AdminLanguageSwitcher'
+import { default as default_d2e5e8cdcf265e3c61c4d683161d9698 } from '@/components/AdminDashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/components/AdminRowLabel#TextRowLabel": TextRowLabel_2e3796def8c211f1a3df469fe5939399,
+  "@/components/AdminRowLabel#TitleRowLabel": TitleRowLabel_2e3796def8c211f1a3df469fe5939399,
+  "@/components/AdminRowLabel#QuestionRowLabel": QuestionRowLabel_2e3796def8c211f1a3df469fe5939399,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -61,8 +66,7 @@ export const importMap = {
   "@/Footer/RowLabel#RowLabel": RowLabel_1f6ff6ff633e3695d348f4f3c58f1466,
   "@/components/AdminBranding#AdminIcon": AdminIcon_f9c9f7175d475499f9d3342a8b7225c9,
   "@/components/AdminBranding#AdminLogo": AdminLogo_f9c9f7175d475499f9d3342a8b7225c9,
-  "@/components/BeforeDashboard#default": default_1a7510af427896d367a49dbf838d2de6,
   "@/components/BeforeLogin#default": default_8a7ab0eb7ab5c511aba12e68480bfe5e,
-  "@/components/AdminLanguageSwitcher#AdminLanguageSwitcher": AdminLanguageSwitcher_6fe9709984e1f80bb613551b816b58fa,
+  "@/components/AdminDashboard#default": default_d2e5e8cdcf265e3c61c4d683161d9698,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

@@ -56,7 +56,7 @@ export function ScrollMotion() {
         ).filter((layer) => layer !== main && layer !== product)
         const supportsPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
-        if (!supportsPointer || !main || !product) return
+        if (!supportsPointer || !main) return
 
         const onPointerMove = (event: PointerEvent) => {
           const bounds = element.getBoundingClientRect()
@@ -72,14 +72,16 @@ export function ScrollMotion() {
             ease: 'power3.out',
             overwrite: 'auto',
           })
-          gsap.to(product, {
-            x: x * -18,
-            y: y * -12,
-            rotation: 4 + x * 4,
-            duration: 0.65,
-            ease: 'power3.out',
-            overwrite: 'auto',
-          })
+          if (product) {
+            gsap.to(product, {
+              x: x * -18,
+              y: y * -12,
+              rotation: 4 + x * 4,
+              duration: 0.65,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            })
+          }
 
           // Depth layers (halo, orbit rings, floating chips) drift at
           // different strengths to sell the three-dimensional scene.
@@ -105,14 +107,16 @@ export function ScrollMotion() {
             ease: 'power3.out',
             overwrite: 'auto',
           })
-          gsap.to(product, {
-            x: 0,
-            y: 0,
-            rotation: 4,
-            duration: 0.8,
-            ease: 'power3.out',
-            overwrite: 'auto',
-          })
+          if (product) {
+            gsap.to(product, {
+              x: 0,
+              y: 0,
+              rotation: 4,
+              duration: 0.8,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            })
+          }
 
           parallaxLayers.forEach((layer) => {
             gsap.to(layer, {

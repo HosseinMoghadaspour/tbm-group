@@ -8,10 +8,11 @@ import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { hero } from '@/heros/config'
-import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
+import { websiteGroup } from '../adminGroups'
+import { adminSlugField } from '@/fields/adminSlugField'
 
 import {
   MetaDescriptionField,
@@ -23,6 +24,10 @@ import {
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
+  labels: {
+    singular: { fa: 'صفحه بلوکی', en: 'Block page', ar: 'صفحة كتل' },
+    plural: { fa: 'صفحات بلوکی (پیشرفته)', en: 'Block pages (advanced)', ar: 'صفحات الكتل (متقدم)' },
+  },
   access: {
     create: authenticated,
     delete: authenticated,
@@ -37,7 +42,14 @@ export const Pages: CollectionConfig<'pages'> = {
     slug: true,
   },
   admin: {
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
+    group: websiteGroup,
+    listSearchableFields: ['title', 'slug'],
+    description: {
+      fa: 'صفحه‌های عمومی ساخته‌شده با بلوک‌های محتوا. برای صفحه‌های اصلی سایت (درباره ما، محصولات، تماس و…) از «صفحات وب‌سایت» استفاده کنید.',
+      en: 'Public pages built from content blocks. For main site pages (About, Products, Contact…) use “Website pages”.',
+      ar: 'صفحات عامة مبنية من كتل المحتوى. للصفحات الرئيسية استخدم «صفحات الموقع».',
+    },
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({
@@ -60,13 +72,14 @@ export const Pages: CollectionConfig<'pages'> = {
       type: 'text',
       localized: true,
       required: true,
+      label: { fa: 'عنوان صفحه', en: 'Page title', ar: 'عنوان الصفحة' },
     },
     {
       type: 'tabs',
       tabs: [
         {
           fields: [hero],
-          label: 'Hero',
+          label: { fa: 'هیرو (بالای صفحه)', en: 'Hero', ar: 'الواجهة' },
         },
         {
           fields: [
@@ -76,16 +89,25 @@ export const Pages: CollectionConfig<'pages'> = {
               blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock],
               localized: true,
               required: true,
+              labels: {
+                singular: { fa: 'بلوک', en: 'Block', ar: 'كتلة' },
+                plural: { fa: 'بلوک‌ها', en: 'Blocks', ar: 'الكتل' },
+              },
               admin: {
                 initCollapsed: true,
+                description: {
+                  fa: 'صفحه را از بلوک‌های آماده بسازید: متن، رسانه، فرم، آرشیو و فراخوان اقدام. ترتیب بلوک‌ها همان ترتیب نمایش است.',
+                  en: 'Build the page from ready blocks: content, media, form, archive and call to action. Order is preserved on the website.',
+                  ar: 'ابنِ الصفحة من كتل جاهزة: المحتوى والوسائط والنموذج والأرشيف والدعوة لاتخاذ إجراء.',
+                },
               },
             },
           ],
-          label: 'Content',
+          label: { fa: 'محتوای صفحه', en: 'Content', ar: 'المحتوى' },
         },
         {
           name: 'meta',
-          label: 'SEO',
+          label: { fa: 'سئو (SEO)', en: 'SEO', ar: 'SEO' },
           fields: [
             OverviewField({
               titlePath: 'meta.title',
@@ -94,12 +116,22 @@ export const Pages: CollectionConfig<'pages'> = {
             }),
             MetaTitleField({
               hasGenerateFn: true,
+              overrides: {
+                label: { fa: 'عنوان متا (SEO)', en: 'Meta title', ar: 'عنوان الميتا' },
+              },
             }),
             MetaImageField({
               relationTo: 'media',
+              overrides: {
+                label: { fa: 'تصویر متا (SEO)', en: 'Meta image', ar: 'صورة الميتا' },
+              },
             }),
 
-            MetaDescriptionField({}),
+            MetaDescriptionField({
+              overrides: {
+                label: { fa: 'توضیحات متا (SEO)', en: 'Meta description', ar: 'وصف الميتا' },
+              },
+            }),
             PreviewField({
               // if the `generateUrl` function is configured
               hasGenerateFn: true,
@@ -115,11 +147,26 @@ export const Pages: CollectionConfig<'pages'> = {
     {
       name: 'publishedAt',
       type: 'date',
+      label: { fa: 'زمان انتشار', en: 'Published at', ar: 'وقت النشر' },
       admin: {
         position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime' },
+        description: {
+          fa: 'اگر خالی بماند، هنگام انتشار به‌صورت خودکار ثبت می‌شود.',
+          en: 'Filled automatically when the page is published.',
+          ar: 'يُملأ تلقائياً عند نشر الصفحة.',
+        },
       },
     },
-    slugField(),
+    adminSlugField({
+      labelFa: 'نشانی صفحه (slug)',
+      labelEn: 'Page URL slug',
+      labelAr: 'معرف الصفحة (slug)',
+      descriptionFa: 'بخشی از آدرس صفحه؛ فقط حروف انگلیسی، عدد و خط تیره. مثال: about',
+      descriptionEn: 'Part of the page URL. Example: about',
+      descriptionAr: 'جزء من رابط الصفحة. مثال: about',
+      useAsSlug: 'title',
+    }),
   ],
   hooks: {
     afterChange: [revalidatePage],

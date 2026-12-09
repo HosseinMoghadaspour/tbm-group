@@ -19,6 +19,10 @@ export const linkGroup: LinkGroupType = ({ appearances, overrides = {} } = {}) =
         appearances,
       }),
     ],
+    labels: {
+      singular: { fa: 'لینک', en: 'Link', ar: 'رابط' },
+      plural: { fa: 'لینک‌ها', en: 'Links', ar: 'الروابط' },
+    },
     admin: {
       initCollapsed: true,
     },

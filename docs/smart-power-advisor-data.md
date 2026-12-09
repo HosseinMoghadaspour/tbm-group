@@ -40,7 +40,30 @@ The first pre-screen matcher is intentionally limited to stabilizers. It checks:
 - no unresolved technical restrictions;
 - a transparent preliminary score of at least 85%.
 
-TBM's supplied specification requires a Technical Fit score of at least 85%, but does not define the internal scoring rubric. This implementation deliberately does not invent sub-weights or display a numeric score. Passing hard filters produces only a preliminary candidate for engineer review; the 85% gate remains inactive until TBM engineering approves a calculation method. A very oversized capacity is excluded rather than rewarded.
+TBM's supplied specification requires a Technical Fit score of at least 85%. The application now computes this score with a transparent, configurable rubric:
+
+- capacity headroom: default 50% weight;
+- verified input-voltage margin: default 25%;
+- verified data completeness (power factor, efficiency, output range, warranty and datasheet): default 15%;
+- exact technology match: default 10%.
+
+Hard gates (engineering approval, category, phase, technology, voltage-window coverage and unresolved restrictions) always apply first and cannot be overridden by weights, commercial priority or stock. The four weights are normalised, so they do not have to total exactly 100.
+
+Sales managers can change the threshold and weights from **Sales & CRM → Smart Advisor settings** (`/admin/globals/advisor-settings`). Candidates at or above the threshold are marked `technically_qualified`; lower candidates remain `preliminary` and require engineer review.
+
+The overall weighted score uses the design formula (Technical Fit 60%, inventory/delivery 15%, service/warranty 10%, budget fit 10%, commercial priority up to 5%). The application shows a numeric overall score only when verified component coverage is at least 80%; otherwise the score is `null` and the missing components are named. Today inventory, price and budget are not connected, so the overall score is normally hidden and only the technical-fit percentage is shown.
+
+Three presentation tiers are selected only from technically qualified candidates:
+
+- **main recommendation** — highest overall ranking;
+- **economic option** — lowest qualified capacity (while live price is unavailable, the UI must label it price-unverified);
+- **professional option** — highest qualified capacity/capability.
+
+Commercial priority is only a tie-breaker after technical qualification. Tiers are not a substitute for a final engineering approval or a live stock/price check.
+
+A per-candidate confidence indicator combines the extracted-profile confidence (50%), technical fit (35%) and verified score coverage (15%). It is a transparency indicator, not a statistical guarantee.
+
+The Lead record stores the recommended SKU/product, tier, score, confidence, summary and alternatives. These are snapshots of what the advisor presented and are read-only in the admin panel.
 
 UPS, generator, solar, diesel-generator project, Variac and protector records may be stored in this catalog, but automatic model-level matching is not enabled for those categories yet. Those paths collect requirements and refer the visitor to a qualified TBM engineer until category-specific validation rules and SKU data are approved.
 
@@ -57,7 +80,7 @@ To enable live inventory, TBM must provide the real endpoint, authentication met
 - delivery/availability estimate;
 - a timestamp and source identifier.
 
-The application must never calculate availability from a marketing page, cached conversation, spreadsheet snapshot or model memory.
+The application must never calculate availability from a marketing page, cached conversation, spreadsheet snapshot or model memory. Inventory snapshots older than 15 minutes are treated as stale and are not used for qualification or scoring.
 
 ## 3. Price API contract needed from TBM
 
@@ -110,6 +133,8 @@ Private CRM attachment storage is not implemented. Do not promise that uploaded 
 
 After the visitor explicitly consents and submits their contact details, the application creates a Lead and links it to the conversation session. The Lead includes the extracted engineering profile, intent, product category, budget, timeframe, urgency and lead classification.
 
+The Lead also stores the advisor recommendation snapshot: recommended SKU/product, tier, score, confidence, summary and alternative products. These fields are read-only in the admin panel because they describe the recommendation that was presented at the time of the request.
+
 Lead classes:
 - `HOT`: named near-term purchase intent and contact details;
 - `WARM`: clear need but purchase timing or readiness is incomplete;
@@ -134,6 +159,6 @@ This is structured outcome capture for a future Learning Loop, not automatic mod
 
 ## 9. First implementation limits
 
-The first implementation provides guided intent paths, structured profile extraction, deterministic calculations, engineering escalation, private SKU catalog access, stabilizer pre-screening, Lead storage, optional notification webhook, browser voice input and consent-based transient image analysis.
+The implementation provides guided intent paths, structured profile extraction, deterministic calculations, a configurable Technical-Fit and overall scoring engine, three presentation tiers, engineering escalation, private SKU catalog access, stabilizer pre-screening, Lead storage, Lead recommendation fields, optional notification webhook, browser voice input and consent-based transient image analysis.
 
-It does not yet provide live stock, delivery, price, atomic reservation, proforma document creation, persistent image attachments, a post-sale learning model or automatic model matching for every product family. The Phase 2 dashboard captures sales outcomes but does not train or fine-tune a model. The remaining capabilities depend on verified company data and the missing external system contracts.
+It still does not provide live stock, delivery, price, atomic reservation, proforma document creation, persistent image attachments or a post-sale learning model. Automatic model matching remains limited to stabilizers; UPS, generator, solar, diesel-generator project, Variac and protector paths collect requirements and refer the visitor to a qualified TBM engineer until category-specific rules and verified SKU data are approved. The Phase 2 dashboard captures sales outcomes but does not train or fine-tune a model. The remaining capabilities depend on verified company data, the missing external system contracts and engineering approval of category-specific rules.

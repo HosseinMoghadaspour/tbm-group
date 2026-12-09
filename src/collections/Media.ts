@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import { websiteGroup } from './adminGroups'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -17,6 +18,21 @@ const dirname = path.dirname(filename)
 export const Media: CollectionConfig = {
   slug: 'media',
   folders: true,
+  labels: {
+    singular: { fa: 'رسانه', en: 'Media', ar: 'وسائط' },
+    plural: { fa: 'رسانه و تصاویر', en: 'Media and images', ar: 'الوسائط والصور' },
+  },
+  admin: {
+    group: websiteGroup,
+    useAsTitle: 'filename',
+    defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'updatedAt'],
+    listSearchableFields: ['filename', 'alt'],
+    description: {
+      fa: 'تصاویر، ویدیوها و فایل‌های سایت. برای دسترسی سریع‌تر از پوشه‌ها استفاده کنید و برای تصاویر، متن جایگزین بنویسید.',
+      en: 'Images, videos and website files. Use folders and always add alt text for images.',
+      ar: 'الصور والفيديوهات وملفات الموقع. استخدم المجلدات وأضف نصاً بديلاً للصور.',
+    },
+  },
   access: {
     create: authenticated,
     delete: authenticated,
@@ -27,11 +43,20 @@ export const Media: CollectionConfig = {
     {
       name: 'alt',
       type: 'text',
+      label: { fa: 'متن جایگزین تصویر', en: 'Image alt text', ar: 'النص البديل للصورة' },
+      admin: {
+        description: {
+          fa: 'توضیح کوتاه تصویر برای دسترس‌پذیری و موتورهای جستجو. برای تصاویر محتوایی حتماً پر کنید.',
+          en: 'Short description for accessibility and search engines. Fill it for content images.',
+          ar: 'وصف قصير لإمكانية الوصول ومحركات البحث. املأه لصور المحتوى.',
+        },
+      },
       //required: true,
     },
     {
       name: 'caption',
       type: 'richText',
+      label: { fa: 'توضیح زیر تصویر', en: 'Caption', ar: 'التعليق' },
       editor: lexicalEditor({
         features: ({ rootFeatures }) => {
           return [...rootFeatures, FixedToolbarFeature(), InlineToolbarFeature()]

@@ -258,6 +258,11 @@
 .candidateTop span { flex:0 0 auto;padding:3px 6px;border-radius:6px;color:#52717d;background:#edf3f1;font-size:8px;font-weight:800;direction:ltr; }
 .candidateSpecs { display:flex;flex-wrap:wrap;gap:5px; }
 .candidateSpecs span { padding:4px 6px;border-radius:6px;color:#536d79;background:#f0f5f3;font-size:8px;line-height:1.5; }
+.candidateBadges { display:flex;flex-wrap:wrap;gap:5px;align-items:center; }
+.candidateTier { padding:4px 7px;border-radius:6px;color:#4d3812;background:#f6e6bd;font-size:8px;font-weight:900; }
+.candidateTier[data-tier='economic'] { color:#31546a;background:#e8f1f2; }
+.candidateTier[data-tier='professional'] { color:#5a2f63;background:#f1e6f4; }
+.candidateMetric { padding:4px 7px;border-radius:6px;color:#31546a;background:#edf3f1;font-size:8px;font-weight:800; }
 .candidatePending { margin:0;color:#85601e;font-size:8px;font-weight:900;line-height:1.6; }
 .candidateStock { margin:0;color:#9a6a39;font-size:8px;line-height:1.6; }
 .candidateReasons { display:flex;flex-direction:column;gap:3px;margin:0;padding-inline-start:15px;color:#6b7d84;font-size:8px;line-height:1.65; }

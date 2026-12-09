@@ -109,22 +109,22 @@ export default async function PostPage({ params }: Args) {
       <PageClient />
       <PayloadRedirects disableNotFound url={url} />
       {draft && <LivePreviewListener />}
-      <article>
+      <article className="min-h-screen bg-[#061729] text-[#f4f7fa]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
         />
         <PostHero post={post} locale={locale} />
         <div className="container py-12 md:py-16">
-          <div className="prose prose-lg mx-auto max-w-[52rem] prose-headings:font-extrabold prose-headings:text-[#0a1e32] prose-a:text-[#a77b3c] prose-blockquote:border-[#c99d55] prose-img:rounded-xl">
+          <div className="prose prose-invert prose-lg mx-auto max-w-[52rem] prose-headings:font-extrabold prose-headings:text-[#f4f7fa] prose-p:text-[#c9d6e2] prose-a:text-[#efd39d] prose-strong:text-white prose-blockquote:border-[#c99d55] prose-img:rounded-xl">
             <RichText data={post.content} enableGutter={false} />
           </div>
           {presentationFiles.length > 0 && (
-            <section className="mx-auto mt-10 max-w-[52rem] rounded-xl border border-[#d9c59f] bg-[#f8f5ee] p-5 md:p-7" aria-label={locale === 'en' ? 'Presentation downloads' : locale === 'ar' ? 'تنزيلات العروض' : 'دریافت فایل‌های ارائه'}>
-              <h2 className="m-0 text-lg font-extrabold text-[#0a1e32]">
+            <section className="mx-auto mt-10 max-w-[52rem] rounded-xl border border-[#c99d55]/30 bg-[#081f33] p-5 md:p-7" aria-label={locale === 'en' ? 'Presentation downloads' : locale === 'ar' ? 'تنزيلات العروض' : 'دریافت فایل‌های ارائه'}>
+              <h2 className="m-0 text-lg font-extrabold text-[#f4f7fa]">
                 {locale === 'en' ? 'Download presentation files' : locale === 'ar' ? 'تنزيل ملفات العرض' : 'دریافت فایل‌های ارائه'}
               </h2>
-              <p className="mt-2 text-sm leading-7 text-[#687789]">
+              <p className="mt-2 text-sm leading-7 text-[#aebdcb]">
                 {locale === 'en' ? 'Editable PowerPoint files prepared alongside this article.' : locale === 'ar' ? 'ملفات PowerPoint قابلة للتحرير تم إعدادها مع هذا المقال.' : 'فایل‌های پاورپوینت قابل ویرایش که همراه این مقاله آماده شده‌اند.'}
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
@@ -141,7 +141,7 @@ export default async function PostPage({ params }: Args) {
                 ))}
                 <a
                   href={'/' + locale + '/presentations'}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#102a43] px-4 text-xs font-bold text-[#102a43] no-underline transition hover:bg-white"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#c99d55]/40 px-4 text-xs font-bold text-[#efd39d] no-underline transition hover:bg-[#0a263c]"
                 >
                   {locale === 'en' ? 'All presentations' : locale === 'ar' ? 'جميع العروض' : 'همه ارائه‌ها'}
                 </a>
@@ -154,14 +154,14 @@ export default async function PostPage({ params }: Args) {
               docs={post.relatedPosts.filter((related) => typeof related === 'object' && related !== null)}
             />
           )}
-          <div className="mx-auto mt-14 max-w-[52rem] rounded-xl border border-[#e8e1d6] bg-[#faf7f1] p-6 md:p-8">
-            <h2 className="m-0 text-xl font-extrabold text-[#0a1e32]">
+          <div className="mx-auto mt-14 max-w-[52rem] rounded-xl border border-[#c99d55]/30 bg-[#081f33] p-6 md:p-8">
+            <h2 className="m-0 text-xl font-extrabold text-[#f4f7fa]">
               {locale === 'en' ? 'Need help choosing equipment?' : locale === 'ar' ? 'هل تحتاج إلى مساعدة في اختيار المعدات؟' : 'برای انتخاب تجهیزات مناسب به راهنمایی نیاز دارید؟'}
             </h2>
-            <p className="mt-2 text-sm leading-7 text-[#687789]">
+            <p className="mt-2 text-sm leading-7 text-[#aebdcb]">
               {locale === 'en' ? 'Share your load details and site conditions with TBM specialists.' : locale === 'ar' ? 'شارك تفاصيل الأحمال وظروف الموقع مع متخصصي TBM.' : 'مشخصات بار و شرایط برق محل نصب را با کارشناسان TBM مطرح کنید.'}
             </p>
-            <a href={'/' + locale + '/contact#contact-form'} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#102a43] px-5 text-xs font-bold text-white no-underline transition hover:bg-[#1a3b58]">
+            <a href={'/' + locale + '/contact#contact-form'} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg border border-[#c99d55]/40 bg-[#0a263c] px-5 text-xs font-bold text-[#efd39d] no-underline transition hover:bg-[#123a55]">
               {locale === 'en' ? 'Request technical advice' : locale === 'ar' ? 'اطلب استشارة فنية' : 'درخواست مشاوره فنی'}
             </a>
           </div>

@@ -2,9 +2,26 @@
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
+import {
+  ArrowUpRight,
+  Bot,
+  FilePlus2,
+  Globe,
+  Home,
+  Image as ImageIcon,
+  Inbox,
+  LayoutPanelTop,
+  Mail,
+  Menu,
+  Newspaper,
+  PackagePlus,
+  Settings,
+  Sparkles,
+  Users,
+  Workflow,
+} from 'lucide-react'
 import { useTranslation } from '@payloadcms/ui'
-import { Banner } from '@payloadcms/ui/elements/Banner'
-import { SeedButton } from './SeedButton'
+
 import './index.scss'
 
 type AdvisorMetrics = {
@@ -21,39 +38,119 @@ type AdvisorMetrics = {
   stages: Record<string, number>
 }
 
-const links = [
-  { href: '/admin/collections/site-pages', key: 'pages', label: { fa: 'صفحات سایت', en: 'Website pages', ar: 'صفحات الموقع' }, description: { fa: 'درباره ما، خدمات، کاربردها و تماس با ما', en: 'About, services, applications and contact pages', ar: 'من نحن والخدمات ومجالات الاستخدام والاتصال' } },
-  { href: '/admin/collections/products', key: 'products', label: { fa: 'کاتالوگ محصولات', en: 'Product catalog', ar: 'كتالوج المنتجات' }, description: { fa: 'عنوان، تصاویر، توضیحات و مشخصات هر محصول', en: 'Titles, images, descriptions and product details', ar: 'العناوين والصور والأوصاف وتفاصيل المنتجات' } },
-  { href: '/admin/globals/home-page', key: 'home', label: { fa: 'صفحه اصلی', en: 'Homepage', ar: 'الصفحة الرئيسية' }, description: { fa: 'بنر اصلی، محصولات منتخب، آمار و خدمات', en: 'Hero, featured products, stats and services', ar: 'الواجهة والمنتجات المميزة والإحصاءات والخدمات' } },
-  { href: '/admin/globals/header', key: 'header', label: { fa: 'منوی سایت', en: 'Website navigation', ar: 'قائمة الموقع' }, description: { fa: 'لینک‌ها و عنوان منوی اصلی در سه زبان', en: 'Main menu links and labels in three languages', ar: 'روابط وعناوين القائمة الرئيسية بثلاث لغات' } },
-  { href: '/admin/globals/footer', key: 'footer', label: { fa: 'فوتر سایت', en: 'Website footer', ar: 'تذييل الموقع' }, description: { fa: 'لینک‌ها، توضیحات و اطلاعات تماس فوتر', en: 'Footer links, description and contact details', ar: 'روابط التذييل والوصف وبيانات الاتصال' } },
-  { href: '/admin/collections/content-automation-plans', key: 'contentPlans', label: { fa: 'برنامه‌ریزی تولید محتوا با AI', en: 'AI content schedules', ar: 'جدولة المحتوى بالذكاء الاصطناعي' }, description: { fa: 'تعیین موضوع، زبان، نوع خروجی و زمان‌بندی تولید خودکار', en: 'Define topics, languages, deliverables and recurring production schedules', ar: 'تحديد الموضوعات واللغات والمخرجات ومواعيد الإنتاج المتكرر' } },
-  { href: '/admin/collections/content-automation-runs', key: 'contentRuns', label: { fa: 'بازبینی خروجی‌های هوش مصنوعی', en: 'AI content review queue', ar: 'مراجعة مخرجات الذكاء الاصطناعي' }, description: { fa: 'بررسی مقاله‌ها، تصویرها، فایل‌های پاورپوینت و انتشار پس از تأیید', en: 'Review articles, images and PowerPoint files before publication', ar: 'مراجعة المقالات والصور وملفات PowerPoint قبل النشر' } },
-  { href: '/admin/globals/content-ai-settings', key: 'contentSettings', label: { fa: 'تنظیمات و حقایق تأییدشده AI', en: 'AI settings and approved facts', ar: 'إعدادات الذكاء الاصطناعي والحقائق المعتمدة' }, description: { fa: 'حقایق مجاز شرکت، متن مرجع پیش‌فرض، توقف اضطراری و وبهوک خطا', en: 'Approved company facts, default reference notes, pause switch and alert webhook', ar: 'حقائق الشركة المعتمدة والملاحظات الافتراضية وإيقاف الطوارئ وتنبيه الأخطاء' } },
-  { href: '/admin/collections/presentations', key: 'presentations', label: { fa: 'ارائه‌ها و اسلایدهای عمومی', en: 'Public presentations', ar: 'العروض التقديمية العامة' }, description: { fa: 'فایل‌های پاورپوینت منتشرشده در صفحه ارائه‌ها', en: 'Published PowerPoint files shown on the presentations page', ar: 'ملفات PowerPoint المنشورة في صفحة العروض' } },
-  { href: '/admin/collections/posts', key: 'posts', label: { fa: 'مقالات و راهنماها', en: 'Articles and guides', ar: 'المقالات والأدلة' }, description: { fa: 'ویرایش دستی مقاله‌های منتشرشده و پیش‌نویس', en: 'Manually edit published articles and drafts', ar: 'تحرير المقالات المنشورة والمسودات يدوياً' } },
+type Locale = 'fa' | 'en' | 'ar'
+type Localized = Record<Locale, string>
+
+type QuickAction = {
+  href: string
+  icon: React.ComponentType<{ size?: number }>
+  label: Localized
+  description: Localized
+}
+
+type SectionLink = {
+  href: string
+  icon: React.ComponentType<{ size?: number }>
+  label: Localized
+  hint?: Localized
+}
+
+const quickActions: QuickAction[] = [
+  {
+    href: '/admin/collections/posts/create',
+    icon: FilePlus2,
+    label: { fa: 'افزودن مقاله', en: 'Add article', ar: 'إضافة مقال' },
+    description: { fa: 'ایجاد مقاله یا راهنمای جدید', en: 'Create a new article or guide', ar: 'إنشاء مقال أو دليل جديد' },
+  },
+  {
+    href: '/admin/collections/products/create',
+    icon: PackagePlus,
+    label: { fa: 'افزودن محصول', en: 'Add product', ar: 'إضافة منتج' },
+    description: { fa: 'افزودن محصول به کاتالوگ', en: 'Add a product to the catalog', ar: 'إضافة منتج إلى الكتالوج' },
+  },
+  {
+    href: '/admin/collections/content-automation-runs',
+    icon: Sparkles,
+    label: { fa: 'بازبینی خروجی AI', en: 'Review AI content', ar: 'مراجعة محتوى AI' },
+    description: { fa: 'تأیید مقاله، تصویر و اسلاید', en: 'Approve articles, images and slides', ar: 'اعتماد المقالات والصور والشرائح' },
+  },
+  {
+    href: '/admin/collections/leads',
+    icon: Users,
+    label: { fa: 'مدیریت سرنخ‌ها', en: 'Manage leads', ar: 'إدارة العملاء المحتملين' },
+    description: { fa: 'پیگیری درخواست‌های مشتریان', en: 'Follow up customer requests', ar: 'متابعة طلبات العملاء' },
+  },
+]
+
+const sections: { title: Localized; links: SectionLink[] }[] = [
+  {
+    title: { fa: 'محتوای سایت', en: 'Website content', ar: 'محتوى الموقع' },
+    links: [
+      { href: '/admin/collections/site-pages', icon: LayoutPanelTop, label: { fa: 'صفحات وب‌سایت', en: 'Website pages', ar: 'صفحات الموقع' }, hint: { fa: 'درباره ما، محصولات، تماس', en: 'About, products, contact', ar: 'من نحن، المنتجات، الاتصال' } },
+      { href: '/admin/collections/products', icon: PackagePlus, label: { fa: 'محصولات', en: 'Products', ar: 'المنتجات' } },
+      { href: '/admin/collections/posts', icon: Newspaper, label: { fa: 'مقالات', en: 'Articles', ar: 'المقالات' } },
+      { href: '/admin/collections/presentations', icon: LayoutPanelTop, label: { fa: 'ارائه‌ها', en: 'Presentations', ar: 'العروض' } },
+      { href: '/admin/collections/media', icon: ImageIcon, label: { fa: 'رسانه و تصاویر', en: 'Media and images', ar: 'الوسائط والصور' } },
+      { href: '/admin/collections/categories', icon: Menu, label: { fa: 'دسته‌بندی مقالات', en: 'Article categories', ar: 'فئات المقالات' } },
+      { href: '/admin/globals/home-page', icon: Home, label: { fa: 'صفحه اصلی', en: 'Homepage', ar: 'الصفحة الرئيسية' } },
+      { href: '/admin/globals/header', icon: Menu, label: { fa: 'منوی سایت', en: 'Navigation', ar: 'قائمة الموقع' } },
+      { href: '/admin/globals/footer', icon: Globe, label: { fa: 'فوتر سایت', en: 'Footer', ar: 'تذييل الموقع' } },
+      { href: '/admin/collections/forms', icon: Mail, label: { fa: 'فرم‌های سایت', en: 'Website forms', ar: 'نماذج الموقع' } },
+      { href: '/admin/collections/pages', icon: LayoutPanelTop, label: { fa: 'صفحات بلوکی', en: 'Block pages', ar: 'صفحات الكتل' }, hint: { fa: 'صفحه‌های پیشرفته', en: 'Advanced pages', ar: 'صفحات متقدمة' } },
+    ],
+  },
+  {
+    title: { fa: 'استودیوی هوش مصنوعی', en: 'AI Content Studio', ar: 'استوديو المحتوى الذكي' },
+    links: [
+      { href: '/admin/collections/content-automation-plans', icon: Workflow, label: { fa: 'برنامه‌های تولید محتوا', en: 'Content plans', ar: 'خطط المحتوى' } },
+      { href: '/admin/collections/content-automation-runs', icon: Sparkles, label: { fa: 'بازبینی خروجی‌ها', en: 'Content review', ar: 'مراجعة المحتوى' } },
+      { href: '/admin/globals/content-ai-settings', icon: Settings, label: { fa: 'تنظیمات هوش مصنوعی', en: 'AI settings', ar: 'إعدادات AI' } },
+    ],
+  },
+  {
+    title: { fa: 'فروش و CRM', en: 'Sales and CRM', ar: 'المبيعات وCRM' },
+    links: [
+      { href: '/admin/collections/leads', icon: Users, label: { fa: 'سرنخ‌های فروش', en: 'Sales leads', ar: 'العملاء المحتملون' } },
+      { href: '/admin/collections/chat-conversations', icon: Bot, label: { fa: 'گفتگوهای مشاور', en: 'Advisor conversations', ar: 'محادثات المستشار' } },
+      { href: '/admin/collections/form-submissions', icon: Inbox, label: { fa: 'درخواست‌های فرم', en: 'Form submissions', ar: 'طلبات النماذج' } },
+      { href: '/admin/globals/advisor-settings', icon: Settings, label: { fa: 'تنظیمات مشاور هوشمند', en: 'Smart Advisor settings', ar: 'إعدادات المستشار الذكي' } },
+    ],
+  },
+  {
+    title: { fa: 'تنظیمات', en: 'Settings', ar: 'الإعدادات' },
+    links: [
+      { href: '/admin/collections/users', icon: Users, label: { fa: 'کاربران پنل', en: 'Admin users', ar: 'مستخدمو اللوحة' } },
+      { href: '/admin/collections/redirects', icon: Globe, label: { fa: 'ریدایرکت‌ها', en: 'Redirects', ar: 'إعادة التوجيه' } },
+    ],
+  },
 ]
 
 const copy = {
   fa: {
+    eyebrow: 'TBM GROUP / ADMIN',
     title: 'مدیریت وب‌سایت TBM',
-    subtitle: 'محتوای این بخش‌ها مستقیماً در وب‌سایت نمایش داده می‌شود. برای ترجمه، زبان محتوا را از انتخاب‌گر بالای فرم تغییر دهید.',
-    hint: 'نکته مهم: زبان رابط پنل با زبان محتوای سایت متفاوت است. انتخاب‌گر «زبان پنل» فقط ظاهر مدیریت را عوض می‌کند؛ انتخاب‌گر locale داخل هر سند، نسخه فارسی، انگلیسی یا عربی محتوا را ویرایش می‌کند.',
-    seed: 'ورود محتوای اولیه',
-    site: 'مشاهده وب‌سایت',
-    salesTitle: 'عملکرد فروش مشاور هوشمند',
-    salesDescription: 'نمای کلی Leadها و پیگیری‌های ثبت‌شده در CRM. این آمار از داده‌های واقعی ثبت‌شده در پنل محاسبه می‌شود.',
-    openLeads: 'مدیریت سرنخ‌های فروش',
-    loading: 'در حال دریافت آمار فروش…',
-    unavailable: 'دریافت آمار ممکن نشد. دسترسی ورود به پنل و اتصال API را بررسی کنید.',
+    subtitle: 'همه‌چیز در یک نگاه؛ محتوا، هوش مصنوعی و فروش را ساده و سریع مدیریت کنید.',
+    site: 'مشاهده سایت',
+    newArticle: 'مقاله جدید',
+    plans: 'برنامه‌های محتوا',
+    quickTitle: 'کارهای پرکاربرد',
+    sectionsTitle: 'دسترسی سریع',
+    checklistTitle: 'شروع سریع',
+    checklist: [
+      { title: 'اطلاعات شرکت را کامل کنید', text: 'حقایق تأییدشده و متن مرجع AI را در تنظیمات وارد کنید.', href: '/admin/globals/content-ai-settings', action: 'تنظیمات AI' },
+      { title: 'یک برنامه تولید محتوا بسازید', text: 'موضوع، زبان، نوع خروجی و زمان‌بندی را مشخص کنید.', href: '/admin/collections/content-automation-plans/create', action: 'ساخت برنامه' },
+      { title: 'خروجی‌ها را بازبینی کنید', text: 'مقاله، تصویر و اسلاید را بررسی و تأیید کنید.', href: '/admin/collections/content-automation-runs', action: 'بازبینی' },
+    ],
+    salesTitle: 'وضعیت فروش و CRM',
+    salesDescription: 'نمای کلی سرنخ‌ها و پیگیری‌های ثبت‌شده.',
+    openLeads: 'مدیریت سرنخ‌ها',
+    loading: 'در حال دریافت آمار…',
+    unavailable: 'دریافت آمار ممکن نشد.',
     total: 'کل سرنخ‌ها',
     last30: '۳۰ روز اخیر',
-    hot: 'آماده پیگیری سریع',
-    warm: 'نیازمند پرورش',
-    technical: 'نیازمند بررسی مهندس',
-    information: 'اطلاع‌رسانی',
-    overdue: 'پیگیری‌های عقب‌افتاده',
-    winRate: 'نرخ برد معاملات',
+    hot: 'آماده پیگیری',
+    overdue: 'پیگیری عقب‌افتاده',
+    winRate: 'نرخ برد',
     pipeline: 'قیف فروش',
     stageNew: 'جدید',
     stageContacted: 'تماس گرفته‌شده',
@@ -64,26 +161,33 @@ const copy = {
     stageLost: 'از دست‌رفته',
     stageNurture: 'پیگیری آتی',
     stageDisqualified: 'نامرتبط',
+    note: 'انتخاب‌گر «زبان پنل» ظاهر مدیریت را تغییر می‌دهد؛ برای ترجمه محتوا از انتخاب‌گر locale داخل هر سند استفاده کنید. تغییرات پس از ذخیره در سایت نمایش داده می‌شوند.',
   },
   en: {
+    eyebrow: 'TBM GROUP / ADMIN',
     title: 'TBM website management',
-    subtitle: 'Changes in these sections are displayed on the live website. To translate content, use the content locale selector at the top of the editor.',
-    hint: 'Important: Admin interface language and website content locale are separate. “Admin language” changes the dashboard interface; the locale selector in each document changes its Persian, English or Arabic content.',
-    seed: 'Import starter content',
+    subtitle: 'Everything in one place; manage content, AI and sales simply and quickly.',
     site: 'View website',
-    salesTitle: 'Smart Advisor sales performance',
-    salesDescription: 'Overview of CRM leads and recorded follow-ups. Metrics are calculated from actual records in the admin panel.',
-    openLeads: 'Manage sales leads',
-    loading: 'Loading sales metrics…',
-    unavailable: 'Could not load metrics. Check admin authentication and API availability.',
+    newArticle: 'New article',
+    plans: 'Content plans',
+    quickTitle: 'Frequently used',
+    sectionsTitle: 'Quick access',
+    checklistTitle: 'Quick start',
+    checklist: [
+      { title: 'Complete company facts', text: 'Add approved facts and AI reference notes.', href: '/admin/globals/content-ai-settings', action: 'AI settings' },
+      { title: 'Create a content plan', text: 'Choose topic, language, output and schedule.', href: '/admin/collections/content-automation-plans/create', action: 'Create plan' },
+      { title: 'Review generated content', text: 'Review and approve articles, images and slides.', href: '/admin/collections/content-automation-runs', action: 'Review' },
+    ],
+    salesTitle: 'Sales and CRM status',
+    salesDescription: 'Overview of leads and recorded follow-ups.',
+    openLeads: 'Manage leads',
+    loading: 'Loading metrics…',
+    unavailable: 'Could not load metrics.',
     total: 'Total leads',
     last30: 'Last 30 days',
     hot: 'Priority follow-up',
-    warm: 'Nurture',
-    technical: 'Engineer review',
-    information: 'Information',
     overdue: 'Overdue follow-ups',
-    winRate: 'Won deal rate',
+    winRate: 'Win rate',
     pipeline: 'Sales pipeline',
     stageNew: 'New',
     stageContacted: 'Contacted',
@@ -94,36 +198,44 @@ const copy = {
     stageLost: 'Lost',
     stageNurture: 'Nurture',
     stageDisqualified: 'Disqualified',
+    note: 'The “Admin language” selector changes the interface; use the locale selector inside each document to translate content. Changes appear on the website after saving.',
   },
   ar: {
+    eyebrow: 'TBM GROUP / ADMIN',
     title: 'إدارة موقع TBM',
-    subtitle: 'يظهر المحتوى في هذه الأقسام مباشرة على الموقع. لترجمة المحتوى استخدم محدد لغة المحتوى أعلى المحرر.',
-    hint: 'ملاحظة مهمة: لغة واجهة لوحة الإدارة تختلف عن لغة محتوى الموقع. يغيّر “لغة اللوحة” واجهة الإدارة فقط، بينما يغيّر محدد اللغة داخل كل مستند النسخة الفارسية أو الإنجليزية أو العربية.',
-    seed: 'استيراد المحتوى الأولي',
+    subtitle: 'كل شيء في مكان واحد؛ أدر المحتوى والذكاء الاصطناعي والمبيعات بسهولة وسرعة.',
     site: 'عرض الموقع',
-    salesTitle: 'أداء مبيعات المستشار الذكي',
-    salesDescription: 'نظرة عامة على العملاء المحتملين والمتابعات المسجلة في CRM. تُحسب المؤشرات من السجلات الفعلية في لوحة الإدارة.',
+    newArticle: 'مقال جديد',
+    plans: 'خطط المحتوى',
+    quickTitle: 'الأكثر استخداماً',
+    sectionsTitle: 'وصول سريع',
+    checklistTitle: 'بداية سريعة',
+    checklist: [
+      { title: 'أكمل حقائق الشركة', text: 'أضف الحقائق المعتمدة وملاحظات AI المرجعية.', href: '/admin/globals/content-ai-settings', action: 'إعدادات AI' },
+      { title: 'أنشئ خطة محتوى', text: 'حدد الموضوع واللغة والمخرجات والجدولة.', href: '/admin/collections/content-automation-plans/create', action: 'إنشاء خطة' },
+      { title: 'راجع المحتوى المُنشأ', text: 'راجع واعتمد المقالات والصور والشرائح.', href: '/admin/collections/content-automation-runs', action: 'مراجعة' },
+    ],
+    salesTitle: 'حالة المبيعات وCRM',
+    salesDescription: 'نظرة عامة على العملاء المحتملين والمتابعات.',
     openLeads: 'إدارة العملاء المحتملين',
-    loading: 'جارٍ تحميل مؤشرات المبيعات…',
-    unavailable: 'تعذر تحميل المؤشرات. تحقق من تسجيل الدخول واتصال API.',
-    total: 'إجمالي العملاء المحتملين',
+    loading: 'جارٍ تحميل المؤشرات…',
+    unavailable: 'تعذر تحميل المؤشرات.',
+    total: 'إجمالي العملاء',
     last30: 'آخر 30 يوماً',
     hot: 'متابعة ذات أولوية',
-    warm: 'متابعة لاحقة',
-    technical: 'مراجعة مهندس',
-    information: 'معلومات',
     overdue: 'متابعات متأخرة',
-    winRate: 'معدل الصفقات الناجحة',
+    winRate: 'معدل الفوز',
     pipeline: 'مسار المبيعات',
     stageNew: 'جديد',
     stageContacted: 'تم التواصل',
-    stageQualified: 'تم التأهيل',
+    stageQualified: 'مؤهل',
     stageQuoted: 'عرض سعر',
     stageNegotiation: 'تفاوض',
     stageWon: 'ناجح',
     stageLost: 'خاسر',
     stageNurture: 'متابعة لاحقة',
     stageDisqualified: 'غير مؤهل',
+    note: 'محدد «لغة اللوحة» يغيّر واجهة الإدارة؛ استخدم محدد اللغة داخل كل مستند لترجمة المحتوى. تظهر التغييرات على الموقع بعد الحفظ.',
   },
 }
 
@@ -141,7 +253,7 @@ const pipelineStages = [
 
 export default function BeforeDashboard() {
   const { i18n } = useTranslation()
-  const locale = (i18n.language || 'fa').split('-')[0] as 'fa' | 'en' | 'ar'
+  const locale = ((i18n.language || 'fa').split('-')[0] || 'fa') as Locale
   const t = copy[locale] ?? copy.fa
   const rtl = locale !== 'en'
   const [metrics, setMetrics] = useState<AdvisorMetrics | null>(null)
@@ -178,9 +290,6 @@ export default function BeforeDashboard() {
         { label: t.total, value: metrics.totalLeads },
         { label: t.last30, value: metrics.last30Days },
         { label: t.hot, value: metrics.hotLeads },
-        { label: t.warm, value: metrics.warmLeads },
-        { label: t.technical, value: metrics.technicalLeads },
-        { label: t.information, value: metrics.informationLeads },
         { label: t.overdue, value: metrics.overdueFollowUps },
         { label: t.winRate, value: metrics.winRate === null ? '—' : metrics.winRate + '%' },
       ]
@@ -189,22 +298,84 @@ export default function BeforeDashboard() {
   return (
     <section className="tbm-admin-dashboard" dir={rtl ? 'rtl' : 'ltr'}>
       <div className="tbm-admin-dashboard__hero">
-        <div className="tbm-admin-dashboard__eyebrow">TBM GROUP / CONTENT STUDIO</div>
-        <h2>{t.title}</h2>
-        <p>{t.subtitle}</p>
+        <div>
+          <p className="tbm-admin-dashboard__eyebrow">{t.eyebrow}</p>
+          <h2>{t.title}</h2>
+          <p>{t.subtitle}</p>
+        </div>
         <div className="tbm-admin-dashboard__actions">
-          <a href="/" target="_blank" rel="noreferrer">{t.site} ↗</a>
-          <span className="tbm-admin-dashboard__seed"><SeedButton /></span>
+          <a href="/" target="_blank" rel="noreferrer">
+            <Globe size={15} />{t.site}
+          </a>
+          <Link href="/admin/collections/posts/create">
+            <FilePlus2 size={15} />{t.newArticle}
+          </Link>
+          <Link href="/admin/collections/content-automation-plans">
+            <Sparkles size={15} />{t.plans}
+          </Link>
         </div>
       </div>
-      <Banner className="tbm-admin-dashboard__notice" type="info">
-        <p>{t.hint}</p>
-      </Banner>
 
-      <section className="tbm-admin-sales" aria-labelledby="tbm-sales-title" aria-busy={metricsState === 'loading'}>
+      <div className="tbm-admin-quick">
+        <div className="tbm-admin-section__title"><span />{t.quickTitle}</div>
+        <div className="tbm-admin-quick__grid">
+          {quickActions.map((action) => {
+            const Icon = action.icon
+            return (
+              <Link href={action.href} className="tbm-admin-quick__card" key={action.href}>
+                <span className="tbm-admin-quick__icon"><Icon size={19} /></span>
+                <strong>{action.label[locale] || action.label.fa}</strong>
+                <small>{action.description[locale] || action.description.fa}</small>
+                <ArrowUpRight size={14} className="tbm-admin-quick__arrow" />
+              </Link>
+            )
+          })}
+        </div>
+      </div>
+
+      <div className="tbm-admin-checklist">
+        <div className="tbm-admin-section__title"><span />{t.checklistTitle}</div>
+        <div className="tbm-admin-checklist__grid">
+          {t.checklist.map((item, index) => (
+            <div className="tbm-admin-checklist__item" key={item.title}>
+              <b>{index + 1}</b>
+              <div>
+                <strong>{item.title}</strong>
+                <p>{item.text}</p>
+                <Link href={item.href}>{item.action}<ArrowUpRight size={12} /></Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="tbm-admin-sections">
+        <div className="tbm-admin-section__title"><span />{t.sectionsTitle}</div>
+        <div className="tbm-admin-sections__grid">
+          {sections.map((section) => (
+            <section className="tbm-admin-section" key={section.title.fa}>
+              <h3>{section.title[locale] || section.title.fa}</h3>
+              <div className="tbm-admin-section__links">
+                {section.links.map((link) => {
+                  const Icon = link.icon
+                  return (
+                    <Link href={link.href} key={link.href} title={link.hint?.[locale] || link.label[locale]}>
+                      <Icon size={15} />
+                      <span>{link.label[locale] || link.label.fa}</span>
+                      <ArrowUpRight size={12} />
+                    </Link>
+                  )
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+
+      <section className="tbm-admin-sales" aria-busy={metricsState === 'loading'}>
         <div className="tbm-admin-sales__header">
           <div>
-            <h3 id="tbm-sales-title">{t.salesTitle}</h3>
+            <h3>{t.salesTitle}</h3>
             <p>{t.salesDescription}</p>
           </div>
           <Link href="/admin/collections/leads">{t.openLeads} ↗</Link>
@@ -238,15 +409,7 @@ export default function BeforeDashboard() {
         )}
       </section>
 
-      <div className="tbm-admin-dashboard__grid">
-        {links.map((item) => (
-          <a className="tbm-admin-dashboard__card" href={item.href} key={item.key}>
-            <span className="tbm-admin-dashboard__card-arrow">↗</span>
-            <strong>{item.label[locale] || item.label.fa}</strong>
-            <span>{item.description[locale] || item.description.fa}</span>
-          </a>
-        ))}
-      </div>
+      <p className="tbm-admin-note">{t.note}</p>
     </section>
   )
 }

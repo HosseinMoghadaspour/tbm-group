@@ -3,11 +3,13 @@
   --navy-2: #102d49;
   --gold: #c99d55;
   --gold-light: #eed19a;
-  --paper: #fbfaf7;
-  --muted: #657487;
+  --paper: #061729;
+  --muted: #aebdcb;
   overflow: clip;
-  color: #17273a;
-  background: var(--paper);
+  color: #f4f7fa;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(21,69,99,.32), transparent 46rem),
+    var(--paper);
 }
 
 .hero {
@@ -232,7 +234,7 @@
 }
 .storyCopy h2, .sectionHeading h2, .qualityCopy h2, .closingCopy h2 {
   margin: 0 0 15px;
-  color: var(--navy);
+  color: #f4f7fa;
   font-size: clamp(24px, 2.7vw, 35px);
   font-weight: 900;
   line-height: 1.65;
@@ -267,7 +269,7 @@
 .storyImageCaption strong { display: block; font-size: 12px; }
 .storyImageCaption small { display: block; margin-top: 3px; color: #c8d3dd; font-size: 10px; }
 
-.milestonesSection { padding: 68px max(24px, calc((100% - 1200px) / 2)) 76px; background: #f0eee8; }
+.milestonesSection { padding: 68px max(24px, calc((100% - 1200px) / 2)) 76px; background: linear-gradient(180deg,rgba(7,28,45,.9),rgba(5,21,34,.96)); border-top: 1px solid rgba(201,157,85,.14); }
 .sectionHeading { max-width: 850px; margin: 0 auto 31px; text-align: center; }
 .sectionHeading .sectionEyebrow { margin-bottom: 6px; }
 .sectionHeading h2 { margin-bottom: 7px; }
@@ -277,14 +279,14 @@
   position: relative;
   min-height: 205px;
   padding: 22px 18px;
-  border: 1px solid #e5ddcf;
+  border: 1px solid rgba(201,157,85,.24);
   border-radius: 11px;
-  background: #fff;
-  box-shadow: 0 8px 23px rgba(18,37,57,.035);
+  background: #081f33;
+  box-shadow: 0 10px 26px rgba(0,0,0,.18);
 }
-.milestoneIcon { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 14px; border-radius: 10px; color: #a87a39; background: #f7f0e4; }
-.milestonePeriod { display: inline-block; margin-bottom: 5px; color: #a87a39; font-size: 10px; font-weight: 900; }
-.milestone h3 { margin: 0 0 7px; color: var(--navy); font-size: 14px; font-weight: 900; line-height: 1.8; }
+.milestoneIcon { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 14px; border: 1px solid rgba(201,157,85,.3); border-radius: 10px; color: var(--gold-light); background: rgba(201,157,85,.1); }
+.milestonePeriod { display: inline-block; margin-bottom: 5px; color: var(--gold-light); font-size: 10px; font-weight: 900; }
+.milestone h3 { margin: 0 0 7px; color: #f4f7fa; font-size: 14px; font-weight: 900; line-height: 1.8; }
 .milestone p { margin: 0; color: var(--muted); font-size: 10px; line-height: 2; }
 
 .missionVision {
@@ -312,11 +314,11 @@
 .promiseCard > p:last-child { position: relative; z-index: 1; max-width: 650px; margin: 0; color: #d1dbe4; font-size: 11px; line-height: 2.25; }
 .visionCard { background: linear-gradient(130deg, #183a58, #0d263f); }
 
-.industriesSection { padding: 67px max(24px, calc((100% - 1200px) / 2)) 78px; background: #f0eee8; }
+.industriesSection { padding: 67px max(24px, calc((100% - 1200px) / 2)) 78px; background: linear-gradient(180deg,rgba(5,21,34,.96),rgba(7,28,45,.9)); border-top: 1px solid rgba(201,157,85,.14); }
 .industries { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; }
-.industry { min-height: 190px; padding: 20px 16px; border: 1px solid #e4ddd2; border-radius: 11px; background: white; box-shadow: 0 7px 22px rgba(18,37,57,.035); }
-.industry > span { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 13px; border-radius: 10px; color: #a87a39; background: #f7f0e4; }
-.industry h3 { margin: 0 0 7px; color: var(--navy); font-size: 12px; font-weight: 900; line-height: 1.8; }
+.industry { min-height: 190px; padding: 20px 16px; border: 1px solid rgba(201,157,85,.24); border-radius: 11px; background: #081f33; box-shadow: 0 10px 26px rgba(0,0,0,.18); }
+.industry > span { width: 44px; height: 44px; display: grid; place-items: center; margin-bottom: 13px; border: 1px solid rgba(201,157,85,.3); border-radius: 10px; color: var(--gold-light); background: rgba(201,157,85,.1); }
+.industry h3 { margin: 0 0 7px; color: #f4f7fa; font-size: 12px; font-weight: 900; line-height: 1.8; }
 .industry p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.95; }
 
 .qualitySection {
@@ -344,9 +346,9 @@
 
 .achievementsSection { width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 0 0 78px; }
 .achievements { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 22px; }
-.achievement { display: flex; align-items: flex-start; gap: 11px; padding: 12px 4px; border-bottom: 1px solid #e8e1d6; }
-.achievement > span { width: 29px; height: 29px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 8px; color: #a87a39; background: #f5eee1; }
-.achievement p { margin: 2px 0 0; color: #405165; font-size: 11px; line-height: 1.9; }
+.achievement { display: flex; align-items: flex-start; gap: 11px; padding: 12px 4px; border-bottom: 1px solid rgba(201,157,85,.18); }
+.achievement > span { width: 29px; height: 29px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid rgba(201,157,85,.28); border-radius: 8px; color: var(--gold-light); background: rgba(201,157,85,.1); }
+.achievement p { margin: 2px 0 0; color: var(--muted); font-size: 11px; line-height: 1.9; }
 
 .closing {
   width: min(1200px, calc(100% - 48px));

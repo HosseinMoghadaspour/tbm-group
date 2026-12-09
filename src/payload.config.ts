@@ -20,6 +20,7 @@ import { Presentations } from './collections/Presentations'
 import { SitePages } from './collections/SitePages'
 import { Products } from './collections/Products'
 import { ContentAISettings } from './globals/ContentAISettings/config'
+import { AdvisorSettings } from './globals/AdvisorSettings/config'
 import { HomePage } from './globals/HomePage/config'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
@@ -125,14 +126,22 @@ const advisorMetricsEndpoint: Endpoint = {
 
 export default buildConfig({
   admin: {
+    theme: 'dark',
+    meta: {
+      titleSuffix: ' — TBM Admin',
+      description: 'پنل مدیریت گروه صنعتی TBM',
+    },
     components: {
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
       beforeLogin: ['@/components/BeforeLogin'],
-      // The `BeforeDashboard` component renders the 'welcome' block that you see when you first visit the Admin panel.
-      // Feel free to delete this at any time. Simply remove the line below.
-      beforeDashboard: ['@/components/BeforeDashboard#default'],
-      beforeNavLinks: ['@/components/AdminLanguageSwitcher#AdminLanguageSwitcher'],
+      // The curated dashboard replaces Payload's default collection cards so editors
+      // get one clear, categorized entry point instead of a duplicated grid.
+      views: {
+        dashboard: {
+          Component: '@/components/AdminDashboard#default',
+        },
+      },
       graphics: {
         Logo: '@/components/AdminBranding#AdminLogo',
         Icon: '@/components/AdminBranding#AdminIcon',
@@ -168,6 +177,22 @@ export default buildConfig({
   i18n: {
     supportedLanguages: { ar, en, fa },
     fallbackLanguage: 'fa',
+    translations: {
+      fa: {
+        'plugin-seo': {
+          characterCount: '{{current}} از {{minLength}}–{{maxLength}} کاراکتر ',
+          charactersLeftOver: '{{characters}} کاراکتر بیش از حد مجاز',
+          charactersToGo: '{{characters}} کاراکتر باقی مانده',
+          charactersTooMany: 'بیش از حد مجاز',
+          lengthTipDescription:
+            'توضیحات متا باید بین {{minLength}} تا {{maxLength}} کاراکتر باشد. برای کمک در نوشتن توضیحات باکیفیت، راهنمای سئو را ببینید. ',
+          lengthTipTitle:
+            'عنوان متا باید بین {{minLength}} تا {{maxLength}} کاراکتر باشد. برای کمک در نوشتن عنوان باکیفیت، راهنمای سئو را ببینید. ',
+          previewDescription:
+            'این پیش‌نمایش تقریبی است؛ نتیجه نهایی در موتورهای جستجو ممکن است متفاوت باشد.',
+        },
+      },
+    },
   },
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
@@ -185,10 +210,24 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URL,
     },
   }),
-  collections: [SitePages, Products, Pages, Posts, Presentations, Media, Categories, Users, Leads, ChatConversations, ContentAutomationPlans, ContentAutomationRuns, ContentAutomationAssets],
+  collections: [
+    SitePages,
+    Products,
+    Pages,
+    Posts,
+    Presentations,
+    Media,
+    Categories,
+    ContentAutomationPlans,
+    ContentAutomationRuns,
+    ContentAutomationAssets,
+    Leads,
+    ChatConversations,
+    Users,
+  ],
   endpoints: [advisorMetricsEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [HomePage, Header, Footer, ContentAISettings],
+  globals: [HomePage, Header, Footer, ContentAISettings, AdvisorSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
   sharp,

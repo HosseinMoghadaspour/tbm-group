@@ -156,6 +156,47 @@ export type InventorySnapshot = {
   checkedAt: string
 }
 
+export type AdvisorTechnicalFitWeights = {
+  capacity: number
+  voltage: number
+  dataCompleteness: number
+  technology: number
+}
+
+export type AdvisorOverallWeights = {
+  technical: number
+  inventory: number
+  service: number
+  budget: number
+  commercial: number
+}
+
+export type AdvisorScoringSettings = {
+  automaticRecommendationEnabled: boolean
+  technicalFitThreshold: number
+  technicalFitWeights: AdvisorTechnicalFitWeights
+  overallWeights: AdvisorOverallWeights
+  showProvisionalTiers: boolean
+}
+
+export type RecommendationTier = 'recommended' | 'economic' | 'professional'
+export type RecommendationStatus = 'preliminary' | 'technically_qualified'
+
+export type TechnicalFitBreakdown = {
+  capacity: number
+  voltage: number
+  dataCompleteness: number
+  technology: number
+}
+
+export type OverallScoreBreakdown = {
+  technical: number
+  inventory: number | null
+  service: number | null
+  budget: number | null
+  commercial: number | null
+}
+
 export type RecommendationCandidate = {
   sku: string
   productSlug: string
@@ -168,12 +209,20 @@ export type RecommendationCandidate = {
   phase: 'single' | 'three'
   capacityVA: number
   technicalFitPercent: number | null
+  technicalFitBreakdown: TechnicalFitBreakdown | null
   technicalReasons: string[]
+  recommendationStatus: RecommendationStatus
+  tier?: RecommendationTier
   availability: 'unknown' | InventoryStatus
   deliveryDays: number | null
   warrantyMonths: number | null
+  serviceScore: number | null
   commercialPriority: number
   overallScore: number | null
+  overallScoreCoverage: number
+  overallScoreBreakdown: OverallScoreBreakdown | null
+  confidencePercent: number | null
+  scoreNotes: string[]
   requiresStockCheck: boolean
 }
 

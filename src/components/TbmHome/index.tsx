@@ -1,7 +1,29 @@
 import Image from 'next/image'
-import { ArrowLeft, ArrowUpLeft, Award, BatteryCharging, Bot, Building2, CheckCircle2, CircuitBoard, Factory, Gauge, Headset, Mail, MapPin, PhoneCall, ShieldCheck, Sparkles, Wrench, Zap } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowUpLeft,
+  Award,
+  BatteryCharging,
+  Bot,
+  Building2,
+  CheckCircle2,
+  CircuitBoard,
+  Factory,
+  Gauge,
+  Gem,
+  Headset,
+  Lightbulb,
+  Mail,
+  MapPin,
+  PhoneCall,
+  ShieldCheck,
+  TrendingUp,
+  Wrench,
+  Zap,
+} from 'lucide-react'
 import { InfiniteCardSlider } from '@/components/InfiniteCardSlider'
 import { OpenChatButton } from '@/components/OpenChatButton'
+import { HeroPowerScene } from './HeroPowerScene'
 import { contactContent } from '@/data/contact-content'
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
@@ -10,67 +32,287 @@ import styles from './home.module.css'
 
 const copy = {
   fa: {
-    title: 'نوآور در صنعت الکترونیک ایران', description: 'طراحی و تولید تجهیزات الکترونیک قدرت، تثبیت ولتاژ و راهکارهای برق پایدار؛ از مشاوره مهندسی تا نصب و خدمات پس از فروش.',
-    products: 'محصولات گروه صنعتی TBM', productsIntro: 'تجهیزات تخصصی برای حفاظت، کنترل و پایداری برق در کاربردهای مختلف',
-    projects: 'حوزه‌های کاربرد و پروژه‌های صنعتی', projectsIntro: 'راهکارهای برق و انرژی برای محیط‌های صنعتی، زیرساختی، درمانی و سازمانی',
-    crm: 'ارتباط هوشمند با CRM', crmText: 'درخواست مشاوره، فروش یا خدمات پس از فروش خود را ثبت کنید تا در مسیر پیگیری کارشناسان قرار بگیرد.',
-    ai: 'چت هوشمند TBM', aiText: 'نیاز برقی خود را توضیح دهید؛ دستیار هوشمند با پرسش‌های مرحله‌ای اطلاعات فنی لازم را جمع‌آوری می‌کند.',
-    contact: 'راه‌های ارتباط با ما', contactText: 'برای مشاوره خرید، استعلام و خدمات تخصصی با کارشناسان TBM در ارتباط باشید.',
-    features: ['مشاوره فنی و مهندسی','گارانتی متناسب با محصول','تأمین قطعات و پشتیبانی','نصب، راه‌اندازی و آموزش','همراهی از انتخاب تا بهره‌برداری'],
-    stats: [['۱۸+','سال تجربه تخصصی'],['۱ تا ۲ سال','گارانتی، بسته به محصول'],['۵ سال','خدمات پس از فروش اعلام‌شده'],['تا ۲۴ ساعت','آمادگی نصب پس از ارسال']],
-    assurances: ['تخصص در الکترونیک قدرت','مشاوره پیش از خرید','گارانتی محصولات','خدمات و پشتیبانی','تأمین قطعات تخصصی'],
-    consultation: 'درخواست مشاوره', about: 'درباره گروه', productsCta: 'مشاهده محصولات', projectsCta: 'مشاهده حوزه‌ها',
-    view: 'مشاهده جزئیات', all: 'همه محصولات', aiButton: 'شروع گفتگو با دستیار', crmButton: 'ثبت و پیگیری درخواست', contactButton: 'ارتباط با کارشناسان',
-    phone: 'تماس با دفتر', email: 'ایمیل', quality: 'کیفیت', efficiency: 'کارایی', innovation: 'نوآوری',
+    title: 'نوآور در صنعت الکترونیک ایران',
+    description:
+      'طراحی و تولید تجهیزات الکترونیک قدرت، تثبیت ولتاژ و راهکارهای برق پایدار؛ از مشاوره مهندسی تا نصب و خدمات پس از فروش.',
+    products: 'محصولات گروه صنعتی TBM',
+    productsIntro: 'تجهیزات تخصصی برای حفاظت، کنترل و پایداری برق در کاربردهای مختلف',
+    projects: 'حوزه‌های کاربرد و پروژه‌های صنعتی',
+    projectsIntro: 'راهکارهای برق و انرژی برای محیط‌های صنعتی، زیرساختی، درمانی و سازمانی',
+    crm: 'ارتباط هوشمند با CRM',
+    crmText:
+      'درخواست مشاوره، فروش یا خدمات پس از فروش خود را ثبت کنید تا در مسیر پیگیری کارشناسان قرار بگیرد.',
+    ai: 'چت هوشمند TBM',
+    aiText:
+      'نیاز برقی خود را توضیح دهید؛ دستیار هوشمند با پرسش‌های مرحله‌ای اطلاعات فنی لازم را جمع‌آوری می‌کند.',
+    contact: 'راه‌های ارتباط با ما',
+    contactText: 'برای مشاوره خرید، استعلام و خدمات تخصصی با کارشناسان TBM در ارتباط باشید.',
+    features: [
+      'مشاوره فنی و مهندسی',
+      'گارانتی متناسب با محصول',
+      'تأمین قطعات و پشتیبانی',
+      'نصب، راه‌اندازی و آموزش',
+      'همراهی از انتخاب تا بهره‌برداری',
+    ],
+    stats: [
+      ['۱۸+', 'سال تجربه تخصصی'],
+      ['۱ تا ۲ سال', 'گارانتی، بسته به محصول'],
+      ['۵ سال', 'خدمات پس از فروش اعلام‌شده'],
+      ['تا ۲۴ ساعت', 'آمادگی نصب پس از ارسال'],
+    ],
+    assurances: [
+      'تخصص در الکترونیک قدرت',
+      'مشاوره پیش از خرید',
+      'گارانتی محصولات',
+      'خدمات و پشتیبانی',
+      'تأمین قطعات تخصصی',
+    ],
+    consultation: 'درخواست مشاوره',
+    about: 'درباره گروه',
+    productsCta: 'مشاهده محصولات',
+    projectsCta: 'مشاهده حوزه‌ها',
+    view: 'مشاهده جزئیات',
+    all: 'همه محصولات',
+    aiButton: 'شروع گفتگو با دستیار',
+    crmButton: 'ثبت و پیگیری درخواست',
+    contactButton: 'ارتباط با کارشناسان',
+    phone: 'تماس با دفتر',
+    email: 'ایمیل',
+    quality: 'کیفیت',
+    efficiency: 'کارایی',
+    innovation: 'نوآوری',
   },
   en: {
-    title: 'Innovation in Iran’s Power Electronics Industry', description: 'Power electronics, voltage stabilization and reliable power solutions — from engineering consultation to commissioning and after-sales support.',
-    products: 'TBM Industrial Group products', productsIntro: 'Equipment for protecting, controlling and stabilizing power in commercial and industrial applications',
-    projects: 'Industrial applications and projects', projectsIntro: 'Power and energy solutions for industrial, infrastructure, healthcare and enterprise environments',
-    crm: 'Smart CRM connection', crmText: 'Register a consultation, sales or service request and let the relevant TBM team follow up.',
-    ai: 'TBM AI Assistant', aiText: 'Describe your power requirements. The advisor asks guided questions to collect the technical details needed for product selection.',
-    contact: 'Contact our team', contactText: 'Talk to TBM specialists about product advice, quotations and technical services.',
-    features: ['Technical and engineering advice','Product-specific warranty','Parts supply and support','Installation and commissioning','Support from selection to operation'],
-    stats: [['18+','Years of experience'],['1–2 years','Warranty by product'],['5 years','Published after-sales term'],['Up to 24h','Installation readiness after dispatch']],
-    assurances: ['Power electronics expertise','Pre-sales consultation','Product warranty','Service and support','Specialized spare parts'],
-    consultation: 'Request consultation', about: 'About TBM', productsCta: 'Explore products', projectsCta: 'Explore applications',
-    view: 'View details', all: 'All products', aiButton: 'Start a conversation', crmButton: 'Register a request', contactButton: 'Contact specialists',
-    phone: 'Office phone', email: 'Email', quality: 'Quality', efficiency: 'Efficiency', innovation: 'Innovation',
+    title: 'Innovation in Iran’s Power Electronics Industry',
+    description:
+      'Power electronics, voltage stabilization and reliable power solutions — from engineering consultation to commissioning and after-sales support.',
+    products: 'TBM Industrial Group products',
+    productsIntro:
+      'Equipment for protecting, controlling and stabilizing power in commercial and industrial applications',
+    projects: 'Industrial applications and projects',
+    projectsIntro:
+      'Power and energy solutions for industrial, infrastructure, healthcare and enterprise environments',
+    crm: 'Smart CRM connection',
+    crmText:
+      'Register a consultation, sales or service request and let the relevant TBM team follow up.',
+    ai: 'TBM AI Assistant',
+    aiText:
+      'Describe your power requirements. The advisor asks guided questions to collect the technical details needed for product selection.',
+    contact: 'Contact our team',
+    contactText: 'Talk to TBM specialists about product advice, quotations and technical services.',
+    features: [
+      'Technical and engineering advice',
+      'Product-specific warranty',
+      'Parts supply and support',
+      'Installation and commissioning',
+      'Support from selection to operation',
+    ],
+    stats: [
+      ['18+', 'Years of experience'],
+      ['1–2 years', 'Warranty by product'],
+      ['5 years', 'Published after-sales term'],
+      ['Up to 24h', 'Installation readiness after dispatch'],
+    ],
+    assurances: [
+      'Power electronics expertise',
+      'Pre-sales consultation',
+      'Product warranty',
+      'Service and support',
+      'Specialized spare parts',
+    ],
+    consultation: 'Request consultation',
+    about: 'About TBM',
+    productsCta: 'Explore products',
+    projectsCta: 'Explore applications',
+    view: 'View details',
+    all: 'All products',
+    aiButton: 'Start a conversation',
+    crmButton: 'Register a request',
+    contactButton: 'Contact specialists',
+    phone: 'Office phone',
+    email: 'Email',
+    quality: 'Quality',
+    efficiency: 'Efficiency',
+    innovation: 'Innovation',
   },
   ar: {
-    title: 'الابتكار في صناعة إلكترونيات القدرة في إيران', description: 'تصميم وتصنيع معدات إلكترونيات القدرة وحلول تثبيت الجهد والطاقة الموثوقة، من الاستشارة الهندسية إلى التركيب وخدمات ما بعد البيع.',
-    products: 'منتجات مجموعة TBM الصناعية', productsIntro: 'معدات لحماية الطاقة والتحكم بها وتثبيتها في التطبيقات التجارية والصناعية',
-    projects: 'مجالات الاستخدام والمشاريع الصناعية', projectsIntro: 'حلول الكهرباء والطاقة للمنشآت الصناعية والبنية التحتية والقطاع الطبي والمؤسسات',
-    crm: 'التواصل الذكي مع CRM', crmText: 'سجّل طلب الاستشارة أو المبيعات أو خدمات ما بعد البيع ليتابعه فريق TBM المختص.',
-    ai: 'مساعد TBM الذكي', aiText: 'اشرح احتياجك الكهربائي؛ يطرح المستشار أسئلة متتابعة لجمع التفاصيل الفنية اللازمة لاختيار الحل.',
-    contact: 'تواصل مع فريقنا', contactText: 'تواصل مع متخصصي TBM للحصول على استشارة المنتجات والأسعار والخدمات الفنية.',
-    features: ['استشارات فنية وهندسية','ضمان حسب المنتج','توفير القطع والدعم','التركيب والتشغيل والتدريب','مرافقة من الاختيار إلى التشغيل'],
-    stats: [['+18','سنوات من الخبرة'],['1–2 سنة','الضمان حسب المنتج'],['5 سنوات','مدة خدمات ما بعد البيع المنشورة'],['حتى 24 ساعة','الاستعداد للتركيب بعد الشحن']],
-    assurances: ['خبرة في إلكترونيات القدرة','استشارة قبل الشراء','ضمان المنتجات','الخدمات والدعم','قطع غيار متخصصة'],
-    consultation: 'طلب استشارة', about: 'عن المجموعة', productsCta: 'استكشف المنتجات', projectsCta: 'استكشف المجالات',
-    view: 'عرض التفاصيل', all: 'جميع المنتجات', aiButton: 'ابدأ المحادثة', crmButton: 'تسجيل ومتابعة الطلب', contactButton: 'تواصل مع المتخصصين',
-    phone: 'هاتف المكتب', email: 'البريد الإلكتروني', quality: 'الجودة', efficiency: 'الكفاءة', innovation: 'الابتكار',
+    title: 'الابتكار في صناعة إلكترونيات القدرة في إيران',
+    description:
+      'تصميم وتصنيع معدات إلكترونيات القدرة وحلول تثبيت الجهد والطاقة الموثوقة، من الاستشارة الهندسية إلى التركيب وخدمات ما بعد البيع.',
+    products: 'منتجات مجموعة TBM الصناعية',
+    productsIntro: 'معدات لحماية الطاقة والتحكم بها وتثبيتها في التطبيقات التجارية والصناعية',
+    projects: 'مجالات الاستخدام والمشاريع الصناعية',
+    projectsIntro: 'حلول الكهرباء والطاقة للمنشآت الصناعية والبنية التحتية والقطاع الطبي والمؤسسات',
+    crm: 'التواصل الذكي مع CRM',
+    crmText: 'سجّل طلب الاستشارة أو المبيعات أو خدمات ما بعد البيع ليتابعه فريق TBM المختص.',
+    ai: 'مساعد TBM الذكي',
+    aiText:
+      'اشرح احتياجك الكهربائي؛ يطرح المستشار أسئلة متتابعة لجمع التفاصيل الفنية اللازمة لاختيار الحل.',
+    contact: 'تواصل مع فريقنا',
+    contactText: 'تواصل مع متخصصي TBM للحصول على استشارة المنتجات والأسعار والخدمات الفنية.',
+    features: [
+      'استشارات فنية وهندسية',
+      'ضمان حسب المنتج',
+      'توفير القطع والدعم',
+      'التركيب والتشغيل والتدريب',
+      'مرافقة من الاختيار إلى التشغيل',
+    ],
+    stats: [
+      ['+18', 'سنوات من الخبرة'],
+      ['1–2 سنة', 'الضمان حسب المنتج'],
+      ['5 سنوات', 'مدة خدمات ما بعد البيع المنشورة'],
+      ['حتى 24 ساعة', 'الاستعداد للتركيب بعد الشحن'],
+    ],
+    assurances: [
+      'خبرة في إلكترونيات القدرة',
+      'استشارة قبل الشراء',
+      'ضمان المنتجات',
+      'الخدمات والدعم',
+      'قطع غيار متخصصة',
+    ],
+    consultation: 'طلب استشارة',
+    about: 'عن المجموعة',
+    productsCta: 'استكشف المنتجات',
+    projectsCta: 'استكشف المجالات',
+    view: 'عرض التفاصيل',
+    all: 'جميع المنتجات',
+    aiButton: 'ابدأ المحادثة',
+    crmButton: 'تسجيل ومتابعة الطلب',
+    contactButton: 'تواصل مع المتخصصين',
+    phone: 'هاتف المكتب',
+    email: 'البريد الإلكتروني',
+    quality: 'الجودة',
+    efficiency: 'الكفاءة',
+    innovation: 'الابتكار',
   },
 } as const
 
 const products = [
-  { title: ['استابلایزر و تثبیت ولتاژ','Voltage stabilizers','مثبتات الجهد'], desc: ['مدل‌های سرووموتوری، رله‌ای، استاتیک و هایبرید','Servo, relay, static and hybrid technologies','تقنيات السيرفو والريليه والستاتيك والهايبرد'], image: 'https://tbmgroup.ir/wp-content/uploads/2022/05/Hybrid-TBM-Stabilizer-247x296.jpg', href: '/products', icon: Gauge },
-  { title: ['یو پی اس (UPS)','UPS systems','أنظمة UPS'], desc: ['راهکارهای برق بدون وقفه برای تجهیزات حساس','Uninterruptible power for sensitive equipment','طاقة غير منقطعة للمعدات الحساسة'], image: 'https://tbmgroup.ir/wp-content/uploads/2021/12/55546541-247x296.jpg', href: '/products/ups', icon: BatteryCharging },
-  { title: ['دیزل ژنراتور','Diesel generators','مولدات الديزل'], desc: ['تأمین برق اضطراری و تجهیزات جانبی','Standby power and generator accessories','الطاقة الاحتياطية وملحقات المولدات'], image: 'https://tbmgroup.ir/wp-content/uploads/2019/03/TBM_slaid2-1-510x354.png', href: '/products/generator-avr', icon: Zap },
-  { title: ['رگولاتور و قطعات AVR','AVR & regulators','منظمات الجهد AVR'], desc: ['قطعات کنترل و تنظیم ولتاژ ژنراتور','Generator voltage control and regulation','التحكم في جهد المولد وتنظيمه'], image: 'https://tbmgroup.ir/wp-content/uploads/2015/07/DG-Electrophoru-png-1-510x439.png', href: '/products/generator-avr', icon: CircuitBoard },
-  { title: ['تابلو برق صنعتی','Industrial panels','اللوحات الكهربائية الصناعية'], desc: ['تابلوهای کنترل، توزیع و اتوماسیون','Control, distribution and automation panels','لوحات التحكم والتوزيع والأتمتة'], image: '/images/tbm/industrial-panels.webp', href: '/products/industrial-panels', icon: Factory },
-  { title: ['تجهیزات و قطعات تخصصی','Power components','مكونات ومعدات متخصصة'], desc: ['تجهیزات موردنیاز برق و الکترونیک قدرت','Specialized power and power-electronics components','مكونات متخصصة للطاقة وإلكترونيات القدرة'], image: '/images/tbm/power-electronics.webp', href: '/products', icon: Wrench },
+  {
+    title: ['استابلایزر و تثبیت ولتاژ', 'Voltage stabilizers', 'مثبتات الجهد'],
+    desc: [
+      'مدل‌های سرووموتوری، رله‌ای، استاتیک و هایبرید',
+      'Servo, relay, static and hybrid technologies',
+      'تقنيات السيرفو والريليه والستاتيك والهايبرد',
+    ],
+    image: 'https://tbmgroup.ir/wp-content/uploads/2022/05/Hybrid-TBM-Stabilizer-247x296.jpg',
+    href: '/products',
+    icon: Gauge,
+  },
+  {
+    title: ['یو پی اس (UPS)', 'UPS systems', 'أنظمة UPS'],
+    desc: [
+      'راهکارهای برق بدون وقفه برای تجهیزات حساس',
+      'Uninterruptible power for sensitive equipment',
+      'طاقة غير منقطعة للمعدات الحساسة',
+    ],
+    image: 'https://tbmgroup.ir/wp-content/uploads/2021/12/55546541-247x296.jpg',
+    href: '/products/ups',
+    icon: BatteryCharging,
+  },
+  {
+    title: ['دیزل ژنراتور', 'Diesel generators', 'مولدات الديزل'],
+    desc: [
+      'تأمین برق اضطراری و تجهیزات جانبی',
+      'Standby power and generator accessories',
+      'الطاقة الاحتياطية وملحقات المولدات',
+    ],
+    image: 'https://tbmgroup.ir/wp-content/uploads/2019/03/TBM_slaid2-1-510x354.png',
+    href: '/products/generator-avr',
+    icon: Zap,
+  },
+  {
+    title: ['رگولاتور و قطعات AVR', 'AVR & regulators', 'منظمات الجهد AVR'],
+    desc: [
+      'قطعات کنترل و تنظیم ولتاژ ژنراتور',
+      'Generator voltage control and regulation',
+      'التحكم في جهد المولد وتنظيمه',
+    ],
+    image: 'https://tbmgroup.ir/wp-content/uploads/2015/07/DG-Electrophoru-png-1-510x439.png',
+    href: '/products/generator-avr',
+    icon: CircuitBoard,
+  },
+  {
+    title: ['تابلو برق صنعتی', 'Industrial panels', 'اللوحات الكهربائية الصناعية'],
+    desc: [
+      'تابلوهای کنترل، توزیع و اتوماسیون',
+      'Control, distribution and automation panels',
+      'لوحات التحكم والتوزيع والأتمتة',
+    ],
+    image: '/images/tbm/industrial-panels.webp',
+    href: '/products/industrial-panels',
+    icon: Factory,
+  },
+  {
+    title: ['تجهیزات و قطعات تخصصی', 'Power components', 'مكونات ومعدات متخصصة'],
+    desc: [
+      'تجهیزات موردنیاز برق و الکترونیک قدرت',
+      'Specialized power and power-electronics components',
+      'مكونات متخصصة للطاقة وإلكترونيات القدرة',
+    ],
+    image: '/images/tbm/power-electronics.webp',
+    href: '/products',
+    icon: Wrench,
+  },
 ] as const
 
 const projects = [
-  { title: ['صنایع نفت، گاز و پتروشیمی','Oil, gas & petrochemical','النفط والغاز والبتروكيماويات'], desc: ['تجهیزات برق و کنترل برای محیط‌های صنعتی','Electrical and control equipment for industrial sites','معدات الكهرباء والتحكم للمنشآت الصناعية'], image: '/images/tbm/power-infrastructure.webp' },
-  { title: ['مراکز درمانی و بیمارستانی','Healthcare facilities','المرافق الصحية والمستشفيات'], desc: ['توجه به تداوم برق تجهیزات حساس','Power continuity for critical equipment','استمرارية الطاقة للمعدات الحساسة'], image: 'https://tbmgroup.ir/wp-content/uploads/2021/12/IMG_20211109_5454135305-247x296.jpg' },
-  { title: ['مراکز داده و زیرساخت','Data centers & infrastructure','مراكز البيانات والبنية التحتية'], desc: ['راهکارهای برق پشتیبان و پایدار','Reliable backup and stable power solutions','حلول طاقة احتياطية ومستقرة'], image: '/images/tbm/backup-power.webp' },
-  { title: ['کارخانجات و خطوط تولید','Factories & production lines','المصانع وخطوط الإنتاج'], desc: ['تثبیت ولتاژ و توزیع برق صنعتی','Voltage stabilization and industrial distribution','تثبيت الجهد وتوزيع الطاقة الصناعية'], image: '/images/tbm/industrial-panels.webp' },
-  { title: ['حضور در نمایشگاه‌های تخصصی','Industry exhibitions','المعارض الصناعية المتخصصة'], desc: ['معرفی محصولات و فناوری‌های TBM','Presenting TBM products and technologies','عرض منتجات وتقنيات TBM'], image: 'https://tbmgroup.ir/wp-content/uploads/2023/12/IMG_4187-533x400.jpg' },
+  {
+    title: [
+      'صنایع نفت، گاز و پتروشیمی',
+      'Oil, gas & petrochemical',
+      'النفط والغاز والبتروكيماويات',
+    ],
+    desc: [
+      'تجهیزات برق و کنترل برای محیط‌های صنعتی',
+      'Electrical and control equipment for industrial sites',
+      'معدات الكهرباء والتحكم للمنشآت الصناعية',
+    ],
+    image: '/images/tbm/power-infrastructure.webp',
+  },
+  {
+    title: ['مراکز درمانی و بیمارستانی', 'Healthcare facilities', 'المرافق الصحية والمستشفيات'],
+    desc: [
+      'توجه به تداوم برق تجهیزات حساس',
+      'Power continuity for critical equipment',
+      'استمرارية الطاقة للمعدات الحساسة',
+    ],
+    image: 'https://tbmgroup.ir/wp-content/uploads/2021/12/IMG_20211109_5454135305-247x296.jpg',
+  },
+  {
+    title: [
+      'مراکز داده و زیرساخت',
+      'Data centers & infrastructure',
+      'مراكز البيانات والبنية التحتية',
+    ],
+    desc: [
+      'راهکارهای برق پشتیبان و پایدار',
+      'Reliable backup and stable power solutions',
+      'حلول طاقة احتياطية ومستقرة',
+    ],
+    image: '/images/tbm/backup-power.webp',
+  },
+  {
+    title: ['کارخانجات و خطوط تولید', 'Factories & production lines', 'المصانع وخطوط الإنتاج'],
+    desc: [
+      'تثبیت ولتاژ و توزیع برق صنعتی',
+      'Voltage stabilization and industrial distribution',
+      'تثبيت الجهد وتوزيع الطاقة الصناعية',
+    ],
+    image: '/images/tbm/industrial-panels.webp',
+  },
+  {
+    title: ['حضور در نمایشگاه‌های تخصصی', 'Industry exhibitions', 'المعارض الصناعية المتخصصة'],
+    desc: [
+      'معرفی محصولات و فناوری‌های TBM',
+      'Presenting TBM products and technologies',
+      'عرض منتجات وتقنيات TBM',
+    ],
+    image: 'https://tbmgroup.ir/wp-content/uploads/2023/12/IMG_4187-533x400.jpg',
+  },
 ] as const
 
-const li = (locale: Locale) => locale === 'en' ? 1 : locale === 'ar' ? 2 : 0
+const li = (locale: Locale) => (locale === 'en' ? 1 : locale === 'ar' ? 2 : 0)
 
 export async function TbmHome({ locale }: { locale: Locale }) {
   const t = copy[locale] ?? copy.fa
@@ -79,79 +321,209 @@ export async function TbmHome({ locale }: { locale: Locale }) {
   const homeUrl = url + '/' + locale
   const digits = c.phoneNumbers.tehran.replace(/\D/g, '')
   const phoneHref = digits.startsWith('0') ? '+98' + digits.slice(1) : digits
-  const schema = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'WebPage', '@id': homeUrl + '#webpage', url: homeUrl, name: t.title, description: t.description, inLanguage: locale, isPartOf: { '@id': url + '/#website' }, about: { '@id': url + '/#business' } },
-    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی', item: homeUrl }] },
-  ] }
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': homeUrl + '#webpage',
+        url: homeUrl,
+        name: t.title,
+        description: t.description,
+        inLanguage: locale,
+        isPartOf: { '@id': url + '/#website' },
+        about: { '@id': url + '/#business' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی',
+            item: homeUrl,
+          },
+        ],
+      },
+    ],
+  }
 
   return (
     <main className={styles.home} dir={locale === 'en' ? 'ltr' : 'rtl'}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+      />
       <section className={styles.hero}>
-        <Image src="/images/tbm/power-infrastructure.webp" alt="TBM industrial power equipment" fill priority sizes="100vw" quality={86} className={styles.heroImage} />
-        <div className={styles.heroOverlay} /><div className={styles.heroGrid} />
-        <div className={styles.heroFloor} aria-hidden="true" />
-        <div className={`${styles.heroBeam} ${styles.heroBeamOne}`} aria-hidden="true" />
-        <div className={`${styles.heroBeam} ${styles.heroBeamTwo}`} aria-hidden="true" />
-        <div className={styles.heroOrb} aria-hidden="true" data-motion="ambient"><span className={styles.heroOrbCore} /><span className={styles.heroOrbRing} /><span className={styles.heroOrbRingAlt} /><span className={styles.heroOrbDot} /></div>
+        <HeroPowerScene
+          className={styles.heroScene}
+          anchor={locale === 'en' ? 'right' : 'left'}
+        />
+        <div className={styles.heroOverlay} />
         <div className={styles.heroInner}>
           <div className={styles.heroCopy} data-motion="hero">
-            <p className={styles.eyebrow}><span className={styles.eyebrowLine} /><span className={styles.liveDot} />TBM INDUSTRIAL GROUP</p>
-            <h1><span className={styles.heroTitle}>{t.title}</span></h1>
+            <p className={styles.eyebrow}>
+              <span className={styles.eyebrowLine} />
+              <span className={styles.liveDot} />
+              TBM INDUSTRIAL GROUP
+            </p>
+            <h1>
+              <span className={styles.heroTitle}>{t.title}</span>
+            </h1>
             <p className={styles.heroDescription}>{t.description}</p>
-            <div className={styles.heroActions}><Link className={styles.primaryButton} href="/products">{t.productsCta}<ArrowUpLeft size={17} /></Link><Link className={styles.secondaryButton} href="/about">{t.about}<ArrowUpLeft size={17} /></Link></div>
+            <div className={styles.heroActions}>
+              <Link className={styles.primaryButton} href="/products">
+                {t.productsCta}
+                <ArrowUpLeft size={17} />
+              </Link>
+              <Link className={styles.secondaryButton} href="/about">
+                {t.about}
+                <ArrowUpLeft size={17} />
+              </Link>
+            </div>
             <div className={styles.heroPillars}>
-              <div><Award size={25} /><strong>{t.quality}</strong><small>{locale === 'en' ? 'Product-specific warranty' : locale === 'ar' ? 'ضمان حسب المنتج' : 'گارانتی متناسب با محصول'}</small></div>
-              <div><Zap size={25} /><strong>{t.efficiency}</strong><small>{locale === 'en' ? 'Reliable power performance' : locale === 'ar' ? 'أداء موثوق للطاقة' : 'عملکرد مطمئن و پایدار'}</small></div>
-              <div><Sparkles size={25} /><strong>{t.innovation}</strong><small>{locale === 'en' ? 'Engineering-led solutions' : locale === 'ar' ? 'حلول هندسية متخصصة' : 'راهکارهای مهندسی و هوشمند'}</small></div>
-            </div>
-          </div>
-          <div className={styles.heroVisual} data-motion="depth">
-            <div className={styles.visualHalo} aria-hidden="true" />
-            <div className={styles.visualRings} data-depth="12" aria-hidden="true"><i /><i /><i /></div>
-            <div className={styles.visualCaption} data-depth="8"><span />POWER ELECTRONICS / TBM</div>
-            <div className={styles.visualMain}><Image src="https://tbmgroup.ir/wp-content/uploads/2019/03/TBM_slaid2-1-510x354.png" alt="TBM diesel generator" fill sizes="(max-width: 800px) 78vw, 39vw" className={styles.visualMainImage} /></div>
-            <div className={styles.visualProduct} data-depth="26"><Image src="https://tbmgroup.ir/wp-content/uploads/2022/05/Hybrid-TBM-Stabilizer-247x296.jpg" alt="TBM hybrid voltage stabilizer" fill sizes="150px" className={styles.visualProductImage} /></div>
-            <div className={styles.visualLabel} data-depth="18"><span><Zap size={15} /></span><div><strong>TBM</strong><small>{locale === 'en' ? 'Industrial power solutions' : locale === 'ar' ? 'حلول الطاقة الصناعية' : 'راهکارهای برق صنعتی'}</small></div></div>
-            <div className={`${styles.visualChip} ${styles.chipTop}`} data-depth="34">
-              <span><Award size={15} /></span>
-              <div><strong>{t.stats[0][0]}</strong><small>{t.stats[0][1]}</small></div>
-            </div>
-            <div className={`${styles.visualChip} ${styles.chipBottom}`} data-depth="30">
-              <span><ShieldCheck size={15} /></span>
-              <div><strong>{t.stats[2][0]}</strong><small>{t.stats[2][1]}</small></div>
+              <div>
+                <Gem size={25} />
+                <strong>{t.quality}</strong>
+                <small>
+                  {locale === 'en'
+                    ? 'Product-specific warranty'
+                    : locale === 'ar'
+                      ? 'ضمان حسب المنتج'
+                      : 'گارانتی متناسب با محصول'}
+                </small>
+              </div>
+              <div>
+                <TrendingUp size={25} />
+                <strong>{t.efficiency}</strong>
+                <small>
+                  {locale === 'en'
+                    ? 'Reliable power performance'
+                    : locale === 'ar'
+                      ? 'أداء موثوق للطاقة'
+                      : 'عملکرد مطمئن و پایدار'}
+                </small>
+              </div>
+              <div>
+                <Lightbulb size={25} />
+                <strong>{t.innovation}</strong>
+                <small>
+                  {locale === 'en'
+                    ? 'Engineering-led solutions'
+                    : locale === 'ar'
+                      ? 'حلول هندسية متخصصة'
+                      : 'راهکارهای مهندسی و هوشمند'}
+                </small>
+              </div>
             </div>
           </div>
         </div>
         <div className={styles.heroFeatureBar}>
-          {t.features.map((item, i) => { const icons = [Headset, ShieldCheck, CircuitBoard, Wrench, Building2]; const Icon = icons[i]; return <div className={styles.heroFeature} key={item}><span><Icon size={19} /></span><strong>{item}</strong></div> })}
+          {t.features.map((item, i) => {
+            const icons = [Headset, ShieldCheck, CircuitBoard, Wrench, Building2]
+            const Icon = icons[i]
+            return (
+              <div className={styles.heroFeature} key={item}>
+                <span>
+                  <Icon size={19} />
+                </span>
+                <strong>{item}</strong>
+              </div>
+            )
+          })}
         </div>
       </section>
 
-
       <aside className={styles.quickDock}>
-        <a href="https://wa.me/989058630442" target="_blank" rel="noreferrer" aria-label="WhatsApp"><span className={styles.whatsappMark}>◉</span></a>
-        <a href={'tel:' + phoneHref} aria-label={t.phone}><PhoneCall size={19} /></a><a href={'mailto:' + c.emailAddresses.main} aria-label={t.email}><Mail size={19} /></a><Link href="/contact" aria-label={t.contactButton}><Headset size={19} /></Link>
+        <a href="https://wa.me/989058630442" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+          <span className={styles.whatsappMark}>◉</span>
+        </a>
+        <a href={'tel:' + phoneHref} aria-label={t.phone}>
+          <PhoneCall size={19} />
+        </a>
+        <a href={'mailto:' + c.emailAddresses.main} aria-label={t.email}>
+          <Mail size={19} />
+        </a>
+        <Link href="/contact" aria-label={t.contactButton}>
+          <Headset size={19} />
+        </Link>
       </aside>
 
       <section className={styles.productsSection} id="products">
-        <div className={styles.sectionHeading}><p className={styles.sectionEyebrow}>{locale === 'en' ? 'SOLUTIONS & EQUIPMENT' : locale === 'ar' ? 'الحلول والمعدات' : 'راهکارها و تجهیزات'}</p><h2>{t.products}</h2><p>{t.productsIntro}</p></div>
-        <div className={styles.productGrid} data-motion="depth-stagger" data-motion-tilt="true">
-          {products.map((item, i) => { const Icon = item.icon; return <Link className={styles.productCard} href={item.href} key={i}>
-            <span className={styles.cardShine} data-shine aria-hidden="true" />
-            <div className={styles.productImageWrap}><Image src={item.image} alt={item.title[li(locale)]} fill sizes="(max-width: 640px) 46vw, (max-width: 980px) 30vw, 16vw" className={styles.productImage} /><span className={styles.productNumber}>0{i + 1}</span><span className={styles.productIcon}><Icon size={17} /></span></div>
-            <div className={styles.productBody}><h3>{item.title[li(locale)]}</h3><p>{item.desc[li(locale)]}</p><span className={styles.productLink}>{t.view}<ArrowLeft size={14} /></span></div>
-          </Link> })}
+        <div className={styles.sectionHeading}>
+          <p className={styles.sectionEyebrow}>
+            {locale === 'en'
+              ? 'SOLUTIONS & EQUIPMENT'
+              : locale === 'ar'
+                ? 'الحلول والمعدات'
+                : 'راهکارها و تجهیزات'}
+          </p>
+          <h2>{t.products}</h2>
+          <p>{t.productsIntro}</p>
         </div>
-        <div className={styles.productsFooter}><Link href="/products" className={styles.outlineButton}>{t.all}<ArrowLeft size={15} /></Link></div>
+        <div className={styles.productGrid} data-motion="depth-stagger" data-motion-tilt="true">
+          {products.map((item, i) => {
+            const Icon = item.icon
+            return (
+              <Link className={styles.productCard} href={item.href} key={i}>
+                <span className={styles.cardShine} data-shine aria-hidden="true" />
+                <div className={styles.productImageWrap}>
+                  <Image
+                    src={item.image}
+                    alt={item.title[li(locale)]}
+                    fill
+                    sizes="(max-width: 640px) 46vw, (max-width: 980px) 30vw, 16vw"
+                    className={styles.productImage}
+                  />
+                  <span className={styles.productNumber}>0{i + 1}</span>
+                  <span className={styles.productIcon}>
+                    <Icon size={17} />
+                  </span>
+                </div>
+                <div className={styles.productBody}>
+                  <h3>{item.title[li(locale)]}</h3>
+                  <p>{item.desc[li(locale)]}</p>
+                  <span className={styles.productLink}>
+                    {t.view}
+                    <ArrowLeft size={14} />
+                  </span>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+        <div className={styles.productsFooter}>
+          <Link href="/products" className={styles.outlineButton}>
+            {t.all}
+            <ArrowLeft size={15} />
+          </Link>
+        </div>
       </section>
 
-      <section className={styles.statsSection} data-motion="scroll-3d"><div className={styles.statsBrand}><Image src="/tbm-group-logo.png" alt="TBM Group" width={104} height={55} /></div>
-        {t.stats.map(([value, label]) => <div className={styles.stat} key={label}><strong>{value}</strong><span>{label}</span></div>)}
+      <section className={styles.statsSection} data-motion="scroll-3d">
+        <div className={styles.statsBrand}>
+          <Image src="/tbm-group-logo.png" alt="TBM Group" width={104} height={55} />
+        </div>
+        {t.stats.map(([value, label]) => (
+          <div className={styles.stat} key={label}>
+            <strong>{value}</strong>
+            <span>{label}</span>
+          </div>
+        ))}
       </section>
 
       <section className={styles.gallerySection}>
-        <div className={styles.sectionHeading}><p className={styles.sectionEyebrow}>{locale === 'en' ? 'ENGINEERING IN PRACTICE' : locale === 'ar' ? 'الخبرة الهندسية في التطبيق' : 'توان مهندسی در میدان عمل'}</p><h2>{t.projects}</h2><p>{t.projectsIntro}</p></div>
+        <div className={styles.sectionHeading}>
+          <p className={styles.sectionEyebrow}>
+            {locale === 'en'
+              ? 'ENGINEERING IN PRACTICE'
+              : locale === 'ar'
+                ? 'الخبرة الهندسية في التطبيق'
+                : 'توان مهندسی در میدان عمل'}
+          </p>
+          <h2>{t.projects}</h2>
+          <p>{t.projectsIntro}</p>
+        </div>
         <InfiniteCardSlider
           items={projects.map((item) => ({
             title: item.title[li(locale)],
@@ -162,28 +534,174 @@ export async function TbmHome({ locale }: { locale: Locale }) {
           locale={locale}
           viewLabel={t.view}
         />
-        <div className={styles.projectsFooter}><Link href="/applications" className={styles.outlineButton}>{t.projectsCta}<ArrowLeft size={15} /></Link></div>
+        <div className={styles.projectsFooter}>
+          <Link href="/applications" className={styles.outlineButton}>
+            {t.projectsCta}
+            <ArrowLeft size={15} />
+          </Link>
+        </div>
       </section>
 
       <section className={styles.actionCards} data-motion="scroll-3d" data-motion-tilt="true">
-        <article className={styles.actionCard}><span className={styles.cardShine} data-shine aria-hidden="true" /><div className={styles.cardCopy}><span className={styles.cardEyebrow}>TBM CUSTOMER CARE</span><h2>{t.crm}</h2><p>{t.crmText}</p>
-          <ul><li><CheckCircle2 size={14} />{locale === 'en' ? 'Consultation and sales requests' : locale === 'ar' ? 'طلبات الاستشارة والمبيعات' : 'ثبت درخواست مشاوره و فروش'}</li><li><CheckCircle2 size={14} />{locale === 'en' ? 'Service and support follow-up' : locale === 'ar' ? 'متابعة الخدمة والدعم' : 'پیگیری خدمات و پشتیبانی'}</li><li><CheckCircle2 size={14} />{locale === 'en' ? 'Customer request tracking' : locale === 'ar' ? 'متابعة طلبات العملاء' : 'مسیر مشخص برای ارتباط با مشتری'}</li></ul>
-          <Link href="/contact#contact-form" className={styles.cardButton}>{t.crmButton}<ArrowUpLeft size={15} /></Link></div>
-          <div className={styles.crmVisual}><div className={styles.crmWindow}><div className={styles.crmWindowTop}><i /><i /><i /><span>TBM CRM</span></div><div className={styles.crmMetric}><b /><b /><b /></div><div className={styles.crmChart}><i /><i /><i /><i /><i /><i /></div><div className={styles.crmRows}><i /><i /><i /></div></div><span className={styles.crmSeal}>CRM</span></div>
+        <article className={styles.actionCard}>
+          <span className={styles.cardShine} data-shine aria-hidden="true" />
+          <div className={styles.cardCopy}>
+            <span className={styles.cardEyebrow}>TBM CUSTOMER CARE</span>
+            <h2>{t.crm}</h2>
+            <p>{t.crmText}</p>
+            <ul>
+              <li>
+                <CheckCircle2 size={14} />
+                {locale === 'en'
+                  ? 'Consultation and sales requests'
+                  : locale === 'ar'
+                    ? 'طلبات الاستشارة والمبيعات'
+                    : 'ثبت درخواست مشاوره و فروش'}
+              </li>
+              <li>
+                <CheckCircle2 size={14} />
+                {locale === 'en'
+                  ? 'Service and support follow-up'
+                  : locale === 'ar'
+                    ? 'متابعة الخدمة والدعم'
+                    : 'پیگیری خدمات و پشتیبانی'}
+              </li>
+              <li>
+                <CheckCircle2 size={14} />
+                {locale === 'en'
+                  ? 'Customer request tracking'
+                  : locale === 'ar'
+                    ? 'متابعة طلبات العملاء'
+                    : 'مسیر مشخص برای ارتباط با مشتری'}
+              </li>
+            </ul>
+            <Link href="/crm" className={styles.cardButton}>
+              {t.crmButton}
+              <ArrowUpLeft size={15} />
+            </Link>
+          </div>
+          <div className={styles.crmVisual}>
+            <div className={styles.crmWindow}>
+              <div className={styles.crmWindowTop}>
+                <i />
+                <i />
+                <i />
+                <span>TBM CRM</span>
+              </div>
+              <div className={styles.crmMetric}>
+                <b />
+                <b />
+                <b />
+              </div>
+              <div className={styles.crmChart}>
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className={styles.crmRows}>
+                <i />
+                <i />
+                <i />
+              </div>
+            </div>
+            <span className={styles.crmSeal}>CRM</span>
+          </div>
         </article>
-        <article className={styles.actionCard}><span className={styles.cardShine} data-shine aria-hidden="true" /><div className={styles.aiVisual}><span className={styles.aiVisualRing} /><span className={styles.aiVisualRingAlt} /><span className={styles.aiRobot}><Bot size={65} strokeWidth={1.2} /></span><i /><i /><i /></div>
-          <div className={styles.cardCopy}><span className={styles.cardEyebrow}>SMART POWER ADVISOR</span><h2>{t.ai}</h2><p>{t.aiText}</p>
-            <ul><li><CheckCircle2 size={14} />{locale === 'en' ? 'Guided product selection' : locale === 'ar' ? 'اختيار المنتجات بإرشاد' : 'مشاوره هوشمند محصولات'}</li><li><CheckCircle2 size={14} />{locale === 'en' ? 'Technical requirements' : locale === 'ar' ? 'جمع المتطلبات الفنية' : 'استعلام فنی و مرحله‌ای'}</li><li><CheckCircle2 size={14} />{locale === 'en' ? 'Engineer escalation when needed' : locale === 'ar' ? 'إحالة إلى المهندس عند الحاجة' : 'ارجاع به کارشناس در صورت نیاز'}</li></ul>
-            <OpenChatButton className={styles.cardButton} label={t.aiButton} /></div>
+        <article className={styles.actionCard}>
+          <span className={styles.cardShine} data-shine aria-hidden="true" />
+          <div className={styles.aiVisual}>
+            <span className={styles.aiVisualRing} />
+            <span className={styles.aiVisualRingAlt} />
+            <span className={styles.aiRobot}>
+              <Bot size={65} strokeWidth={1.2} />
+            </span>
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className={styles.cardCopy}>
+            <span className={styles.cardEyebrow}>SMART POWER ADVISOR</span>
+            <h2>{t.ai}</h2>
+            <p>{t.aiText}</p>
+            <ul>
+              <li>
+                <CheckCircle2 size={14} />
+                {locale === 'en'
+                  ? 'Guided product selection'
+                  : locale === 'ar'
+                    ? 'اختيار المنتجات بإرشاد'
+                    : 'مشاوره هوشمند محصولات'}
+              </li>
+              <li>
+                <CheckCircle2 size={14} />
+                {locale === 'en'
+                  ? 'Technical requirements'
+                  : locale === 'ar'
+                    ? 'جمع المتطلبات الفنية'
+                    : 'استعلام فنی و مرحله‌ای'}
+              </li>
+              <li>
+                <CheckCircle2 size={14} />
+                {locale === 'en'
+                  ? 'Engineer escalation when needed'
+                  : locale === 'ar'
+                    ? 'إحالة إلى المهندس عند الحاجة'
+                    : 'ارجاع به کارشناس در صورت نیاز'}
+              </li>
+            </ul>
+            <OpenChatButton className={styles.cardButton} label={t.aiButton} />
+          </div>
         </article>
-        <article className={styles.actionCard}><span className={styles.cardShine} data-shine aria-hidden="true" /><div className={styles.contactCardCopy}><span className={styles.cardEyebrow}>TALK TO TBM</span><h2>{t.contact}</h2><p>{t.contactText}</p>
-          <a href={'tel:' + phoneHref}><PhoneCall size={16} /><bdi>{c.phoneNumbers.tehran}</bdi></a><a href={'mailto:' + c.emailAddresses.main}><Mail size={16} />{c.emailAddresses.main}</a><span className={styles.contactAddress}><MapPin size={16} />{c.address}</span>
-          <Link href="/contact" className={styles.cardButton}>{t.contactButton}<ArrowUpLeft size={15} /></Link></div>
-          <div className={styles.contactPhoto}><Image src="https://tbmgroup.ir/wp-content/uploads/2023/12/new-product-225x400.jpg" alt="TBM products and exhibition" fill sizes="160px" className={styles.contactPhotoImage} /></div>
+        <article className={styles.actionCard}>
+          <span className={styles.cardShine} data-shine aria-hidden="true" />
+          <div className={styles.contactCardCopy}>
+            <span className={styles.cardEyebrow}>TALK TO TBM</span>
+            <h2>{t.contact}</h2>
+            <p>{t.contactText}</p>
+            <a href={'tel:' + phoneHref}>
+              <PhoneCall size={16} />
+              <bdi>{c.phoneNumbers.tehran}</bdi>
+            </a>
+            <a href={'mailto:' + c.emailAddresses.main}>
+              <Mail size={16} />
+              {c.emailAddresses.main}
+            </a>
+            <span className={styles.contactAddress}>
+              <MapPin size={16} />
+              {c.address}
+            </span>
+            <Link href="/contact" className={styles.cardButton}>
+              {t.contactButton}
+              <ArrowUpLeft size={15} />
+            </Link>
+          </div>
+          <div className={styles.contactPhoto}>
+            <Image
+              src="https://tbmgroup.ir/wp-content/uploads/2023/12/new-product-225x400.jpg"
+              alt="TBM products and exhibition"
+              fill
+              sizes="160px"
+              className={styles.contactPhotoImage}
+            />
+          </div>
         </article>
       </section>
 
-      <section className={styles.assuranceBar}>{t.assurances.map((item, i) => { const icons = [Award, Headset, ShieldCheck, Wrench, CircuitBoard]; const Icon = icons[i]; return <div key={item}><Icon size={24} /><span>{item}</span></div> })}</section>
+      <section className={styles.assuranceBar}>
+        {t.assurances.map((item, i) => {
+          const icons = [Award, Headset, ShieldCheck, Wrench, CircuitBoard]
+          const Icon = icons[i]
+          return (
+            <div key={item}>
+              <Icon size={24} />
+              <span>{item}</span>
+            </div>
+          )
+        })}
+      </section>
     </main>
   )
 }

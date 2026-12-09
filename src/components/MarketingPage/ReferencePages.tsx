@@ -636,6 +636,10 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
           </div>
           <p>{copy.requestIntro}</p>
           <ServiceRequestForm locale={locale} />
+          <Link href="/warranty" className={styles.warrantyLink}>
+            {locale === 'en' ? 'Warranty and after-sales' : locale === 'ar' ? 'الضمان وخدمات ما بعد البيع' : 'قوانین گارانتی و خدمات پس از فروش'}
+            <ArrowLeft size={14} />
+          </Link>
         </aside>
 
         <div className={styles.servicesContent}>

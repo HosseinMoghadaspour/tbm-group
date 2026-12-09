@@ -3,27 +3,32 @@ import Image from 'next/image'
 
 export function AdminLogo() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', minHeight: 54, padding: '8px 4px' }}>
+    <div className="tbm-admin-logo">
       <Image
         src="/tbm-group-logo.png"
         alt="TBM Group"
-        width={154}
-        height={57}
+        width={190}
+        height={70}
         priority
-        style={{ display: 'block', width: 154, maxWidth: '100%', height: 'auto', objectFit: 'contain' }}
+        className="tbm-admin-logo__image"
       />
+      <span className="tbm-admin-logo__caption">INDUSTRIAL GROUP / CMS</span>
     </div>
   )
 }
 
 export function AdminIcon() {
   return (
-    <Image
-      src="/tbm-group-logo.png"
-      alt="TBM Group"
-      width={38}
-      height={28}
-      style={{ display: 'block', width: 38, height: 28, objectFit: 'contain' }}
-    />
+    <svg
+      className="tbm-admin-icon"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="0.75" y="0.75" width="14.5" height="14.5" rx="3.5" fill="#0a2036" stroke="#c99d55" strokeWidth="1.2" />
+      <path d="M4.2 5.1h7.6M8 5.1v6.7" stroke="#efd39d" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
   )
 }

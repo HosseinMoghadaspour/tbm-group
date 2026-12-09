@@ -1,0 +1,172 @@
+import type { ComponentType, ReactNode } from 'react'
+import {
+  AlertTriangle,
+  BookOpen,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  FileText,
+  Headphones,
+  HeartHandshake,
+  Lock,
+  Mail,
+  MapPinned,
+  PhoneCall,
+  Search,
+  ShieldCheck,
+  Users,
+  Wrench,
+} from 'lucide-react'
+
+import { HeroPowerScene } from '@/components/TbmHome/HeroPowerScene'
+import { contactContent } from '@/data/contact-content'
+import { warrantyContent } from '@/data/warranty-content'
+import type { Locale } from '@/i18n/routing'
+
+import { WarrantyRequestForm, WarrantyTrackingForm } from './WarrantyForms'
+import styles from './warranty.module.css'
+
+type PanelProps = {
+  id: string
+  icon: ComponentType<{ size?: number }>
+  title: string
+  children: ReactNode
+}
+
+function Panel({ id, icon: Icon, title, children }: PanelProps) {
+  return (
+    <section id={id} className={styles.panel}>
+      <header className={styles.panelHead}>
+        <span>
+          <Icon size={20} />
+        </span>
+        <h2>{title}</h2>
+      </header>
+      {children}
+    </section>
+  )
+}
+
+const phone = contactContent.fa.phoneNumbers.tehran
+const email = contactContent.fa.emailAddresses.main
+const phoneHref = '+98' + phone.replace(/\D/g, '').replace(/^0/, '')
+
+export function WarrantyPage({ locale }: { locale: Locale }) {
+  const c = warrantyContent[locale] ?? warrantyContent.fa
+  const dir = locale === 'en' ? 'ltr' : 'rtl'
+  const heroIcons = [ShieldCheck, Headphones, Clock, Lock]
+  const bottomIcons = [ShieldCheck, Clock, Headphones, MapPinned, Users]
+
+  return (
+    <main className={styles.page} lang={locale} dir={dir}>
+      <section className={styles.hero}>
+        <HeroPowerScene className={styles.heroScene} anchor={locale === 'en' ? 'right' : 'left'} />
+        <div className={styles.heroOverlay} />
+        <div className={styles.heroInner}>
+          <p className={styles.eyebrow}>{c.eyebrow}</p>
+          <h1>{c.title}</h1>
+          <p className={styles.heroLead}>{c.lead}</p>
+          <div className={styles.heroBenefits}>
+            {c.heroBenefits.map((benefit, index) => {
+              const Icon = heroIcons[index]
+              return (
+                <div key={benefit.title}>
+                  <span><Icon size={23} /></span>
+                  <strong>{benefit.title}</strong>
+                  <small>{benefit.text}</small>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      <nav className={styles.tabs} aria-label={c.title}>
+        <a className={styles.activeTab} href="#warranty-rules"><BookOpen size={15} />{c.tabs[0]}</a>
+        <a href="#after-sales"><Wrench size={15} />{c.tabs[1]}</a>
+        <a href="#company-terms"><FileText size={15} />{c.tabs[2]}</a>
+        <a href="#complaints"><AlertTriangle size={15} />{c.tabs[3]}</a>
+        <a href="#privacy"><Lock size={15} />{c.tabs[4]}</a>
+        <a href="#tracking"><Search size={15} />{c.tabs[5]}</a>
+      </nav>
+
+      <div className={styles.grid}>
+        <Panel id="quick-guide" icon={BookOpen} title={c.quickTitle}>
+          <ol className={styles.stepList}>
+            {c.quickSteps.map((step, index) => (
+              <li key={step}><b>{index + 1}</b><span>{step}</span></li>
+            ))}
+          </ol>
+        </Panel>
+
+        <Panel id="company-terms" icon={FileText} title={c.companyTitle}>
+          <ul className={styles.bulletList}>
+            {c.companyTerms.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </Panel>
+
+        <Panel id="warranty-rules" icon={ShieldCheck} title={c.warrantyTitle}>
+          <ul className={styles.bulletList}>
+            {c.warrantyRules.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </Panel>
+
+        <Panel id="after-sales" icon={Wrench} title={c.afterSalesTitle}>
+          <ul className={styles.iconList}>
+            {c.afterSales.map((item) => <li key={item}><CheckCircle2 size={14} />{item}</li>)}
+          </ul>
+          <a className={styles.panelButton} href="#warranty-request">{c.afterSalesButton}</a>
+        </Panel>
+
+        <Panel id="complaints" icon={AlertTriangle} title={c.complaintsTitle}>
+          <p className={styles.panelText}>{c.complaintsIntro}</p>
+          <ol className={styles.stepList}>
+            {c.complaintSteps.map((step, index) => (
+              <li key={step}><b>{index + 1}</b><span>{step}</span></li>
+            ))}
+          </ol>
+          <div className={styles.contactMini}>
+            <a href={'tel:' + phoneHref}><PhoneCall size={14} /><bdi>{phone}</bdi></a>
+            <a href={'mailto:' + email}><Mail size={14} />{email}</a>
+          </div>
+          <a className={styles.panelButton} href="#warranty-request">{c.complaintsButton}</a>
+        </Panel>
+
+        <Panel id="privacy" icon={Lock} title={c.privacyTitle}>
+          <ul className={styles.bulletList}>
+            {c.privacyItems.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+          <div className={styles.privacySeal} aria-hidden="true">
+            <Lock size={44} />
+            <span>{c.privacySeal}</span>
+          </div>
+        </Panel>
+
+        <Panel id="tracking" icon={Search} title={c.trackingTitle}>
+          <WarrantyTrackingForm locale={locale} />
+        </Panel>
+
+        <Panel id="warranty-request" icon={ClipboardCheck} title={c.requestTitle}>
+          <WarrantyRequestForm locale={locale} />
+        </Panel>
+      </div>
+
+      <section className={styles.bottomBar} aria-label={c.title}>
+        {c.bottom.map((feature, index) => {
+          const Icon = bottomIcons[index]
+          return (
+            <div key={feature.title}>
+              <Icon size={25} />
+              <div><strong>{feature.title}</strong><small>{feature.text}</small></div>
+            </div>
+          )
+        })}
+      </section>
+
+      <section className={styles.closingNote}>
+        <HeartHandshake size={22} />
+        <p>{c.closing}</p>
+      </section>
+    </main>
+  )
+}

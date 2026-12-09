@@ -1,12 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
+import { aiGroup } from './adminGroups'
 import { PRIVATE_CONTENT_ASSET_DIRECTORY } from '@/lib/content-automation/publish-assets'
-
-const websiteGroup = {
-  fa: 'استودیوی هوشمند محتوا',
-  en: 'AI Content Studio',
-  ar: 'استوديو المحتوى الذكي',
-}
 
 export const ContentAutomationAssets: CollectionConfig = {
   slug: 'content-automation-assets',
@@ -16,9 +11,14 @@ export const ContentAutomationAssets: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'alt',
-    group: websiteGroup,
+    group: aiGroup,
     defaultColumns: ['alt', 'filename', 'mimeType', 'assetType', 'createdAt'],
-    description: 'AI-generated images and presentations remain outside the public directory until an administrator approves the content run.',
+    hidden: true,
+    description: {
+      fa: 'فایل‌های خام تولیدشده توسط هوش مصنوعی تا زمان تأیید خارج از پوشه عمومی می‌مانند. این بخش فنی است و از منوی اصلی پنهان شده است.',
+      en: 'Raw AI-generated files stay outside the public directory until approval. Technical collection, hidden from the main navigation.',
+      ar: 'تبقى الملفات المنشأة بالذكاء الاصطناعي خارج المجلد العام حتى الموافقة. مجموعة فنية مخفية من القائمة.',
+    },
   },
   access: {
     create: authenticated,
@@ -38,8 +38,8 @@ export const ContentAutomationAssets: CollectionConfig = {
       type: 'select',
       required: true,
       options: [
-        { label: 'تصویر شاخص', value: 'cover' },
-        { label: 'ارائه پاورپوینت', value: 'presentation' },
+        { label: { fa: 'تصویر شاخص', en: 'Cover image', ar: 'صورة الغلاف' }, value: 'cover' },
+        { label: { fa: 'ارائه پاورپوینت', en: 'PowerPoint deck', ar: 'عرض PowerPoint' }, value: 'presentation' },
       ],
       label: { fa: 'نوع فایل', en: 'Asset type', ar: 'نوع الملف' },
     },

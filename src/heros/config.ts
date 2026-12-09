@@ -17,22 +17,22 @@ export const hero: Field = {
       name: 'type',
       type: 'select',
       defaultValue: 'lowImpact',
-      label: 'Type',
+      label: { fa: 'نوع هیرو', en: 'Hero type', ar: 'نوع الواجهة' },
       options: [
         {
-          label: 'None',
+          label: { fa: 'بدون هیرو', en: 'None', ar: 'بدون' },
           value: 'none',
         },
         {
-          label: 'High Impact',
+          label: { fa: 'بزرگ و تأثیرگذار', en: 'High Impact', ar: 'عالي التأثير' },
           value: 'highImpact',
         },
         {
-          label: 'Medium Impact',
+          label: { fa: 'متوسط', en: 'Medium Impact', ar: 'متوسط التأثير' },
           value: 'mediumImpact',
         },
         {
-          label: 'Low Impact',
+          label: { fa: 'ساده', en: 'Low Impact', ar: 'منخفض التأثير' },
           value: 'lowImpact',
         },
       ],
@@ -57,6 +57,7 @@ export const hero: Field = {
     linkGroup({
       overrides: {
         maxRows: 2,
+        label: { fa: 'دکمه‌های هیرو', en: 'Hero buttons', ar: 'أزرار الواجهة' },
       },
     }),
     {
@@ -64,7 +65,13 @@ export const hero: Field = {
       type: 'upload',
       admin: {
         condition: (_, { type } = {}) => ['highImpact', 'mediumImpact'].includes(type),
+        description: {
+          fa: 'تصویر پس‌زمینه هیرو. برای نوع بزرگ و متوسط لازم است.',
+          en: 'Hero background image. Required for high and medium impact heroes.',
+          ar: 'صورة خلفية الواجهة. مطلوبة للواجهات عالية ومتوسطة التأثير.',
+        },
       },
+      label: { fa: 'تصویر هیرو', en: 'Hero image', ar: 'صورة الواجهة' },
       relationTo: 'media',
       required: true,
     },

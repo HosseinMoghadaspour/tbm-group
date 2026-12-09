@@ -1,13 +1,48 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '../access/authenticated'
+import { salesGroup } from './adminGroups'
+
+const leadStatusOptions = [
+  { label: { fa: 'جدید', en: 'New', ar: 'جديد' }, value: 'new' },
+  { label: { fa: 'تماس گرفته‌شده', en: 'Contacted', ar: 'تم التواصل' }, value: 'contacted' },
+  { label: { fa: 'نیاز تأیید شده', en: 'Qualified', ar: 'مؤهل' }, value: 'qualified' },
+  { label: { fa: 'پیش‌فاکتور آماده', en: 'Quotation prepared', ar: 'عرض سعر جاهز' }, value: 'quoted' },
+  { label: { fa: 'در حال مذاکره', en: 'Negotiation', ar: 'تفاوض' }, value: 'negotiation' },
+  { label: { fa: 'موفق (فروش انجام شد)', en: 'Won', ar: 'ناجح' }, value: 'won' },
+  { label: { fa: 'از دست‌رفته', en: 'Lost', ar: 'خاسر' }, value: 'lost' },
+  { label: { fa: 'پیگیری در آینده', en: 'Nurture / follow up later', ar: 'متابعة لاحقة' }, value: 'nurture' },
+  { label: { fa: 'نامرتبط', en: 'Disqualified', ar: 'غير مؤهل' }, value: 'disqualified' },
+  { label: { fa: 'بسته‌شده (قدیمی)', en: 'Closed (legacy)', ar: 'مغلق (قديم)' }, value: 'closed' },
+]
+
+const lossReasonOptions = [
+  { label: { fa: 'قیمت / بودجه', en: 'Price / budget', ar: 'السعر / الميزانية' }, value: 'price' },
+  { label: { fa: 'عدم تناسب فنی', en: 'Technical fit', ar: 'الملاءمة الفنية' }, value: 'technical_fit' },
+  { label: { fa: 'موجودی / زمان تحویل', en: 'Availability / delivery', ar: 'التوفر / التسليم' }, value: 'availability' },
+  { label: { fa: 'انتخاب رقیب', en: 'Competitor selected', ar: 'اختيار منافس' }, value: 'competitor' },
+  { label: { fa: 'تعویق خرید', en: 'Purchase postponed', ar: 'تأجيل الشراء' }, value: 'timing' },
+  { label: { fa: 'عدم پاسخ مشتری', en: 'No response', ar: 'لا رد' }, value: 'no_response' },
+  { label: { fa: 'لغو توسط مشتری', en: 'Cancelled by customer', ar: 'ألغاه العميل' }, value: 'cancelled' },
+  { label: { fa: 'سایر / نامشخص', en: 'Other / not specified', ar: 'أخرى / غير محدد' }, value: 'other' },
+]
 
 export const Leads: CollectionConfig = {
   slug: 'leads',
+  labels: {
+    singular: { fa: 'سرنخ فروش', en: 'Sales lead', ar: 'عميل محتمل' },
+    plural: { fa: 'سرنخ‌های فروش', en: 'Sales leads', ar: 'العملاء المحتملون' },
+  },
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'phone', 'leadScore', 'status', 'assignedTo', 'nextFollowUpAt', 'createdAt'],
-    description: 'Advisor leads and the sales follow-up pipeline.',
+    group: salesGroup,
+    description: {
+      fa: 'درخواست‌های مشتریان و قیف پیگیری فروش. وضعیت، امتیاز و پیگیری بعدی را به‌روز نگه دارید.',
+      en: 'Customer enquiries and the sales follow-up pipeline. Keep status, score and next follow-up up to date.',
+      ar: 'طلبات العملاء ومسار متابعة المبيعات. حدّث الحالة والدرجة والمتابعة التالية.',
+    },
+    listSearchableFields: ['name', 'phone', 'company', 'city'],
   },
   access: {
     // Anyone can submit a lead from the public site, but only logged-in
@@ -19,152 +54,343 @@ export const Leads: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
-      type: 'text',
-      required: true,
+      type: 'tabs',
+      tabs: [
+        {
+          label: { fa: 'مشخصات مشتری', en: 'Customer details', ar: 'بيانات العميل' },
+          fields: [
+            {
+              name: 'name',
+              type: 'text',
+              required: true,
+              label: { fa: 'نام مشتری', en: 'Customer name', ar: 'اسم العميل' },
+            },
+            {
+              name: 'phone',
+              type: 'text',
+              required: true,
+              label: { fa: 'شماره تماس', en: 'Phone number', ar: 'رقم الهاتف' },
+            },
+            {
+              name: 'email',
+              type: 'email',
+              label: { fa: 'ایمیل', en: 'Email', ar: 'البريد الإلكتروني' },
+            },
+            {
+              name: 'company',
+              type: 'text',
+              label: { fa: 'نام شرکت', en: 'Company', ar: 'الشركة' },
+            },
+            {
+              name: 'city',
+              type: 'text',
+              label: { fa: 'شهر', en: 'City', ar: 'المدينة' },
+            },
+            {
+              name: 'customerType',
+              type: 'text',
+              label: { fa: 'نوع مشتری', en: 'Customer type', ar: 'نوع العميل' },
+            },
+            {
+              name: 'message',
+              type: 'textarea',
+              label: { fa: 'متن پیام مشتری', en: 'Customer message', ar: 'رسالة العميل' },
+            },
+            {
+              name: 'locale',
+              type: 'select',
+              options: [
+                { label: 'فارسی', value: 'fa' },
+                { label: 'English', value: 'en' },
+                { label: 'العربية', value: 'ar' },
+              ],
+              defaultValue: 'fa',
+              label: { fa: 'زبان درخواست', en: 'Request language', ar: 'لغة الطلب' },
+              admin: {
+                description: {
+                  fa: 'زبانی که مشتری فرم را با آن پر کرده است.',
+                  en: 'The language the customer used for the form.',
+                  ar: 'اللغة التي استخدمها العميل في النموذج.',
+                },
+              },
+            },
+            {
+              name: 'sourcePath',
+              type: 'text',
+              label: { fa: 'صفحه مبدأ درخواست', en: 'Source page', ar: 'صفحة المصدر' },
+              admin: {
+                description: {
+                  fa: 'صفحه‌ای از سایت که مشتری فرم را از آن ارسال کرده است.',
+                  en: 'The page the visitor submitted this form from.',
+                  ar: 'الصفحة التي أرسل منها العميل النموذج.',
+                },
+              },
+            },
+          ],
+        },
+        {
+          label: { fa: 'درخواست و فروش', en: 'Request and sales', ar: 'الطلب والمبيعات' },
+          fields: [
+            {
+              name: 'requestType',
+              type: 'text',
+              label: { fa: 'نوع درخواست', en: 'Request type', ar: 'نوع الطلب' },
+            },
+            {
+              name: 'productCategory',
+              type: 'text',
+              label: { fa: 'دسته محصول موردنظر', en: 'Product category', ar: 'فئة المنتج' },
+            },
+            {
+              name: 'budget',
+              type: 'text',
+              label: { fa: 'بودجه اعلام‌شده', en: 'Budget', ar: 'الميزانية' },
+            },
+            {
+              name: 'purchaseTimeframe',
+              type: 'text',
+              label: { fa: 'بازه زمانی خرید', en: 'Purchase timeframe', ar: 'الإطار الزمني للشراء' },
+            },
+            {
+              name: 'urgency',
+              type: 'text',
+              label: { fa: 'فوریت درخواست', en: 'Urgency', ar: 'مدى الإلحاح' },
+            },
+            {
+              name: 'wonSku',
+              type: 'text',
+              label: { fa: 'کد کالای خریداری‌شده (SKU)', en: 'Purchased SKU', ar: 'رمز المنتج المشترى' },
+              admin: {
+                description: {
+                  fa: 'فقط پس از قطعی‌شدن فروش، کد کالای تأییدشده را وارد کنید.',
+                  en: 'Enter the exact approved SKU only after the sale is confirmed.',
+                  ar: 'أدخل رمز المنتج المعتمد فقط بعد تأكيد البيع.',
+                },
+              },
+            },
+            {
+              name: 'lossReason',
+              type: 'select',
+              label: { fa: 'دلیل از دست رفتن', en: 'Loss reason', ar: 'سبب الخسارة' },
+              options: lossReasonOptions,
+              admin: {
+                description: {
+                  fa: 'وقتی سرنخ «از دست‌رفته» می‌شود دلیل را ثبت کنید؛ در گزارش‌های فروش استفاده می‌شود.',
+                  en: 'Record a reason when a lead is marked Lost. Used in sales reporting.',
+                  ar: 'سجّل السبب عند وسم العميل بالخسارة. يُستخدم في تقارير المبيعات.',
+                },
+              },
+            },
+            {
+              name: 'salesNotes',
+              type: 'textarea',
+              label: { fa: 'یادداشت داخلی فروش', en: 'Internal sales notes', ar: 'ملاحظات المبيعات الداخلية' },
+              admin: {
+                description: {
+                  fa: 'یادداشت پیگیری برای تیم فروش. رمز عبور یا اطلاعات حساس ذخیره نکنید.',
+                  en: 'Internal follow-up notes. Do not store passwords or sensitive personal data.',
+                  ar: 'ملاحظات متابعة داخلية. لا تخزّن كلمات المرور أو بيانات شخصية حساسة.',
+                },
+              },
+            },
+            {
+              type: 'collapsible',
+              label: {
+                fa: 'پیشنهاد مشاور هوشمند (خودکار)',
+                en: 'Smart Advisor recommendation (automatic)',
+                ar: 'توصية المستشار الذكي (تلقائي)',
+              },
+              admin: {
+                initCollapsed: false,
+                description: {
+                  fa: 'این مقادیر هنگام ثبت درخواست توسط موتور مشاور به‌صورت خودکار پر می‌شوند و برای پیگیری فروش قابل ویرایش نیستند.',
+                  en: 'Filled automatically by the advisor engine when the request is created; read-only for sales follow-up.',
+                  ar: 'تُملأ تلقائياً عند إنشاء الطلب؛ للقراءة فقط في متابعة المبيعات.',
+                },
+              },
+              fields: [
+                {
+                  name: 'recommendedSku',
+                  type: 'text',
+                  label: { fa: 'SKU پیشنهادی', en: 'Recommended SKU', ar: 'SKU الموصى به' },
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'recommendedProduct',
+                  type: 'text',
+                  label: { fa: 'محصول پیشنهادی', en: 'Recommended product', ar: 'المنتج الموصى به' },
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'recommendationTier',
+                  type: 'select',
+                  label: { fa: 'سطح پیشنهاد', en: 'Recommendation tier', ar: 'مستوى التوصية' },
+                  options: [
+                    { label: { fa: 'پیشنهاد اصلی', en: 'Main recommendation', ar: 'التوصية الرئيسية' }, value: 'recommended' },
+                    { label: { fa: 'گزینه اقتصادی', en: 'Economic option', ar: 'الخيار الاقتصادي' }, value: 'economic' },
+                    { label: { fa: 'گزینه حرفه‌ای', en: 'Professional option', ar: 'الخيار الاحترافي' }, value: 'professional' },
+                    { label: { fa: 'اولیه / نیازمند بررسی', en: 'Preliminary / needs review', ar: 'أولي / يحتاج مراجعة' }, value: 'preliminary' },
+                  ],
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'recommendationScore',
+                  type: 'number',
+                  min: 0,
+                  max: 100,
+                  label: { fa: 'امتیاز پیشنهاد (%)', en: 'Recommendation score (%)', ar: 'درجة التوصية (%)' },
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'recommendationConfidence',
+                  type: 'number',
+                  min: 0,
+                  max: 100,
+                  label: { fa: 'اطمینان پیشنهاد (%)', en: 'Recommendation confidence (%)', ar: 'ثقة التوصية (%)' },
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'recommendationSummary',
+                  type: 'textarea',
+                  label: { fa: 'خلاصه دلیل پیشنهاد', en: 'Recommendation summary', ar: 'ملخص سبب التوصية' },
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'alternativeProducts',
+                  type: 'textarea',
+                  label: { fa: 'گزینه‌های جایگزین', en: 'Alternative products', ar: 'منتجات بديلة' },
+                  admin: { readOnly: true },
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: { fa: 'اطلاعات فنی مشاور', en: 'Advisor technical data', ar: 'بيانات المستشار الفنية' },
+          fields: [
+            {
+              type: 'collapsible',
+              label: { fa: 'مشخصات فنی و پیشنهادها', en: 'Technical profile and recommendations', ar: 'الملف الفني والتوصيات' },
+              admin: {
+                initCollapsed: false,
+                description: {
+                  fa: 'خروجی مشاور هوشمند برای بررسی تیم فنی. معمولاً برای پیگیری فروش لازم نیست.',
+                  en: 'Smart advisor output for the technical team. Usually not needed for sales follow-up.',
+                  ar: 'مخرجات المستشار الذكي للفريق الفني. عادةً غير مطلوبة لمتابعة المبيعات.',
+                },
+              },
+              fields: [
+                {
+                  name: 'technicalProfile',
+                  type: 'json',
+                  label: { fa: 'مشخصات مهندسی', en: 'Engineering profile', ar: 'الملف الهندسي' },
+                  admin: {
+                    description: {
+                      fa: 'نیازمندی‌های ساختاریافته‌ای که از گفتگوی مشاور استخراج شده است.',
+                      en: 'Structured requirements extracted from the advisor conversation.',
+                      ar: 'متطلبات منظمة مستخرجة من محادثة المستشار.',
+                    },
+                  },
+                },
+                {
+                  name: 'recommendations',
+                  type: 'json',
+                  label: { fa: 'پیشنهادهای فنی', en: 'Technical recommendations', ar: 'التوصيات الفنية' },
+                  admin: {
+                    description: {
+                      fa: 'فقط تطبیق‌های تأییدشده SKU؛ موجودی و قیمت تا اتصال ERP تأیید نشده است.',
+                      en: 'Only verified SKU matches; inventory and price remain unconfirmed until ERP integration.',
+                      ar: 'مطابقات SKU المعتمدة فقط؛ المخزون والسعر غير مؤكدين حتى ربط ERP.',
+                    },
+                  },
+                },
+                {
+                  name: 'conversationSessionId',
+                  type: 'text',
+                  label: { fa: 'شناسه گفتگوی مشاور', en: 'Advisor conversation session', ar: 'معرف محادثة المستشار' },
+                },
+              ],
+            },
+          ],
+        },
+      ],
     },
-    {
-      name: 'phone',
-      type: 'text',
-      required: true,
-    },
-    {
-      name: 'email',
-      type: 'email',
-    },
-    { name: 'contactConsentAt', type: 'date', label: 'Contact consent captured at', admin: { position: 'sidebar', readOnly: true } },
-    { name: 'company', type: 'text', label: 'Company' },
-    { name: 'city', type: 'text', label: 'City' },
-    { name: 'customerType', type: 'text', label: 'Customer type' },
-    { name: 'requestType', type: 'text', label: 'Request type' },
-    { name: 'productCategory', type: 'text', label: 'Product category' },
-    { name: 'budget', type: 'text', label: 'Budget' },
-    { name: 'purchaseTimeframe', type: 'text', label: 'Purchase timeframe' },
-    { name: 'urgency', type: 'text', label: 'Urgency' },
     {
       name: 'leadScore',
       type: 'text',
       defaultValue: 'INFORMATION',
-      label: 'AI lead classification',
+      label: { fa: 'دسته‌بندی هوش مصنوعی', en: 'AI lead classification', ar: 'تصنيف الذكاء الاصطناعي' },
       admin: { position: 'sidebar', description: 'HOT / WARM / TECHNICAL / INFORMATION' },
-    },
-    {
-      name: 'technicalProfile',
-      type: 'json',
-      label: 'Engineering profile',
-      admin: { description: 'Structured requirements extracted from the advisor conversation.' },
-    },
-    {
-      name: 'recommendations',
-      type: 'json',
-      label: 'Technical recommendations',
-      admin: { description: 'Only verified SKU matches; inventory and price remain unconfirmed until ERP integration.' },
-    },
-    { name: 'conversationSessionId', type: 'text', label: 'Advisor conversation session' },
-    {
-      name: 'message',
-      type: 'textarea',
-    },
-    {
-      name: 'locale',
-      type: 'select',
-      options: [
-        { label: 'فارسی', value: 'fa' },
-        { label: 'English', value: 'en' },
-        { label: 'العربية', value: 'ar' },
-      ],
-      defaultValue: 'fa',
-    },
-    {
-      name: 'sourcePath',
-      type: 'text',
-      label: 'Source page',
-      admin: {
-        description: 'The page the visitor submitted this form from.',
-      },
     },
     {
       name: 'status',
       type: 'select',
       defaultValue: 'new',
-      options: [
-        { label: 'New', value: 'new' },
-        { label: 'Contacted', value: 'contacted' },
-        { label: 'Qualified', value: 'qualified' },
-        { label: 'Quotation prepared', value: 'quoted' },
-        { label: 'Negotiation', value: 'negotiation' },
-        { label: 'Won', value: 'won' },
-        { label: 'Lost', value: 'lost' },
-        { label: 'Nurture / follow up later', value: 'nurture' },
-        { label: 'Disqualified', value: 'disqualified' },
-        { label: 'Closed (legacy)', value: 'closed' },
-      ],
+      label: { fa: 'مرحله فروش', en: 'Sales stage', ar: 'مرحلة البيع' },
+      options: leadStatusOptions,
       admin: {
         position: 'sidebar',
-        description: 'Sales pipeline stage. Existing "closed" records are retained as legacy values.',
+        description: {
+          fa: 'مرحله فعلی سرنخ در قیف فروش. مقادیر «بسته‌شده» فقط برای سوابق قدیمی است.',
+          en: 'Current pipeline stage. “Closed” is retained for legacy records only.',
+          ar: 'المرحلة الحالية في مسار المبيعات. «مغلق» للسجلات القديمة فقط.',
+        },
       },
     },
     {
       name: 'assignedTo',
       type: 'relationship',
       relationTo: 'users',
-      label: 'Assigned sales owner',
+      label: { fa: 'مسئول پیگیری', en: 'Assigned sales owner', ar: 'مسؤول المتابعة' },
       admin: {
         position: 'sidebar',
+        description: {
+          fa: 'کاربری از تیم فروش که پیگیری این سرنخ با اوست.',
+          en: 'The sales team member responsible for this lead.',
+          ar: 'عضو فريق المبيعات المسؤول عن هذا العميل.',
+        },
       },
     },
     {
       name: 'nextFollowUpAt',
       type: 'date',
-      label: 'Next follow-up',
+      label: { fa: 'پیگیری بعدی', en: 'Next follow-up', ar: 'المتابعة التالية' },
       admin: {
         position: 'sidebar',
-        description: 'Set a date and time when the sales team should contact this lead again.',
+        description: {
+          fa: 'تاریخ و ساعتی که تیم فروش باید دوباره با مشتری تماس بگیرد.',
+          en: 'When the sales team should contact this lead again.',
+          ar: 'متى يجب أن يتواصل فريق المبيعات مع العميل مجدداً.',
+        },
         date: { pickerAppearance: 'dayAndTime' },
       },
     },
     {
       name: 'closedAt',
       type: 'date',
-      label: 'Outcome recorded at',
+      label: { fa: 'زمان ثبت نتیجه', en: 'Outcome recorded at', ar: 'وقت تسجيل النتيجة' },
       admin: {
         position: 'sidebar',
-        description: 'Set when the lead is marked Won, Lost or Disqualified.',
+        description: {
+          fa: 'هنگام انتخاب وضعیت موفق، از دست‌رفته یا نامرتبط ثبت می‌شود.',
+          en: 'Set when the lead is marked Won, Lost or Disqualified.',
+          ar: 'يُسجّل عند وسم العميل بالنصر أو الخسارة أو عدم التأهيل.',
+        },
         date: { pickerAppearance: 'dayAndTime' },
       },
     },
     {
-      name: 'wonSku',
-      type: 'text',
-      label: 'Purchased SKU',
+      name: 'contactConsentAt',
+      type: 'date',
+      label: { fa: 'زمان رضایت تماس', en: 'Contact consent captured at', ar: 'وقت الحصول على الموافقة' },
       admin: {
-        description: 'Enter the exact approved SKU only after the sale is confirmed.',
-      },
-    },
-    {
-      name: 'lossReason',
-      type: 'select',
-      label: 'Loss reason',
-      options: [
-        { label: 'Price / budget', value: 'price' },
-        { label: 'Technical fit', value: 'technical_fit' },
-        { label: 'Availability / delivery', value: 'availability' },
-        { label: 'Competitor selected', value: 'competitor' },
-        { label: 'Purchase postponed', value: 'timing' },
-        { label: 'No response', value: 'no_response' },
-        { label: 'Cancelled by customer', value: 'cancelled' },
-        { label: 'Other / not specified', value: 'other' },
-      ],
-      admin: {
-        description: 'Record a reason when a lead is marked Lost. This is used for reviewed sales reporting.',
-      },
-    },
-    {
-      name: 'salesNotes',
-      type: 'textarea',
-      label: 'Internal sales notes',
-      admin: {
-        description: 'Internal follow-up notes. Do not store passwords or unnecessary sensitive personal data.',
+        position: 'sidebar',
+        readOnly: true,
+        description: {
+          fa: 'زمانی که مشتری اجازه تماس را در فرم ثبت کرده است.',
+          en: 'When the customer consented to be contacted.',
+          ar: 'متى وافق العميل على التواصل.',
+        },
       },
     },
   ],

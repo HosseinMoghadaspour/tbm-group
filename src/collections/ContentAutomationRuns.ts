@@ -1,12 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { publishPrivateContentAsset } from '@/lib/content-automation/publish-assets'
-
-const websiteGroup = {
-  fa: 'استودیوی هوشمند محتوا',
-  en: 'AI Content Studio',
-  ar: 'استوديو المحتوى الذكي',
-}
+import { aiGroup } from './adminGroups'
 
 const retryFailedRun: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req }) => {
   if (operation !== 'update' || !doc.retryNow || previousDoc?.retryNow) return doc
@@ -297,9 +292,14 @@ export const ContentAutomationRuns: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'title',
-    group: websiteGroup,
+    group: aiGroup,
     defaultColumns: ['title', 'status', 'contentType', 'generatedPost', 'createdAt'],
-    description: 'Review AI-generated articles, cover images and editable slides. Approving a run publishes its linked draft article.',
+    listSearchableFields: ['title', 'topic'],
+    description: {
+      fa: 'خروجی هوش مصنوعی شامل مقاله، تصویر شاخص و اسلایدها. ابتدا مقاله پیش‌نویس و فایل‌ها را بررسی کنید، سپس وضعیت را روی «تأیید مدیر» بگذارید تا محتوا منتشر شود.',
+      en: 'AI-generated articles, cover images and slides. Review the draft article and files, then set the status to Approved to publish.',
+      ar: 'مقالات وصور غلاف وشرائح منشأة بالذكاء الاصطناعي. راجع المسودة والملفات ثم اضبط الحالة على «موافقة المدير» للنشر.',
+    },
   },
   access: {
     create: authenticated,
@@ -308,13 +308,194 @@ export const ContentAutomationRuns: CollectionConfig = {
     delete: authenticated,
   },
   fields: [
-    { name: 'title', type: 'text', required: true, label: { fa: 'عنوان اجرا', en: 'Run title', ar: 'عنوان العملية' } },
     {
-      name: 'plan',
-      type: 'relationship',
-      relationTo: 'content-automation-plans',
-      label: { fa: 'برنامه مبدأ', en: 'Source plan', ar: 'الخطة المصدر' },
-      admin: { readOnly: true },
+      name: 'title',
+      type: 'text',
+      required: true,
+      label: { fa: 'عنوان اجرا', en: 'Run title', ar: 'عنوان العملية' },
+      admin: {
+        description: {
+          fa: 'عنوان موضوعی که این خروجی برای آن تولید شده است.',
+          en: 'The topic this run was generated for.',
+          ar: 'الموضوع الذي أُنتجت له هذه العملية.',
+        },
+      },
+    },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: { fa: 'بازبینی محتوا', en: 'Content review', ar: 'مراجعة المحتوى' },
+          fields: [
+            {
+              name: 'topic',
+              type: 'text',
+              label: { fa: 'موضوع', en: 'Topic', ar: 'الموضوع' },
+              admin: { readOnly: true },
+            },
+            {
+              name: 'generatedPost',
+              type: 'relationship',
+              relationTo: 'posts',
+              label: { fa: 'مقاله پیش‌نویس', en: 'Generated draft article', ar: 'مسودة المقال' },
+              admin: {
+                description: {
+                  fa: 'قبل از تأیید، این مقاله پیش‌نویس را باز کنید و متن، تصویر و دسته‌بندی را بررسی کنید.',
+                  en: 'Open and edit the linked draft before approving this run.',
+                  ar: 'افتح المسودة وحرّرها قبل الموافقة على العملية.',
+                },
+              },
+            },
+            {
+              name: 'coverAsset',
+              type: 'relationship',
+              relationTo: 'content-automation-assets',
+              label: { fa: 'تصویر شاخص خصوصی', en: 'Private cover image', ar: 'صورة غلاف خاصة' },
+              admin: {
+                description: {
+                  fa: 'تصویر تولیدشده تا زمان تأیید در پوشه خصوصی می‌ماند.',
+                  en: 'The generated image stays private until the run is approved.',
+                  ar: 'تبقى الصورة المنشأة خاصة حتى الموافقة.',
+                },
+              },
+            },
+            {
+              name: 'presentationAssets',
+              type: 'relationship',
+              relationTo: 'content-automation-assets',
+              hasMany: true,
+              label: { fa: 'فایل‌های ارائه خصوصی', en: 'Private presentation files', ar: 'ملفات العروض الخاصة' },
+              admin: {
+                description: {
+                  fa: 'فایل‌های پاورپوینت تولیدشده. پس از تأیید به‌صورت عمومی منتشر می‌شوند.',
+                  en: 'Generated PowerPoint files, published publicly after approval.',
+                  ar: 'ملفات PowerPoint المنشأة، تُنشر علناً بعد الموافقة.',
+                },
+              },
+            },
+            {
+              name: 'coverPrompt',
+              type: 'textarea',
+              label: { fa: 'پرامپت تصویر شاخص', en: 'Cover image prompt', ar: 'تعليمات صورة الغلاف' },
+              admin: { readOnly: true },
+            },
+            {
+              name: 'slidesByLocale',
+              type: 'json',
+              label: { fa: 'متن اسلایدها به تفکیک زبان', en: 'Slides by language', ar: 'الشرائح حسب اللغة' },
+              admin: {
+                description: {
+                  fa: 'ساختار اسلایدها و یادداشت سخنران برای هر زبان. پیش از تأیید، متن‌ها را ویرایش کنید.',
+                  en: 'Slide outline and speaker notes per language. Edit them before approving.',
+                  ar: 'مخطط الشرائح وملاحظات المتحدث لكل لغة. حرّرها قبل الموافقة.',
+                },
+              },
+            },
+            {
+              name: 'reviewNotes',
+              type: 'textarea',
+              label: { fa: 'یادداشت بازبینی مدیر', en: 'Admin review notes', ar: 'ملاحظات مراجعة المدير' },
+              admin: {
+                description: {
+                  fa: 'یادداشت داخلی درباره کیفیت یا تغییرات لازم. در سایت نمایش داده نمی‌شود.',
+                  en: 'Internal notes about quality or required changes. Never shown publicly.',
+                  ar: 'ملاحظات داخلية حول الجودة أو التغييرات. لا تظهر علناً.',
+                },
+              },
+            },
+            {
+              name: 'retryNow',
+              type: 'checkbox',
+              defaultValue: false,
+              label: { fa: 'تلاش دوباره برای اجرای ناموفق', en: 'Retry failed generation', ar: 'إعادة محاولة الإنشاء الفاشل' },
+              admin: {
+                description: {
+                  fa: 'فقط برای اجراهای ناموفق. تیک بزنید و ذخیره کنید تا دوباره در صف قرار بگیرد.',
+                  en: 'Only for failed runs. Check and save to queue this run again.',
+                  ar: 'للعمليات الفاشلة فقط. حدّد واحفظ لإعادة الجدولة.',
+                },
+              },
+            },
+            {
+              name: 'errorMessage',
+              type: 'textarea',
+              label: { fa: 'شرح خطا', en: 'Error details', ar: 'تفاصيل الخطأ' },
+              admin: { readOnly: true },
+            },
+          ],
+        },
+        {
+          label: { fa: 'جزئیات فنی', en: 'Technical details', ar: 'التفاصيل الفنية' },
+          fields: [
+            {
+              name: 'plan',
+              type: 'relationship',
+              relationTo: 'content-automation-plans',
+              label: { fa: 'برنامه مبدأ', en: 'Source plan', ar: 'الخطة المصدر' },
+              admin: { readOnly: true },
+            },
+            {
+              name: 'trigger',
+              type: 'select',
+              defaultValue: 'scheduled',
+              label: { fa: 'نحوه اجرا', en: 'Trigger', ar: 'طريقة التشغيل' },
+              options: [
+                { label: { fa: 'زمان‌بندی‌شده', en: 'Scheduled', ar: 'مجدول' }, value: 'scheduled' },
+                { label: { fa: 'اجرای دستی مدیر', en: 'Manual admin run', ar: 'تشغيل يدوي' }, value: 'manual' },
+              ],
+              admin: { readOnly: true },
+            },
+            {
+              name: 'scheduledFor',
+              type: 'date',
+              label: { fa: 'زمان برنامه‌ریزی‌شده', en: 'Scheduled for', ar: 'موعد التنفيذ' },
+              admin: { readOnly: true },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'dedupeKey',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: { readOnly: true, position: 'sidebar', hidden: true },
+    },
+    {
+      name: 'status',
+      type: 'select',
+      defaultValue: 'queued',
+      required: true,
+      label: { fa: 'وضعیت بازبینی', en: 'Review status', ar: 'حالة المراجعة' },
+      options: [
+        { label: { fa: 'در صف اجرا', en: 'Queued', ar: 'في الانتظار' }, value: 'queued' },
+        { label: { fa: 'در حال تولید', en: 'Generating', ar: 'جارٍ الإنشاء' }, value: 'generating' },
+        { label: { fa: 'در انتظار بازبینی', en: 'Awaiting review', ar: 'بانتظار المراجعة' }, value: 'awaiting_review' },
+        { label: { fa: 'تأیید مدیر', en: 'Approved', ar: 'موافقة المدير' }, value: 'approved' },
+        { label: { fa: 'منتشرشده', en: 'Published', ar: 'منشور' }, value: 'published' },
+        { label: { fa: 'ردشده', en: 'Rejected', ar: 'مرفوض' }, value: 'rejected' },
+        { label: { fa: 'ناموفق', en: 'Failed', ar: 'فاشل' }, value: 'failed' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: {
+          fa: 'برای انتشار، پس از بررسی مقاله و فایل‌ها این مقدار را روی «تأیید مدیر» بگذارید و ذخیره کنید.',
+          en: 'To publish, review the article and files, then set this to Approved and save.',
+          ar: 'للنشر، راجع المقال والملفات ثم اضبط الحالة على «موافقة المدير» واحفظ.',
+        },
+      },
+    },
+    {
+      name: 'contentType',
+      type: 'select',
+      label: { fa: 'نوع محتوا', en: 'Content type', ar: 'نوع المحتوى' },
+      options: [
+        { label: { fa: 'مقاله', en: 'Article', ar: 'مقال' }, value: 'article' },
+        { label: { fa: 'مقاله + اسلاید', en: 'Article + slides', ar: 'مقال + شرائح' }, value: 'article_with_slides' },
+        { label: { fa: 'فقط اسلاید', en: 'Slides only', ar: 'شرائح فقط' }, value: 'slides_only' },
+      ],
+      admin: { readOnly: true, position: 'sidebar' },
     },
     {
       name: 'createdBy',
@@ -324,108 +505,24 @@ export const ContentAutomationRuns: CollectionConfig = {
       admin: { readOnly: true, position: 'sidebar' },
     },
     {
-      name: 'status',
+      name: 'imageStatus',
       type: 'select',
-      defaultValue: 'queued',
-      required: true,
-      label: { fa: 'وضعیت بازبینی', en: 'Review status', ar: 'حالة المراجعة' },
+      label: { fa: 'وضعیت تولید تصویر', en: 'Image generation status', ar: 'حالة إنشاء الصورة' },
       options: [
-        { label: 'در صف اجرا', value: 'queued' },
-        { label: 'در حال تولید', value: 'generating' },
-        { label: 'در انتظار بازبینی', value: 'awaiting_review' },
-        { label: 'تأیید مدیر', value: 'approved' },
-        { label: 'منتشرشده', value: 'published' },
-        { label: 'ردشده', value: 'rejected' },
-        { label: 'ناموفق', value: 'failed' },
+        { label: { fa: 'تولید نشده', en: 'Not requested', ar: 'لم يُطلب' }, value: 'not_requested' },
+        { label: { fa: 'تولید شد', en: 'Generated', ar: 'تم الإنشاء' }, value: 'generated' },
+        { label: { fa: 'کلید API تنظیم نشده', en: 'Missing API configuration', ar: 'إعداد API مفقود' }, value: 'missing_configuration' },
+        { label: { fa: 'خطا در تولید', en: 'Generation failed', ar: 'فشل الإنشاء' }, value: 'failed' },
       ],
-      admin: { position: 'sidebar' },
-    },
-    {
-      name: 'contentType',
-      type: 'select',
-      label: { fa: 'نوع محتوا', en: 'Content type', ar: 'نوع المحتوى' },
-      options: [
-        { label: 'مقاله', value: 'article' },
-        { label: 'مقاله + اسلاید', value: 'article_with_slides' },
-        { label: 'فقط اسلاید', value: 'slides_only' },
-      ],
-      admin: { readOnly: true, position: 'sidebar' },
-    },
-    { name: 'topic', type: 'text', label: { fa: 'موضوع', en: 'Topic', ar: 'الموضوع' }, admin: { readOnly: true } },
-    {
-      name: 'dedupeKey',
-      type: 'text',
-      unique: true,
-      index: true,
-      admin: { readOnly: true, position: 'sidebar', hidden: true },
-    },
-    {
-      name: 'trigger',
-      type: 'select',
-      defaultValue: 'scheduled',
-      options: [
-        { label: 'زمان‌بندی‌شده', value: 'scheduled' },
-        { label: 'اجرای دستی مدیر', value: 'manual' },
-      ],
-      admin: { readOnly: true, position: 'sidebar' },
-    },
-    {
-      name: 'scheduledFor',
-      type: 'date',
-      label: { fa: 'زمان برنامه‌ریزی‌شده', en: 'Scheduled for', ar: 'موعد التنفيذ' },
-      admin: { readOnly: true, position: 'sidebar' },
-    },
-    {
-      name: 'generatedPost',
-      type: 'relationship',
-      relationTo: 'posts',
-      label: { fa: 'مقاله پیش‌نویس', en: 'Generated draft article', ar: 'مسودة المقال' },
-      admin: { description: 'Open and edit the linked draft before approving this run.' },
-    },
-    {
-      name: 'coverAsset',
-      type: 'relationship',
-      relationTo: 'content-automation-assets',
-      label: { fa: 'تصویر شاخص خصوصی', en: 'Private cover image', ar: 'صورة غلاف خاصة' },
-    },
-    {
-      name: 'presentationAssets',
-      type: 'relationship',
-      relationTo: 'content-automation-assets',
-      hasMany: true,
-      label: { fa: 'فایل‌های ارائه خصوصی', en: 'Private presentation files', ar: 'ملفات العروض الخاصة' },
+      admin: { position: 'sidebar', readOnly: true },
     },
     {
       name: 'presentationRecords',
       type: 'relationship',
       relationTo: 'presentations',
       hasMany: true,
-      label: { fa: 'ارائه‌های عمومی', en: 'Public presentation records', ar: 'سجلات العروض العامة' },
+      label: { fa: 'ارائه‌های عمومی ساخته‌شده', en: 'Public presentation records', ar: 'سجلات العروض العامة' },
       admin: { readOnly: true, position: 'sidebar' },
-    },
-    {
-      name: 'imageStatus',
-      type: 'select',
-      label: { fa: 'وضعیت تولید تصویر', en: 'Image generation status', ar: 'حالة إنشاء الصورة' },
-      options: [
-        { label: 'تولید نشده', value: 'not_requested' },
-        { label: 'تولید شد', value: 'generated' },
-        { label: 'کلید API تنظیم نشده', value: 'missing_configuration' },
-        { label: 'خطا در تولید', value: 'failed' },
-      ],
-      admin: { position: 'sidebar', readOnly: true },
-    },
-    {
-      name: 'coverPrompt',
-      type: 'textarea',
-      label: { fa: 'پرامپت تصویر', en: 'Cover image prompt', ar: 'تعليمات صورة الغلاف' },
-      admin: { readOnly: true },
-    },
-    {
-      name: 'slidesByLocale',
-      type: 'json',
-      label: { fa: 'متن اسلایدها به تفکیک زبان', en: 'Slides by language', ar: 'الشرائح حسب اللغة' },
-      admin: { description: 'Editable slide outline and speaker notes for each generated language.' },
     },
     {
       name: 'aiProvider',
@@ -464,27 +561,10 @@ export const ContentAutomationRuns: CollectionConfig = {
       label: { fa: 'زمان انتشار', en: 'Published at', ar: 'وقت النشر' },
       admin: { readOnly: true, position: 'sidebar' },
     },
-    {
-      name: 'reviewNotes',
-      type: 'textarea',
-      label: { fa: 'یادداشت مدیر', en: 'Admin review notes', ar: 'ملاحظات المدير' },
-    },
-    {
-      name: 'retryNow',
-      type: 'checkbox',
-      defaultValue: false,
-      label: { fa: 'تلاش دوباره برای اجرای ناموفق', en: 'Retry failed generation', ar: 'إعادة محاولة الإنشاء الفاشل' },
-      admin: { description: 'Check and save to queue this failed run again.' },
-    },
-    {
-      name: 'errorMessage',
-      type: 'textarea',
-      label: { fa: 'شرح خطا', en: 'Error details', ar: 'تفاصيل الخطأ' },
-      admin: { readOnly: true },
-    },
   ],
   hooks: {
     afterChange: [retryFailedRun, publishApprovedContent],
   },
   timestamps: true,
 }
+

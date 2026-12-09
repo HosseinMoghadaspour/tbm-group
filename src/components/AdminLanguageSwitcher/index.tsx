@@ -13,7 +13,7 @@ export function AdminLanguageSwitcher() {
   const active = i18n.language
 
   return (
-    <div className="tbm-admin-language" dir="ltr" aria-label="Admin interface language">
+    <div className="tbm-admin-language" aria-label="Admin interface language">
       <span className="tbm-admin-language__caption">
         {active === 'fa' ? 'زبان پنل' : active === 'ar' ? 'لغة اللوحة' : 'Admin language'}
       </span>

@@ -36,7 +36,7 @@ export const Card: FC<{
   return (
     <article
       className={cn(
-        'group flex h-full flex-col overflow-hidden rounded-xl border border-[#e8e1d6] bg-white shadow-[0_8px_22px_rgba(18,37,57,.045)] transition duration-300 hover:-translate-y-1.5 hover:border-[#c99d55]/60 hover:shadow-[0_18px_36px_rgba(18,37,57,.11)]',
+        'group flex h-full flex-col overflow-hidden rounded-xl border border-[#c99d55]/30 bg-[#081f33] text-[#f4f7fa] shadow-[0_10px_26px_rgba(0,0,0,.2)] transition duration-300 hover:-translate-y-1.5 hover:border-[#efd39d]/70 hover:shadow-[0_18px_40px_rgba(0,0,0,.32)]',
         className,
       )}
       ref={card.ref}
@@ -62,7 +62,7 @@ export const Card: FC<{
               if (typeof category === 'object' && category !== null) {
                 return (
                   <Fragment key={category.id ?? index}>
-                    <span className="rounded-full border border-[#eadfcf] bg-[#faf6ee] px-2.5 py-1 text-[10px] font-bold text-[#98703a]">
+                    <span className="rounded-full border border-[#c99d55]/35 bg-[#0a263c] px-2.5 py-1 text-[10px] font-bold text-[#efd39d]">
                       {category.title || 'TBM'}
                     </span>
                   </Fragment>
@@ -74,16 +74,16 @@ export const Card: FC<{
         )}
 
         {titleToUse && (
-          <h2 className="m-0 text-base font-extrabold leading-8 text-[#0a1e32]">
-            <Link className="transition-colors hover:text-[#a77b3c]" href={href}>
+          <h2 className="m-0 text-base font-extrabold leading-8 text-[#f4f7fa]">
+            <Link className="transition-colors hover:text-[#efd39d]" href={href}>
               {titleToUse}
             </Link>
           </h2>
         )}
 
-        {description && <p className="mt-2 line-clamp-3 text-xs leading-7 text-[#687789]">{description.replace(/\s/g, ' ')}</p>}
+        {description && <p className="mt-2 line-clamp-3 text-xs leading-7 text-[#aebdcb]">{description.replace(/\s/g, ' ')}</p>}
 
-        <Link href={href} className="mt-auto inline-flex w-fit items-center gap-2 pt-5 text-xs font-extrabold text-[#9b7036]">
+        <Link href={href} className="mt-auto inline-flex w-fit items-center gap-2 pt-5 text-xs font-extrabold text-[#efd39d]">
           {readMore[locale] ?? readMore.fa}
           <span aria-hidden="true">←</span>
         </Link>

@@ -1,10 +1,5 @@
 import type { GlobalConfig } from 'payload'
-
-const websiteGroup = {
-  fa: 'استودیوی هوشمند محتوا',
-  en: 'AI Content Studio',
-  ar: 'استوديو المحتوى الذكي',
-}
+import { aiGroup } from '@/collections/adminGroups'
 
 /**
  * Shared editorial guardrails for every AI content plan.
@@ -21,9 +16,12 @@ export const ContentAISettings: GlobalConfig = {
     ar: 'إعدادات محتوى الذكاء الاصطناعي',
   },
   admin: {
-    group: websiteGroup,
-    description:
-      'Approved facts and global guardrails used by every AI content plan. Do not store credentials or private customer data here.',
+    group: aiGroup,
+    description: {
+      fa: 'حقایق تأییدشده و قواعد کلی که همه برنامه‌های تولید محتوا از آن استفاده می‌کنند. رمز عبور یا اطلاعات خصوصی مشتری را اینجا ذخیره نکنید.',
+      en: 'Approved facts and global guardrails used by every AI content plan. Do not store credentials or private customer data.',
+      ar: 'الحقائق المعتمدة والضوابط العامة لكل خطط المحتوى. لا تخزّن بيانات اعتماد أو بيانات عملاء خاصة.',
+    },
   },
   access: {
     read: ({ req }) => Boolean(req.user),
@@ -40,8 +38,11 @@ export const ContentAISettings: GlobalConfig = {
         ar: 'تفعيل إنشاء المحتوى بالذكاء الاصطناعي',
       },
       admin: {
-        description:
-          'Emergency pause switch. When disabled, scheduled runs are not queued and manual runs stop before calling the AI provider.',
+        description: {
+          fa: 'کلید توقف اضطراری. با خاموش‌شدن، برنامه‌های زمان‌بندی‌شده اجرا نمی‌شوند و اجرای دستی قبل از تماس با سرویس هوش مصنوعی متوقف می‌شود.',
+          en: 'Emergency pause switch. When disabled, scheduled runs are not queued and manual runs stop before calling the AI provider.',
+          ar: 'مفتاح إيقاف طارئ. عند الإيقاف لا تُجدول العمليات ويتوقف التشغيل اليدوي قبل الاتصال بمزود الذكاء الاصطناعي.',
+        },
       },
     },
     {
@@ -53,8 +54,11 @@ export const ContentAISettings: GlobalConfig = {
         ar: 'حقائق الشركة والمنتجات المعتمدة',
       },
       admin: {
-        description:
-          'Facts the AI is allowed to repeat, for example official product families, capacities, offices and approved claims. One fact per line.',
+        description: {
+          fa: 'حقایقی که هوش مصنوعی مجاز است تکرار کند؛ مثل خانواده‌های رسمی محصول، ظرفیت‌ها، دفاتر و ادعاهای تأییدشده. هر حقیقت در یک خط.',
+          en: 'Facts the AI is allowed to repeat, for example official product families, capacities, offices and approved claims. One fact per line.',
+          ar: 'حقائق يمكن للذكاء الاصطناعي تكرارها، مثل عائلات المنتجات وال capacities والمكاتب والادعاءات المعتمدة. حقيقة واحدة في كل سطر.',
+        },
         rows: 12,
       },
     },
@@ -67,8 +71,11 @@ export const ContentAISettings: GlobalConfig = {
         ar: 'ملاحظات مرجعية افتراضية لكل خطة',
       },
       admin: {
-        description:
-          'Editorial boundaries, tone guidance and standing source notes. Plan-level reference notes are appended to this text.',
+        description: {
+          fa: 'محدودیت‌های تحریریه، لحن و منابع ثابت. یادداشت‌های هر برنامه به انتهای این متن اضافه می‌شوند.',
+          en: 'Editorial boundaries, tone guidance and standing source notes. Plan-level notes are appended to this text.',
+          ar: 'حدود التحرير واللغة والملاحظات الثابتة. تُضاف ملاحظات الخطة إلى نهاية هذا النص.',
+        },
         rows: 8,
       },
     },
@@ -81,17 +88,20 @@ export const ContentAISettings: GlobalConfig = {
         ar: 'رابط تنبيه الأخطاء',
       },
       admin: {
-        description:
-          'Optional HTTPS webhook that receives a JSON alert when a scheduled AI content run fails. Leave empty to disable alerts.',
+        description: {
+          fa: 'آدرس HTTPS اختیاری که هنگام شکست اجرای زمان‌بندی‌شده، هشدار JSON دریافت می‌کند. برای غیرفعال‌کردن خالی بگذارید.',
+          en: 'Optional HTTPS webhook that receives a JSON alert when a scheduled AI content run fails. Leave empty to disable alerts.',
+          ar: 'رابط HTTPS اختياري يتلقى تنبيهاً JSON عند فشل عملية مجدولة. اتركه فارغاً لتعطيل التنبيهات.',
+        },
       },
       validate: (value: unknown) => {
         if (value === undefined || value === null || value === '') return true
-        if (typeof value !== 'string') return 'Enter a valid HTTPS URL.'
+        if (typeof value !== 'string') return 'یک آدرس HTTPS معتبر وارد کنید.'
         try {
           const parsed = new URL(value)
-          return parsed.protocol === 'https:' ? true : 'The alert webhook must use HTTPS.'
+          return parsed.protocol === 'https:' ? true : 'آدرس وبهوک باید HTTPS باشد.'
         } catch {
-          return 'Enter a valid HTTPS URL.'
+          return 'یک آدرس HTTPS معتبر وارد کنید.'
         }
       },
     },

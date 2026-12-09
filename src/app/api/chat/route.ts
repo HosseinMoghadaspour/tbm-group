@@ -13,9 +13,11 @@ import { extractAdvisorProfile } from '@/lib/advisor/profile-extraction'
 import { getVerifiedAdvisorCatalog, formatVerifiedCatalogForAI } from '@/lib/advisor/catalog'
 import { assessEngineeringReadiness } from '@/lib/advisor/engineering'
 import { getNextAdvisorQuestion } from '@/lib/advisor/flow'
+import { fetchInventorySnapshots, type InventoryProviderResult } from '@/lib/advisor/integrations'
 import { consumeAdvisorRateLimit, getAdvisorRequestKey } from '@/lib/advisor/rate-limit'
 import { recommendVerifiedSKUs } from '@/lib/advisor/recommendations'
-import type { AdvisorProfile, AdvisorIntent } from '@/lib/advisor/types'
+import { getAdvisorSettings } from '@/lib/advisor/settings'
+import type { AdvisorProfile, AdvisorIntent, AdvisorScoringSettings, InventorySnapshot } from '@/lib/advisor/types'
 
 export const runtime = 'nodejs'
 
@@ -123,12 +125,13 @@ async function logConversation(
 
 function buildAdvisorStateContext(input: {
   profile: AdvisorProfile | null
-  catalog: Awaited<ReturnType<typeof getVerifiedAdvisorCatalog>>
   locale: Locale
   selectedIntent: AdvisorIntent
   match: ReturnType<typeof recommendVerifiedSKUs> | null
+  settings: AdvisorScoringSettings
+  inventory: InventoryProviderResult
 }) {
-  const { profile, catalog, locale, selectedIntent, match } = input
+  const { profile, locale, selectedIntent, match, settings, inventory } = input
   if (!profile) {
     return [
       'VISITOR ENGINEERING PROFILE:',
@@ -150,12 +153,23 @@ function buildAdvisorStateContext(input: {
     'NEXT REQUIRED CONVERSATION STEP (ask only this one question; do not jump ahead):',
     nextQuestion || 'No required question remains. Follow the confirmed requirement and verified-SKU match policy.',
     '',
+    'RECOMMENDATION SETTINGS (approved by the sales manager in the admin panel):',
+    JSON.stringify({
+      automaticRecommendationEnabled: settings.automaticRecommendationEnabled,
+      technicalFitThreshold: settings.technicalFitThreshold,
+      technicalFitWeights: settings.technicalFitWeights,
+      overallWeights: settings.overallWeights,
+      showProvisionalTiers: settings.showProvisionalTiers,
+    }),
+    '',
     'DETERMINISTIC VERIFIED-SKU MATCH:',
     match ? JSON.stringify(match) : 'Not run: requirements have not been confirmed or mandatory engineering information is missing.',
     '',
     'LIVE PROVIDERS:',
     JSON.stringify({
-      inventory: 'not configured; do not make stock or delivery claims',
+      inventory: inventory.configured
+        ? 'configured; use only the supplied snapshots'
+        : inventory.reason,
       price: 'not configured; do not quote prices',
       reservations: 'not connected; do not claim inventory holds',
     }),
@@ -233,18 +247,27 @@ export async function POST(req: NextRequest) {
         intent: extractedOrStored.intent === 'unknown' ? requestedIntent : extractedOrStored.intent,
       }
     : null
-  const catalog = await getVerifiedAdvisorCatalog(locale)
+  const [catalog, advisorSettings] = await Promise.all([
+    getVerifiedAdvisorCatalog(locale),
+    getAdvisorSettings(),
+  ])
+  const inventoryResult = await fetchInventorySnapshots(catalog.map((sku) => sku.sku))
+  const inventory: Record<string, InventorySnapshot> = inventoryResult.configured
+    ? Object.fromEntries(inventoryResult.snapshots.map((snapshot) => [snapshot.sku, snapshot]))
+    : {}
+
   const engineering = profile ? assessEngineeringReadiness(profile) : null
   const advisorMatch =
     profile && profile.confirmedByCustomer && engineering?.readyForTechnicalMatch
-      ? recommendVerifiedSKUs({ profile, skus: catalog })
+      ? recommendVerifiedSKUs({ profile, skus: catalog, inventory, settings: advisorSettings })
       : null
   const stateContext = buildAdvisorStateContext({
     profile,
-    catalog,
     locale,
     selectedIntent: requestedIntent,
     match: advisorMatch,
+    settings: advisorSettings,
+    inventory: inventoryResult,
   })
   const catalogContext = formatVerifiedCatalogForAI(catalog)
 
@@ -314,8 +337,16 @@ export async function POST(req: NextRequest) {
               ),
             ),
             'X-TBM-Advisor-Needs-Engineer': String(advisorMatch.requiresEngineer),
+            'X-TBM-Advisor-Qualified': String(advisorMatch.technicalQualified),
+            'X-TBM-Advisor-Threshold': String(advisorMatch.threshold),
+            'X-TBM-Advisor-Confidence': String(
+              advisorMatch.candidates[0]?.confidencePercent ?? '',
+            ),
           }
-        : {}),
+        : {
+            'X-TBM-Advisor-Qualified': 'false',
+            'X-TBM-Advisor-Threshold': String(advisorSettings.technicalFitThreshold),
+          }),
     },
   })
 }

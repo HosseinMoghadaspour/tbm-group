@@ -74,12 +74,12 @@ export interface Config {
     presentations: Presentation;
     media: Media;
     categories: Category;
-    users: User;
-    leads: Lead;
-    'chat-conversations': ChatConversation;
     'content-automation-plans': ContentAutomationPlan;
     'content-automation-runs': ContentAutomationRun;
     'content-automation-assets': ContentAutomationAsset;
+    leads: Lead;
+    'chat-conversations': ChatConversation;
+    users: User;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -104,12 +104,12 @@ export interface Config {
     presentations: PresentationsSelect<false> | PresentationsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
-    users: UsersSelect<false> | UsersSelect<true>;
-    leads: LeadsSelect<false> | LeadsSelect<true>;
-    'chat-conversations': ChatConversationsSelect<false> | ChatConversationsSelect<true>;
     'content-automation-plans': ContentAutomationPlansSelect<false> | ContentAutomationPlansSelect<true>;
     'content-automation-runs': ContentAutomationRunsSelect<false> | ContentAutomationRunsSelect<true>;
     'content-automation-assets': ContentAutomationAssetsSelect<false> | ContentAutomationAssetsSelect<true>;
+    leads: LeadsSelect<false> | LeadsSelect<true>;
+    'chat-conversations': ChatConversationsSelect<false> | ChatConversationsSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -130,6 +130,7 @@ export interface Config {
     header: Header;
     footer: Footer;
     'content-ai-settings': ContentAiSetting;
+    'advisor-settings': AdvisorSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -137,6 +138,7 @@ export interface Config {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'content-ai-settings': ContentAiSettingsSelect<false> | ContentAiSettingsSelect<true>;
+    'advisor-settings': AdvisorSettingsSelect<false> | AdvisorSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'fa' | 'en' | 'ar';
@@ -176,21 +178,30 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Edit the content shown on About, Products, Services, Applications, FAQ and Contact pages. Switch the content locale before translating.
+ * Content for About, Products, Services, Applications, FAQ and Contact pages. Switch the content locale before translating.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-pages".
  */
 export interface SitePage {
   id: number;
+  /**
+   * The page route. Change it only when you are sure. Example: about
+   */
   slug: string;
+  /**
+   * The template controls which content sections are shown.
+   */
   pageType: 'marketing' | 'faq' | 'contact';
+  /**
+   * Only sections that match the selected page template are shown. Use the content locale selector to translate.
+   */
   content: {
     eyebrow?: string | null;
     title: string;
     intro?: string | null;
     /**
-     * Paste a public image URL. Use an HTTPS URL.
+     * Paste a public HTTPS image URL.
      */
     image?: string | null;
     primaryCta?: string | null;
@@ -223,6 +234,10 @@ export interface SitePage {
       | null;
     closingTitle?: string | null;
     closingText?: string | null;
+    ctaTitle?: string | null;
+    ctaText?: string | null;
+    ctaLabel?: string | null;
+    faqEyebrow?: string | null;
     faqTitle?: string | null;
     faqs?:
       | {
@@ -294,10 +309,6 @@ export interface SitePage {
           id?: string | null;
         }[]
       | null;
-    faqEyebrow?: string | null;
-    ctaTitle?: string | null;
-    ctaText?: string | null;
-    ctaLabel?: string | null;
     contactFaq?:
       | {
           q: string;
@@ -318,31 +329,28 @@ export interface SitePage {
   createdAt: string;
 }
 /**
- * Manage product detail pages and their Persian, English and Arabic content.
+ * Product detail pages and their Persian, English and Arabic content.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products".
  */
 export interface Product {
   id: number;
+  /**
+   * Part of the product page URL. Use English letters, numbers and hyphens.
+   */
   slug: string;
-  sortOrder?: number | null;
   isActive?: boolean | null;
   /**
-   * فقط برای کاربران پنل قابل مشاهده است. JSON شامل آرایه skus باشد؛ هر SKU باید sku, category, phase, capacityVA و engineeringVerified: true داشته باشد. تطبیق خودکار فعلاً فقط برای استابلایزر با technology, inputVoltageMin و inputVoltageMax انجام می‌شود. برای stabilizer همچنین inputVoltageMin و inputVoltageMax لازم است. قیمت و موجودی لحظه‌ای را اینجا وارد نکنید؛ آن‌ها باید از ERP/Inventory API خوانده شوند.
+   * Smaller numbers appear first.
    */
-  advisorData?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  sortOrder?: number | null;
   content: {
     title: string;
     category?: string | null;
+    /**
+     * One or two short sentences shown in the product list and page header.
+     */
     excerpt: string;
     description?:
       | {
@@ -350,6 +358,9 @@ export interface Product {
           id?: string | null;
         }[]
       | null;
+    /**
+     * Paste the full HTTPS image URL.
+     */
     image?: string | null;
     features?:
       | {
@@ -373,10 +384,24 @@ export interface Product {
     metaTitle?: string | null;
     metaDescription?: string | null;
   };
+  /**
+   * JSON with a skus array. Each SKU needs sku, category, phase, capacityVA and engineeringVerified: true. Do not store live prices or stock here; read them from the ERP/Inventory API.
+   */
+  advisorData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Public pages built from content blocks. For main site pages (About, Products, Contact…) use “Website pages”.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".
  */
@@ -417,15 +442,21 @@ export interface Page {
             url?: string | null;
             label: string;
             /**
-             * Choose how the link should be rendered.
+             * Choose how the link is rendered.
              */
             appearance?: ('default' | 'outline') | null;
           };
           id?: string | null;
         }[]
       | null;
+    /**
+     * Hero background image. Required for high and medium impact heroes.
+     */
     media?: (number | null) | Media;
   };
+  /**
+   * Build the page from ready blocks: content, media, form, archive and call to action. Order is preserved on the website.
+   */
   layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
   meta?: {
     title?: string | null;
@@ -435,23 +466,34 @@ export interface Page {
     image?: (number | null) | Media;
     description?: string | null;
   };
+  /**
+   * Filled automatically when the page is published.
+   */
   publishedAt?: string | null;
   /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   * When enabled, the slug is generated from the title and kept up to date on save.
    */
   generateSlug?: boolean | null;
+  /**
+   * Part of the page URL. Example: about
+   */
   slug: string;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Website articles and guides. Drafts stay private until published.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
 export interface Post {
   id: number;
   title: string;
+  /**
+   * Main article image. Choose from Media.
+   */
   heroImage?: (number | null) | Media;
   content: {
     root: {
@@ -469,10 +511,16 @@ export interface Post {
     [k: string]: unknown;
   };
   /**
-   * Downloadable PowerPoint files generated for this article. They appear on the public article page.
+   * Downloadable PowerPoint files shown on the public article page.
    */
   downloadablePresentations?: (number | Media)[] | null;
+  /**
+   * Suggested articles shown at the end of this article.
+   */
   relatedPosts?: (number | Post)[] | null;
+  /**
+   * Categories are used in the article list and filters.
+   */
   categories?: (number | Category)[] | null;
   meta?: {
     title?: string | null;
@@ -482,7 +530,13 @@ export interface Post {
     image?: (number | null) | Media;
     description?: string | null;
   };
+  /**
+   * If empty, the publish time is filled automatically on first publish.
+   */
   publishedAt?: string | null;
+  /**
+   * Choose the authors of this article from admin users.
+   */
   authors?: (number | User)[] | null;
   populatedAuthors?:
     | {
@@ -491,20 +545,28 @@ export interface Post {
       }[]
     | null;
   /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   * When enabled, the slug is generated from the title and kept up to date on save.
    */
   generateSlug?: boolean | null;
+  /**
+   * Part of the article URL. Changing it changes the live URL.
+   */
   slug: string;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Images, videos and website files. Use folders and always add alt text for images.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
+  /**
+   * Short description for accessibility and search engines. Fill it for content images.
+   */
   alt?: string | null;
   caption?: {
     root: {
@@ -619,6 +681,8 @@ export interface FolderInterface {
   createdAt: string;
 }
 /**
+ * Categories for articles and guides. Keep them short and clear.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
@@ -626,9 +690,12 @@ export interface Category {
   id: number;
   title: string;
   /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   * When enabled, the slug is generated from the title and kept up to date on save.
    */
   generateSlug?: boolean | null;
+  /**
+   * Part of the category URL. Use English letters, numbers and hyphens.
+   */
   slug: string;
   parent?: (number | null) | Category;
   breadcrumbs?:
@@ -643,11 +710,16 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * People with access to this admin panel. Create one account per person.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  /**
+   * Shown in the users list and next to your account.
+   */
   name?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -706,7 +778,7 @@ export interface CallToActionBlock {
           url?: string | null;
           label: string;
           /**
-           * Choose how the link should be rendered.
+           * Choose how the link is rendered.
            */
           appearance?: ('default' | 'outline') | null;
         };
@@ -756,7 +828,7 @@ export interface ContentBlock {
           url?: string | null;
           label: string;
           /**
-           * Choose how the link should be rendered.
+           * Choose how the link is rendered.
            */
           appearance?: ('default' | 'outline') | null;
         };
@@ -838,6 +910,8 @@ export interface FormBlock {
   blockType: 'formBlock';
 }
 /**
+ * Reusable forms for website pages. Build a form once and use it on multiple pages.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms".
  */
@@ -1003,7 +1077,7 @@ export interface Form {
   createdAt: string;
 }
 /**
- * Public PowerPoint decks generated by the AI content studio and their source article.
+ * Public PowerPoint decks shown on the presentations page, linked to a Media file and optionally to an article.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "presentations".
@@ -1011,21 +1085,182 @@ export interface Form {
 export interface Presentation {
   id: number;
   title: string;
+  /**
+   * Part of the presentation page URL. Use English letters, numbers and hyphens.
+   */
   slug: string;
+  /**
+   * Summary shown on the presentation page and list.
+   */
   description?: string | null;
   locale: 'fa' | 'en' | 'ar';
   /**
-   * Public PowerPoint file in the Media collection.
+   * Select the public PowerPoint (PPTX) file from Media.
    */
   file: number | Media;
   coverImage?: (number | null) | Media;
   relatedPost?: (number | null) | Post;
+  /**
+   * If empty, the last saved date is used for ordering.
+   */
   publishedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Advisor leads and the sales follow-up pipeline.
+ * Recurring AI content production plans. By default every output is sent for admin review instead of being published automatically.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-automation-plans".
+ */
+export interface ContentAutomationPlan {
+  id: number;
+  title: string;
+  /**
+   * When off, the schedule does not run; manual runs are still possible.
+   */
+  enabled?: boolean | null;
+  /**
+   * Automatic mode publishes only when generation, approved facts and the cover image all succeed. Otherwise the run waits for review.
+   */
+  publishMode: 'review' | 'auto';
+  autoPublish?: boolean | null;
+  /**
+   * A recurring editorial theme, not a fixed article title.
+   */
+  topic: string;
+  /**
+   * Explain the audience, intent, tone, desired outcome and any strict content boundaries.
+   */
+  editorialBrief: string;
+  /**
+   * Approved facts and sources the AI may rely on. Do not paste credentials or private customer data.
+   */
+  referenceNotes?: string | null;
+  category?: (number | null) | Category;
+  contentType: 'article' | 'article_with_slides' | 'slides_only';
+  localeMode: 'fa-en-ar' | 'fa';
+  /**
+   * When off, the cover image must be added manually from Media.
+   */
+  generateCoverImage?: boolean | null;
+  frequency: 'daily' | 'weekdays' | 'weekly' | 'monthly';
+  /**
+   * Use 24-hour HH:mm time, for example 09:30.
+   */
+  runTime: string;
+  /**
+   * Examples: Asia/Tehran, Asia/Baku, Europe/London.
+   */
+  timeZone: string;
+  daysOfWeek?: ('0' | '1' | '2' | '3' | '4' | '5' | '6')[] | null;
+  dayOfMonth?: number | null;
+  /**
+   * Calculated automatically from the schedule.
+   */
+  nextRunAt?: string | null;
+  lastRunAt?: string | null;
+  lastRunStatus?: string | null;
+  runsCount?: number | null;
+  /**
+   * Check and save to queue one run immediately. The checkbox clears automatically after saving.
+   */
+  generateNow?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * AI-generated articles, cover images and slides. Review the draft article and files, then set the status to Approved to publish.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-automation-runs".
+ */
+export interface ContentAutomationRun {
+  id: number;
+  /**
+   * The topic this run was generated for.
+   */
+  title: string;
+  topic?: string | null;
+  /**
+   * Open and edit the linked draft before approving this run.
+   */
+  generatedPost?: (number | null) | Post;
+  /**
+   * The generated image stays private until the run is approved.
+   */
+  coverAsset?: (number | null) | ContentAutomationAsset;
+  /**
+   * Generated PowerPoint files, published publicly after approval.
+   */
+  presentationAssets?: (number | ContentAutomationAsset)[] | null;
+  coverPrompt?: string | null;
+  /**
+   * Slide outline and speaker notes per language. Edit them before approving.
+   */
+  slidesByLocale?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Internal notes about quality or required changes. Never shown publicly.
+   */
+  reviewNotes?: string | null;
+  /**
+   * Only for failed runs. Check and save to queue this run again.
+   */
+  retryNow?: boolean | null;
+  errorMessage?: string | null;
+  plan?: (number | null) | ContentAutomationPlan;
+  trigger?: ('scheduled' | 'manual') | null;
+  scheduledFor?: string | null;
+  dedupeKey?: string | null;
+  /**
+   * To publish, review the article and files, then set this to Approved and save.
+   */
+  status: 'queued' | 'generating' | 'awaiting_review' | 'approved' | 'published' | 'rejected' | 'failed';
+  contentType?: ('article' | 'article_with_slides' | 'slides_only') | null;
+  createdBy?: (number | null) | User;
+  imageStatus?: ('not_requested' | 'generated' | 'missing_configuration' | 'failed') | null;
+  presentationRecords?: (number | Presentation)[] | null;
+  aiProvider?: string | null;
+  aiModel?: string | null;
+  generatedAt?: string | null;
+  approvedBy?: (number | null) | User;
+  approvedAt?: string | null;
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Raw AI-generated files stay outside the public directory until approval. Technical collection, hidden from the main navigation.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-automation-assets".
+ */
+export interface ContentAutomationAsset {
+  id: number;
+  alt: string;
+  assetType: 'cover' | 'presentation';
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Customer enquiries and the sales follow-up pipeline. Keep status, score and next follow-up up to date.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
@@ -1035,19 +1270,44 @@ export interface Lead {
   name: string;
   phone: string;
   email?: string | null;
-  contactConsentAt?: string | null;
   company?: string | null;
   city?: string | null;
   customerType?: string | null;
+  message?: string | null;
+  /**
+   * The language the customer used for the form.
+   */
+  locale?: ('fa' | 'en' | 'ar') | null;
+  /**
+   * The page the visitor submitted this form from.
+   */
+  sourcePath?: string | null;
   requestType?: string | null;
   productCategory?: string | null;
   budget?: string | null;
   purchaseTimeframe?: string | null;
   urgency?: string | null;
   /**
-   * HOT / WARM / TECHNICAL / INFORMATION
+   * Enter the exact approved SKU only after the sale is confirmed.
    */
-  leadScore?: string | null;
+  wonSku?: string | null;
+  /**
+   * Record a reason when a lead is marked Lost. Used in sales reporting.
+   */
+  lossReason?:
+    | ('price' | 'technical_fit' | 'availability' | 'competitor' | 'timing' | 'no_response' | 'cancelled' | 'other')
+    | null;
+  /**
+   * Internal follow-up notes. Do not store passwords or sensitive personal data.
+   */
+  salesNotes?: string | null;
+  recommendedSku?: string | null;
+  recommendedProduct?: string | null;
+  recommendationTier?: ('recommended' | 'economic' | 'professional' | 'preliminary') | null;
+  recommendationScore?: number | null;
+  recommendationConfidence?: number | null;
+  recommendationSummary?: string | null;
+  alternativeProducts?: string | null;
   /**
    * Structured requirements extracted from the advisor conversation.
    */
@@ -1073,14 +1333,12 @@ export interface Lead {
     | boolean
     | null;
   conversationSessionId?: string | null;
-  message?: string | null;
-  locale?: ('fa' | 'en' | 'ar') | null;
   /**
-   * The page the visitor submitted this form from.
+   * HOT / WARM / TECHNICAL / INFORMATION
    */
-  sourcePath?: string | null;
+  leadScore?: string | null;
   /**
-   * Sales pipeline stage. Existing "closed" records are retained as legacy values.
+   * Current pipeline stage. “Closed” is retained for legacy records only.
    */
   status?:
     | (
@@ -1096,9 +1354,12 @@ export interface Lead {
         | 'closed'
       )
     | null;
+  /**
+   * The sales team member responsible for this lead.
+   */
   assignedTo?: (number | null) | User;
   /**
-   * Set a date and time when the sales team should contact this lead again.
+   * When the sales team should contact this lead again.
    */
   nextFollowUpAt?: string | null;
   /**
@@ -1106,38 +1367,37 @@ export interface Lead {
    */
   closedAt?: string | null;
   /**
-   * Enter the exact approved SKU only after the sale is confirmed.
+   * When the customer consented to be contacted.
    */
-  wonSku?: string | null;
-  /**
-   * Record a reason when a lead is marked Lost. This is used for reviewed sales reporting.
-   */
-  lossReason?:
-    | ('price' | 'technical_fit' | 'availability' | 'competitor' | 'timing' | 'no_response' | 'cancelled' | 'other')
-    | null;
-  /**
-   * Internal follow-up notes. Do not store passwords or unnecessary sensitive personal data.
-   */
-  salesNotes?: string | null;
+  contactConsentAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Transcripts logged from the AI support widget, for review by the team.
+ * Conversations recorded by the smart assistant. For the sales and support team only; never shown publicly.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "chat-conversations".
  */
 export interface ChatConversation {
   id: number;
+  /**
+   * Technical conversation identifier created automatically.
+   */
   sessionId: string;
   locale?: ('fa' | 'en' | 'ar') | null;
   /**
-   * Generated in the background by the BullMQ worker after each reply.
+   * Messages exchanged between the visitor and the assistant. Expand a message to read it.
    */
-  aiSummary?: string | null;
+  messages?:
+    | {
+        role: 'user' | 'assistant';
+        content: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
-   * Structured technical and commercial context extracted from the conversation.
+   * Technical and commercial context extracted from the conversation.
    */
   advisorProfile?:
     | {
@@ -1149,7 +1409,7 @@ export interface ChatConversation {
     | boolean
     | null;
   /**
-   * Preliminary technical pre-screen only; final approval is required from a TBM engineer.
+   * Preliminary technical pre-screen only; final approval requires a TBM engineer.
    */
   recommendations?:
     | {
@@ -1160,152 +1420,26 @@ export interface ChatConversation {
     | number
     | boolean
     | null;
+  leadId?: string | null;
+  /**
+   * Generated in the background after each reply.
+   */
+  aiSummary?: string | null;
   humanEscalation?: boolean | null;
   escalationReason?: string | null;
-  leadId?: string | null;
-  messages?:
-    | {
-        role: 'user' | 'assistant';
-        content: string;
-        id?: string | null;
-      }[]
-    | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Define recurring AI content production. Generated content is sent to review by default.
+ * Old URLs redirected to new ones. Use this when pages are removed or renamed.
  *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "content-automation-plans".
- */
-export interface ContentAutomationPlan {
-  id: number;
-  title: string;
-  enabled?: boolean | null;
-  /**
-   * A recurring editorial theme, not a fixed article title.
-   */
-  topic: string;
-  /**
-   * Explain the audience, intent, tone, desired outcome and any strict content boundaries.
-   */
-  editorialBrief: string;
-  /**
-   * Approved facts and source material the AI may rely on. Do not paste credentials or private customer data.
-   */
-  referenceNotes?: string | null;
-  category?: (number | null) | Category;
-  contentType: 'article' | 'article_with_slides' | 'slides_only';
-  localeMode: 'fa-en-ar' | 'fa';
-  generateCoverImage?: boolean | null;
-  /**
-   * Automatic mode publishes only when generation, approved company facts, and the requested cover image all succeed. Otherwise the run waits for review.
-   */
-  publishMode: 'review' | 'auto';
-  autoPublish?: boolean | null;
-  frequency: 'daily' | 'weekdays' | 'weekly' | 'monthly';
-  runTime: string;
-  /**
-   * Examples: Asia/Tehran, Asia/Baku, Europe/London.
-   */
-  timeZone: string;
-  daysOfWeek?: ('0' | '1' | '2' | '3' | '4' | '5' | '6')[] | null;
-  dayOfMonth?: number | null;
-  nextRunAt?: string | null;
-  lastRunAt?: string | null;
-  lastRunStatus?: string | null;
-  runsCount?: number | null;
-  /**
-   * Check this box and save to queue one run immediately.
-   */
-  generateNow?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Review AI-generated articles, cover images and editable slides. Approving a run publishes its linked draft article.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "content-automation-runs".
- */
-export interface ContentAutomationRun {
-  id: number;
-  title: string;
-  plan?: (number | null) | ContentAutomationPlan;
-  createdBy?: (number | null) | User;
-  status: 'queued' | 'generating' | 'awaiting_review' | 'approved' | 'published' | 'rejected' | 'failed';
-  contentType?: ('article' | 'article_with_slides' | 'slides_only') | null;
-  topic?: string | null;
-  dedupeKey?: string | null;
-  trigger?: ('scheduled' | 'manual') | null;
-  scheduledFor?: string | null;
-  /**
-   * Open and edit the linked draft before approving this run.
-   */
-  generatedPost?: (number | null) | Post;
-  coverAsset?: (number | null) | ContentAutomationAsset;
-  presentationAssets?: (number | ContentAutomationAsset)[] | null;
-  presentationRecords?: (number | Presentation)[] | null;
-  imageStatus?: ('not_requested' | 'generated' | 'missing_configuration' | 'failed') | null;
-  coverPrompt?: string | null;
-  /**
-   * Editable slide outline and speaker notes for each generated language.
-   */
-  slidesByLocale?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  aiProvider?: string | null;
-  aiModel?: string | null;
-  generatedAt?: string | null;
-  approvedBy?: (number | null) | User;
-  approvedAt?: string | null;
-  publishedAt?: string | null;
-  reviewNotes?: string | null;
-  /**
-   * Check and save to queue this failed run again.
-   */
-  retryNow?: boolean | null;
-  errorMessage?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * AI-generated images and presentations remain outside the public directory until an administrator approves the content run.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "content-automation-assets".
- */
-export interface ContentAutomationAsset {
-  id: number;
-  alt: string;
-  assetType: 'cover' | 'presentation';
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
   id: number;
   /**
-   * You will need to rebuild the website when changing this field.
+   * The old URL that should redirect. Rebuild the website after changing this field.
    */
   from: string;
   to?: {
@@ -1325,6 +1459,8 @@ export interface Redirect {
   createdAt: string;
 }
 /**
+ * Submissions from website forms. Follow them up from Sales leads.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
@@ -1526,18 +1662,6 @@ export interface PayloadLockedDocument {
         value: number | Category;
       } | null)
     | ({
-        relationTo: 'users';
-        value: number | User;
-      } | null)
-    | ({
-        relationTo: 'leads';
-        value: number | Lead;
-      } | null)
-    | ({
-        relationTo: 'chat-conversations';
-        value: number | ChatConversation;
-      } | null)
-    | ({
         relationTo: 'content-automation-plans';
         value: number | ContentAutomationPlan;
       } | null)
@@ -1548,6 +1672,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'content-automation-assets';
         value: number | ContentAutomationAsset;
+      } | null)
+    | ({
+        relationTo: 'leads';
+        value: number | Lead;
+      } | null)
+    | ({
+        relationTo: 'chat-conversations';
+        value: number | ChatConversation;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -1655,6 +1791,10 @@ export interface SitePagesSelect<T extends boolean = true> {
             };
         closingTitle?: T;
         closingText?: T;
+        ctaTitle?: T;
+        ctaText?: T;
+        ctaLabel?: T;
+        faqEyebrow?: T;
         faqTitle?: T;
         faqs?:
           | T
@@ -1728,10 +1868,6 @@ export interface SitePagesSelect<T extends boolean = true> {
               label?: T;
               id?: T;
             };
-        faqEyebrow?: T;
-        ctaTitle?: T;
-        ctaText?: T;
-        ctaLabel?: T;
         contactFaq?:
           | T
           | {
@@ -1757,9 +1893,8 @@ export interface SitePagesSelect<T extends boolean = true> {
  */
 export interface ProductsSelect<T extends boolean = true> {
   slug?: T;
-  sortOrder?: T;
   isActive?: T;
-  advisorData?: T;
+  sortOrder?: T;
   content?:
     | T
     | {
@@ -1795,6 +1930,7 @@ export interface ProductsSelect<T extends boolean = true> {
         metaTitle?: T;
         metaDescription?: T;
       };
+  advisorData?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2097,92 +2233,13 @@ export interface CategoriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  name?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "leads_select".
- */
-export interface LeadsSelect<T extends boolean = true> {
-  name?: T;
-  phone?: T;
-  email?: T;
-  contactConsentAt?: T;
-  company?: T;
-  city?: T;
-  customerType?: T;
-  requestType?: T;
-  productCategory?: T;
-  budget?: T;
-  purchaseTimeframe?: T;
-  urgency?: T;
-  leadScore?: T;
-  technicalProfile?: T;
-  recommendations?: T;
-  conversationSessionId?: T;
-  message?: T;
-  locale?: T;
-  sourcePath?: T;
-  status?: T;
-  assignedTo?: T;
-  nextFollowUpAt?: T;
-  closedAt?: T;
-  wonSku?: T;
-  lossReason?: T;
-  salesNotes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "chat-conversations_select".
- */
-export interface ChatConversationsSelect<T extends boolean = true> {
-  sessionId?: T;
-  locale?: T;
-  aiSummary?: T;
-  advisorProfile?: T;
-  recommendations?: T;
-  humanEscalation?: T;
-  escalationReason?: T;
-  leadId?: T;
-  messages?:
-    | T
-    | {
-        role?: T;
-        content?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "content-automation-plans_select".
  */
 export interface ContentAutomationPlansSelect<T extends boolean = true> {
   title?: T;
   enabled?: T;
+  publishMode?: T;
+  autoPublish?: T;
   topic?: T;
   editorialBrief?: T;
   referenceNotes?: T;
@@ -2190,8 +2247,6 @@ export interface ContentAutomationPlansSelect<T extends boolean = true> {
   contentType?: T;
   localeMode?: T;
   generateCoverImage?: T;
-  publishMode?: T;
-  autoPublish?: T;
   frequency?: T;
   runTime?: T;
   timeZone?: T;
@@ -2211,30 +2266,30 @@ export interface ContentAutomationPlansSelect<T extends boolean = true> {
  */
 export interface ContentAutomationRunsSelect<T extends boolean = true> {
   title?: T;
-  plan?: T;
-  createdBy?: T;
-  status?: T;
-  contentType?: T;
   topic?: T;
-  dedupeKey?: T;
-  trigger?: T;
-  scheduledFor?: T;
   generatedPost?: T;
   coverAsset?: T;
   presentationAssets?: T;
-  presentationRecords?: T;
-  imageStatus?: T;
   coverPrompt?: T;
   slidesByLocale?: T;
+  reviewNotes?: T;
+  retryNow?: T;
+  errorMessage?: T;
+  plan?: T;
+  trigger?: T;
+  scheduledFor?: T;
+  dedupeKey?: T;
+  status?: T;
+  contentType?: T;
+  createdBy?: T;
+  imageStatus?: T;
+  presentationRecords?: T;
   aiProvider?: T;
   aiModel?: T;
   generatedAt?: T;
   approvedBy?: T;
   approvedAt?: T;
   publishedAt?: T;
-  reviewNotes?: T;
-  retryNow?: T;
-  errorMessage?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2256,6 +2311,94 @@ export interface ContentAutomationAssetsSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leads_select".
+ */
+export interface LeadsSelect<T extends boolean = true> {
+  name?: T;
+  phone?: T;
+  email?: T;
+  company?: T;
+  city?: T;
+  customerType?: T;
+  message?: T;
+  locale?: T;
+  sourcePath?: T;
+  requestType?: T;
+  productCategory?: T;
+  budget?: T;
+  purchaseTimeframe?: T;
+  urgency?: T;
+  wonSku?: T;
+  lossReason?: T;
+  salesNotes?: T;
+  recommendedSku?: T;
+  recommendedProduct?: T;
+  recommendationTier?: T;
+  recommendationScore?: T;
+  recommendationConfidence?: T;
+  recommendationSummary?: T;
+  alternativeProducts?: T;
+  technicalProfile?: T;
+  recommendations?: T;
+  conversationSessionId?: T;
+  leadScore?: T;
+  status?: T;
+  assignedTo?: T;
+  nextFollowUpAt?: T;
+  closedAt?: T;
+  contactConsentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-conversations_select".
+ */
+export interface ChatConversationsSelect<T extends boolean = true> {
+  sessionId?: T;
+  locale?: T;
+  messages?:
+    | T
+    | {
+        role?: T;
+        content?: T;
+        id?: T;
+      };
+  advisorProfile?: T;
+  recommendations?: T;
+  leadId?: T;
+  aiSummary?: T;
+  humanEscalation?: T;
+  escalationReason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2534,7 +2677,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Edit the homepage content. Use the locale selector to translate the same homepage into Persian, English and Arabic.
+ * Homepage content. Use the content locale selector at the top of the form to translate.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page".
@@ -2557,10 +2700,30 @@ export interface HomePage {
         id?: string | null;
       }[]
     | null;
+  stats?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
   products?: {
     eyebrow?: string | null;
     title?: string | null;
     description?: string | null;
+    items?:
+      | {
+          title: string;
+          description: string;
+          image?: string | null;
+          alt?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  sectors?: {
+    eyebrow?: string | null;
+    title?: string | null;
     items?:
       | {
           title: string;
@@ -2578,26 +2741,6 @@ export interface HomePage {
     paragraphs?:
       | {
           text: string;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  stats?:
-    | {
-        value: string;
-        label: string;
-        id?: string | null;
-      }[]
-    | null;
-  sectors?: {
-    eyebrow?: string | null;
-    title?: string | null;
-    items?:
-      | {
-          title: string;
-          description: string;
-          image?: string | null;
-          alt?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -2630,11 +2773,16 @@ export interface HomePage {
   createdAt?: string | null;
 }
 /**
+ * لینک‌های منوی اصلی سایت. ترتیب لینک‌ها همان ترتیب نمایش در سایت است.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header".
  */
 export interface Header {
   id: number;
+  /**
+   * The order here is the order shown in the website menu.
+   */
   navItems?:
     | {
         link: {
@@ -2659,14 +2807,22 @@ export interface Header {
   createdAt?: string | null;
 }
 /**
+ * Footer description, address and links. Changes appear on the website after saving.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footer".
  */
 export interface Footer {
   id: number;
+  /**
+   * Short company introduction shown in the footer.
+   */
   description?: string | null;
   address?: string | null;
   tagline?: string | null;
+  /**
+   * The order here is the order shown in the website footer.
+   */
   navItems?:
     | {
         link: {
@@ -2691,7 +2847,7 @@ export interface Footer {
   createdAt?: string | null;
 }
 /**
- * Approved facts and global guardrails used by every AI content plan. Do not store credentials or private customer data here.
+ * Approved facts and global guardrails used by every AI content plan. Do not store credentials or private customer data.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "content-ai-settings".
@@ -2707,13 +2863,49 @@ export interface ContentAiSetting {
    */
   approvedFacts?: string | null;
   /**
-   * Editorial boundaries, tone guidance and standing source notes. Plan-level reference notes are appended to this text.
+   * Editorial boundaries, tone guidance and standing source notes. Plan-level notes are appended to this text.
    */
   defaultReferenceNotes?: string | null;
   /**
    * Optional HTTPS webhook that receives a JSON alert when a scheduled AI content run fails. Leave empty to disable alerts.
    */
   alertWebhookUrl?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Recommendation engine weights and thresholds. These values only affect scoring; they never bypass technical or safety filters. Weights are normalised automatically.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "advisor-settings".
+ */
+export interface AdvisorSetting {
+  id: number;
+  /**
+   * When off, the advisor collects requirements but does not issue an automatic product recommendation.
+   */
+  automaticRecommendationEnabled?: boolean | null;
+  /**
+   * Candidates below this threshold stay preliminary and require TBM engineer approval. The design specification default is 85%.
+   */
+  technicalFitThreshold: number;
+  technicalFitWeights: {
+    capacity: number;
+    voltage: number;
+    dataCompleteness: number;
+    technology: number;
+  };
+  overallWeights: {
+    technical: number;
+    inventory: number;
+    service: number;
+    budget: number;
+    commercial: number;
+  };
+  /**
+   * When live price is unavailable, the economic tier is based on the lowest qualified capacity and is labelled price-unverified in the UI.
+   */
+  showProvisionalTiers?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2758,12 +2950,34 @@ export interface HomePageSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  stats?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
   products?:
     | T
     | {
         eyebrow?: T;
         title?: T;
         description?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              image?: T;
+              alt?: T;
+              id?: T;
+            };
+      };
+  sectors?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
         items?:
           | T
           | {
@@ -2784,28 +2998,6 @@ export interface HomePageSelect<T extends boolean = true> {
           | T
           | {
               text?: T;
-              id?: T;
-            };
-      };
-  stats?:
-    | T
-    | {
-        value?: T;
-        label?: T;
-        id?: T;
-      };
-  sectors?:
-    | T
-    | {
-        eyebrow?: T;
-        title?: T;
-        items?:
-          | T
-          | {
-              title?: T;
-              description?: T;
-              image?: T;
-              alt?: T;
               id?: T;
             };
       };
@@ -2899,6 +3091,35 @@ export interface ContentAiSettingsSelect<T extends boolean = true> {
   approvedFacts?: T;
   defaultReferenceNotes?: T;
   alertWebhookUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "advisor-settings_select".
+ */
+export interface AdvisorSettingsSelect<T extends boolean = true> {
+  automaticRecommendationEnabled?: T;
+  technicalFitThreshold?: T;
+  technicalFitWeights?:
+    | T
+    | {
+        capacity?: T;
+        voltage?: T;
+        dataCompleteness?: T;
+        technology?: T;
+      };
+  overallWeights?:
+    | T
+    | {
+        technical?: T;
+        inventory?: T;
+        service?: T;
+        budget?: T;
+        commercial?: T;
+      };
+  showProvisionalTiers?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
