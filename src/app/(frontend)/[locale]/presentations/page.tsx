@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import type { Locale } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 export const revalidate = 600
 
@@ -171,12 +172,12 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
         'x-default': '/fa/presentations',
       },
     },
-    openGraph: {
+    openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       title: t.title,
       description: t.description,
       url: getServerSideURL() + canonical,
-    },
+    }),
   }
 }

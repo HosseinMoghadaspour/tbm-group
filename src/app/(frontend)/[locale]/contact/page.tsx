@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { Locale } from '@/i18n/routing'
 import { ContactPage } from '@/components/ContactPage'
 import { getCMSContactContent } from '@/utilities/cmsContent'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 type PageArgs = {
   params: Promise<{ locale: Locale }>
@@ -53,14 +54,14 @@ export async function generateMetadata({ params }: PageArgs): Promise<Metadata> 
         'x-default': '/fa/contact',
       },
     },
-    openGraph: {
+    openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       locale: locale === 'fa' ? 'fa_IR' : locale === 'ar' ? 'ar_AR' : 'en_US',
       title: meta.title,
       description: meta.description,
       url: canonical,
-    },
+    }),
     twitter: {
       card: 'summary_large_image',
       title: meta.title,

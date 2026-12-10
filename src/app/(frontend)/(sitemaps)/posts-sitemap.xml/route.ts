@@ -7,6 +7,12 @@ import { getServerSideURL } from '@/utilities/getURL'
 export async function GET() {
   const payload = await getPayload({ config })
   const siteUrl = getServerSideURL()
+  const altRefs = (route: string) => [
+    { href: siteUrl + '/fa' + route, hreflang: 'fa-IR' },
+    { href: siteUrl + '/en' + route, hreflang: 'en' },
+    { href: siteUrl + '/ar' + route, hreflang: 'ar' },
+    { href: siteUrl + '/fa' + route, hreflang: 'x-default' },
+  ]
 
   const results = await payload.find({
     collection: 'posts',
@@ -26,6 +32,7 @@ export async function GET() {
       routing.locales.map((locale) => ({
         loc: siteUrl + '/' + locale + '/posts/' + post.slug,
         lastmod: post.updatedAt || undefined,
+        alternateRefs: altRefs('/posts/' + post.slug),
       })),
     )
 

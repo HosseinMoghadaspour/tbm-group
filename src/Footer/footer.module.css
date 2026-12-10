@@ -29,6 +29,20 @@
 .footerNav a:hover, .footerContact a:hover { color: #efd19a; }
 .footerContact svg { flex: 0 0 auto; margin-top: 3px; color: #d3aa68; }
 .footerContact p { max-width: 360px; }
+.socialRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.socialRow a {
+  padding: 4px 9px;
+  border: 1px solid rgba(201, 157, 85, .3);
+  border-radius: 6px;
+  color: #d8c39b;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.socialRow a:hover { border-color: rgba(239, 211, 157, .7); color: #efd19a; }
+.legalLinks { display: inline-flex; flex-wrap: wrap; gap: 14px; }
+.legalLinks a { color: rgba(255,255,255,.58); font-size: 11px; text-decoration: none; }
+.legalLinks a:hover { color: #efd19a; }
 .footerBottom {
   width: min(1240px, 100%);
   min-height: 62px;

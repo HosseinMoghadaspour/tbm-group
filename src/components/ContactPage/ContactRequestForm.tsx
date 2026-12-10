@@ -1,9 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { AlertCircle, CheckCircle2, Paperclip, Send } from 'lucide-react'
 import type { Locale } from '@/i18n/routing'
+import { getAttribution } from '@/lib/marketing/attribution'
+import { trackEvent } from '@/lib/marketing/analytics'
 import styles from './contact.module.css'
 
 type FormValues = {
@@ -13,6 +15,7 @@ type FormValues = {
   email: string
   subject: string
   message: string
+  consent: boolean
 }
 
 const normalizeDigits = (value: string) => value.replace(/[۰-۹٠-٩]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(digit) % 10))
@@ -37,6 +40,7 @@ const labels = {
     errorTitle: 'ارسال درخواست ناموفق بود',
     error: 'لطفاً اتصال اینترنت را بررسی کنید و دوباره تلاش کنید یا با شماره‌های تماس درج‌شده ارتباط بگیرید.',
     privacy: 'اطلاعات تماس شما فقط برای پیگیری همین درخواست استفاده می‌شود.',
+    consent: 'با ثبت این فرم، با ذخیره اطلاعات و پیگیری درخواست توسط کارشناسان TBM موافقم.',
     attachmentTitle: 'نیاز به ارسال فایل یا مستندات دارید؟',
     attachmentText: 'فایل‌های فنی، تصاویر یا مستندات را با ذکر نام و شماره تماس به ایمیل رسمی ما ارسال کنید.',
     emailAddress: 'info@tbmgroup.ir',
@@ -60,6 +64,7 @@ const labels = {
     errorTitle: 'The request could not be submitted',
     error: 'Please check your connection and try again, or contact us using the phone numbers shown on this page.',
     privacy: 'Your contact details are used only to follow up on this request.',
+    consent: 'I agree to TBM storing my details and following up on this request.',
     attachmentTitle: 'Need to send files or documents?',
     attachmentText: 'Email technical files, images or documents to our official address and include your name and phone number.',
     emailAddress: 'info@tbmgroup.ir',
@@ -83,6 +88,7 @@ const labels = {
     errorTitle: 'تعذر إرسال الطلب',
     error: 'يرجى التحقق من الاتصال والمحاولة مرة أخرى أو التواصل معنا عبر أرقام الهاتف في هذه الصفحة.',
     privacy: 'تُستخدم بيانات الاتصال الخاصة بك لمتابعة هذا الطلب فقط.',
+    consent: 'أوافق على حفظ بياناتي ومتابعة الطلب من قبل خبراء TBM.',
     attachmentTitle: 'هل تحتاج إلى إرسال ملفات أو مستندات؟',
     attachmentText: 'أرسل الملفات الفنية أو الصور أو المستندات إلى بريدنا الرسمي مع ذكر اسمك ورقم هاتفك.',
     emailAddress: 'info@tbmgroup.ir',
@@ -91,10 +97,19 @@ const labels = {
 
 export function ContactRequestForm({ locale }: { locale: Locale }) {
   const t = labels[locale] ?? labels.fa
+  const subjectOptions = Array.isArray(t.subjects) ? (t.subjects as string[]) : []
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<FormValues>({
-    defaultValues: { name: '', company: '', phone: '', email: '', subject: '', message: '' },
+  const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<FormValues>({
+    defaultValues: { name: '', company: '', phone: '', email: '', subject: '', message: '', consent: false },
   })
+
+  useEffect(() => {
+    const productSlug = new URLSearchParams(window.location.search).get('product')
+    if (productSlug) {
+      setValue('subject', subjectOptions[0] || '')
+      setValue('message', 'Product: ' + productSlug)
+    }
+  }, [setValue, subjectOptions])
 
   const onSubmit = async (data: FormValues) => {
     setStatus('submitting')
@@ -106,7 +121,7 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
         data.message,
       ].filter(Boolean).join('\n')
 
-      const response = await fetch('/api/leads', {
+      const response = await fetch('/api/leads/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -116,11 +131,15 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
           message: details,
           locale,
           sourcePath: '/' + locale + '/contact',
+          requestType: 'technical_consultation',
+          consent: data.consent,
+          attribution: getAttribution(),
         }),
       })
 
       if (!response.ok) throw new Error('The lead could not be created')
       setStatus('success')
+      trackEvent('generate_lead', { form: 'contact_form', source_path: '/' + locale + '/contact' })
       reset()
     } catch {
       setStatus('error')
@@ -220,7 +239,11 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
             </div>
 
             <div className={styles.formBottom}>
-              <p>{t.privacy}</p>
+              <label className={styles.consentRow}>
+                <input type="checkbox" {...register('consent', { required: true })} />
+                <span>{t.consent}</span>
+              </label>
+              {errors.consent && <small>{t.required}</small>}
               <button type="submit" disabled={status === 'submitting'}>
                 <Send size={16} />
                 {status === 'submitting' ? t.submitting : t.submit}

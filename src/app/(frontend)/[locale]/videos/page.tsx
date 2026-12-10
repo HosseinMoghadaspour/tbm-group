@@ -1,0 +1,174 @@
+import type { Metadata } from 'next'
+import Image from 'next/image'
+import { getPayload } from 'payload'
+import config from '@payload-config'
+
+import type { Locale } from '@/i18n/routing'
+import { Link } from '@/i18n/navigation'
+import { withBrand } from '@/utilities/seoTitle'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+
+type Props = { params: Promise<{ locale: Locale }> }
+
+const copy = {
+  fa: {
+    eyebrow: 'TBM GROUP / VIDEOS',
+    title: 'ویدیوهای TBM',
+    intro: 'معرفی محصولات، راهنماهای فنی و نمونه‌های کاربرد؛ ویدیوهای منتشرشده توسط تیم TBM.',
+    emptyTitle: 'هنوز ویدیویی منتشر نشده است',
+    emptyText: 'به‌زودی ویدیوهای معرفی محصولات و راهنماهای فنی در این صفحه قرار می‌گیرد.',
+    contact: 'درخواست مشاوره',
+    watch: 'تماشای ویدیو',
+    duration: 'مدت',
+    ai: 'تولیدشده با AI',
+  },
+  en: {
+    eyebrow: 'TBM GROUP / VIDEOS',
+    title: 'TBM videos',
+    intro: 'Product introductions, technical guides and application examples published by the TBM team.',
+    emptyTitle: 'No videos published yet',
+    emptyText: 'Product introduction videos and technical guides will appear here soon.',
+    contact: 'Request a consultation',
+    watch: 'Watch video',
+    duration: 'Duration',
+    ai: 'AI generated',
+  },
+  ar: {
+    eyebrow: 'TBM GROUP / VIDEOS',
+    title: 'فيديوهات TBM',
+    intro: 'تعريف بالمنتجات وأدلة فنية وأمثلة تطبيقية ينشرها فريق TBM.',
+    emptyTitle: 'لا توجد فيديوهات منشورة بعد',
+    emptyText: 'ستظهر هنا قريباً فيديوهات تعريف المنتجات والأدلة الفنية.',
+    contact: 'طلب استشارة',
+    watch: 'مشاهدة الفيديو',
+    duration: 'المدة',
+    ai: 'مُنتج بالذكاء الاصطناعي',
+  },
+} as const
+
+const formatDuration = (seconds: number): string => {
+  const total = Math.max(0, Math.round(seconds))
+  const minutes = Math.floor(total / 60)
+  const rest = total % 60
+  return String(minutes).padStart(2, '0') + ':' + String(rest).padStart(2, '0')
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params
+  const t = copy[locale] ?? copy.fa
+  const canonical = '/' + locale + '/videos'
+
+  return {
+    title: { absolute: withBrand(t.title) },
+    description: t.intro,
+    alternates: {
+      canonical,
+      languages: {
+        'fa-IR': '/fa/videos',
+        en: '/en/videos',
+        ar: '/ar/videos',
+        'x-default': '/fa/videos',
+      },
+    },
+    openGraph: mergeOpenGraph({
+      type: 'website',
+      title: t.title,
+      description: t.intro,
+      url: canonical,
+    }),
+    robots: { index: true, follow: true },
+  }
+}
+
+export default async function VideosPage({ params }: Props) {
+  const { locale } = await params
+  const t = copy[locale] ?? copy.fa
+  const rtl = locale !== 'en'
+
+  const payload = await getPayload({ config })
+  const result = await payload.find({
+    collection: 'videos',
+    where: { _status: { equals: 'published' } },
+    locale,
+    depth: 1,
+    limit: 24,
+    sort: '-publishedAt',
+    overrideAccess: false,
+  })
+
+  const videos = result.docs
+
+  return (
+    <main className="mx-auto max-w-6xl px-5 py-16 md:py-24" dir={rtl ? 'rtl' : 'ltr'}>
+      <header className="mb-10 max-w-2xl">
+        <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">{t.eyebrow}</p>
+        <h1 className="mb-4 text-3xl font-black leading-tight text-white md:text-4xl">{t.title}</h1>
+        <p className="text-sm leading-8 text-white/70">{t.intro}</p>
+      </header>
+
+      {videos.length ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {videos.map((video) => {
+            const poster =
+              video.poster && typeof video.poster === 'object'
+                ? video.poster.sizes?.medium?.url || video.poster.url
+                : null
+            const title = String(video.title || '')
+            return (
+              <Link
+                key={video.id}
+                href={'/videos/' + video.slug}
+                className="group overflow-hidden rounded-2xl border border-[#c99d55]/20 bg-[#081f33] no-underline transition hover:border-[#c99d55]/60"
+              >
+                <div className="relative aspect-video overflow-hidden bg-[#04101d]">
+                  {poster ? (
+                    <Image
+                      src={poster}
+                      alt={title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-3xl text-[#c99d55]/60">▶</div>
+                  )}
+                  <span className="absolute bottom-3 left-3 rounded-md bg-[#04101d]/85 px-2 py-1 text-[11px] font-bold text-[#efd39d]">
+                    {formatDuration(Number(video.duration || 0))}
+                  </span>
+                  {video.aspectRatio === '9:16' ? (
+                    <span className="absolute top-3 right-3 rounded-md bg-[#04101d]/85 px-2 py-1 text-[10px] font-bold text-white/70">
+                      9:16
+                    </span>
+                  ) : null}
+                  {video.aiGenerated ? (
+                    <span className="absolute top-3 left-3 rounded-md bg-[#c99d55]/90 px-2 py-1 text-[10px] font-black text-[#061729]">
+                      AI
+                    </span>
+                  ) : null}
+                </div>
+                <div className="p-4">
+                  <h2 className="mb-2 text-sm font-extrabold leading-6 text-white">{title}</h2>
+                  {video.description ? (
+                    <p className="line-clamp-2 text-xs leading-6 text-white/60">{video.description}</p>
+                  ) : null}
+                  <span className="mt-3 inline-block text-[11px] font-bold text-[#efd39d]">{t.watch} ↗</span>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-[#c99d55]/25 bg-[#081f33] p-8 text-center">
+          <p className="mb-2 text-lg font-extrabold text-[#efd39d]">{t.emptyTitle}</p>
+          <p className="mx-auto mb-6 max-w-lg text-sm leading-8 text-white/60">{t.emptyText}</p>
+          <Link
+            href="/contact"
+            className="inline-block rounded-lg bg-[#c99d55] px-5 py-2.5 text-xs font-black text-[#061729] no-underline"
+          >
+            {t.contact}
+          </Link>
+        </div>
+      )}
+    </main>
+  )
+}

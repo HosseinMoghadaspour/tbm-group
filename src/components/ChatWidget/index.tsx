@@ -21,6 +21,8 @@ import {
 
 import type { Locale } from '@/i18n/routing'
 import type { AdvisorIntent, RecommendationCandidate } from '@/lib/advisor/types'
+import { getAttribution } from '@/lib/marketing/attribution'
+import { trackEvent } from '@/lib/marketing/analytics'
 import styles from './ChatWidget.module.css'
 
 type Message = { role: 'user' | 'assistant'; content: string; candidates?: RecommendationCandidate[] }
@@ -420,6 +422,9 @@ export function ChatWidget({ locale }: { locale: Locale }) {
     if (!trimmed || isStreaming) return
 
     const nextMessages: Message[] = [...messages, { role: 'user', content: trimmed }]
+    if (!messages.length) {
+      trackEvent('chat_start', { intent: intentOverride ?? selectedIntent })
+    }
     setMessages([...nextMessages, { role: 'assistant', content: '' }])
     setInput('')
     setShowLeadForm(false)
@@ -562,11 +567,16 @@ export function ChatWidget({ locale }: { locale: Locale }) {
           intent: selectedIntent,
           selectedSku: selectedCandidateSku,
           consent: leadConsent,
+          attribution: getAttribution(),
           message: messages.filter((message) => message.role === 'user').slice(-3).map((message) => message.content).join('\n').slice(0, 1800),
         }),
       })
 
       if (!response.ok) throw new Error('Lead submission failed')
+      trackEvent('chat_lead', {
+        intent: selectedIntent,
+        sku: selectedCandidateSku || undefined,
+      })
       setLeadStatus('success')
     } catch {
       setLeadStatus('error')
@@ -676,6 +686,11 @@ export function ChatWidget({ locale }: { locale: Locale }) {
                           setSelectedCandidateSku(candidate.sku)
                           setShowLeadForm(true)
                           setLeadStatus('idle')
+                          trackEvent(intent === 'price_quote' ? 'quote_request' : intent === 'proforma_invoice' ? 'proforma_request' : 'cta_click', {
+                            sku: candidate.sku,
+                            product: candidate.productTitle,
+                            tier: candidate.tier,
+                          })
                         }
                         return (
                           <article className={styles.candidateCard} key={candidate.sku}>

@@ -5,7 +5,18 @@ import { AlertCircle, CheckCircle2, CloudUpload, Send } from 'lucide-react'
 import type { Locale } from '@/i18n/routing'
 import styles from './ReferencePages.module.css'
 
+import {
+  getAttribution,
+} from '@/lib/marketing/attribution'
+import { trackEvent } from '@/lib/marketing/analytics'
+
 type Status = 'idle' | 'submitting' | 'success' | 'error'
+
+const consentText = {
+  fa: 'با ثبت این فرم، با ذخیره اطلاعات و پیگیری درخواست توسط کارشناسان TBM موافقم.',
+  en: 'I agree to TBM storing my details and following up on this request.',
+  ar: 'أوافق على حفظ بياناتي ومتابعة الطلب من قبل خبراء TBM.',
+} as const
 
 const formCopy = {
   fa: {
@@ -146,12 +157,13 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
     const message = String(values.get('message') || '').trim()
     const purchaseDate = String(values.get('purchaseDate') || '')
     const technician = String(values.get('technician') || '').trim()
+    const consent = values.get('consent') === 'on'
 
     const validPhone = /^[+0-9\s()-]{8,24}$/.test(phone)
     const validEmail = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
     setPhoneError(!validPhone)
     setEmailError(!validEmail)
-    if (!name || !validPhone || !validEmail || !message) return
+    if (!name || !validPhone || !validEmail || !message || !consent) return
 
     setStatus('submitting')
     setFeedback('')
@@ -169,7 +181,7 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
     ].filter(Boolean).join('\n')
 
     try {
-      const response = await fetch('/api/leads', {
+      const response = await fetch('/api/leads/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -179,10 +191,14 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
           message: details,
           locale,
           sourcePath: '/' + locale + '/services',
+          requestType: 'after_sales',
+          consent,
+          attribution: getAttribution(),
         }),
       })
       if (!response.ok) throw new Error('Lead submission failed')
       setStatus('success')
+      trackEvent('generate_lead', { form: 'service_request', source_path: '/' + locale + '/services' })
       setFeedback(t.successText as string)
       form.reset()
       setPhoneError(false)
@@ -301,6 +317,11 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
           <a href="mailto:info@tbmgroup.ir?subject=TBM%20Service%20Request">{t.emailAddress}</a>
         </div>
       </div>
+
+      <label className={styles.consentRow}>
+        <input type="checkbox" name="consent" required />
+        <span>{consentText[locale] || consentText.fa}</span>
+      </label>
 
       <button className={styles.formSubmit} type="submit" disabled={status === 'submitting'}>
         <Send size={15} />

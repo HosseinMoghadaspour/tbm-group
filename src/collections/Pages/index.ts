@@ -44,6 +44,11 @@ export const Pages: CollectionConfig<'pages'> = {
   admin: {
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     group: websiteGroup,
+    components: {
+      edit: {
+        beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],
+      },
+    },
     listSearchableFields: ['title', 'slug'],
     description: {
       fa: 'صفحه‌های عمومی ساخته‌شده با بلوک‌های محتوا. برای صفحه‌های اصلی سایت (درباره ما، محصولات، تماس و…) از «صفحات وب‌سایت» استفاده کنید.',

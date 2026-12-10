@@ -21,6 +21,8 @@ import {
 import { HeroPowerScene } from '@/components/TbmHome/HeroPowerScene'
 import { contactContent } from '@/data/contact-content'
 import type { Locale } from '@/i18n/routing'
+import { getAttribution } from '@/lib/marketing/attribution'
+import { trackEvent } from '@/lib/marketing/analytics'
 
 import styles from './crm.module.css'
 
@@ -579,11 +581,12 @@ export function CrmPage({ locale }: { locale: Locale }) {
       const response = await fetch('/api/crm/request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, locale }),
+        body: JSON.stringify({ ...form, locale, attribution: getAttribution() }),
       })
       const data = (await response.json()) as { trackingCode?: string; error?: string }
       if (!response.ok || !data.trackingCode) throw new Error(data.error || 'Request failed')
 
+      trackEvent('generate_lead', { form: 'crm_request', source_path: '/' + locale + '/crm' })
       setTracking(data.trackingCode)
       setStatus('success')
     } catch {

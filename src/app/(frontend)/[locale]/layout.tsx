@@ -10,13 +10,16 @@ import { notFound } from 'next/navigation'
 import { draftMode } from 'next/headers'
 
 import { AdminBar } from '@/components/AdminBar'
+import { AnalyticsInitializer } from '@/components/AnalyticsInitializer'
 import { ChatWidget } from '@/components/ChatWidget'
+import { MarketingConsent } from '@/components/MarketingConsent'
 import { ScrollMotion } from '@/components/ScrollMotion'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
 import { routing, rtlLocales, type Locale } from '@/i18n/routing'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
+import { socialLinks } from '@/lib/marketing/social'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
 
@@ -85,6 +88,7 @@ export default async function RootLayout({ children, params }: Args) {
           addressCountry: 'IR',
         },
         areaServed: { '@type': 'Country', name: 'Iran' },
+        ...(socialLinks.length ? { sameAs: socialLinks.map((link) => link.href) } : {}),
       },
       {
         '@type': 'WebSite',
@@ -123,6 +127,8 @@ export default async function RootLayout({ children, params }: Args) {
             <ScrollMotion />
             <Footer />
             <ChatWidget locale={locale as Locale} />
+            <AnalyticsInitializer />
+            <MarketingConsent />
           </Providers>
         </NextIntlClientProvider>
       </body>
@@ -132,15 +138,24 @@ export default async function RootLayout({ children, params }: Args) {
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
-  title: {
-    default: 'گروه صنعتی TBM | تجهیزات الکترونیک قدرت و برق صنعتی',
-    template: '%s | TBM Group',
-  },
+  title: 'گروه صنعتی TBM | تجهیزات الکترونیک قدرت و برق صنعتی',
   description:
     'گروه صنعتی TBM از سال ۱۳۸۶ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی و تأمین‌کننده UPS، تابلو برق و قطعات تخصصی است.',
   applicationName: 'TBM Group',
   openGraph: mergeOpenGraph(),
   twitter: { card: 'summary_large_image' },
+  ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
+    ? {
+        verification: {
+          ...(process.env.GOOGLE_SITE_VERIFICATION
+            ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+            : {}),
+          ...(process.env.BING_SITE_VERIFICATION
+            ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }
+            : {}),
+        },
+      }
+    : {}),
   robots: {
     index: true,
     follow: true,

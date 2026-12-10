@@ -1,0 +1,160 @@
+import type { Metadata } from 'next'
+import type { Locale } from '@/i18n/routing'
+import { withBrand } from '@/utilities/seoTitle'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+
+const content = {
+  fa: {
+    title: 'سیاست حریم خصوصی و کوکی‌ها',
+    intro: 'این صفحه توضیح می‌دهد گروه صنعتی TBM چه اطلاعاتی را از بازدیدکنندگان سایت دریافت می‌کند، چگونه از آن استفاده می‌کند و شما چه حق انتخاب‌هایی دارید.',
+    sections: [
+      {
+        title: 'چه اطلاعاتی دریافت می‌کنیم؟',
+        body: 'وقتی فرم تماس، استعلام قیمت، گارانتی یا درخواست مشاوره را ارسال می‌کنید، نام، شماره تماس، ایمیل، شرکت، شهر و متن درخواست شما را ذخیره می‌کنیم. رویدادهای تحلیلی (بازدید صفحه، کلیک و ارسال فرم) به‌صورت ناشناس و بدون نام، تلفن یا ایمیل ثبت می‌شوند.',
+      },
+      {
+        title: 'چرا این اطلاعات را نگه می‌داریم؟',
+        body: 'برای پاسخ به درخواست شما، پیگیری فروش و خدمات پس از فروش، بهبود تجربهٔ سایت و سنجش اثربخشی کانال‌های بازاریابی. اطلاعات شخصی را برای مقاصد دیگر یا تبلیغات شخص ثالث استفاده نمی‌کنیم.',
+      },
+      {
+        title: 'کوکی و رضایت',
+        body: 'کوکی‌های ضروری برای عملکرد سایت همیشه فعال هستند. کوکی‌ها و رویدادهای تحلیلی فقط پس از انتخاب «قبول همه» فعال می‌شوند. با انتخاب «فقط ضروری» هیچ رویداد تحلیلی ارسال نمی‌شود. می‌توانید با پاک‌کردن داده‌های سایت در مرورگر، انتخاب خود را بازنشانی کنید.',
+      },
+      {
+        title: 'خبرنامه و تأیید دوعاملی',
+        body: 'عضویت در خبرنامه فقط پس از بازکردن لینک تأیید در ایمیل شما فعال می‌شود. تا زمانی که تأیید نکنید ایمیلی ارسال نمی‌شود و هر ایمیل حاوی لینک لغو عضویت است.',
+      },
+      {
+        title: 'مدت نگهداری و امنیت',
+        body: 'اطلاعات درخواست‌ها فقط تا زمان پیگیری و مطابق رویهٔ داخلی TBM نگهداری می‌شود. دسترسی به اطلاعات مشتریان محدود به پرسنل مجاز است و از طریق ابزارهای کنترل‌شده انجام می‌شود.',
+      },
+      {
+        title: 'حقوق شما',
+        body: 'می‌توانید برای مشاهده، اصلاح یا حذف اطلاعات خود با info@tbmgroup.ir تماس بگیرید. درخواست شما در چارچوب قوانین و رویه‌های شرکت بررسی می‌شود.',
+      },
+    ],
+    contactTitle: 'تماس درباره حریم خصوصی',
+  },
+  en: {
+    title: 'Privacy and cookie policy',
+    intro: 'This page explains what TBM Industrial Group collects from website visitors, how it is used and what choices you have.',
+    sections: [
+      {
+        title: 'What we collect',
+        body: 'When you submit a contact, quotation, warranty or advisory form we store your name, phone number, email, company, city and request text. Analytics events (page views, clicks and form submissions) are stored anonymously without names, phone numbers or emails.',
+      },
+      {
+        title: 'Why we keep it',
+        body: 'To answer your request, follow up on sales and after-sales service, improve the website experience and measure marketing channel effectiveness. We do not sell personal data or use it for third-party advertising.',
+      },
+      {
+        title: 'Cookies and consent',
+        body: 'Essential cookies are always active for website functionality. Analytics cookies and events are enabled only after you choose “Accept all”. Choosing “Necessary only” sends no analytics events. You can reset your choice by clearing site data in your browser.',
+      },
+      {
+        title: 'Newsletter and double opt-in',
+        body: 'Newsletter membership becomes active only after you open the confirmation link in your inbox. No newsletter is sent before confirmation, and every email includes an unsubscribe link.',
+      },
+      {
+        title: 'Retention and security',
+        body: 'Request data is retained only for follow-up and according to TBM internal procedures. Access to customer data is limited to authorised staff and controlled systems.',
+      },
+      {
+        title: 'Your rights',
+        body: 'You can contact info@tbmgroup.ir to request access, correction or deletion of your data. Requests are reviewed under applicable company policies and legal requirements.',
+      },
+    ],
+    contactTitle: 'Privacy contact',
+  },
+  ar: {
+    title: 'سياسة الخصوصية وملفات الارتباط',
+    intro: 'توضح هذه الصفحة ما تجمعه مجموعة TBM الصناعية من زوار الموقع وكيف يُستخدم وما الخيارات المتاحة لكم.',
+    sections: [
+      {
+        title: 'ما الذي نجمعه',
+        body: 'عند إرسال نموذج الاتصال أو طلب السعر أو الضمان أو الاستشارة نخزّن الاسم ورقم الهاتف والبريد والشركة والمدينة ونص الطلب. تُسجّل أحداث التحليلات (مشاهدات الصفحات والنقرات وإرسال النماذج) بشكل مجهول دون أسماء أو هواتف أو بريد.',
+      },
+      {
+        title: 'لماذا نحتفظ بها',
+        body: 'للرد على طلبكم ومتابعة المبيعات وخدمات ما بعد البيع وتحسين تجربة الموقع وقياس فعالية قنوات التسويق. لا نبيع البيانات الشخصية ولا نستخدمها لإعلانات طرف ثالث.',
+      },
+      {
+        title: 'ملفات الارتباط والموافقة',
+        body: 'ملفات الارتباط الضرورية تعمل دائماً. لا تُفعّل ملفات وأحداث التحليلات إلا بعد اختيار «قبول الكل». اختيار «الضروري فقط» لا يرسل أي أحداث تحليلية. يمكنكم إعادة ضبط اختياركم بمسح بيانات الموقع من المتصفح.',
+      },
+      {
+        title: 'النشرة والتأكيد المزدوج',
+        body: 'لا يصبح الاشتراك في النشرة فعالاً إلا بعد فتح رابط التأكيد في بريدكم. لا تُرسل أي نشرة قبل التأكيد، وكل رسالة تحتوي رابط إلغاء الاشتراك.',
+      },
+      {
+        title: 'الاحتفاظ والأمان',
+        body: 'تُحفظ بيانات الطلب فقط للمتابعة ووفق إجراءات TBM الداخلية. الوصول إلى بيانات العملاء مقصور على الموظفين المصرح لهم والأنظمة الخاضعة للرقابة.',
+      },
+      {
+        title: 'حقوقكم',
+        body: 'يمكنكم مراسلة info@tbmgroup.ir لطلب الوصول إلى بياناتكم أو تصحيحها أو حذفها. تُراجع الطلبات وفق سياسات الشركة والمتطلبات القانونية.',
+      },
+    ],
+    contactTitle: 'التواصل بشأن الخصوصية',
+  },
+} as const
+
+type Props = { params: Promise<{ locale: Locale }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params
+  const t = content[locale] ?? content.fa
+  const canonical = '/' + locale + '/privacy'
+  const languages: Record<string, string> = {}
+  for (const localeCode of ['fa', 'en', 'ar'] as const) {
+    languages[localeCode === 'fa' ? 'fa-IR' : localeCode] = '/' + localeCode + '/privacy'
+  }
+  languages['x-default'] = '/fa/privacy'
+
+  return {
+    title: { absolute: withBrand(t.title) },
+    description: t.intro,
+    alternates: { canonical, languages },
+    robots: { index: true, follow: true },
+    openGraph: mergeOpenGraph({
+      type: 'website',
+      title: t.title,
+      description: t.intro,
+      url: canonical,
+      siteName: 'TBM Group',
+    }),
+  }
+}
+
+export default async function PrivacyPage({ params }: Props) {
+  const { locale } = await params
+  const t = content[locale] ?? content.fa
+  const rtl = locale !== 'en'
+
+  return (
+    <main className="mx-auto max-w-3xl px-5 py-16 md:py-24" dir={rtl ? 'rtl' : 'ltr'}>
+      <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">TBM GROUP / PRIVACY</p>
+      <h1 className="mb-5 text-3xl font-black leading-tight text-white md:text-4xl">{t.title}</h1>
+      <p className="mb-10 text-sm leading-8 text-white/70">{t.intro}</p>
+
+      <div className="space-y-8">
+        {t.sections.map((section) => (
+          <section key={section.title}>
+            <h2 className="mb-2 text-lg font-extrabold text-[#efd39d]">{section.title}</h2>
+            <p className="text-sm leading-8 text-white/70">{section.body}</p>
+          </section>
+        ))}
+      </div>
+
+      <section id="cookies" className="mt-12 rounded-2xl border border-[#c99d55]/30 bg-[#081f33] p-5">
+        <h2 className="mb-2 text-lg font-extrabold text-[#efd39d]">{t.contactTitle}</h2>
+        <p className="text-sm leading-8 text-white/70">
+          <a className="text-[#efd39d] underline" href="mailto:info@tbmgroup.ir">info@tbmgroup.ir</a>
+          {' — '}
+          <a className="text-[#efd39d] underline" href="tel:+982188700280">+98 21 8870 0280</a>
+        </p>
+        <p className="mt-3 text-xs text-white/45">TBM Industrial Group — Dezful, Khuzestan, Iran</p>
+      </section>
+    </main>
+  )
+}

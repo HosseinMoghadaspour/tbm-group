@@ -1,0 +1,253 @@
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 3.5rem 1.25rem 5rem;
+  color: #eaf2f6;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.4rem;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.72rem;
+}
+
+.breadcrumb a {
+  color: #c99d55;
+  text-decoration: none;
+}
+
+.hero {
+  max-width: 720px;
+  margin-bottom: 2.4rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.6rem;
+  color: #c99d55;
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+}
+
+.hero h1 {
+  margin: 0 0 0.8rem;
+  color: #fff;
+  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.hero > p:last-child {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.66);
+  font-size: 0.9rem;
+  line-height: 2;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.group {
+  padding: 1.15rem;
+  border: 1px solid rgba(201, 157, 85, 0.32);
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 100% 0, rgba(201, 157, 85, 0.08), transparent 40%),
+    #081f33;
+}
+
+.groupHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(201, 157, 85, 0.18);
+}
+
+.groupIcon {
+  display: inline-flex;
+  width: 2.7rem;
+  height: 2.7rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(201, 157, 85, 0.45);
+  border-radius: 0.75rem;
+  color: #efd39d;
+  background: rgba(201, 157, 85, 0.1);
+}
+
+.groupHead h2 {
+  margin: 0 0 0.3rem;
+  color: #efd39d;
+  font-size: 1.08rem;
+  font-weight: 900;
+}
+
+.groupHead p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.76rem;
+  line-height: 1.9;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.9rem;
+}
+
+.category {
+  padding: 0.85rem;
+  border: 1px solid rgba(201, 157, 85, 0.2);
+  border-radius: 0.8rem;
+  background: rgba(6, 23, 41, 0.68);
+}
+
+.category h3 {
+  margin: 0 0 0.35rem;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 850;
+}
+
+.categoryText {
+  margin: 0 0 0.6rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.72rem;
+  line-height: 1.9;
+}
+
+.seriesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.65rem;
+}
+
+.series {
+  padding: 0.6rem;
+  border: 1px dashed rgba(201, 157, 85, 0.22);
+  border-radius: 0.6rem;
+}
+
+.series h4 {
+  margin: 0 0 0.45rem;
+  color: #d8c39b;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.sectionLabel {
+  margin: 0.2rem 0 0.45rem;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.capacities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capacities li {
+  padding: 0.22rem 0.45rem;
+  border: 1px solid rgba(201, 157, 85, 0.18);
+  border-radius: 0.35rem;
+  color: rgba(234, 242, 246, 0.82);
+  background: rgba(10, 38, 60, 0.9);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.tableWrap {
+  margin-top: 0.6rem;
+  overflow-x: auto;
+}
+
+.tableWrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.68rem;
+}
+
+.tableWrap th,
+.tableWrap td {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid rgba(201, 157, 85, 0.16);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.tableWrap th {
+  color: #efd39d;
+  background: rgba(201, 157, 85, 0.08);
+}
+
+.tableWrap td {
+  color: rgba(255, 255, 255, 0.72);
+  direction: ltr;
+}
+
+.empty {
+  padding: 2rem;
+  border: 1px dashed rgba(201, 157, 85, 0.3);
+  border-radius: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.8rem;
+}
+
+.actions a {
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(201, 157, 85, 0.4);
+  border-radius: 0.5rem;
+  color: #efd39d;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.actions a.contact {
+  border-color: transparent;
+  color: #061729;
+  background: linear-gradient(135deg, #f0d9aa, #c99d55);
+}
+
+@media (max-width: 900px) {
+  .categories {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding-top: 2.5rem;
+  }
+
+  .group {
+    padding: 0.85rem;
+  }
+
+  .seriesGrid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -3,6 +3,7 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'paylo
 import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Post } from '../../../payload-types'
+import { localeUrls, submitIndexNow } from '@/lib/seo/indexnow'
 
 const locales = ['fa', 'en', 'ar'] as const
 
@@ -23,6 +24,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
     if (doc._status === 'published') {
       payload.logger.info(`Revalidating post at path: /posts/${doc.slug}`)
       revalidatePostPaths(doc.slug)
+      void submitIndexNow(localeUrls('/posts/' + doc.slug)).catch(() => {})
     }
 
     // If the post was previously published, we need to revalidate the old path

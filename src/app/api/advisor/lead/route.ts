@@ -15,6 +15,7 @@ import type {
 } from '@/lib/advisor/types'
 import { routing } from '@/i18n/routing'
 import { consumeAdvisorRateLimit, getAdvisorRequestKey } from '@/lib/advisor/rate-limit'
+import { leadAttributionFields, sanitizeAttribution } from '@/lib/marketing/attribution-server'
 
 export const runtime = 'nodejs'
 
@@ -65,6 +66,7 @@ export async function POST(req: NextRequest) {
   const message = asText(body.message, 2500)
   const sessionId = asText(body.sessionId, 120)
   const selectedSku = asText(body.selectedSku, 120)
+  const attribution = sanitizeAttribution(body.attribution)
   const consent = body.consent === true
   const requestedIntent =
     typeof body.intent === 'string' && allowedIntents.has(body.intent as AdvisorIntent)
@@ -210,6 +212,7 @@ export async function POST(req: NextRequest) {
         : {}),
       conversationSessionId: sessionId,
       contactConsentAt: new Date().toISOString(),
+      ...leadAttributionFields(attribution),
     }
 
     

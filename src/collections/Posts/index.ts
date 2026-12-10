@@ -56,6 +56,11 @@ export const Posts: CollectionConfig<'posts'> = {
   admin: {
     defaultColumns: ['title', 'categories', '_status', 'updatedAt'],
     group: websiteGroup,
+    components: {
+      edit: {
+        beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],
+      },
+    },
     description: {
       fa: 'مقالات و راهنماهای سایت. پیش‌نویس‌ها تا زمان انتشار در سایت دیده نمی‌شوند. برای ترجمه، زبان محتوا را از بالای فرم تغییر دهید.',
       en: 'Website articles and guides. Drafts stay private until published.',

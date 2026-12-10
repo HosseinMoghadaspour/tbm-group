@@ -45,9 +45,9 @@ export const Leads: CollectionConfig = {
     listSearchableFields: ['name', 'phone', 'company', 'city'],
   },
   access: {
-    // Anyone can submit a lead from the public site, but only logged-in
-    // admins can read, update, or delete them.
-    create: () => true,
+    // Public lead capture goes through hardened API routes with rate limiting,
+    // validation and consent. The raw Payload REST create endpoint stays closed.
+    create: authenticated,
     read: authenticated,
     update: authenticated,
     delete: authenticated,
@@ -125,6 +125,54 @@ export const Leads: CollectionConfig = {
                   ar: 'الصفحة التي أرسل منها العميل النموذج.',
                 },
               },
+            },
+            {
+              type: 'collapsible',
+              label: {
+                fa: 'اتریبیوشن بازاریابی (خودکار)',
+                en: 'Marketing attribution (automatic)',
+                ar: 'إسناد التسويق (تلقائي)',
+              },
+              admin: {
+                initCollapsed: false,
+                description: {
+                  fa: 'منبع، کمپین و صفحهٔ ورود مشتری که هنگام ارسال فرم به‌صورت خودکار ثبت می‌شود.',
+                  en: 'Source, campaign and landing page captured automatically with the form.',
+                  ar: 'المصدر والحملة وصفحة الهبوط المسجلة تلقائياً مع النموذج.',
+                },
+              },
+              fields: [
+                {
+                  name: 'attributionSource',
+                  type: 'text',
+                  label: { fa: 'منبع', en: 'Source', ar: 'المصدر' },
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'attributionMedium',
+                  type: 'text',
+                  label: { fa: 'واسطه / نوع ترافیک', en: 'Medium', ar: 'الوسيط' },
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'attributionCampaign',
+                  type: 'text',
+                  label: { fa: 'کمپین', en: 'Campaign', ar: 'الحملة' },
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'landingPage',
+                  type: 'text',
+                  label: { fa: 'صفحه ورود', en: 'Landing page', ar: 'صفحة الهبوط' },
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'attribution',
+                  type: 'json',
+                  label: { fa: 'جزئیات اتریبیوشن', en: 'Attribution details', ar: 'تفاصيل الإسناد' },
+                  admin: { readOnly: true },
+                },
+              ],
             },
           ],
         },

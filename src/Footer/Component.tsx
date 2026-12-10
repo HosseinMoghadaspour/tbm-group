@@ -8,6 +8,9 @@ import config from '@payload-config'
 import type { Locale } from '@/i18n/routing'
 import { contactContent } from '@/data/contact-content'
 import { getCMSContactContent } from '@/utilities/cmsContent'
+import { socialLinks } from '@/lib/marketing/social'
+import { CookieSettingsButton } from '@/components/CookieSettingsButton'
+import { NewsletterForm } from '@/components/NewsletterForm'
 
 const footerCopy = {
   fa: {
@@ -20,12 +23,16 @@ const footerCopy = {
     crm: 'سامانه CRM و ثبت درخواست',
     applications: 'حوزه‌های کاربرد',
     articles: 'مقالات و راهنماها',
+    videos: 'ویدیوها',
     faq: 'پرسش‌های متداول',
     contact: 'تماس با ما',
     ways: 'راه‌های ارتباطی',
     address: 'خوزستان، دزفول، خیابان امام سجاد، نبش شهید مؤمن، پلاک ۷۷ / ۷۹',
     rights: 'تمامی حقوق محفوظ است.',
     tagline: 'راهکارهای تخصصی برق و الکترونیک قدرت',
+    privacy: 'حریم خصوصی',
+    cookies: 'سیاست کوکی',
+    social: 'شبکه‌های اجتماعی',
   },
   en: {
     description: 'TBM Industrial Group designs and manufactures power electronics equipment and supplies specialized electrical components, voltage stabilizers, UPS systems and industrial power solutions.',
@@ -37,12 +44,16 @@ const footerCopy = {
     crm: 'CRM request system',
     applications: 'Applications',
     articles: 'Articles and guides',
+    videos: 'Videos',
     faq: 'Frequently asked questions',
     contact: 'Contact us',
     ways: 'Contact details',
     address: 'No. 77/79, Imam Sajjad Street, corner of Shaheed Momen, Dezful, Khuzestan, Iran',
     rights: 'All rights reserved.',
     tagline: 'Industrial power and power electronics solutions',
+    privacy: 'Privacy',
+    cookies: 'Cookie policy',
+    social: 'Social media',
   },
   ar: {
     description: 'مجموعة TBM الصناعية تصمم وتصنع معدات إلكترونيات القدرة وتورد المكونات الكهربائية المتخصصة ومثبتات الجهد وأنظمة UPS وحلول الطاقة الصناعية.',
@@ -54,12 +65,16 @@ const footerCopy = {
     crm: 'نظام CRM وتسجيل الطلب',
     applications: 'مجالات الاستخدام',
     articles: 'المقالات والأدلة',
+    videos: 'الفيديوهات',
     faq: 'الأسئلة الشائعة',
     contact: 'اتصل بنا',
     ways: 'معلومات الاتصال',
     address: 'رقم 77/79، شارع الإمام سجاد، زاوية شهيد مؤمن، دزفول، خوزستان، إيران',
     rights: 'جميع الحقوق محفوظة.',
     tagline: 'حلول الطاقة الصناعية وإلكترونيات القدرة',
+    privacy: 'الخصوصية',
+    cookies: 'سياسة ملفات الارتباط',
+    social: 'شبكات التواصل',
   },
 } satisfies Record<Locale, Record<string, string>>
 
@@ -121,6 +136,7 @@ export async function Footer() {
         { id: 'crm', label: t.crm, href: '/crm' },
         { id: 'applications', label: t.applications, href: '/applications' },
         { id: 'posts', label: t.articles, href: '/posts' },
+        { id: 'videos', label: t.videos, href: '/videos' },
         { id: 'faq', label: t.faq, href: '/faq' },
         { id: 'contact', label: t.contact, href: '/contact' },
       ]
@@ -139,6 +155,16 @@ export async function Footer() {
             />
           </Link>
           <p>{description}</p>
+          {socialLinks.length ? (
+            <div className={styles.socialRow} aria-label={t.social}>
+              {socialLinks.map((link) => (
+                <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          ) : null}
+          <NewsletterForm />
         </div>
         <div className={styles.footerNav}>
           <h2>{t.quick}</h2>
@@ -157,6 +183,11 @@ export async function Footer() {
       </div>
       <div className={styles.footerBottom}>
         <span>© {new Date().getFullYear()} TBM Group. {t.rights}</span>
+        <div className={styles.legalLinks}>
+          <Link href="/privacy">{t.privacy}</Link>
+          <Link href="/privacy#cookies">{t.cookies}</Link>
+          <CookieSettingsButton />
+        </div>
         <span>{tagline}</span>
       </div>
     </footer>

@@ -4,6 +4,7 @@ import type { Locale } from '@/i18n/routing'
 import { faqContent } from '@/data/faq-content'
 import { faqContentFa } from '@/data/faq-content-fa'
 import { getCMSFaqContent } from '@/utilities/cmsContent'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -42,13 +43,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical,
       languages: { 'fa-IR': '/fa/faq', en: '/en/faq', ar: '/ar/faq', 'x-default': '/fa/faq' },
     },
-    openGraph: {
+    openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       title,
       description,
       url: canonical,
-    },
+    }),
     twitter: { card: 'summary_large_image', title, description },
   }
 }

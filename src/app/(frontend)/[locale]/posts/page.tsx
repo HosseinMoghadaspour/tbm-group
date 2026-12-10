@@ -6,6 +6,7 @@ import PageClient from './page.client'
 import { PostsArchiveExplorer } from './PostsArchiveExplorer'
 import type { Category, Media, Post } from '@/payload-types'
 import type { Locale } from '@/i18n/routing'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 export const revalidate = 600
 
@@ -190,12 +191,12 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       canonical,
       languages: { 'fa-IR': '/fa/posts', en: '/en/posts', ar: '/ar/posts', 'x-default': '/fa/posts' },
     },
-    openGraph: {
+    openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       title: t.title,
       description: t.description,
       url: canonical,
-    },
+    }),
   }
 }

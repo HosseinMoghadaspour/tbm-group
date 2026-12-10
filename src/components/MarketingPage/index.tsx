@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import type { FC } from 'react'
 import { Link } from '@/i18n/navigation'
 import {
   ArrowLeft,
@@ -223,18 +222,30 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
   const path = '/products/' + product.slug
   const base = getServerSideURL()
   const pageUrl = base + '/' + locale + path
+  const absoluteImage = product.image?.startsWith('http')
+    ? product.image
+    : base + (product.image?.startsWith('/') ? product.image : '/' + product.image)
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'Product',
         '@id': pageUrl + '#product',
+        url: pageUrl,
         name: product.title,
         description: product.excerpt,
-        image: product.image,
+        image: absoluteImage,
         category: product.category,
         brand: { '@type': 'Brand', name: 'TBM' },
         manufacturer: { '@id': base + '/#business' },
+        additionalProperty: [
+          { '@type': 'PropertyValue', name: 'Category', value: product.category },
+          ...product.features.slice(0, 6).map((feature) => ({
+            '@type': 'PropertyValue',
+            name: 'Feature',
+            value: feature,
+          })),
+        ],
       },
       {
         '@type': 'WebPage',
@@ -281,7 +292,7 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
           <p className={styles.eyebrow}>{product.category}</p>
           <h1>{product.title}</h1>
           <p className={styles.heroIntro}>{product.excerpt}</p>
-          <Link href="/contact#contact-form" className={styles.primaryButton}>{t.request}<ArrowUpLeft size={17} /></Link>
+          <Link href={'/contact?product=' + encodeURIComponent(product.slug) + '#contact-form'} className={styles.primaryButton}>{t.request}<ArrowUpLeft size={17} /></Link>
         </div>
       </section>
 
@@ -321,7 +332,7 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
       <section className={styles.ctaSection}>
         <div className={styles.ctaIcon}><Headphones size={28} /></div>
         <div><h2>{t.contactTitle}</h2><p>{t.contactBody}</p></div>
-        <Link href="/contact#contact-form">{t.request}<ArrowUpLeft size={17} /></Link>
+        <Link href={'/contact?product=' + encodeURIComponent(product.slug) + '#contact-form'}>{t.request}<ArrowUpLeft size={17} /></Link>
       </section>
     </main>
   )

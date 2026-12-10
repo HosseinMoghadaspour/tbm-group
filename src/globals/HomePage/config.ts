@@ -74,6 +74,11 @@ export const HomePage: GlobalConfig = {
   label: { fa: 'صفحه اصلی', en: 'Homepage', ar: 'الصفحة الرئيسية' },
   admin: {
     group: websiteGroup,
+    components: {
+      elements: {
+        beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],
+      },
+    },
     description: {
       fa: 'محتوای صفحه اصلی سایت. برای ویرایش هر زبان، زبان محتوا را از بالای فرم تغییر دهید.',
       en: 'Homepage content. Use the content locale selector at the top of the form to translate.',

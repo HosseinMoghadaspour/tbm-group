@@ -351,6 +351,11 @@ export const SitePages: CollectionConfig = {
     useAsTitle: 'slug',
     group: websiteGroup,
     defaultColumns: ['slug', 'pageType', 'updatedAt'],
+    components: {
+      edit: {
+        beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],
+      },
+    },
     listSearchableFields: ['slug'],
     description: {
       fa: 'محتوای صفحه‌های درباره ما، محصولات، خدمات، کاربردها، پرسش‌های متداول و تماس. برای ترجمه، زبان محتوا را از بالای فرم تغییر دهید.',

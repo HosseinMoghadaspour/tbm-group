@@ -181,6 +181,9 @@
 .attachmentHint a { color: var(--contact-gold-light); font-size: 11px; text-decoration: none; }
 .formBottom { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .formBottom p { margin: 0; color: #8798a9; font-size: 10px; line-height: 1.8; }
+.consentRow { display: flex; align-items: flex-start; gap: 8px; color: #b9c9d4; font-size: 11px; line-height: 1.8; cursor: pointer; }
+.consentRow input { margin-top: 4px; width: 16px; height: 16px; accent-color: #c99d55; }
+.formBottom small { color: #e3b56a; font-size: 10px; }
 .formBottom button, .formFeedback button {
   min-height: 45px;
   display: inline-flex;

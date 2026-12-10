@@ -5,6 +5,8 @@ import { CheckCircle2, Send, Upload } from 'lucide-react'
 
 import { warrantyContent } from '@/data/warranty-content'
 import type { Locale } from '@/i18n/routing'
+import { getAttribution } from '@/lib/marketing/attribution'
+import { trackEvent } from '@/lib/marketing/analytics'
 
 import styles from './warranty.module.css'
 
@@ -61,11 +63,13 @@ export function WarrantyRequestForm({ locale }: { locale: Locale }) {
           locale,
           intent: 'after_sales',
           consent: true,
+          attribution: getAttribution(),
         }),
       })
       const data = (await response.json()) as { leadId?: string; error?: string }
       if (!response.ok || !data.leadId) throw new Error(data.error || 'Request failed')
 
+      trackEvent('generate_lead', { form: 'warranty_request', source_path: '/' + locale + '/warranty' })
       setTracking('TBM-1405-' + String(data.leadId).padStart(5, '0'))
       setStatus('success')
     } catch {

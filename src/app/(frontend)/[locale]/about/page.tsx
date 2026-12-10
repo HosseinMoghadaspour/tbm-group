@@ -5,6 +5,7 @@ import { aboutContentFa } from '@/data/about-content-fa'
 import { marketingPages } from '@/data/marketing'
 import type { Locale } from '@/i18n/routing'
 import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -32,14 +33,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         canonical,
         languages: { 'fa-IR': '/fa/about', en: '/en/about', ar: '/ar/about', 'x-default': '/fa/about' },
       },
-      openGraph: {
+      openGraph: mergeOpenGraph({
         type: 'website',
         siteName: 'TBM Group',
         title: aboutContentFa.metaTitle,
         description: aboutContentFa.metaDescription,
         url: canonical,
         images: [{ url: aboutContentFa.heroImage }],
-      },
+      }),
       twitter: {
         card: 'summary_large_image',
         title: aboutContentFa.metaTitle,
@@ -65,14 +66,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical,
       languages: { 'fa-IR': '/fa/about', en: '/en/about', ar: '/ar/about', 'x-default': '/fa/about' },
     },
-    openGraph: {
+    openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       title: metaTitle,
       description: metaDescription,
       url: canonical,
       images: [{ url: data.image }],
-    },
+    }),
     twitter: { card: 'summary_large_image', title: metaTitle, description: metaDescription },
   }
 }

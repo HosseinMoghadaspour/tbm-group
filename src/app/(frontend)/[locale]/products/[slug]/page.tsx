@@ -4,7 +4,8 @@ import { ProductDetailPage } from '@/components/MarketingPage'
 import { productCatalog } from '@/data/marketing'
 import { routing, type Locale } from '@/i18n/routing'
 import { getCMSProduct, getCMSProductCatalog } from '@/utilities/cmsContent'
-
+import { withBrand } from '@/utilities/seoTitle'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
 
 export async function generateStaticParams() {
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     (await getCMSProduct(slug, locale)) ??
     productCatalog[locale]?.find((item) => item.slug === slug)
 
-  if (!product) return { title: 'Product | TBM Group', robots: { index: false, follow: true } }
+  if (!product) return { title: { absolute: 'Product | TBM Group' }, robots: { index: false, follow: true } }
 
   const canonical = '/' + locale + '/products/' + slug
   const languages: Record<string, string> = {}
@@ -51,20 +52,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   languages['x-default'] = languages['fa-IR'] || canonical
 
   return {
-    title: product.metaTitle || product.title + ' | TBM Group',
+    title: { absolute: withBrand(product.metaTitle || product.title) },
     description: product.metaDescription || product.excerpt,
     keywords: locale === 'fa'
       ? [product.title, product.category, 'گروه صنعتی TBM', 'قیمت و مشاوره فنی']
       : [product.title, product.category, 'TBM Industrial Group'],
     alternates: { canonical, languages },
-    openGraph: {
+    openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       title: product.metaTitle || product.title,
       description: product.metaDescription || product.excerpt,
       url: canonical,
       images: product.image ? [{ url: product.image, alt: product.title }] : undefined,
-    },
+    }),
     twitter: { card: 'summary_large_image', title: product.metaTitle || product.title, description: product.metaDescription || product.excerpt },
   }
 }

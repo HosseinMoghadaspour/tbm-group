@@ -11,6 +11,7 @@ import {
   Factory,
   Gauge,
   Headphones,
+  Layers,
   PackageCheck,
   PhoneCall,
   Power,
@@ -24,6 +25,7 @@ import {
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
 import { marketingPages, type MarketingPageData } from '@/data/marketing'
+import type { ProductGroup } from '@/data/productCategories'
 import { getServerSideURL } from '@/utilities/getURL'
 import { ServiceRequestForm } from './ServiceRequestForm'
 import styles from './ReferencePages.module.css'
@@ -134,7 +136,6 @@ const catalogText = {
 
 const capacitiesVA = ['1000VA', '2000VA', '3000VA', '6000VA', '8000VA', '10000VA', '12000VA']
 const capacitiesKVA = ['10kVA', '15kVA', '20kVA', '30kVA', '40kVA', '50kVA', '60kVA']
-const threePhaseKVA = ['20kVA', '30kVA', '45kVA', '60kVA', '90kVA', '100kVA', '120kVA', '150kVA', '160kVA', '200kVA', '250kVA', '300kVA', '330kVA', '400kVA', '450kVA', '500kVA', '600kVA', '700kVA', '800kVA', '900kVA', '1000kVA']
 
 const projectRows = [
   ['120kW', '6BTAS.9-G6', 'Stamford UC1274C'],
@@ -318,6 +319,65 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
   ]
 }
 
+function buildTaxonomyFamilies(
+  locale: Locale,
+  data: MarketingPageData,
+  groups: ProductGroup[],
+): CatalogFamily[] {
+  const icons: Record<string, CatalogFamily['icon']> = {
+    stabilizer: Gauge,
+    ups: BatteryCharging,
+    generator: Power,
+    project: Factory,
+    solar: Sun,
+    panel: Layers,
+    none: Layers,
+  }
+  const images: Record<string, string> = {
+    project: marketingPages[locale].projects.image,
+    generator: marketingPages[locale].products.cards[6]?.image || data.image,
+    ups: data.cards[4]?.image || data.image,
+    stabilizer: data.cards[0]?.image || data.image,
+    solar: data.cards[3]?.image || data.image,
+    panel: data.image,
+    none: data.image,
+  }
+
+  return groups.map((group, index) => {
+    const iconKey = group.icon || 'none'
+    const branches: CatalogNode[] = (group.categories ?? []).map((category) => {
+      const node: CatalogNode = { title: String(category.title || '') }
+      if (category.description) node.note = String(category.description)
+
+      if (category.series?.length) {
+        node.children = category.series.map((series) => ({
+          title: String(series.title || ''),
+          items: (series.capacities ?? []).map((item) => String(item.value)),
+        }))
+      } else if (category.capacities?.length) {
+        node.items = category.capacities.map((item) => String(item.value))
+      }
+
+      if (category.table?.columns?.length && category.table?.rows?.length) {
+        node.headers = category.table.columns.map((column) => String(column.label || ''))
+        node.rows = category.table.rows.map((row) =>
+          (row.cells ?? []).map((cell) => String(cell.value || '')),
+        )
+      }
+
+      return node
+    })
+
+    return {
+      id: 'managed-' + index,
+      title: String(group.title || ''),
+      icon: icons[iconKey] || Layers,
+      image: group.image || images[iconKey] || data.image,
+      branches,
+    }
+  })
+}
+
 function buildPageSchema(
   locale: Locale,
   title: string,
@@ -351,12 +411,22 @@ function buildPageSchema(
   }
 }
 
-export function ProductCatalogPage({ locale, data }: { locale: Locale; data: MarketingPageData }) {
+export function ProductCatalogPage({
+  locale,
+  data,
+  taxonomy,
+}: {
+  locale: Locale
+  data: MarketingPageData
+  taxonomy?: { title?: string | null; intro?: string | null; groups?: ProductGroup[] | null }
+}) {
   const copy = catalogText[locale] ?? catalogText.fa
   const rtl = locale !== 'en'
-  const title = copy.title
-  const families = buildCatalog(locale, data, copy)
-  const schema = buildPageSchema(locale, title, copy.intro, '/products', {
+  const title = taxonomy?.title?.trim() || copy.title
+  const intro = taxonomy?.intro?.trim() || copy.intro
+  const families =
+    taxonomy?.groups?.length ? buildTaxonomyFamilies(locale, data, taxonomy.groups) : buildCatalog(locale, data, copy)
+  const schema = buildPageSchema(locale, title, intro, '/products', {
     pageType: 'CollectionPage',
     mainEntity: {
       '@type': 'ItemList',
@@ -381,7 +451,7 @@ export function ProductCatalogPage({ locale, data }: { locale: Locale; data: Mar
       <section className={styles.catalogIntro}>
         <p className={styles.catalogEyebrow}>{copy.eyebrow}</p>
         <div className={styles.titleRule}><span /><h1>{title}</h1><span /></div>
-        <p className={styles.catalogLead}>{copy.intro}</p>
+        <p className={styles.catalogLead}>{intro}</p>
         <div className={styles.catalogHint}><ArrowDownLeft size={15} />{copy.hint}</div>
       </section>
 

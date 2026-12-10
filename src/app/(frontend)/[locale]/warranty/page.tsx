@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { WarrantyPage } from '@/components/WarrantyPage'
 import type { Locale } from '@/i18n/routing'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 type Props = {
   params: Promise<{ locale: Locale }>
@@ -47,12 +48,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         'x-default': '/fa/warranty',
       },
     },
-    openGraph: {
+    openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       title: t.title,
       description: t.description,
       url: canonical,
-    },
+    }),
   }
 }

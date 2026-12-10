@@ -57,6 +57,9 @@ services:
       REDIS_URL: redis://redis:6379
       # Only this single long-running instance may poll the content schedule.
       CONTENT_AUTOMATION_SCHEDULER_INSTANCE: 'true'
+      # Scheduled AI publishing applies through the app's own route so Next.js
+      # revalidation runs in a request context.
+      INTERNAL_APP_URL: http://127.0.0.1:3000
     ports:
       - '3000:3000'
     depends_on:

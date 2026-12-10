@@ -9,6 +9,11 @@ export const Footer: GlobalConfig = {
   label: { fa: 'فوتر سایت', en: 'Website footer', ar: 'تذييل الموقع' },
   admin: {
     group: websiteGroup,
+    components: {
+      elements: {
+        beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],
+      },
+    },
     description: {
       fa: 'توضیحات، آدرس و لینک‌های فوتر. تغییرات پس از ذخیره در سایت نمایش داده می‌شود.',
       en: 'Footer description, address and links. Changes appear on the website after saving.',

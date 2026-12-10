@@ -17,6 +17,12 @@ const RESERVED_SLUGS = new Set([
   'faq',
   'posts',
   'search',
+  'privacy',
+  'newsletter',
+  'crm',
+  'warranty',
+  'presentations',
+  'videos',
 ])
 
 const STATIC_ROUTES = [
@@ -28,11 +34,18 @@ const STATIC_ROUTES = [
   '/contact',
   '/faq',
   '/posts',
+  '/videos',
 ]
 
 export async function GET() {
   const payload = await getPayload({ config })
   const siteUrl = getServerSideURL()
+  const altRefs = (route: string) => [
+    { href: siteUrl + '/fa' + route, hreflang: 'fa-IR' },
+    { href: siteUrl + '/en' + route, hreflang: 'en' },
+    { href: siteUrl + '/ar' + route, hreflang: 'ar' },
+    { href: siteUrl + '/fa' + route, hreflang: 'x-default' },
+  ]
 
   const results = await payload.find({
     collection: 'pages',
@@ -48,6 +61,7 @@ export async function GET() {
   const staticEntries = routing.locales.flatMap((locale) =>
     STATIC_ROUTES.map((route) => ({
       loc: siteUrl + '/' + locale + route,
+      alternateRefs: altRefs(route),
     })),
   )
 
@@ -57,6 +71,7 @@ export async function GET() {
       routing.locales.map((locale) => ({
         loc: siteUrl + '/' + locale + '/' + page.slug,
         lastmod: page.updatedAt || undefined,
+        alternateRefs: altRefs('/' + page.slug),
       })),
     )
 
@@ -72,6 +87,7 @@ export async function GET() {
       }
       return [...products.keys()].map((slug) => ({
         loc: siteUrl + '/' + locale + '/products/' + slug,
+        alternateRefs: altRefs('/products/' + slug),
       }))
     }),
   )

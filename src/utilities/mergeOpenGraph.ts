@@ -3,11 +3,13 @@ import type { Metadata } from 'next'
 const defaultOpenGraph: Metadata['openGraph'] = {
   type: 'website',
   description:
-    'گروه صنعتی TBM؛ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی از سال ۱۳۷۹.',
+    'گروه صنعتی TBM؛ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی از سال ۱۳۸۶.',
   images: [
     {
-      url: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1200&q=85',
-      alt: 'Industrial power and electrical infrastructure',
+      url: '/og/tbm-og.png',
+      width: 1200,
+      height: 630,
+      alt: 'TBM Industrial Group — power electronics and industrial power solutions',
     },
   ],
   siteName: 'TBM Group',

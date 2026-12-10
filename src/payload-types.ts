@@ -72,11 +72,15 @@ export interface Config {
     pages: Page;
     posts: Post;
     presentations: Presentation;
+    videos: Video;
     media: Media;
     categories: Category;
     'content-automation-plans': ContentAutomationPlan;
     'content-automation-runs': ContentAutomationRun;
     'content-automation-assets': ContentAutomationAsset;
+    'analytics-events': AnalyticsEvent;
+    'ai-generations': AiGeneration;
+    subscribers: Subscriber;
     leads: Lead;
     'chat-conversations': ChatConversation;
     users: User;
@@ -102,11 +106,15 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     presentations: PresentationsSelect<false> | PresentationsSelect<true>;
+    videos: VideosSelect<false> | VideosSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     'content-automation-plans': ContentAutomationPlansSelect<false> | ContentAutomationPlansSelect<true>;
     'content-automation-runs': ContentAutomationRunsSelect<false> | ContentAutomationRunsSelect<true>;
     'content-automation-assets': ContentAutomationAssetsSelect<false> | ContentAutomationAssetsSelect<true>;
+    'analytics-events': AnalyticsEventsSelect<false> | AnalyticsEventsSelect<true>;
+    'ai-generations': AiGenerationsSelect<false> | AiGenerationsSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     'chat-conversations': ChatConversationsSelect<false> | ChatConversationsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -129,6 +137,7 @@ export interface Config {
     'home-page': HomePage;
     header: Header;
     footer: Footer;
+    'product-categories': ProductCategory;
     'content-ai-settings': ContentAiSetting;
     'advisor-settings': AdvisorSetting;
     'payload-jobs-stats': PayloadJobsStat;
@@ -137,6 +146,7 @@ export interface Config {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
     'content-ai-settings': ContentAiSettingsSelect<false> | ContentAiSettingsSelect<true>;
     'advisor-settings': AdvisorSettingsSelect<false> | AdvisorSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
@@ -150,6 +160,7 @@ export interface Config {
     tasks: {
       pollContentAutomation: TaskPollContentAutomation;
       generateContentRun: TaskGenerateContentRun;
+      applyScheduledAiGeneration: TaskApplyScheduledAiGeneration;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -1108,6 +1119,49 @@ export interface Presentation {
   createdAt: string;
 }
 /**
+ * Website videos and Instagram stories. Each video needs a valid file, duration and poster image.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos".
+ */
+export interface Video {
+  id: number;
+  title: string;
+  /**
+   * Latin letters, numbers and hyphens only. Example: hybrid-stabilizer-intro
+   */
+  slug: string;
+  description?: string | null;
+  /**
+   * Upload an MP4 (H.264/AAC). For Instagram stories, vertical 9:16 and up to 60 seconds work best.
+   */
+  video: number | Media;
+  poster?: (number | null) | Media;
+  duration: number;
+  aspectRatio: '9:16' | '16:9' | '1:1' | '4:5';
+  locale?: ('fa' | 'en' | 'ar') | null;
+  featured?: boolean | null;
+  publishedAt?: string | null;
+  aiGenerated?: boolean | null;
+  /**
+   * Exact tool/model name for internal documentation only.
+   */
+  aiTool?: string | null;
+  storyEnabled?: boolean | null;
+  /**
+   * Use a public HTTPS URL when the file lives on another CDN; otherwise the media file URL is used.
+   */
+  instagramVideoUrl?: string | null;
+  storyStatus?: ('idle' | 'publishing' | 'sent' | 'failed') | null;
+  storyMediaId?: string | null;
+  storyPublishedAt?: string | null;
+  storyLastAttemptAt?: string | null;
+  storyError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Recurring AI content production plans. By default every output is sent for admin review instead of being published automatically.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1260,6 +1314,98 @@ export interface ContentAutomationAsset {
   focalY?: number | null;
 }
 /**
+ * Anonymous marketing events (page views, clicks, form submissions). Used to measure channels and the conversion funnel; no personal data.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics-events".
+ */
+export interface AnalyticsEvent {
+  id: number;
+  event: string;
+  path?: string | null;
+  locale?: ('fa' | 'en' | 'ar') | null;
+  sessionId?: string | null;
+  referrer?: string | null;
+  deviceType?: ('mobile' | 'tablet' | 'desktop') | null;
+  params?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  consent?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * AI-generated content awaiting admin review and publishing schedule. Nothing is published without admin approval.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-generations".
+ */
+export interface AiGeneration {
+  id: number;
+  target: 'posts' | 'pages' | 'products' | 'presentations' | 'videos' | 'site-pages' | 'home-page' | 'footer';
+  targetId?: string | null;
+  targetLabel?: string | null;
+  locale: 'fa' | 'en' | 'ar';
+  instructions?: string | null;
+  /**
+   * Only whitelisted text fields are applied; slugs, media, prices and structure are never touched.
+   */
+  generated?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status: 'pending' | 'scheduled' | 'applied' | 'discarded' | 'failed';
+  /**
+   * At this time the content is applied and published automatically.
+   */
+  scheduledAt?: string | null;
+  appliedAt?: string | null;
+  model?: string | null;
+  error?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Newsletter subscribers with double opt-in. Only emails that opened the confirmation link are active.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: number;
+  email: string;
+  status: 'pending' | 'active' | 'unsubscribed';
+  locale?: ('fa' | 'en' | 'ar') | null;
+  source?: string | null;
+  consentAt?: string | null;
+  confirmedAt?: string | null;
+  unsubscribedAt?: string | null;
+  confirmTokenHash?: string | null;
+  tokenExpiresAt?: string | null;
+  /**
+   * Anonymous acquisition data (UTM and referrer).
+   */
+  attribution?: {
+    source?: string | null;
+    medium?: string | null;
+    campaign?: string | null;
+    landingPage?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Customer enquiries and the sales follow-up pipeline. Keep status, score and next follow-up up to date.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1282,6 +1428,19 @@ export interface Lead {
    * The page the visitor submitted this form from.
    */
   sourcePath?: string | null;
+  attributionSource?: string | null;
+  attributionMedium?: string | null;
+  attributionCampaign?: string | null;
+  landingPage?: string | null;
+  attribution?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   requestType?: string | null;
   productCategory?: string | null;
   budget?: string | null;
@@ -1577,7 +1736,8 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'pollContentAutomation' | 'generateContentRun' | 'schedulePublish';
+        taskSlug:
+          'inline' | 'pollContentAutomation' | 'generateContentRun' | 'applyScheduledAiGeneration' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1610,7 +1770,9 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'pollContentAutomation' | 'generateContentRun' | 'schedulePublish') | null;
+  taskSlug?:
+    | ('inline' | 'pollContentAutomation' | 'generateContentRun' | 'applyScheduledAiGeneration' | 'schedulePublish')
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1654,6 +1816,10 @@ export interface PayloadLockedDocument {
         value: number | Presentation;
       } | null)
     | ({
+        relationTo: 'videos';
+        value: number | Video;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -1672,6 +1838,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'content-automation-assets';
         value: number | ContentAutomationAsset;
+      } | null)
+    | ({
+        relationTo: 'analytics-events';
+        value: number | AnalyticsEvent;
+      } | null)
+    | ({
+        relationTo: 'ai-generations';
+        value: number | AiGeneration;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: number | Subscriber;
       } | null)
     | ({
         relationTo: 'leads';
@@ -2119,6 +2297,34 @@ export interface PresentationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "videos_select".
+ */
+export interface VideosSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  video?: T;
+  poster?: T;
+  duration?: T;
+  aspectRatio?: T;
+  locale?: T;
+  featured?: T;
+  publishedAt?: T;
+  aiGenerated?: T;
+  aiTool?: T;
+  storyEnabled?: T;
+  instagramVideoUrl?: T;
+  storyStatus?: T;
+  storyMediaId?: T;
+  storyPublishedAt?: T;
+  storyLastAttemptAt?: T;
+  storyError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -2314,6 +2520,66 @@ export interface ContentAutomationAssetsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "analytics-events_select".
+ */
+export interface AnalyticsEventsSelect<T extends boolean = true> {
+  event?: T;
+  path?: T;
+  locale?: T;
+  sessionId?: T;
+  referrer?: T;
+  deviceType?: T;
+  params?: T;
+  consent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-generations_select".
+ */
+export interface AiGenerationsSelect<T extends boolean = true> {
+  target?: T;
+  targetId?: T;
+  targetLabel?: T;
+  locale?: T;
+  instructions?: T;
+  generated?: T;
+  status?: T;
+  scheduledAt?: T;
+  appliedAt?: T;
+  model?: T;
+  error?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  status?: T;
+  locale?: T;
+  source?: T;
+  consentAt?: T;
+  confirmedAt?: T;
+  unsubscribedAt?: T;
+  confirmTokenHash?: T;
+  tokenExpiresAt?: T;
+  attribution?:
+    | T
+    | {
+        source?: T;
+        medium?: T;
+        campaign?: T;
+        landingPage?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads_select".
  */
 export interface LeadsSelect<T extends boolean = true> {
@@ -2326,6 +2592,11 @@ export interface LeadsSelect<T extends boolean = true> {
   message?: T;
   locale?: T;
   sourcePath?: T;
+  attributionSource?: T;
+  attributionMedium?: T;
+  attributionCampaign?: T;
+  landingPage?: T;
+  attribution?: T;
   requestType?: T;
   productCategory?: T;
   budget?: T;
@@ -2847,6 +3118,73 @@ export interface Footer {
   createdAt?: string | null;
 }
 /**
+ * Website product taxonomy. Edit groups, categories, series and capacities; changes appear on the category page after saving.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-categories".
+ */
+export interface ProductCategory {
+  id: number;
+  eyebrow?: string | null;
+  title?: string | null;
+  intro?: string | null;
+  groups?:
+    | {
+        title: string;
+        description?: string | null;
+        icon?: ('stabilizer' | 'ups' | 'generator' | 'project' | 'solar' | 'panel' | 'none') | null;
+        image?: string | null;
+        categories?:
+          | {
+              title: string;
+              description?: string | null;
+              capacities?:
+                | {
+                    value: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              series?:
+                | {
+                    title: string;
+                    capacities?:
+                      | {
+                          value: string;
+                          id?: string | null;
+                        }[]
+                      | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              table?: {
+                columns?:
+                  | {
+                      label: string;
+                      id?: string | null;
+                    }[]
+                  | null;
+                rows?:
+                  | {
+                      cells?:
+                        | {
+                            value: string;
+                            id?: string | null;
+                          }[]
+                        | null;
+                      id?: string | null;
+                    }[]
+                  | null;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Approved facts and global guardrails used by every AI content plan. Do not store credentials or private customer data.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3084,6 +3422,73 @@ export interface FooterSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-categories_select".
+ */
+export interface ProductCategoriesSelect<T extends boolean = true> {
+  eyebrow?: T;
+  title?: T;
+  intro?: T;
+  groups?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        icon?: T;
+        image?: T;
+        categories?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              capacities?:
+                | T
+                | {
+                    value?: T;
+                    id?: T;
+                  };
+              series?:
+                | T
+                | {
+                    title?: T;
+                    capacities?:
+                      | T
+                      | {
+                          value?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              table?:
+                | T
+                | {
+                    columns?:
+                      | T
+                      | {
+                          label?: T;
+                          id?: T;
+                        };
+                    rows?:
+                      | T
+                      | {
+                          cells?:
+                            | T
+                            | {
+                                value?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                        };
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "content-ai-settings_select".
  */
 export interface ContentAiSettingsSelect<T extends boolean = true> {
@@ -3165,6 +3570,16 @@ export interface TaskGenerateContentRun {
   output: {
     runId: string;
     status: string;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskApplyScheduledAiGeneration".
+ */
+export interface TaskApplyScheduledAiGeneration {
+  input?: unknown;
+  output: {
+    applied: number;
   };
 }
 /**

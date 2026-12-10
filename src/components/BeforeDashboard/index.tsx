@@ -4,20 +4,27 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowUpRight,
+  BarChart3,
   Bot,
   FilePlus2,
+  Film,
   Globe,
   Home,
   Image as ImageIcon,
   Inbox,
   LayoutPanelTop,
+  Layers,
   Mail,
+  Mails,
+  Megaphone,
   Menu,
   Newspaper,
   PackagePlus,
   Settings,
   Sparkles,
+  TrendingUp,
   Users,
+  Video,
   Workflow,
 } from 'lucide-react'
 import { useTranslation } from '@payloadcms/ui'
@@ -36,6 +43,18 @@ type AdvisorMetrics = {
   lostLeads: number
   winRate: number | null
   stages: Record<string, number>
+}
+
+type MarketingMetrics = {
+  rangeDays: number
+  sessions: number
+  leadCount: number
+  events: Record<string, number>
+  topPages: { path: string; views: number }[]
+  topChannels: { source: string; medium: string; leads: number }[]
+  newsletter: { active: number; pending: number }
+  winRate: number | null
+  conversionRate: number | null
 }
 
 type Locale = 'fa' | 'en' | 'ar'
@@ -87,6 +106,7 @@ const sections: { title: Localized; links: SectionLink[] }[] = [
     title: { fa: 'محتوای سایت', en: 'Website content', ar: 'محتوى الموقع' },
     links: [
       { href: '/admin/collections/site-pages', icon: LayoutPanelTop, label: { fa: 'صفحات وب‌سایت', en: 'Website pages', ar: 'صفحات الموقع' }, hint: { fa: 'درباره ما، محصولات، تماس', en: 'About, products, contact', ar: 'من نحن، المنتجات، الاتصال' } },
+      { href: '/admin/globals/product-categories', icon: Layers, label: { fa: 'دسته‌بندی محصولات', en: 'Product categories', ar: 'فئات المنتجات' }, hint: { fa: 'ویرایش درخت محصولات', en: 'Edit the product tree', ar: 'تعديل شجرة المنتجات' } },
       { href: '/admin/collections/products', icon: PackagePlus, label: { fa: 'محصولات', en: 'Products', ar: 'المنتجات' } },
       { href: '/admin/collections/posts', icon: Newspaper, label: { fa: 'مقالات', en: 'Articles', ar: 'المقالات' } },
       { href: '/admin/collections/presentations', icon: LayoutPanelTop, label: { fa: 'ارائه‌ها', en: 'Presentations', ar: 'العروض' } },
@@ -100,8 +120,17 @@ const sections: { title: Localized; links: SectionLink[] }[] = [
     ],
   },
   {
+    title: { fa: 'ویدیو و اینستاگرام', en: 'Video and Instagram', ar: 'الفيديو وإنستغرام' },
+    links: [
+      { href: '/admin/video-studio', icon: Video, label: { fa: 'استودیوی ویدیو', en: 'Video studio', ar: 'استوديو الفيديو' }, hint: { fa: 'انتشار استوری اینستاگرام', en: 'Publish Instagram stories', ar: 'نشر قصص إنستغرام' } },
+      { href: '/admin/collections/videos', icon: Film, label: { fa: 'ویدیوهای سایت', en: 'Website videos', ar: 'فيديوهات الموقع' } },
+      { href: '/admin/collections/media', icon: ImageIcon, label: { fa: 'فایل‌های رسانه', en: 'Media files', ar: 'ملفات الوسائط' } },
+    ],
+  },
+  {
     title: { fa: 'استودیوی هوش مصنوعی', en: 'AI Content Studio', ar: 'استوديو المحتوى الذكي' },
     links: [
+      { href: '/admin/ai-queue', icon: Sparkles, label: { fa: 'صف محتوای AI', en: 'AI content queue', ar: 'صف محتوى AI' }, hint: { fa: 'بازبینی و زمان‌بندی انتشار', en: 'Review and schedule publishing', ar: 'المراجعة وجدولة النشر' } },
       { href: '/admin/collections/content-automation-plans', icon: Workflow, label: { fa: 'برنامه‌های تولید محتوا', en: 'Content plans', ar: 'خطط المحتوى' } },
       { href: '/admin/collections/content-automation-runs', icon: Sparkles, label: { fa: 'بازبینی خروجی‌ها', en: 'Content review', ar: 'مراجعة المحتوى' } },
       { href: '/admin/globals/content-ai-settings', icon: Settings, label: { fa: 'تنظیمات هوش مصنوعی', en: 'AI settings', ar: 'إعدادات AI' } },
@@ -114,6 +143,14 @@ const sections: { title: Localized; links: SectionLink[] }[] = [
       { href: '/admin/collections/chat-conversations', icon: Bot, label: { fa: 'گفتگوهای مشاور', en: 'Advisor conversations', ar: 'محادثات المستشار' } },
       { href: '/admin/collections/form-submissions', icon: Inbox, label: { fa: 'درخواست‌های فرم', en: 'Form submissions', ar: 'طلبات النماذج' } },
       { href: '/admin/globals/advisor-settings', icon: Settings, label: { fa: 'تنظیمات مشاور هوشمند', en: 'Smart Advisor settings', ar: 'إعدادات المستشار الذكي' } },
+    ],
+  },
+  {
+    title: { fa: 'بازاریابی', en: 'Marketing', ar: 'التسويق' },
+    links: [
+      { href: '/admin/marketing-tools', icon: Megaphone, label: { fa: 'ابزارهای بازاریابی', en: 'Marketing tools', ar: 'أدوات التسويق' }, hint: { fa: 'لینک UTM و وضعیت اتصال سرویس‌ها', en: 'UTM builder and integration status', ar: 'منشئ UTM وحالة الاتصال' } },
+      { href: '/admin/collections/analytics-events', icon: BarChart3, label: { fa: 'رویدادهای بازاریابی', en: 'Marketing events', ar: 'الأحداث التسويقية' }, hint: { fa: 'بازدید، کلیک و ارسال فرم', en: 'Views, clicks and submissions', ar: 'المشاهدات والنقرات والإرسال' } },
+      { href: '/admin/collections/subscribers', icon: Mails, label: { fa: 'اعضای خبرنامه', en: 'Newsletter subscribers', ar: 'مشتركو النشرة' } },
     ],
   },
   {
@@ -161,6 +198,21 @@ const copy = {
     stageLost: 'از دست‌رفته',
     stageNurture: 'پیگیری آتی',
     stageDisqualified: 'نامرتبط',
+    marketingTitle: 'عملکرد بازاریابی',
+    marketingDescription: 'بازدیدها، فرم‌ها، سرنخ‌ها و کانال‌های جذب در ۳۰ روز گذشته.',
+    sessions: 'بازدیدکننده',
+    pageViews: 'بازدید صفحه',
+    formSubmits: 'ارسال فرم',
+    marketingLeads: 'سرنخ جدید',
+    subscribers: 'عضو فعال خبرنامه',
+    conversion: 'نرخ تبدیل',
+    topPages: 'پربازدیدترین صفحه‌ها',
+    channels: 'کانال‌های جذب سرنخ',
+    noData: 'هنوز داده‌ای ثبت نشده است.',
+    openAnalytics: 'همه رویدادها',
+    marketingLoading: 'در حال دریافت آمار بازاریابی…',
+    marketingUnavailable: 'دریافت آمار بازاریابی ممکن نشد.',
+    newsletterPending: 'در انتظار تأیید',
     note: 'انتخاب‌گر «زبان پنل» ظاهر مدیریت را تغییر می‌دهد؛ برای ترجمه محتوا از انتخاب‌گر locale داخل هر سند استفاده کنید. تغییرات پس از ذخیره در سایت نمایش داده می‌شوند.',
   },
   en: {
@@ -198,6 +250,21 @@ const copy = {
     stageLost: 'Lost',
     stageNurture: 'Nurture',
     stageDisqualified: 'Disqualified',
+    marketingTitle: 'Marketing performance',
+    marketingDescription: 'Visits, forms, leads and acquisition channels over the last 30 days.',
+    sessions: 'Visitors',
+    pageViews: 'Page views',
+    formSubmits: 'Form submits',
+    marketingLeads: 'New leads',
+    subscribers: 'Active subscribers',
+    conversion: 'Conversion rate',
+    topPages: 'Top pages',
+    channels: 'Lead channels',
+    noData: 'No data recorded yet.',
+    openAnalytics: 'All events',
+    marketingLoading: 'Loading marketing metrics…',
+    marketingUnavailable: 'Could not load marketing metrics.',
+    newsletterPending: 'Pending confirmation',
     note: 'The “Admin language” selector changes the interface; use the locale selector inside each document to translate content. Changes appear on the website after saving.',
   },
   ar: {
@@ -235,6 +302,21 @@ const copy = {
     stageLost: 'خاسر',
     stageNurture: 'متابعة لاحقة',
     stageDisqualified: 'غير مؤهل',
+    marketingTitle: 'أداء التسويق',
+    marketingDescription: 'الزيارات والنماذج والعملاء المحتملون وقنوات الجذب خلال 30 يوماً.',
+    sessions: 'الزوار',
+    pageViews: 'مشاهدات الصفحات',
+    formSubmits: 'إرسال النماذج',
+    marketingLeads: 'عملاء جدد',
+    subscribers: 'مشتركون نشطون',
+    conversion: 'معدل التحويل',
+    topPages: 'أكثر الصفحات زيارة',
+    channels: 'قنوات جذب العملاء',
+    noData: 'لا توجد بيانات بعد.',
+    openAnalytics: 'كل الأحداث',
+    marketingLoading: 'جارٍ تحميل مؤشرات التسويق…',
+    marketingUnavailable: 'تعذر تحميل مؤشرات التسويق.',
+    newsletterPending: 'بانتظار التأكيد',
     note: 'محدد «لغة اللوحة» يغيّر واجهة الإدارة؛ استخدم محدد اللغة داخل كل مستند لترجمة المحتوى. تظهر التغييرات على الموقع بعد الحفظ.',
   },
 }
@@ -258,6 +340,8 @@ export default function BeforeDashboard() {
   const rtl = locale !== 'en'
   const [metrics, setMetrics] = useState<AdvisorMetrics | null>(null)
   const [metricsState, setMetricsState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [marketing, setMarketing] = useState<MarketingMetrics | null>(null)
+  const [marketingState, setMarketingState] = useState<'loading' | 'ready' | 'error'>('loading')
 
   useEffect(() => {
     let cancelled = false
@@ -278,6 +362,32 @@ export default function BeforeDashboard() {
       })
       .catch(() => {
         if (!cancelled) setMetricsState('error')
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+
+    void fetch('/api/marketing/metrics', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Unable to load marketing metrics')
+        return (await response.json()) as MarketingMetrics
+      })
+      .then((data) => {
+        if (!cancelled) {
+          setMarketing(data)
+          setMarketingState('ready')
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setMarketingState('error')
       })
 
     return () => {
@@ -403,6 +513,82 @@ export default function BeforeDashboard() {
                     <strong>{metrics.stages[stage] ?? 0}</strong>
                   </div>
                 ))}
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+
+      <section className="tbm-admin-marketing" aria-busy={marketingState === 'loading'}>
+        <div className="tbm-admin-sales__header">
+          <div>
+            <h3><TrendingUp size={16} />{t.marketingTitle}</h3>
+            <p>{t.marketingDescription}</p>
+          </div>
+          <Link href="/admin/collections/analytics-events">{t.openAnalytics} ↗</Link>
+        </div>
+
+        {marketingState === 'loading' && <p className="tbm-admin-sales__state">{t.marketingLoading}</p>}
+        {marketingState === 'error' && <p className="tbm-admin-sales__state" role="alert">{t.marketingUnavailable}</p>}
+
+        {marketing && (
+          <>
+            <div className="tbm-admin-marketing__metrics">
+              {[
+                { label: t.sessions, value: marketing.sessions },
+                { label: t.pageViews, value: marketing.events.page_view ?? 0 },
+                { label: t.formSubmits, value: marketing.events.form_submit ?? 0 },
+                { label: t.marketingLeads, value: marketing.leadCount },
+                { label: t.subscribers, value: marketing.newsletter.active },
+                {
+                  label: t.conversion,
+                  value: marketing.conversionRate === null ? '—' : marketing.conversionRate + '%',
+                },
+              ].map((metric) => (
+                <div className="tbm-admin-sales__metric" key={metric.label}>
+                  <span>{metric.label}</span>
+                  <strong>{metric.value}</strong>
+                </div>
+              ))}
+            </div>
+
+            <div className="tbm-admin-marketing__grid">
+              <div className="tbm-admin-marketing__panel">
+                <h4>{t.topPages}</h4>
+                {marketing.topPages.length ? (
+                  <ul>
+                    {marketing.topPages.map((page) => (
+                      <li key={page.path}>
+                        <span title={page.path}>{page.path}</span>
+                        <b>{page.views}</b>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="tbm-admin-sales__state">{t.noData}</p>
+                )}
+              </div>
+
+              <div className="tbm-admin-marketing__panel">
+                <h4>{t.channels}</h4>
+                {marketing.topChannels.length ? (
+                  <ul>
+                    {marketing.topChannels.map((channel) => (
+                      <li key={channel.source + channel.medium}>
+                        <span title={channel.source + ' / ' + channel.medium}>
+                          {channel.source} <small>/ {channel.medium}</small>
+                        </span>
+                        <b>{channel.leads}</b>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="tbm-admin-sales__state">{t.noData}</p>
+                )}
+                <p className="tbm-admin-marketing__foot">
+                  <Mails size={13} />
+                  {marketing.newsletter.active} {t.subscribers} · {marketing.newsletter.pending} {t.newsletterPending}
+                </p>
               </div>
             </div>
           </>

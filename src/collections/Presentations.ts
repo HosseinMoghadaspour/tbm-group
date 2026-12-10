@@ -4,6 +4,7 @@ import type { CollectionConfig } from 'payload'
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
 import { websiteGroup } from './adminGroups'
+import { localeUrls, submitIndexNow } from '@/lib/seo/indexnow'
 
 const locales = ['fa', 'en', 'ar'] as const
 
@@ -28,6 +29,11 @@ export const Presentations: CollectionConfig = {
     useAsTitle: 'title',
     group: websiteGroup,
     defaultColumns: ['title', 'locale', 'publishedAt', 'updatedAt'],
+    components: {
+      edit: {
+        beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],
+      },
+    },
     listSearchableFields: ['title', 'slug'],
     description: {
       fa: 'فایل‌های پاورپوینت عمومی که در صفحه ارائه‌ها نمایش داده می‌شوند. هر ارائه به یک فایل در بخش رسانه و در صورت نیاز به مقاله مرتبط وصل می‌شود.',
@@ -138,6 +144,9 @@ export const Presentations: CollectionConfig = {
     afterChange: [
       ({ doc }) => {
         revalidatePresentation(doc?.slug)
+        if (doc?.slug) {
+          void submitIndexNow(localeUrls('/presentations/' + doc.slug)).catch(() => {})
+        }
         return doc
       },
     ],

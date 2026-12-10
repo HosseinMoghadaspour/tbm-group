@@ -1,0 +1,122 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { leadAttributionFields, sanitizeAttribution } from '@/lib/marketing/attribution-server'
+import { stripBrandSuffix, withBrand } from '@/utilities/seoTitle'
+
+describe('marketing attribution sanitizer', () => {
+  it('keeps known anonymous fields and drops personal data', () => {
+    const result = sanitizeAttribution({
+      source: 'linkedin',
+      medium: 'social',
+      campaign: 'ups-q4',
+      landingPage: '/fa/products/ups',
+      email: 'customer@example.com',
+      phone: '09120000000',
+      name: 'A Customer',
+      arbitrary: 'drop me',
+    })
+
+    expect(result).toEqual({
+      source: 'linkedin',
+      medium: 'social',
+      campaign: 'ups-q4',
+      landingPage: '/fa/products/ups',
+    })
+    expect(JSON.stringify(result)).not.toContain('customer@example.com')
+    expect(JSON.stringify(result)).not.toContain('09120000000')
+  })
+
+  it('returns an empty object for non-object payloads', () => {
+    expect(sanitizeAttribution(null)).toEqual({})
+    expect(sanitizeAttribution('utm_source=linkedin')).toEqual({})
+    expect(sanitizeAttribution(['linkedin'])).toEqual({})
+  })
+
+  it('maps sanitized attribution onto lead fields', () => {
+    const fields = leadAttributionFields(
+      sanitizeAttribution({
+        source: 'google',
+        medium: 'cpc',
+        campaign: 'stabilizer',
+        landingPage: '/fa',
+      }),
+    )
+
+    expect(fields.attributionSource).toBe('google')
+    expect(fields.attributionMedium).toBe('cpc')
+    expect(fields.attributionCampaign).toBe('stabilizer')
+    expect(fields.landingPage).toBe('/fa')
+    expect(fields.attribution).toMatchObject({ source: 'google' })
+  })
+
+  it('omits lead fields when no attribution exists', () => {
+    expect(leadAttributionFields({})).toEqual({})
+  })
+})
+
+describe('SEO titles', () => {
+  it('does not repeat the brand suffix', () => {
+    expect(withBrand('استابلایزر TBM')).toBe('استابلایزر TBM')
+    expect(withBrand('Products | TBM Group')).toBe('Products | TBM Group')
+    expect(withBrand('Products | TBM Group')).not.toContain('| TBM Group | TBM Group')
+    expect(withBrand('Contact')).toBe('Contact | TBM Group')
+  })
+
+  it('strips every supported brand suffix', () => {
+    for (const value of [
+      'About | TBM Group',
+      'About – TBM',
+      'About - TBM Industrial Group',
+      'درباره ما | گروه صنعتی TBM',
+    ]) {
+      expect(stripBrandSuffix(value)).toBe(value.startsWith('درباره') ? 'درباره ما' : 'About')
+    }
+  })
+})
+
+describe('analytics consent gate', () => {
+  const originalSendBeacon = navigator.sendBeacon
+
+  beforeEach(() => {
+    vi.resetModules()
+    window.localStorage.clear()
+    // Force the fetch fallback so the request body is observable in jsdom.
+    Object.defineProperty(navigator, 'sendBeacon', { configurable: true, value: undefined })
+  })
+
+  afterEach(() => {
+    Object.defineProperty(navigator, 'sendBeacon', {
+      configurable: true,
+      value: originalSendBeacon,
+    })
+    vi.restoreAllMocks()
+  })
+
+  it('never sends an event before consent', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { trackEvent } = await import('@/lib/marketing/analytics')
+    trackEvent('page_view', { path: '/fa' })
+
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('sends an anonymous event after consent', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { setAnalyticsConsent, trackEvent } = await import('@/lib/marketing/analytics')
+    setAnalyticsConsent(true, true)
+    trackEvent('page_view', { path: '/fa', email: 'customer@example.com' })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const request = fetchMock.mock.calls[0]?.[1] as RequestInit
+    const body = JSON.parse(String(request.body))
+    expect(body.event).toBe('page_view')
+    expect(body.consent).toBe(true)
+    expect(body.sessionId).toBeTruthy()
+    expect(body.params.email).toBeUndefined()
+    expect(body.params.path).toBe('/fa')
+  })
+})

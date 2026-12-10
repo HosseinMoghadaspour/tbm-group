@@ -3,6 +3,7 @@ import { PortfolioPage } from '@/components/PortfolioPage'
 import { marketingPages } from '@/data/marketing'
 import type { Locale } from '@/i18n/routing'
 import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -38,13 +39,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         'x-default': '/fa/applications',
       },
     },
-    openGraph: {
+    openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       title: metaTitle,
       description: metaDescription,
       url: canonical,
       images: [{ url: data.image }],
-    },
+    }),
   }
 }

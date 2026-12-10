@@ -7,6 +7,7 @@ import config from '@payload-config'
 import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
 import { redisConnection } from './connection'
 import { notifyTBMSalesTeam } from '@/lib/advisor/notifications'
+import { sendLeadAutoReply, sendLeadSalesNotification } from '@/lib/marketing/email'
 import { QUEUE_NAME } from './queue'
 
 type LeadCreatedData = {
@@ -25,10 +26,47 @@ type SummarizeChatData = {
 }
 
 async function handleLeadCreated(data: LeadCreatedData) {
-  const critical = data.leadScore === 'HOT' || data.leadScore === 'TECHNICAL' || data.urgency === 'urgent' || data.urgency === 'sos'
+  const payload = await getPayload({ config })
+  const critical =
+    data.leadScore === 'HOT' ||
+    data.leadScore === 'TECHNICAL' ||
+    data.urgency === 'urgent' ||
+    data.urgency === 'sos'
+
+  let lead
+  try {
+    lead = await payload.findByID({
+      collection: 'leads',
+      id: data.id,
+      depth: 0,
+      overrideAccess: true,
+    })
+  } catch (error) {
+    console.warn(`[leads] Could not load lead ${data.id} for notifications:`, error)
+    lead = null
+  }
+
+  if (lead) {
+    const [salesEmail, autoReply] = await Promise.all([
+      sendLeadSalesNotification(lead),
+      sendLeadAutoReply(lead),
+    ])
+
+    if (salesEmail.sent) {
+      console.log(`[leads] Sales email sent for lead ${data.id}.`)
+    } else {
+      console.warn(`[leads] Sales email was not sent for lead ${data.id}: ${salesEmail.reason}`)
+    }
+
+    if (autoReply.sent) {
+      console.log(`[leads] Customer auto-reply sent for lead ${data.id}.`)
+    } else {
+      console.log(`[leads] Customer auto-reply skipped for lead ${data.id}: ${autoReply.reason}`)
+    }
+  }
 
   if (!critical) {
-    console.log(`[leads] Lead ${data.id} saved with score ${data.leadScore || 'INFORMATION'}; no urgent notification required.`)
+    console.log(`[leads] Lead ${data.id} saved with score ${data.leadScore || 'INFORMATION'}; no urgent webhook required.`)
     return
   }
 

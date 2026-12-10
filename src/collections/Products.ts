@@ -2,6 +2,7 @@ import { revalidatePath } from 'next/cache'
 import type { CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { websiteGroup } from './adminGroups'
+import { localeUrls, submitIndexNow } from '@/lib/seo/indexnow'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -13,6 +14,11 @@ export const Products: CollectionConfig = {
     useAsTitle: 'slug',
     group: websiteGroup,
     defaultColumns: ['slug', 'isActive', 'sortOrder', 'updatedAt'],
+    components: {
+      edit: {
+        beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],
+      },
+    },
     listSearchableFields: ['slug'],
     description: {
       fa: 'صفحه‌های جزئیات محصول و محتوای فارسی، انگلیسی و عربی آن‌ها. برای ویرایش ترجمه، زبان محتوا را از بالای فرم تغییر دهید.',
@@ -262,6 +268,7 @@ export const Products: CollectionConfig = {
           revalidatePath('/' + locale + '/products')
           revalidatePath('/' + locale + '/products/' + doc.slug)
         }
+        void submitIndexNow(localeUrls('/products/' + doc.slug)).catch(() => {})
       },
     ],
     afterDelete: [

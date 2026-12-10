@@ -9,6 +9,8 @@ import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
 import { ChatConversations } from './collections/ChatConversations'
+import { AnalyticsEvents } from './collections/AnalyticsEvents'
+import { AiGenerations } from './collections/AiGenerations'
 import { ContentAutomationPlans } from './collections/ContentAutomationPlans'
 import { ContentAutomationAssets } from './collections/ContentAutomationAssets'
 import { ContentAutomationRuns } from './collections/ContentAutomationRuns'
@@ -17,11 +19,14 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
 import { Presentations } from './collections/Presentations'
+import { Videos } from './collections/Videos'
 import { SitePages } from './collections/SitePages'
 import { Products } from './collections/Products'
+import { Subscribers } from './collections/Subscribers'
 import { ContentAISettings } from './globals/ContentAISettings/config'
 import { AdvisorSettings } from './globals/AdvisorSettings/config'
 import { HomePage } from './globals/HomePage/config'
+import { ProductCategories } from './globals/ProductCategories/config'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -29,6 +34,10 @@ import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { CONTENT_AUTOMATION_QUEUE, GenerateContentRunTask, PollContentAutomationTask } from './lib/content-automation/tasks'
+import { AI_PUBLISH_QUEUE, ApplyScheduledAiGenerationTask } from './lib/ai/tasks'
+import { resendEmailAdapter } from './lib/marketing/emailAdapter'
+import { marketingMetricsEndpoint } from './endpoints/marketingMetrics'
+import { marketingConfigEndpoint } from './endpoints/marketingConfig'
 
 const contentAutomationEnabled = process.env.CONTENT_AUTOMATION_ENABLED === 'true'
 const contentAutomationSchedulerInstance = process.env.CONTENT_AUTOMATION_SCHEDULER_INSTANCE === 'true'
@@ -141,6 +150,27 @@ export default buildConfig({
         dashboard: {
           Component: '@/components/AdminDashboard#default',
         },
+        marketingTools: {
+          Component: '@/components/MarketingTools#default',
+          path: '/marketing-tools',
+          meta: {
+            title: 'Marketing tools',
+          },
+        },
+        videoStudio: {
+          Component: '@/components/VideoStudio#default',
+          path: '/video-studio',
+          meta: {
+            title: 'Video studio',
+          },
+        },
+        aiQueue: {
+          Component: '@/components/AIQueue#default',
+          path: '/ai-queue',
+          meta: {
+            title: 'AI content queue',
+          },
+        },
       },
       graphics: {
         Logo: '@/components/AdminBranding#AdminLogo',
@@ -216,20 +246,25 @@ export default buildConfig({
     Pages,
     Posts,
     Presentations,
+    Videos,
     Media,
     Categories,
     ContentAutomationPlans,
     ContentAutomationRuns,
     ContentAutomationAssets,
+    AnalyticsEvents,
+    AiGenerations,
+    Subscribers,
     Leads,
     ChatConversations,
     Users,
   ],
-  endpoints: [advisorMetricsEndpoint],
+  endpoints: [advisorMetricsEndpoint, marketingMetricsEndpoint, marketingConfigEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [HomePage, Header, Footer, ContentAISettings, AdvisorSettings],
+  globals: [HomePage, Header, Footer, ProductCategories, ContentAISettings, AdvisorSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET,
+  ...(process.env.RESEND_API_KEY ? { email: resendEmailAdapter } : {}),
   sharp,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
@@ -249,12 +284,16 @@ export default buildConfig({
         return authHeader === `Bearer ${secret}`
       },
     },
-    tasks: [PollContentAutomationTask, GenerateContentRunTask],
-    // Payload autoRun needs a long-lived Node process. In a multi-instance
-    // deployment, set CONTENT_AUTOMATION_SCHEDULER_INSTANCE=true on one instance only.
-    autoRun: contentAutomationEnabled && contentAutomationSchedulerInstance
-      ? [{ cron: '* * * * *', queue: CONTENT_AUTOMATION_QUEUE, limit: 3 }]
-      : [],
-    shouldAutoRun: async () => contentAutomationEnabled && contentAutomationSchedulerInstance,
+    tasks: [PollContentAutomationTask, GenerateContentRunTask, ApplyScheduledAiGenerationTask],
+    // Payload's autoRun needs a long-lived Node process. The default queue runs
+    // scheduled publishing, and the AI queue applies admin-scheduled content.
+    // The content-automation queue is gated to a single scheduler instance.
+    autoRun: [
+      { cron: '* * * * *', queue: 'default', limit: 10 },
+      { cron: '* * * * *', queue: AI_PUBLISH_QUEUE, limit: 5 },
+      ...(contentAutomationEnabled && contentAutomationSchedulerInstance
+        ? [{ cron: '* * * * *', queue: CONTENT_AUTOMATION_QUEUE, limit: 3 }]
+        : []),
+    ],
   },
 })

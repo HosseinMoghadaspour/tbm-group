@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { TbmHome } from '@/components/TbmHome'
 import type { Locale } from '@/i18n/routing'
 import { getCMSHomeCopy } from '@/utilities/cmsContent'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 type PageArgs = {
   params: Promise<{ locale: Locale }>
@@ -80,14 +81,14 @@ export async function generateMetadata({ params }: PageArgs): Promise<Metadata> 
         'x-default': '/fa',
       },
     },
-    openGraph: {
+    openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       locale: locale === 'fa' ? 'fa_IR' : locale === 'ar' ? 'ar_AR' : 'en_US',
       title: seo.title,
       description: seo.description,
       url: canonicalPath,
-    },
+    }),
     twitter: {
       card: 'summary_large_image',
       title: seo.title,

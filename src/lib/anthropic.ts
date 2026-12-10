@@ -2,6 +2,11 @@ import Anthropic from '@anthropic-ai/sdk'
 
 let anthropicClient: Anthropic | undefined
 
+export const isAnthropicConfigured = (): boolean => {
+  const apiKey = process.env.ANTHROPIC_API_KEY?.trim()
+  return Boolean(apiKey && !/^(YOUR_|ci-only|placeholder)/i.test(apiKey))
+}
+
 /**
  * Create the Anthropic SDK client only when a server-side request needs it.
  * Payload config and CMS tooling import application modules in test/build
@@ -12,15 +17,14 @@ export function getAnthropicClient(): Anthropic {
     throw new Error('The Anthropic client is available only in the server runtime.')
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY?.trim()
-  if (!apiKey || /^(YOUR_|ci-only|placeholder)/i.test(apiKey)) {
+  if (!isAnthropicConfigured()) {
     throw new Error(
       'ANTHROPIC_API_KEY is not configured with a real key. Add it to the server environment before using AI features.',
     )
   }
 
   if (!anthropicClient) {
-    anthropicClient = new Anthropic({ apiKey })
+    anthropicClient = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY!.trim() })
   }
 
   return anthropicClient

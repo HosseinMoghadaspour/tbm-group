@@ -3,6 +3,7 @@ import type { Media, Page, Post, Config } from '../payload-types'
 import type { Locale } from '@/i18n/routing'
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { getServerSideURL } from './getURL'
+import { withBrand } from './seoTitle'
 
 const extractText = (value: unknown): string => {
   if (typeof value === 'string') return value
@@ -20,8 +21,7 @@ const extractText = (value: unknown): string => {
 const createExcerpt = (content: unknown): string =>
   extractText(content).replace(/\s+/g, ' ').trim().split(' ').slice(0, 28).join(' ')
 
-const fallbackImage =
-  'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1200&q=85'
+const fallbackImage = new URL('/og/tbm-og.png', getServerSideURL()).toString()
 
 const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   if (image && typeof image === 'object' && 'url' in image && image.url) {
@@ -38,11 +38,7 @@ export const generateMeta = async (args: {
 }): Promise<Metadata> => {
   const { doc, locale, pathname } = args
   const image = getImageURL(doc?.meta?.image)
-  // Payload SEO fields are shared across locales in this project; use localized document titles outside Persian.
-  const title =
-    locale && locale !== 'fa'
-      ? doc?.title || 'TBM Group'
-      : doc?.meta?.title || doc?.title || 'TBM Group'
+  const title = doc?.meta?.title || doc?.title || 'TBM Group'
   const pageContent =
     doc && 'content' in doc
       ? doc.content
@@ -51,34 +47,34 @@ export const generateMeta = async (args: {
         : undefined
   const contentExcerpt = pageContent ? createExcerpt(pageContent) : ''
   const description =
-    locale && locale !== 'fa'
-      ? contentExcerpt ||
-        doc?.meta?.description ||
-        (doc?.title
-          ? String(doc.title) + ' | TBM Group'
-          : 'TBM Industrial Group — power electronics, voltage stabilizers and UPS systems.')
-      : doc?.meta?.description ||
-        contentExcerpt ||
-        (doc?.title
-          ? String(doc.title) + ' | TBM Group'
-          : 'گروه صنعتی TBM؛ تجهیزات الکترونیک قدرت، استابلایزر و UPS.')
+    doc?.meta?.description ||
+    contentExcerpt ||
+    (locale === 'en'
+      ? 'TBM Industrial Group — power electronics, voltage stabilizers and UPS systems.'
+      : locale === 'ar'
+        ? 'مجموعة TBM الصناعية — إلكترونيات القدرة ومثبتات الجهد وأنظمة UPS.'
+        : 'گروه صنعتی TBM؛ تجهیزات الکترونیک قدرت، استابلایزر و UPS.')
   const isArticle = Boolean(doc && 'content' in doc)
 
   const alternates =
     pathname && locale
-      ? {
-          canonical: pathname,
-          languages: {
-            'fa-IR': pathname.replace('/' + locale + '/', '/fa/'),
-            en: pathname.replace('/' + locale + '/', '/en/'),
-            ar: pathname.replace('/' + locale + '/', '/ar/'),
-            'x-default': pathname.replace('/' + locale + '/', '/fa/'),
-          },
-        }
+      ? (() => {
+          const localize = (target: Locale) =>
+            pathname.replace(new RegExp('^/' + locale + '(?=/|$)'), '/' + target) || '/'
+          return {
+            canonical: pathname,
+            languages: {
+              'fa-IR': localize('fa'),
+              en: localize('en'),
+              ar: localize('ar'),
+              'x-default': localize('fa'),
+            },
+          }
+        })()
       : undefined
 
   return {
-    title,
+    title: { absolute: withBrand(String(title)) },
     description,
     alternates,
     openGraph: mergeOpenGraph({

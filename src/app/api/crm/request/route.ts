@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 import { consumeAdvisorRateLimit, getAdvisorRequestKey } from '@/lib/advisor/rate-limit'
+import { leadAttributionFields, sanitizeAttribution } from '@/lib/marketing/attribution-server'
 
 export const runtime = 'nodejs'
 
@@ -127,6 +128,11 @@ export async function POST(req: NextRequest) {
     source: 'crm_request_form',
   }
 
+  const attribution = sanitizeAttribution(body.attribution)
+  if (Object.keys(attribution).length) {
+    Object.assign(technicalProfile, { attribution })
+  }
+
   const leadScore =
     urgency === 'urgent' || urgency === 'sos'
       ? 'TECHNICAL'
@@ -179,6 +185,7 @@ export async function POST(req: NextRequest) {
         contactConsentAt: new Date().toISOString(),
         nextFollowUpAt,
         conversationSessionId: 'crm-' + Date.now().toString(36),
+        ...leadAttributionFields(attribution),
       } as never,
     })
 

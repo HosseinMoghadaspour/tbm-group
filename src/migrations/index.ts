@@ -7,6 +7,11 @@ import * as migration_20261207_152530_website_content_admin from './20261207_152
 import * as migration_20261207_155459_website_content_admin from './20261207_155459_website_content_admin';
 import * as migration_20261207_184735_website_content_admin from './20261207_184735_website_content_admin';
 import * as migration_20261209_062208_advisor_scoring from './20261209_062208_advisor_scoring';
+import * as migration_20261209_130006_marketing_analytics from './20261209_130006_marketing_analytics';
+import * as migration_20261209_183749_marketing_newsletter from './20261209_183749_marketing_newsletter';
+import * as migration_20261209_191128_videos_collection from './20261209_191128_videos_collection';
+import * as migration_20261209_193759_ai_generations from './20261209_193759_ai_generations';
+import * as migration_20261210_090436_product_categories from './20261210_090436_product_categories';
 
 export const migrations = [
   {
@@ -52,6 +57,31 @@ export const migrations = [
   {
     up: migration_20261209_062208_advisor_scoring.up,
     down: migration_20261209_062208_advisor_scoring.down,
-    name: '20261209_062208_advisor_scoring'
+    name: '20261209_062208_advisor_scoring',
+  },
+  {
+    up: migration_20261209_130006_marketing_analytics.up,
+    down: migration_20261209_130006_marketing_analytics.down,
+    name: '20261209_130006_marketing_analytics',
+  },
+  {
+    up: migration_20261209_183749_marketing_newsletter.up,
+    down: migration_20261209_183749_marketing_newsletter.down,
+    name: '20261209_183749_marketing_newsletter',
+  },
+  {
+    up: migration_20261209_191128_videos_collection.up,
+    down: migration_20261209_191128_videos_collection.down,
+    name: '20261209_191128_videos_collection',
+  },
+  {
+    up: migration_20261209_193759_ai_generations.up,
+    down: migration_20261209_193759_ai_generations.down,
+    name: '20261209_193759_ai_generations',
+  },
+  {
+    up: migration_20261210_090436_product_categories.up,
+    down: migration_20261210_090436_product_categories.down,
+    name: '20261210_090436_product_categories'
   },
 ];

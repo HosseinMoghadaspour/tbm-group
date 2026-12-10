@@ -1,0 +1,235 @@
+# Marketing operations — analytics, attribution, email and indexing
+
+This document describes the marketing infrastructure added to the website and
+the environment values required to activate external providers.
+
+## 1. Consent and analytics
+
+The frontend uses a first-party, privacy-friendly event log:
+
+- collection: **Settings → Marketing events** (`analytics-events`);
+- endpoint: `POST /api/analytics/event`;
+- client helper: `src/lib/marketing/analytics.ts`;
+- consent banner: `src/components/MarketingConsent`.
+
+No analytics event is sent until the visitor chooses **Accept all**. Choosing
+**Necessary only** disables analytics events. The banner choice is stored in
+`localStorage` under `tbm-consent-v1`; the footer's **Cookie settings** button
+reopens the banner so visitors can change their mind without clearing browser
+data.
+
+Events stored: `page_view`, `product_view`, `form_start`, `form_submit`,
+`generate_lead`, `chat_start`, `chat_lead`, `quote_request`,
+`proforma_request`, `phone_click`, `email_click`, `whatsapp_click`,
+`file_download`, `search` and `consent_update`.
+
+Personal-data keys (`name`, `phone`, `email`, `message`, `address`,
+`nationalId`) are removed from event params in the browser and again on the
+server, so a caller cannot accidentally leak PII into analytics.
+
+External analytics is optional:
+
+```env
+NEXT_PUBLIC_GA_MEASUREMENT_ID=
+NEXT_PUBLIC_GTM_ID=
+```
+
+When either ID is present, GA4/GTM is loaded only after consent. Events are also
+pushed to `window.dataLayer`, so a GTM container can forward them to any
+approved destination.
+
+## 2. Attribution
+
+`src/lib/marketing/attribution.ts` stores first-touch and last-touch data:
+
+- `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`;
+- `gclid` / `fbclid`;
+- referrer and landing page.
+
+Forms send this data to the server. The Lead record stores
+`attributionSource`, `attributionMedium`, `attributionCampaign`, `landingPage`
+and the full `attribution` JSON. No name, phone or email is copied into these
+fields.
+
+Link convention:
+
+```
+https://tbmgroup.ir/fa/contact?utm_source=linkedin&utm_medium=social&utm_campaign=ups-q4
+```
+
+## 3. Lead capture and email
+
+All public forms now use hardened API routes with validation, a honeypot and
+per-IP rate limits:
+
+- `POST /api/leads/request` — contact, service and generic lead forms;
+- `POST /api/crm/request` — CRM request form;
+- `POST /api/advisor/lead` — Smart Advisor and warranty forms.
+
+The raw Payload collection endpoint no longer allows public creates.
+
+The background worker sends:
+
+- an internal sales notification for every new lead (priority in the subject);
+- a localized auto-reply to the customer when an email address is present.
+
+Email is sent through Resend when configured:
+
+```env
+RESEND_API_KEY=
+LEAD_FROM_EMAIL=no-reply@tbmgroup.ir
+LEAD_FROM_NAME=TBM Group
+LEAD_NOTIFICATION_EMAIL=sales@tbmgroup.ir,manager@tbmgroup.ir
+```
+
+The worker must be running (`pnpm worker` locally, or the `worker` service in
+Docker) for queued notifications and chat summaries.
+
+## 4. Newsletter (double opt-in)
+
+- collection: **Settings → Subscribers** (`subscribers`);
+- signup: `POST /api/newsletter/subscribe` (rate limited, honeypot, consent required);
+- confirmation/unsubscribe: `GET /api/newsletter/confirm?token=…`.
+
+A subscriber stays **pending** until the confirmation link is opened; only then
+does the status become **active**. Unsubscribing keeps the record with status
+**unsubscribed** so the customer is not re-added by accident. Confirmation
+links expire after 7 days, and every email includes an unsubscribe link.
+
+Confirmation emails use the same Resend configuration as lead emails. Without
+`RESEND_API_KEY` the record is still stored as pending, but no email is sent;
+configure the key before announcing the newsletter publicly.
+
+## 5. Marketing dashboard
+
+The admin dashboard shows a 30-day marketing panel fed by
+`GET /api/marketing/metrics` (authenticated):
+
+- visitors (distinct anonymous sessions);
+- page views, form submissions, new leads and conversion rate;
+- newsletter active/pending counts;
+- top pages and the acquisition channels recorded on leads.
+
+Only anonymous event data and lead attribution are read; no personal data is
+returned by the endpoint.
+
+## 6. Marketing tools
+
+`/admin/marketing-tools` provides:
+
+- a UTM campaign link builder with channel presets (LinkedIn, Instagram,
+  Telegram, Google Ads, email, QR/print) and copy/open actions;
+- a live status panel for Resend, lead notification email, GA4, GTM, IndexNow,
+  Google/Bing verification and configured social profiles.
+
+`GET /api/marketing/config` is authenticated and returns booleans only; secrets
+and recipient addresses never reach the browser.
+
+## 7. Videos and Instagram stories
+
+- collection: **Website content → Videos** (`videos`) linked to **Media** files;
+- public pages: `/[locale]/videos` and `/[locale]/videos/[slug]` with `VideoObject`
+  schema, sitemap entries and IndexNow submission;
+- publishing: `POST /api/instagram/story` (admins only);
+- studio: `/admin/video-studio` shows requirements, video status and a publish
+  button per video.
+
+Each video stores its file, poster, duration, aspect ratio, language, optional
+AI-generation metadata and Instagram status (`idle`, `publishing`, `sent`,
+`failed`) with the last error.
+
+Instagram prerequisites and limits:
+
+```env
+INSTAGRAM_ACCESS_TOKEN=
+INSTAGRAM_BUSINESS_ACCOUNT_ID=
+INSTAGRAM_API_VERSION=v21.0
+```
+
+- professional Instagram account linked to a Facebook Page;
+- token permission `instagram_content_publish`;
+- public HTTPS video URL (Instagram fetches the file itself; localhost fails);
+- 9:16 vertical, up to 60 seconds, MP4 H.264/AAC;
+- stories are ephemeral (24 hours); publishing again requires the force flag,
+  which the studio enables only after an explicit confirmation workflow.
+
+When the token or account id is missing, publishing stays disabled and the
+endpoint returns 503 without touching the video record.
+
+## 8. Search engines and indexing
+
+```env
+GOOGLE_SITE_VERIFICATION=
+BING_SITE_VERIFICATION=
+INDEXNOW_KEY=
+```
+
+- Verification values are emitted as meta tags.
+- Published posts, pages, products and presentations call IndexNow when
+  `INDEXNOW_KEY` is set. The key is served at `/api/indexnow/key`.
+- Sitemaps include `lastmod` and alternate language references.
+- The product schema includes `sku`, absolute image URL, brand and additional
+  properties.
+- A branded Open Graph image is served from `/og/tbm-og.png`.
+
+## 9. Social profiles
+
+Official URLs are added to the footer and Organization `sameAs` schema only
+when configured:
+
+```env
+NEXT_PUBLIC_LINKEDIN_URL=
+NEXT_PUBLIC_INSTAGRAM_URL=
+NEXT_PUBLIC_TELEGRAM_URL=
+NEXT_PUBLIC_YOUTUBE_URL=
+NEXT_PUBLIC_APARAT_URL=
+NEXT_PUBLIC_WHATSAPP_URL=
+```
+
+## 11. AI content generation and scheduled publishing
+
+Every supported content section has a **Generate with AI** button in its edit
+view. The button produces a draft in the **AI content queue**
+(`/admin/ai-queue`); it never writes to the live site by itself.
+
+- collections: posts (title, SEO, article body), pages, products (summary,
+  description paragraphs, features, applications, FAQs), presentations, videos,
+  site pages (intro, highlights, benefits, FAQs);
+- globals: homepage (hero, section titles, about paragraphs, services, trust
+  messages) and footer;
+- settings, navigation links, media, prices, slugs and relations are never
+  generated or changed by AI.
+
+Rich text is generated as heading/paragraph blocks and converted server-side into
+valid Lexical JSON, so the model never writes raw editor JSON. Array fields are
+replaced only when an admin applies that generation; the editor warns about this.
+
+Workflow:
+
+1. open a document and click **Generate with AI** (save pending edits first);
+2. add optional instructions and pick the output language;
+3. review the stored draft in the queue;
+4. choose **Apply as draft** (draft-enabled collections only), **Publish now**
+   or **Schedule publish** with a date and time.
+
+Scheduled items are applied by the `applyScheduledAiGeneration` job every
+minute. The job only processes records an administrator explicitly scheduled.
+Payload’s native scheduled publishing also runs through the default job queue,
+which is enabled in `jobs.autoRun`.
+
+Environment:
+
+```env
+ANTHROPIC_API_KEY=
+CONTENT_AI_MODEL=claude-sonnet-5
+```
+
+Generation is disabled (HTTP 503) when the key is missing. The model may only
+return whitelisted editorial fields; unknown keys, prices, specs and structural
+data are rejected server-side.
+
+## 12. Privacy
+
+`/[locale]/privacy` contains the privacy and cookie policy. The footer and the
+consent banner link to it. The policy covers request data, anonymous analytics,
+consent withdrawal, retention and contact rights.
