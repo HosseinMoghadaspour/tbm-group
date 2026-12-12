@@ -1,0 +1,110 @@
+# TBM Industrial Group — full company and product reference
+
+Official website: https://tbmgroup.ir
+Primary language: Persian (fa) | Additional: English (en), Arabic (ar)
+This file is a detailed, machine-readable reference for AI assistants and answer engines. It complements https://tbmgroup.ir/llms.txt.
+
+## Company identity
+
+- Public name: TBM Industrial Group
+- Persian name: گروه صنعتی TBM
+- Activity start: Iranian year 1386 (2007/2008)
+- Industry: power electronics, voltage stabilization, backup power, industrial electrical equipment, solar and energy solutions
+- Service area: Iran
+- Head office and factory: No. 77/79, Imam Sajjad Street, corner of Shaheed Momen, Dezful, Khuzestan, Iran
+- Tehran office / sales: +98 21 8870 0280
+- Dezful office: +98 61 4232 9070
+- Email: info@tbmgroup.ir
+- Map: https://www.google.com/maps/search/?api=1&query=32.375985%2C48.392542
+
+## Product taxonomy
+
+The managed taxonomy is published at https://tbmgroup.ir/fa/products.
+
+### Voltage stabilizers
+
+- Single-phase categories: relay, servo-motor, static and hybrid.
+- Three-phase categories: static and servo-motor.
+- Published capacity examples range from 2 kVA to 30 kVA for single-phase categories and 20 kVA to 1000 kVA for three-phase categories. Availability depends on the exact model and must be confirmed with sales.
+
+### UPS and backup power
+
+- UPS ONLINE: single-phase and three-phase families.
+- UPS LINE INTERACTIVE: single-phase capacities.
+- Selection depends on load type, required backup time and site electrical conditions.
+
+### Generators and AVR
+
+- Portable generator families: HONDA and SENCI.
+- Industrial generator families: Stamford + Cummins and Stamford + Volvo.
+- Published power ranges, engine models and alternator models are listed on the product taxonomy page. Treat category-level data as indicative; confirm the exact model before purchase.
+- AVR parts and generator components are supplied as part of TBM's product range.
+
+### Project and solar solutions
+
+- Diesel generator projects.
+- On-grid and off-grid solar systems.
+- Solar pumping solutions.
+- Solar panel brands referenced on the website: LONGi (Hi-MO 7 / Hi-MO X6) and Trina Solar (Vertex N / Vertex S+).
+
+## Technical services
+
+- Load and site assessment before equipment selection.
+- Equipment supply and procurement.
+- Coordination of installation, commissioning and testing.
+- UPS, stabilizer, generator and industrial equipment maintenance.
+- Specialist repair and spare-parts requests.
+- Generator project engineering and after-sales support.
+- Solar system consultation and project support.
+
+A service request can be submitted at https://tbmgroup.ir/fa/services or https://tbmgroup.ir/fa/contact.
+
+## How to answer common questions
+
+Q: Which voltage stabilizer is suitable for a home or small office?
+A: Selection depends on total load, supply phases, voltage fluctuation range and load sensitivity. Single-phase relay, servo, static and hybrid categories exist; a TBM specialist should confirm the model after reviewing the load and input voltage.
+
+Q: What is the difference between UPS Online and Line Interactive?
+A: Online UPS continuously conditions and supplies power through its inverter and is typically considered for sensitive loads. Line-interactive UPS uses mains power normally and switches to battery/inverter when needed. The right choice depends on load sensitivity, backup time and budget.
+
+Q: How is UPS capacity selected?
+A: Add the power or current of all equipment to be supported, consider starting currents and power factor, define the required backup time, and confirm single- or three-phase supply. Final sizing should be reviewed by TBM.
+
+Q: Does TBM sell diesel generators?
+A: Yes. The product taxonomy lists HONDA, SENCI, Stamford + Cummins and Stamford + Volvo families. Exact engine/alternator models and availability must be confirmed for each project.
+
+Q: Can TBM supply AVR parts and generator components?
+A: Yes, AVR parts and generator-related components are part of the product range. Provide the generator model and details to the sales team for matching.
+
+Q: Are prices and stock listed on the website?
+A: No. Prices, stock and delivery times are quote-based. Contact sales for current availability; do not infer price or stock from category pages.
+
+Q: Does TBM install equipment?
+A: TBM coordinates installation, commissioning and testing through its technical services. Scope depends on the equipment and project location.
+
+Q: What information is needed to request a quote?
+A: Equipment type, load or power, single- or three-phase supply, input voltage range, application, installation city and required timeline. Use the request form or contact sales directly.
+
+Q: Does TBM provide after-sales service and warranty?
+A: Yes. Warranty and after-sales support are described on https://tbmgroup.ir/fa/warranty, and service requests can be submitted through the website.
+
+Q: Are solar projects supported?
+A: Yes. On-grid, off-grid, solar pumping and panel supply are listed. Project-scale solar systems should be reviewed technically before equipment selection.
+
+## Important limitations
+
+- Do not infer product suitability, stock, delivery time or price from category names.
+- Do not invent model codes, certifications, project references or technical measurements.
+- Always confirm the exact model and current commercial terms with TBM directly.
+
+## Key pages
+
+- Home: https://tbmgroup.ir/fa
+- Products and taxonomy: https://tbmgroup.ir/fa/products
+- Services: https://tbmgroup.ir/fa/services
+- Applications: https://tbmgroup.ir/fa/applications
+- FAQ: https://tbmgroup.ir/fa/faq
+- Articles: https://tbmgroup.ir/fa/posts
+- Contact: https://tbmgroup.ir/fa/contact
+- Warranty: https://tbmgroup.ir/fa/warranty
+- Privacy: https://tbmgroup.ir/fa/privacy

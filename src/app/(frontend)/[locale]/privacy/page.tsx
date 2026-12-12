@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { Locale } from '@/i18n/routing'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { getServerSideURL } from '@/utilities/getURL'
 
 const content = {
   fa: {
@@ -130,9 +131,35 @@ export default async function PrivacyPage({ params }: Props) {
   const { locale } = await params
   const t = content[locale] ?? content.fa
   const rtl = locale !== 'en'
+  const base = getServerSideURL()
+  const url = base + '/' + locale + '/privacy'
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': url + '#webpage',
+        url,
+        name: t.title,
+        inLanguage: locale,
+        isPartOf: { '@id': base + '/#website' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی', item: base + '/' + locale },
+          { '@type': 'ListItem', position: 2, name: t.title, item: url },
+        ],
+      },
+    ],
+  }
 
   return (
     <main className="mx-auto max-w-3xl px-5 py-16 md:py-24" dir={rtl ? 'rtl' : 'ltr'}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+      />
       <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">TBM GROUP / PRIVACY</p>
       <h1 className="mb-5 text-3xl font-black leading-tight text-white md:text-4xl">{t.title}</h1>
       <p className="mb-10 text-sm leading-8 text-white/70">{t.intro}</p>

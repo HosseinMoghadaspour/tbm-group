@@ -35,6 +35,7 @@ const STATIC_ROUTES = [
   '/faq',
   '/posts',
   '/videos',
+  '/privacy',
 ]
 
 export async function GET() {
@@ -77,6 +78,21 @@ export async function GET() {
 
   // Include both bundled fallback products and every published CMS product,
   // so newly added product slugs are discoverable without editing this route.
+  const productUpdates = await payload.find({
+    collection: 'products',
+    draft: true,
+    depth: 0,
+    limit: 1000,
+    pagination: false,
+    overrideAccess: true,
+    select: { slug: true, updatedAt: true },
+  })
+  const productLastmod = new Map(
+    productUpdates.docs
+      .filter((product) => Boolean(product.slug))
+      .map((product) => [String(product.slug), product.updatedAt] as const),
+  )
+
   const productEntriesByLocale = await Promise.all(
     routing.locales.map(async (locale) => {
       const products = new Map(
@@ -87,6 +103,7 @@ export async function GET() {
       }
       return [...products.keys()].map((slug) => ({
         loc: siteUrl + '/' + locale + '/products/' + slug,
+        ...(productLastmod.get(slug) ? { lastmod: productLastmod.get(slug) } : {}),
         alternateRefs: altRefs('/products/' + slug),
       }))
     }),

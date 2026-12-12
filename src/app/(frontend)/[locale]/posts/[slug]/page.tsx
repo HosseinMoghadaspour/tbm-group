@@ -56,6 +56,8 @@ export default async function PostPage({ params }: Args) {
     post.heroImage && typeof post.heroImage === 'object' && post.heroImage.url
       ? new URL(post.heroImage.url, getServerSideURL()).toString()
       : undefined
+  const socialImage = heroImage || new URL('/og/tbm-og.png', getServerSideURL()).toString()
+  const authorName = post.populatedAuthors?.find((author) => Boolean(author.name))?.name
   const canonical = getServerSideURL() + url
   const articleExcerpt = extractText(post.content)
     .replace(/\s+/g, ' ')
@@ -80,14 +82,14 @@ export default async function PostPage({ params }: Args) {
         '@id': canonical + '#article',
         headline: locale === 'fa' ? post.meta?.title || post.title : post.title,
         description: articleDescription,
-        image: heroImage ? [heroImage] : undefined,
+        image: [socialImage],
         datePublished: post.publishedAt || post.createdAt,
         dateModified: post.updatedAt,
         inLanguage: locale,
         mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-        author: post.populatedAuthors
-          ?.filter((author) => Boolean(author.name))
-          .map((author) => ({ '@type': 'Person', name: author.name })),
+        author: authorName
+          ? { '@type': 'Person', name: authorName }
+          : { '@type': 'Organization', name: 'TBM Industrial Group', '@id': getServerSideURL() + '/#business' },
         publisher: { '@id': getServerSideURL() + '/#business' },
         articleSection: post.categories?.flatMap((category) =>
           typeof category === 'object' && category !== null ? [category.title] : [],

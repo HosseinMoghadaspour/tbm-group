@@ -121,6 +121,26 @@ export function HeroPowerScene({
         <filter id="hsBlur" x="-40%" y="-40%" width="180%" height="180%">
           <feGaussianBlur stdDeviation="22" />
         </filter>
+        <linearGradient id="hsCircuit" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffe3a8" />
+          <stop offset="0.45" stopColor="#c99d55" />
+          <stop offset="1" stopColor="#35c6d6" />
+        </linearGradient>
+        <linearGradient id="hsEnergy" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#6ff5f1" stopOpacity="0" />
+          <stop offset="0.35" stopColor="#7ef7f0" stopOpacity="0.9" />
+          <stop offset="0.7" stopColor="#f5d48b" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#f5d48b" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="hsUpsAura" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#6ff5f1" stopOpacity="0.3" />
+          <stop offset="0.55" stopColor="#c99d55" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#061729" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="hsBeam" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#7ef7f0" stopOpacity="0.34" />
+          <stop offset="1" stopColor="#7ef7f0" stopOpacity="0" />
+        </linearGradient>
       </defs>
 
       {/* Sky and sunset */}
@@ -130,7 +150,7 @@ export function HeroPowerScene({
 
       {/* Far skyline */}
       <path
-        d="M0 560 V470 h38 v-34 h26 v52 h22 v-70 h34 v48 h20 v-96 h30 v72 h18 v-40 h42 v58 h24 v-78 h36 v62 h22 v-44 h30 v44 h26 v-86 h34 v58 h20 v-36 h40 v70 h26 v-52 h34 v52 h22 v-64 h30 v40 h20 v-88 h36 v74 h24 v-46 h34 v46 h22 v-62 h38 v54 h20 v-80 h32 v68 h26 v-40 h40 v54 h22 v-72 h34 v58 h20 v-44 h30 v44 h26 v-78 h34 v58 h20 v-36 h40 v70 h26 v-52 h34 v52 h22 v-64 h30 v40 h20 v-88 h36 v74 h24 v-46 h34 v46 h22 v-62 h38 v54 h20 v-80 h32 v68 h26 v-40 h40 v54 h22 v-72 h34 v58 h20 v-44 h30 v44 h26 v-78 h34 v58 h20 v-36 h40 v70 h26 v-52 h34 v52 h22 v-64 h30 v40 h20 v-88 h36 v74 h24 v-46 h34 v46 h22 v-62 h38 v54 h20 v-80 h32 v68 h26 v-40 h40 v54 h22 v-72 h34 v58 h20 v-44 h30 v44 h26 v-78 h34 v58 h20 v-36 h40 v70 h26 v-52 h34 v52 h22 v-64 h30 v40 h20 v-88 h36 v74 h24 v-46 h34 v46 h22 v-62 h38 v54 h20 v-80 h32 v68 h26 v-40 h40 v54 h22 v-72 h34 v58 h20 v-44 h30 v44 h26 v-78 h34 v58 h20 v-36 h40 v70 h26 v-52 h34 v52 h22 v-64 h30 v40 h20 v-88 h36 v74 h24 v-46 h34 v46 h22 v-62 h38 v54 h20 v-80 h32 v68 h26 v-40 h40 v54 V560 Z"
+        d="M0 560 V470 h38 v-34 h26 v52 h22 v-70 h34 v48 h20 v-96 h30 v72 h18 v-40 h42 v58 h24 v-78 h36 v62 h22 v-44 h30 v44 h26 v-86 h34 v58 h20 v-36 h40 v70 h26 v-52 h34 v52 h22 v-64 h30 v40 h20 v-88 h36 v74 h24 v-46 h34 v46 h22 v-62 h38 v54 h20 v-80 h32 v68 h26 v-40 h40 v54 h22 v-72 h34 v58 h20 v-44 h30 v44 h26 v-78 h34 v58 h20 v-36 h40 v70 h26 v-52 h34 v52 h22 v-64 h30 v40 h20 v-88 h36 v74 h24 v-46 h34 v46 h22 v-62 h38 v54 h20 v-80 h32 v68 h26 v-40 h40 v54 h22 v-72 h34 v58 h20 v-44 h30 v44 h26 v-78 h34 v58 h20 v-36 h40 v70 h26 v-52 h34 v52 h22 v-64 h30 v40 h20 v-88 h36 v74 h24 v-46 h34 v46 h22 v-62 h38 v54 h20 v-80 h32 v68 h26 v-40 h40 v54 h22 v-72 h34 v58 h20 v-44 h30 v44 h26 v-78 h34 v58 h20 v-36 h40 v70 h26 v-52 h34 v52 h22 v-64 h30 v40 h20 v-88 h36 v74 h24 v-46 h34 v46 h22 v-62 h38 v54 h20 v-80 h32 v68 h26 v-40 h40 v54 V560 Z"
         fill="#081b2c"
         opacity="0.9"
       />
@@ -195,7 +215,9 @@ export function HeroPowerScene({
 
       {/* Golden digital globe */}
       <g>
-        <circle cx="560" cy="330" r="190" fill="url(#hsGlobe)" stroke="url(#hsGold)" strokeWidth="2.5" />
+        <circle cx="560" cy="330" r="190" fill="url(#hsGlobe)" stroke="url(#hsGold)" strokeWidth="2.5">
+          <animate attributeName="opacity" values="1;0.92;1" dur="4s" repeatCount="indefinite" />
+        </circle>
         <g clipPath="url(#hsGlobeClip)">
           <rect x="370" y="140" width="380" height="380" fill="#071d2c" opacity="0.5" />
           <g fill="url(#hsDots)">
@@ -204,7 +226,8 @@ export function HeroPowerScene({
             <path d="M586 226 C636 202 704 226 726 270 C746 312 714 350 684 372 C658 392 626 380 606 352 C584 322 558 286 586 226 Z" />
             <path d="M636 414 C664 400 696 416 692 444 C686 472 660 486 638 472 C616 458 616 428 636 414 Z" />
           </g>
-          <g fill="none" stroke="#e9bd70" strokeWidth="1" opacity="0.3">
+          <g fill="none" stroke="#e9bd70" strokeWidth="1" opacity="0.3" strokeDasharray="8 4">
+            <animate attributeName="stroke-dashoffset" from="0" to="12" dur="3s" repeatCount="indefinite" />
             <ellipse cx="560" cy="330" rx="190" ry="60" />
             <ellipse cx="560" cy="330" rx="190" ry="110" />
             <ellipse cx="560" cy="330" rx="190" ry="155" />
@@ -218,11 +241,94 @@ export function HeroPowerScene({
         <circle cx="470" cy="250" r="60" fill="#ffe7b0" opacity="0.12" filter="url(#hsBlur)" />
       </g>
 
-      {/* Orbital rings */}
+      {/* Orbital rings (Animated) */}
       <g fill="none">
-        <ellipse cx="560" cy="330" rx="320" ry="92" stroke="url(#hsGold)" strokeWidth="2" opacity="0.65" transform="rotate(-18 560 330)" filter="url(#hsGlow)" />
-        <ellipse cx="560" cy="330" rx="280" ry="70" stroke="#ffe6b0" strokeWidth="1" opacity="0.5" transform="rotate(16 560 330)" />
-        <ellipse cx="560" cy="330" rx="360" ry="120" stroke="#6fd7df" strokeWidth="1" opacity="0.25" transform="rotate(8 560 330)" />
+        <ellipse cx="560" cy="330" rx="320" ry="92" stroke="url(#hsGold)" strokeWidth="2" opacity="0.65" transform="rotate(-18 560 330)" filter="url(#hsGlow)">
+          <animateTransform attributeName="transform" type="rotate" from="-18 560 330" to="342 560 330" dur="20s" repeatCount="indefinite" />
+        </ellipse>
+        <ellipse cx="560" cy="330" rx="280" ry="70" stroke="#ffe6b0" strokeWidth="1" opacity="0.5" transform="rotate(16 560 330)">
+          <animateTransform attributeName="transform" type="rotate" from="16 560 330" to="376 560 330" dur="15s" repeatCount="indefinite" />
+        </ellipse>
+        <ellipse cx="560" cy="330" rx="360" ry="120" stroke="#6fd7df" strokeWidth="1" opacity="0.25" transform="rotate(8 560 330)">
+          <animateTransform attributeName="transform" type="rotate" from="8 560 330" to="368 560 330" dur="25s" repeatCount="indefinite" />
+        </ellipse>
+      </g>
+
+      {/* Circuit field: concentric dashed traces and glowing nodes rotate
+          independently so the hero feels alive without distracting from the
+          products. */}
+      <g fill="none" stroke="url(#hsCircuit)" opacity="0.8">
+        <g>
+          <circle cx="560" cy="330" r="244" strokeWidth="1.5" strokeDasharray="3 15" />
+          <circle cx="560" cy="330" r="282" strokeWidth="1" strokeDasharray="1 24" opacity="0.6" />
+          <g strokeWidth="1.2" opacity="0.5">
+            <path d="M560 48 V86" />
+            <path d="M560 574 V612" />
+            <path d="M278 330 H316" />
+            <path d="M804 330 H842" />
+            <path d="M362 132 L388 158" />
+            <path d="M732 502 L758 528" />
+            <path d="M758 132 L732 158" />
+            <path d="M388 502 L362 528" />
+          </g>
+          <g fill="#ffe3a8" stroke="none" filter="url(#hsGlow)">
+            <circle cx="560" cy="86" r="3" opacity="0.95" />
+            <circle cx="804" cy="330" r="2.4" opacity="0.7" />
+          </g>
+          <animateTransform attributeName="transform" type="rotate" from="0 560 330" to="360 560 330" dur="46s" repeatCount="indefinite" />
+        </g>
+        <g stroke="#6fd7df" opacity="0.55" strokeDasharray="2 18">
+          <ellipse cx="560" cy="330" rx="342" ry="126" transform="rotate(24 560 330)" strokeWidth="1.1" />
+          <ellipse cx="560" cy="330" rx="308" ry="104" transform="rotate(-26 560 330)" strokeWidth="1" opacity="0.7" />
+          <g fill="#7ef7f0" stroke="none" filter="url(#hsGlow)">
+            <circle cx="560" cy="204" r="2.4" opacity="0.8" />
+            <circle cx="560" cy="456" r="2" opacity="0.6" />
+          </g>
+          <animateTransform attributeName="transform" type="rotate" from="360 560 330" to="0 560 330" dur="34s" repeatCount="indefinite" />
+        </g>
+      </g>
+      <g fill="#ffe3a8" filter="url(#hsGlow)">
+        <circle cx="560" cy="48" r="3.2">
+          <animate attributeName="opacity" values="1;0.25;1" dur="2.8s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="842" cy="330" r="2.6">
+          <animate attributeName="opacity" values="0.8;0.2;0.8" dur="3.6s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="560" cy="612" r="2.8">
+          <animate attributeName="opacity" values="0.9;0.2;0.9" dur="3.1s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="278" cy="330" r="2.4">
+          <animate attributeName="opacity" values="0.7;0.2;0.7" dur="4s" repeatCount="indefinite" />
+        </circle>
+      </g>
+
+      {/* Animated Satellites on Orbits (scale stays on the parent so the
+          satellite follows the tilted ellipse instead of a flat circle) */}
+      <g transform="rotate(-18 560 330)">
+        <g transform="scale(1, 0.2875)">
+          <g>
+            <circle cx="880" cy="330" r="4" fill="#ffe6b0" filter="url(#hsGlow)" />
+            <circle cx="240" cy="330" r="2.5" fill="#ffe6b0" opacity="0.7" />
+            <animateTransform attributeName="transform" type="rotate" from="0 560 330" to="360 560 330" dur="20s" repeatCount="indefinite" />
+          </g>
+        </g>
+      </g>
+      <g transform="rotate(16 560 330)">
+        <g transform="scale(1, 0.25)">
+          <g>
+            <circle cx="840" cy="330" r="3" fill="#6fd7df" filter="url(#hsGlow)" />
+            <animateTransform attributeName="transform" type="rotate" from="0 560 330" to="360 560 330" dur="15s" repeatCount="indefinite" />
+          </g>
+        </g>
+      </g>
+      <g transform="rotate(8 560 330)">
+        <g transform="scale(1, 0.333)">
+          <g>
+            <circle cx="920" cy="330" r="3.5" fill="#fff" filter="url(#hsGlow)" />
+            <circle cx="200" cy="330" r="2" fill="#fff" opacity="0.6" />
+            <animateTransform attributeName="transform" type="rotate" from="0 560 330" to="360 560 330" dur="25s" repeatCount="indefinite" />
+          </g>
+        </g>
       </g>
 
       {/* Platform */}
@@ -233,41 +339,106 @@ export function HeroPowerScene({
       <ellipse cx="560" cy="742" rx="260" ry="42" fill="none" stroke="#6fd7df" strokeWidth="1" opacity="0.22" />
       <ellipse cx="560" cy="742" rx="500" ry="90" fill="#e3b968" opacity="0.06" />
 
-      {/* ---------- Tall UPS cabinet ---------- */}
-      <g>
+      {/* UPS spotlight, energy beam and animated power flow: the backup-power
+          system is the visual anchor of the scene. */}
+      <ellipse cx="190" cy="742" rx="170" ry="46" fill="url(#hsUpsAura)" opacity="0.85" />
+      <ellipse cx="190" cy="742" rx="150" ry="34" fill="none" stroke="#6ff5f1" strokeWidth="1.4" opacity="0.4">
+        <animate attributeName="rx" values="150;178;150" dur="4.5s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.4;0.12;0.4" dur="4.5s" repeatCount="indefinite" />
+      </ellipse>
+      <rect x="142" y="330" width="96" height="180" rx="40" fill="url(#hsBeam)" opacity="0.55" filter="url(#hsBlur)" />
+      <g fill="none" stroke="url(#hsEnergy)" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="5 15" opacity="0.85">
+        <path d="M258 512 C330 486 392 440 470 408">
+          <animate attributeName="stroke-dashoffset" from="0" to="-40" dur="1.7s" repeatCount="indefinite" />
+        </path>
+        <path d="M258 690 C380 706 520 700 646 698">
+          <animate attributeName="stroke-dashoffset" from="0" to="-40" dur="1.2s" repeatCount="indefinite" />
+        </path>
+        <path d="M258 620 C360 600 430 552 506 502">
+          <animate attributeName="stroke-dashoffset" from="0" to="-40" dur="2.1s" repeatCount="indefinite" />
+        </path>
+      </g>
+      <g fill="#7ef7f0" filter="url(#hsGlow)">
+        <circle cx="258" cy="512" r="3">
+          <animate attributeName="opacity" values="1;0.3;1" dur="1.4s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="258" cy="690" r="2.6">
+          <animate attributeName="opacity" values="0.9;0.2;0.9" dur="1s" repeatCount="indefinite" />
+        </circle>
+      </g>
+
+      {/* ---------- Tall UPS cabinet (Animated) ---------- */}
+      <g transform="translate(190 742) scale(1.14) translate(-190 -742)">
         <ellipse cx="190" cy="744" rx="90" ry="16" fill="#000" opacity="0.5" filter="url(#hsShadow)" />
         <polygon points="258,470 276,460 276,730 258,742" fill="url(#hsSide)" />
         <polygon points="120,470 138,460 276,460 258,470" fill="url(#hsTop)" />
         <rect x="120" y="470" width="138" height="272" rx="8" fill="url(#hsSteel)" stroke="#dbe6e8" strokeWidth="1.2" />
         <rect x="130" y="480" width="118" height="252" rx="4" fill="none" stroke="#41565f" strokeWidth="1.6" opacity="0.7" />
+
+        {/* Screen with scanning effect */}
         <rect x="140" y="492" width="98" height="48" rx="4" fill="url(#hsGlass)" stroke="#4e8aa2" strokeWidth="1.2" />
-        <rect x="150" y="502" width="46" height="4" rx="2" fill="url(#hsTeal)" filter="url(#hsGlow)" />
+        <rect x="142" y="494" width="94" height="2" rx="1" fill="#b8fbfa" opacity="0.6">
+          <animate attributeName="y" values="494;536;494" dur="3s" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="0.6;0.1;0.6" dur="3s" repeatCount="indefinite" />
+        </rect>
+
+        <rect x="150" y="502" width="46" height="4" rx="2" fill="url(#hsTeal)" filter="url(#hsGlow)">
+          <animate attributeName="opacity" values="1;0.6;1" dur="2.5s" repeatCount="indefinite" />
+        </rect>
         <rect x="150" y="513" width="66" height="3" rx="1.5" fill="#9fd6e0" opacity="0.8" />
         <rect x="150" y="522" width="50" height="3" rx="1.5" fill="#9fd6e0" opacity="0.5" />
-        <circle cx="222" cy="506" r="4" fill="url(#hsGreen)" filter="url(#hsGlow)" />
-        <circle cx="222" cy="520" r="3" fill="#f2c57c" />
+
+        {/* Pulsing LEDs */}
+        <circle cx="222" cy="506" r="4" fill="url(#hsGreen)" filter="url(#hsGlow)">
+          <animate attributeName="r" values="4;5;4" dur="2s" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite" />
+        </circle>
+        <circle cx="222" cy="520" r="3" fill="#f2c57c">
+          <animate attributeName="opacity" values="1;0.3;1" dur="3.5s" repeatCount="indefinite" />
+        </circle>
+
         <rect x="140" y="554" width="98" height="66" rx="3" fill="url(#hsVents)" opacity="0.7" />
         <rect x="140" y="632" width="98" height="78" rx="3" fill="url(#hsVents)" opacity="0.5" />
-        <rect x="130" y="722" width="118" height="6" rx="3" fill="url(#hsGold)" />
+
+        <rect x="130" y="722" width="118" height="6" rx="3" fill="url(#hsGold)">
+          <animate attributeName="opacity" values="0.8;1;0.8" dur="3s" repeatCount="indefinite" />
+        </rect>
+
         <rect x="236" y="540" width="6" height="46" rx="3" fill="#263c46" stroke="#a7bcc4" strokeWidth="0.8" />
         <path d="M120 470 H258" stroke="#fff3d2" strokeWidth="2" opacity="0.75" />
         <circle cx="136" cy="484" r="2.2" fill="#f2c57c" />
         <circle cx="145" cy="484" r="2.2" fill="#7fd7df" />
       </g>
 
-      {/* ---------- Small UPS cabinet ---------- */}
+      {/* ---------- Small UPS cabinet (Animated) ---------- */}
       <g>
         <ellipse cx="342" cy="744" rx="60" ry="12" fill="#000" opacity="0.48" filter="url(#hsShadow)" />
         <polygon points="392,600 406,592 406,732 392,742" fill="url(#hsSide)" />
         <polygon points="292,600 306,592 406,592 392,600" fill="url(#hsTop)" />
         <rect x="292" y="600" width="100" height="142" rx="6" fill="url(#hsSteelDark)" stroke="#c9d7db" strokeWidth="1" />
         <rect x="300" y="608" width="84" height="126" rx="3" fill="none" stroke="#2d424d" strokeWidth="1.4" opacity="0.8" />
+
+        {/* Screen */}
         <rect x="307" y="617" width="70" height="30" rx="3" fill="url(#hsGlass)" stroke="#4e8aa2" />
-        <rect x="313" y="625" width="30" height="3" rx="1.5" fill="url(#hsTeal)" filter="url(#hsGlow)" />
+        <rect x="313" y="625" width="30" height="3" rx="1.5" fill="url(#hsTeal)" filter="url(#hsGlow)">
+          <animate attributeName="opacity" values="1;0.5;1" dur="2.2s" repeatCount="indefinite" />
+        </rect>
         <rect x="313" y="633" width="44" height="2.5" rx="1.2" fill="#9fd6e0" opacity="0.7" />
-        <circle cx="365" cy="627" r="2.6" fill="url(#hsGreen)" filter="url(#hsGlow)" />
-        <rect x="307" y="656" width="70" height="42" rx="2" fill="url(#hsVents)" opacity="0.6" />
-        <rect x="300" y="724" width="84" height="4" rx="2" fill="url(#hsGold)" />
+
+        {/* Pulsing LED */}
+        <circle cx="365" cy="627" r="2.6" fill="url(#hsGreen)" filter="url(#hsGlow)">
+          <animate attributeName="r" values="2.6;3.6;2.6" dur="1.8s" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="1;0.4;1" dur="1.8s" repeatCount="indefinite" />
+        </circle>
+
+        {/* Breathing vent glow */}
+        <rect x="307" y="656" width="70" height="42" rx="2" fill="url(#hsVents)" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;0.85;0.6" dur="4s" repeatCount="indefinite" />
+        </rect>
+
+        <rect x="300" y="724" width="84" height="4" rx="2" fill="url(#hsGold)">
+          <animate attributeName="opacity" values="0.7;1;0.7" dur="3.5s" repeatCount="indefinite" />
+        </rect>
         <path d="M292 600 H392" stroke="#fff3d2" strokeWidth="1.4" opacity="0.7" />
       </g>
 

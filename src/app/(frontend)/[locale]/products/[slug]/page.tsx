@@ -64,8 +64,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: product.metaTitle || product.title,
       description: product.metaDescription || product.excerpt,
       url: canonical,
-      images: product.image ? [{ url: product.image, alt: product.title }] : undefined,
+      images: product.image && !/\.webp($|\?)/i.test(product.image)
+        ? [{ url: product.image, alt: product.title }]
+        : undefined,
     }),
-    twitter: { card: 'summary_large_image', title: product.metaTitle || product.title, description: product.metaDescription || product.excerpt },
+    twitter: {
+      card: 'summary_large_image',
+      title: product.metaTitle || product.title,
+      description: product.metaDescription || product.excerpt,
+      ...(product.image && !/\.webp($|\?)/i.test(product.image)
+        ? { images: [product.image] }
+        : {}),
+    },
   }
 }

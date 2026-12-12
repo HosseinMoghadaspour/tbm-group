@@ -39,12 +39,19 @@ type CatalogNode = {
   note?: string
 }
 
+type CatalogTable = {
+  title: string
+  headers: string[]
+  rows: string[][]
+}
+
 type CatalogFamily = {
   id: string
   title: string
   icon: ComponentType<{ size?: number; strokeWidth?: number }>
   image: string
   branches: CatalogNode[]
+  tables?: CatalogTable[]
 }
 
 const catalogText = {
@@ -75,6 +82,7 @@ const catalogText = {
     power: 'توان',
     engine: 'مدل موتور',
     alternator: 'مدل آلترناتور',
+    tablesTitle: 'جدول مدل‌های ژنراتور',
   },
   en: {
     eyebrow: 'TBM INDUSTRIAL GROUP',
@@ -103,6 +111,7 @@ const catalogText = {
     power: 'Power',
     engine: 'Engine model',
     alternator: 'Alternator model',
+    tablesTitle: 'Generator model tables',
   },
   ar: {
     eyebrow: 'مجموعة TBM الصناعية',
@@ -131,6 +140,7 @@ const catalogText = {
     power: 'القدرة',
     engine: 'طراز المحرك',
     alternator: 'طراز المولد',
+    tablesTitle: 'جداول موديلات المولدات',
   },
 } satisfies Record<Locale, Record<string, string | string[][]>>
 
@@ -342,11 +352,33 @@ function buildTaxonomyFamilies(
     panel: data.image,
     none: data.image,
   }
+  const order = ['project', 'generator', 'ups', 'stabilizer', 'solar', 'panel', 'none']
+  const ordered = [...groups].sort(
+    (a, b) => order.indexOf(a.icon || 'none') - order.indexOf(b.icon || 'none'),
+  )
 
-  return groups.map((group, index) => {
+  return ordered.map((group, index) => {
     const iconKey = group.icon || 'none'
-    const branches: CatalogNode[] = (group.categories ?? []).map((category) => {
-      const node: CatalogNode = { title: String(category.title || '') }
+    const branches: CatalogNode[] = []
+    const tables: CatalogTable[] = []
+
+    for (const category of group.categories ?? []) {
+      const title = String(category.title || '')
+      const hasTable =
+        Boolean(category.table?.columns?.length) && Boolean(category.table?.rows?.length)
+
+      if (hasTable && category.table?.columns && category.table.rows) {
+        tables.push({
+          title,
+          headers: category.table.columns.map((column) => String(column.label || '')),
+          rows: category.table.rows.map((row) =>
+            (row.cells ?? []).map((cell) => String(cell.value || '')),
+          ),
+        })
+        continue
+      }
+
+      const node: CatalogNode = { title }
       if (category.description) node.note = String(category.description)
 
       if (category.series?.length) {
@@ -358,15 +390,8 @@ function buildTaxonomyFamilies(
         node.items = category.capacities.map((item) => String(item.value))
       }
 
-      if (category.table?.columns?.length && category.table?.rows?.length) {
-        node.headers = category.table.columns.map((column) => String(column.label || ''))
-        node.rows = category.table.rows.map((row) =>
-          (row.cells ?? []).map((cell) => String(cell.value || '')),
-        )
-      }
-
-      return node
-    })
+      branches.push(node)
+    }
 
     return {
       id: 'managed-' + index,
@@ -374,6 +399,7 @@ function buildTaxonomyFamilies(
       icon: icons[iconKey] || Layers,
       image: group.image || images[iconKey] || data.image,
       branches,
+      ...(tables.length ? { tables } : {}),
     }
   })
 }
@@ -426,6 +452,9 @@ export function ProductCatalogPage({
   const intro = taxonomy?.intro?.trim() || copy.intro
   const families =
     taxonomy?.groups?.length ? buildTaxonomyFamilies(locale, data, taxonomy.groups) : buildCatalog(locale, data, copy)
+  const referenceTables = families.flatMap((family) =>
+    (family.tables ?? []).map((table) => ({ ...table, familyTitle: family.title })),
+  )
   const schema = buildPageSchema(locale, title, intro, '/products', {
     pageType: 'CollectionPage',
     mainEntity: {
@@ -475,6 +504,33 @@ export function ProductCatalogPage({
           )
         })}
       </section>
+
+      {referenceTables.length ? (
+        <section className={styles.referenceTables} aria-label={copy.tablesTitle}>
+          <h2>{copy.tablesTitle}</h2>
+          <div className={styles.referenceTablesGrid}>
+            {referenceTables.map((table) => (
+              <article className={styles.referenceTableBlock} key={table.familyTitle + table.title}>
+                <h3>{table.familyTitle} — {table.title}</h3>
+                <div className={styles.tableWrap}>
+                  <table className={styles.catalogTable}>
+                    <thead>
+                      <tr>{table.headers.map((header) => <th key={header}>{header}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {table.rows.map((row, rowIndex) => (
+                        <tr key={rowIndex}>
+                          {row.map((cell, cellIndex) => <td key={cellIndex}>{cell}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.catalogBenefits}>
         {copy.benefits.map((benefit, index) => {

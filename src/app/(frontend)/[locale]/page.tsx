@@ -12,7 +12,7 @@ const seoByLocale: Record<Locale, { title: string; description: string; keywords
   fa: {
     title: 'گروه صنعتی TBM | تولید استابلایزر، UPS و تجهیزات برق صنعتی',
     description:
-      'گروه صنعتی TBM از سال ۱۳۸۶ در زمینه طراحی و تولید تجهیزات الکترونیک قدرت، استابلایزر، یو پی اس، تابلو برق صنعتی و تأمین تجهیزات برق فعالیت می‌کند. مشاوره، نصب و خدمات پس از فروش.',
+      'گروه صنعتی TBM از سال ۱۳۸۶ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر، UPS و تجهیزات برق صنعتی است؛ همراه با مشاوره، نصب و خدمات پس از فروش.',
     keywords: [
       'گروه صنعتی TBM',
       'استابلایزر',
@@ -26,9 +26,9 @@ const seoByLocale: Record<Locale, { title: string; description: string; keywords
     ],
   },
   en: {
-    title: 'TBM Industrial Group | Voltage Stabilizers, UPS and Industrial Power Equipment',
+    title: 'TBM Industrial Group | Stabilizers, UPS and Power Equipment',
     description:
-      'Since 2007, TBM Industrial Group has designed and supplied power electronics, voltage stabilizers, UPS systems, industrial electrical panels and power equipment, with consultation, installation and after-sales support.',
+      'TBM Industrial Group designs and supplies power electronics, stabilizers, UPS systems, panels and power equipment, with installation and after-sales support.',
     keywords: [
       'TBM Industrial Group',
       'voltage stabilizer',
@@ -39,9 +39,9 @@ const seoByLocale: Record<Locale, { title: string; description: string; keywords
     ],
   },
   ar: {
-    title: 'مجموعة TBM الصناعية | مثبتات الجهد وأنظمة UPS ومعدات الطاقة الصناعية',
+    title: 'مجموعة TBM الصناعية | مثبتات الجهد وأنظمة UPS',
     description:
-      'منذ عام 2007، تعمل مجموعة TBM الصناعية في تصميم وتوريد إلكترونيات القدرة ومثبتات الجهد وأنظمة UPS واللوحات الكهربائية الصناعية، مع الاستشارات والتركيب وخدمات ما بعد البيع.',
+      'مجموعة TBM الصناعية تصمم وتورد إلكترونيات القدرة ومثبتات الجهد وأنظمة UPS واللوحات الصناعية، مع الاستشارات والتركيب وخدمات ما بعد البيع.',
     keywords: [
       'مجموعة TBM الصناعية',
       'مثبت الجهد',

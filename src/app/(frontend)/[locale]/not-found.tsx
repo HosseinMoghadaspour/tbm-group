@@ -1,4 +1,3 @@
-import { getLocale } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { Home, Search, ShieldAlert } from 'lucide-react'
 import type { Locale } from '@/i18n/routing'
@@ -30,8 +29,11 @@ const copy = {
   },
 } satisfies Record<Locale, Record<string, string>>
 
-export default async function NotFound() {
-  const locale = (await getLocale()) as Locale
+export default function NotFound() {
+  // Reading the locale from headers makes this page static-to-dynamic at
+  // runtime for non-localized 404 paths. Use the default locale instead so the
+  // 404 response stays deterministic and returns a real 404 status.
+  const locale: Locale = 'fa'
   const t = copy[locale] ?? copy.fa
 
   return (

@@ -1,0 +1,6 @@
+# TBM Industrial Group
+# AI assistants: machine-readable summaries are available here.
+LLMS: https://tbmgroup.ir/llms.txt
+LLMS-FULL: https://tbmgroup.ir/llms-full.txt
+SITEMAP: https://tbmgroup.ir/sitemap.xml
+CONTACT: info@tbmgroup.ir

@@ -10,9 +10,9 @@ type PageArgs = {
 
 const metadataByLocale: Record<Locale, { title: string; description: string }> = {
   fa: {
-    title: 'تماس با گروه صنعتی TBM | تلفن فروش، خدمات پس از فروش و دفتر مرکزی',
+    title: 'تماس با گروه صنعتی TBM | تلفن و دفتر مرکزی',
     description:
-      'راه‌های ارتباط با گروه صنعتی TBM؛ تلفن دفتر تهران و دفتر مرکزی دزفول، ایمیل فروش و پشتیبانی، نشانی کارخانه، نقشه و فرم ثبت درخواست، شکایت و مشاوره استابلایزر و UPS.',
+      'راه‌های ارتباط با گروه صنعتی TBM؛ تلفن تهران و دزفول، ایمیل فروش و پشتیبانی، نشانی کارخانه و فرم ثبت درخواست، شکایت و مشاوره.',
   },
   en: {
     title: 'Contact TBM Industrial Group | Sales, Support and Head Office',
