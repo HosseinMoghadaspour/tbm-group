@@ -33,6 +33,7 @@ import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/
 import { AdminIcon as AdminIcon_f9c9f7175d475499f9d3342a8b7225c9 } from '@/components/AdminBranding'
 import { AdminLogo as AdminLogo_f9c9f7175d475499f9d3342a8b7225c9 } from '@/components/AdminBranding'
 import { default as default_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/components/BeforeLogin'
+import { default as default_6fe9709984e1f80bb613551b816b58fa } from '@/components/AdminLanguageSwitcher'
 import { default as default_d2e5e8cdcf265e3c61c4d683161d9698 } from '@/components/AdminDashboard'
 import { default as default_b89f4f748ae522de2900dbc2dfba997e } from '@/components/MarketingTools'
 import { default as default_c55a39db7328807215368acf925d7808 } from '@/components/VideoStudio'
@@ -76,6 +77,7 @@ export const importMap = {
   "@/components/AdminBranding#AdminIcon": AdminIcon_f9c9f7175d475499f9d3342a8b7225c9,
   "@/components/AdminBranding#AdminLogo": AdminLogo_f9c9f7175d475499f9d3342a8b7225c9,
   "@/components/BeforeLogin#default": default_8a7ab0eb7ab5c511aba12e68480bfe5e,
+  "@/components/AdminLanguageSwitcher#default": default_6fe9709984e1f80bb613551b816b58fa,
   "@/components/AdminDashboard#default": default_d2e5e8cdcf265e3c61c4d683161d9698,
   "@/components/MarketingTools#default": default_b89f4f748ae522de2900dbc2dfba997e,
   "@/components/VideoStudio#default": default_c55a39db7328807215368acf925d7808,

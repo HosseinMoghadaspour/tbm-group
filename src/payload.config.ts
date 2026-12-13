@@ -146,6 +146,9 @@ export default buildConfig({
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
       beforeLogin: ['@/components/BeforeLogin'],
+      // Keep the admin interface language switch visible after login too, not
+      // only on the login screen.
+      beforeNavLinks: ['@/components/AdminLanguageSwitcher'],
       // The curated dashboard replaces Payload's default collection cards so editors
       // get one clear, categorized entry point instead of a duplicated grid.
       views: {
@@ -211,6 +214,10 @@ export default buildConfig({
     fallbackLanguage: 'fa',
     translations: {
       fa: {
+        general: {
+          language: 'زبان رابط پنل',
+          locale: 'زبان محتوا',
+        },
         'plugin-seo': {
           characterCount: '{{current}} از {{minLength}}–{{maxLength}} کاراکتر ',
           charactersLeftOver: '{{characters}} کاراکتر بیش از حد مجاز',
@@ -222,6 +229,18 @@ export default buildConfig({
             'عنوان متا باید بین {{minLength}} تا {{maxLength}} کاراکتر باشد. برای کمک در نوشتن عنوان باکیفیت، راهنمای سئو را ببینید. ',
           previewDescription:
             'این پیش‌نمایش تقریبی است؛ نتیجه نهایی در موتورهای جستجو ممکن است متفاوت باشد.',
+        },
+      },
+      en: {
+        general: {
+          language: 'Interface language',
+          locale: 'Content language',
+        },
+      },
+      ar: {
+        general: {
+          language: 'لغة الواجهة',
+          locale: 'لغة المحتوى',
         },
       },
     },

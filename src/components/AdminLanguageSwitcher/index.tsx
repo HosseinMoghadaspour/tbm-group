@@ -37,3 +37,7 @@ export function AdminLanguageSwitcher() {
     </div>
   )
 }
+
+// Payload's import map loads this component through its default export when it
+// is registered in `admin.components` (for example `beforeNavLinks`).
+export default AdminLanguageSwitcher

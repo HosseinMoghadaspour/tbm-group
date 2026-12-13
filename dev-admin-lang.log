@@ -1,0 +1,182 @@
+
+> website@1.0.0 dev C:\Users\as\Desktop\tbm-group
+> cross-env NODE_OPTIONS=--no-deprecation next dev
+
+Γû▓ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.179:3000
+- Environments: .env
+Γ£ô Ready in 1277ms
+Γ£ô Running next.config.ts took 136ms
+- Experiments (use with caution):
+  Γ¿» turbopackServerFastRefresh
+
+Γùï Compiling /admin/[[...segments]] ...
+[Γú╖] Pulling schema from database...
+[2K[1G[Γú»] Pulling schema from database...
+[2K[1G[Γúƒ] Pulling schema from database...
+[2K[1G[Γí┐] Pulling schema from database...
+[2K[1G[Γó┐] Pulling schema from database...
+[2K[1G[Γú╗] Pulling schema from database...
+[2K[1G[Γú╜] Pulling schema from database...
+[2K[1G[Γú╖] Pulling schema from database...
+[2K[1G[Γú»] Pulling schema from database...
+[2K[1G[Γúƒ] Pulling schema from database...
+[2K[1G[Γí┐] Pulling schema from database...
+[2K[1G[Γó┐] Pulling schema from database...
+[2K[1G[Γú╗] Pulling schema from database...
+[2K[1G[Γú╜] Pulling schema from database...
+[2K[1G[Γú╖] Pulling schema from database...
+[2K[1G[Γú»] Pulling schema from database...
+[2K[1G[Γúƒ] Pulling schema from database...
+[2K[1G[Γí┐] Pulling schema from database...
+[2K[1G[Γó┐] Pulling schema from database...
+[2K[1G[Γú╗] Pulling schema from database...
+[2K[1G[Γú╜] Pulling schema from database...
+[2K[1G[Γú╖] Pulling schema from database...
+[2K[1G[Γú»] Pulling schema from database...
+[2K[1G[Γúƒ] Pulling schema from database...
+[2K[1G[Γí┐] Pulling schema from database...
+[2K[1G[Γó┐] Pulling schema from database...
+[2K[1G[Γú╗] Pulling schema from database...
+[2K[1G[Γú╜] Pulling schema from database...
+[2K[1G[Γú╖] Pulling schema from database...
+[2K[1G[Γú»] Pulling schema from database...
+[2K[1G[Γúƒ] Pulling schema from database...
+[2K[1G[Γí┐] Pulling schema from database...
+[2K[1G[Γó┐] Pulling schema from database...
+[2K[1G[Γ£ô] Pulling schema from database...
+[18:30:55] [33mWARN[39m: [36mNo email adapter provided. Email will be written to console. More info at https://payloadcms.com/docs/email/overview.[39m
+ GET /admin?locale=fa 200 in 25.1s (next.js: 9.6s, application-code: 15.5s)
+ GET /admin/account 200 in 25.2s (next.js: 9.6s, application-code: 15.5s)
+[18:31:00] [32mINFO[39m: [36mRunning 1 jobs.[39m
+    [35mnew[39m: 1
+    [35mretrying[39m: 0
+[18:31:00] [32mINFO[39m: [36mRunning 1 jobs.[39m
+    [35mnew[39m: 1
+    [35mretrying[39m: 0
+ GET /api/users/me 200 in 10.6s (next.js: 10.0s, application-code: 645ms)
+ GET /api/advisor/metrics 200 in 10.7s (next.js: 10.0s, application-code: 741ms)
+ GET /api/advisor/metrics 200 in 11.5s (next.js: 10.7s, application-code: 752ms)
+ GET /api/users/me 200 in 10.7s (next.js: 10.0s, application-code: 757ms)
+ GET /api/marketing/metrics 200 in 10.7s (next.js: 10.0s, application-code: 763ms)
+ GET /api/marketing/metrics 200 in 10.7s (next.js: 10.0s, application-code: 764ms)
+ GET /api/payload-preferences/nav 200 in 10.8s (next.js: 10.0s, application-code: 770ms)
+ GET /admin/account 200 in 752ms (next.js: 24ms, application-code: 728ms)
+ GET /api/users/me 200 in 52ms (next.js: 19ms, application-code: 33ms)
+[18:32:00] [32mINFO[39m: [36mRunning 1 jobs.[39m
+    [35mnew[39m: 1
+    [35mretrying[39m: 0
+[18:32:00] [32mINFO[39m: [36mRunning 1 jobs.[39m
+    [35mnew[39m: 1
+    [35mretrying[39m: 0
+ POST /admin/account 200 in 1178ms (next.js: 17ms, application-code: 1162ms)
+  ΓööΓöÇ ╞Æ <inline action>({"reason":{"count":144,"fork":false},"status":"fulfilled","value":"q4VmirggndP5Wh5H9udaqkzkxlBYqhyUEEaAuEr6mj655QdjD7K9CKdUEJxyjnBYVWWxAvJSiC5ExGnHIPjf6k5CBypnUWDOpltOHrpdqUJ8SsIzFUGB9avuBFCMmmPWfeL7/ojAS+VAXbbV"}, "fa") in 11ms node_modules/.pnpm/@payloadcms+next@3.94.2_@ty_41718ce50588efcf9e17769422edb8a2/node_modules/@payloadcms/next/dist/layouts/Root/index.js
+ GET /admin/account 200 in 832ms (next.js: 4ms, application-code: 827ms)
+ GET /admin/account 200 in 730ms (next.js: 16ms, application-code: 714ms)
+ GET /api/users/me 200 in 53ms (next.js: 18ms, application-code: 34ms)
+[18:33:00] [32mINFO[39m: [36mRunning 1 jobs.[39m
+    [35mnew[39m: 1
+    [35mretrying[39m: 0
+[18:33:00] [32mINFO[39m: [36mRunning 1 jobs.[39m
+    [35mnew[39m: 1
+    [35mretrying[39m: 0
+[18:34:00] [31mERROR[39m: [36mError in job queue cron job handler[39m
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"stats\", \"updated_at\", \"created_at\" from \"payload_jobs_stats\" \"payload_jobs_stats\" order by \"payload_jobs_stats\".\"created_at\" desc limit $1\nparams: 1: connect ECONNREFUSED 127.0.0.1:5432",
+      "stack":
+          Error: Failed query: select "id", "stats", "updated_at", "created_at" from "payload_jobs_stats" "payload_jobs_stats" order by "payload_jobs_stats"."created_at" desc limit $1
+          params: 1
+              at NodePgPreparedQuery.queryWithCache (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async find (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/find/findMany.js:137:21)
+              at async Object.findGlobal (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/findGlobal.js:6:29)
+              at async handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/operations/handleSchedules/index.js:26:19)
+              at async Object.handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/localAPI.js:9:20)
+              at async Cron.catch.logger.error.err.err [as fn] (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/index.js:247:25)
+              at async E._trigger (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/croner@10.0.1/node_modules/croner/dist/croner.js:1:25506)
+          caused by: Error: connect ECONNREFUSED 127.0.0.1:5432
+              at C:\Users\as\Desktop\tbm-group\node_modules\.pnpm\pg-pool@3.14.0_pg@8.20.0\node_modules\pg-pool\index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async find (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/find/findMany.js:137:21)
+              at async Object.findGlobal (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/findGlobal.js:6:29)
+              at async handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/operations/handleSchedules/index.js:26:19)
+              at async Object.handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/localAPI.js:9:20)
+              at async Cron.catch.logger.error.err.err [as fn] (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/index.js:247:25)
+              at async E._trigger (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/croner@10.0.1/node_modules/croner/dist/croner.js:1:25506)
+      "query": "select \"id\", \"stats\", \"updated_at\", \"created_at\" from \"payload_jobs_stats\" \"payload_jobs_stats\" order by \"payload_jobs_stats\".\"created_at\" desc limit $1",
+      "params": [
+        1
+      ]
+    }
+[18:34:00] [31mERROR[39m: [36mError in job queue cron job handler[39m
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"stats\", \"updated_at\", \"created_at\" from \"payload_jobs_stats\" \"payload_jobs_stats\" order by \"payload_jobs_stats\".\"created_at\" desc limit $1\nparams: 1: connect ECONNREFUSED 127.0.0.1:5432",
+      "stack":
+          Error: Failed query: select "id", "stats", "updated_at", "created_at" from "payload_jobs_stats" "payload_jobs_stats" order by "payload_jobs_stats"."created_at" desc limit $1
+          params: 1
+              at NodePgPreparedQuery.queryWithCache (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async find (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/find/findMany.js:137:21)
+              at async Object.findGlobal (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/findGlobal.js:6:29)
+              at async handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/operations/handleSchedules/index.js:26:19)
+              at async Object.handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/localAPI.js:9:20)
+              at async Cron.catch.logger.error.err.err [as fn] (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/index.js:247:25)
+              at async E._trigger (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/croner@10.0.1/node_modules/croner/dist/croner.js:1:25506)
+          caused by: Error: connect ECONNREFUSED 127.0.0.1:5432
+              at C:\Users\as\Desktop\tbm-group\node_modules\.pnpm\pg-pool@3.14.0_pg@8.20.0\node_modules\pg-pool\index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async find (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/find/findMany.js:137:21)
+              at async Object.findGlobal (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/findGlobal.js:6:29)
+              at async handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/operations/handleSchedules/index.js:26:19)
+              at async Object.handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/localAPI.js:9:20)
+              at async Cron.catch.logger.error.err.err [as fn] (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/index.js:247:25)
+              at async E._trigger (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/croner@10.0.1/node_modules/croner/dist/croner.js:1:25506)
+      "query": "select \"id\", \"stats\", \"updated_at\", \"created_at\" from \"payload_jobs_stats\" \"payload_jobs_stats\" order by \"payload_jobs_stats\".\"created_at\" desc limit $1",
+      "params": [
+        1
+      ]
+    }
+[18:34:00] [31mERROR[39m: [36mError in job queue cron job handler[39m
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"stats\", \"updated_at\", \"created_at\" from \"payload_jobs_stats\" \"payload_jobs_stats\" order by \"payload_jobs_stats\".\"created_at\" desc limit $1\nparams: 1: connect ECONNREFUSED 127.0.0.1:5432",
+      "stack":
+          Error: Failed query: select "id", "stats", "updated_at", "created_at" from "payload_jobs_stats" "payload_jobs_stats" order by "payload_jobs_stats"."created_at" desc limit $1
+          params: 1
+              at NodePgPreparedQuery.queryWithCache (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/pg-core/session.js:41:15)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async find (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/find/findMany.js:137:21)
+              at async Object.findGlobal (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/findGlobal.js:6:29)
+              at async handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/operations/handleSchedules/index.js:26:19)
+              at async Object.handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/localAPI.js:9:20)
+              at async Cron.catch.logger.error.err.err [as fn] (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/index.js:247:25)
+              at async E._trigger (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/croner@10.0.1/node_modules/croner/dist/croner.js:1:25506)
+          caused by: Error: connect ECONNREFUSED 127.0.0.1:5432
+              at C:\Users\as\Desktop\tbm-group\node_modules\.pnpm\pg-pool@3.14.0_pg@8.20.0\node_modules\pg-pool\index.js:45:11
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/node-postgres/session.js:124:18
+              at async NodePgPreparedQuery.queryWithCache (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/pg-core/session.js:39:16)
+              at async file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/drizzle-orm@0.45.2_@opentel_05e2e40a8bed332ad1e289034926792b/node_modules/drizzle-orm/node-postgres/session.js:117:22
+              at async find (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/find/findMany.js:137:21)
+              at async Object.findGlobal (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/@payloadcms+drizzle@3.94.2__2593af90fda1a2b5b74f171a9c55e94c/node_modules/@payloadcms/drizzle/dist/findGlobal.js:6:29)
+              at async handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/operations/handleSchedules/index.js:26:19)
+              at async Object.handleSchedules (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/queues/localAPI.js:9:20)
+              at async Cron.catch.logger.error.err.err [as fn] (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/payload@3.94.2_graphql@16.15.0_typescript@5.7.3/node_modules/payload/dist/index.js:247:25)
+              at async E._trigger (file:///C:/Users/as/Desktop/tbm-group/node_modules/.pnpm/croner@10.0.1/node_modules/croner/dist/croner.js:1:25506)
+      "query": "select \"id\", \"stats\", \"updated_at\", \"created_at\" from \"payload_jobs_stats\" \"payload_jobs_stats\" order by \"payload_jobs_stats\".\"created_at\" desc limit $1",
+      "params": [
+        1
+      ]
+    }
