@@ -163,7 +163,7 @@ export default async function VideoPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
 
-      <nav className="mb-5 flex items-center gap-2 text-[11px] text-white/45">
+      <nav className="mb-5 flex items-center gap-2 text-xs text-white/45">
         <Link href="/videos" className="text-[#c99d55] no-underline hover:text-[#efd39d]">
           {t.home}
         </Link>
@@ -192,16 +192,16 @@ export default async function VideoPage({ params }: Props) {
         </div>
 
         <aside className="flex flex-col">
-          <p className="mb-2 text-[11px] font-black tracking-[0.16em] text-[#c99d55]">{t.eyebrow}</p>
+          <p className="mb-2 text-xs font-black tracking-[0.16em] text-[#c99d55]">{t.eyebrow}</p>
           <h1 className="mb-3 text-2xl font-black leading-tight text-white md:text-3xl">{title}</h1>
-          <p className="mb-4 text-[11px] text-white/45">
+          <p className="mb-4 text-xs text-white/45">
             {formatDuration(Number(video.duration || 0))} · {video.aspectRatio}
           </p>
           {video.description ? (
             <p className="text-sm leading-8 text-white/70">{video.description}</p>
           ) : null}
           {video.aiGenerated ? (
-            <p className="mt-3 rounded-lg border border-[#c99d55]/25 bg-[#081f33] px-3 py-2 text-[11px] leading-6 text-[#efd39d]">
+            <p className="mt-3 rounded-lg border border-[#c99d55]/25 bg-[#081f33] px-3 py-2 text-xs leading-6 text-[#efd39d]">
               {t.ai}
               {video.aiTool ? ' · ' + video.aiTool : ''}
             </p>
@@ -247,7 +247,7 @@ export default async function VideoPage({ params }: Props) {
                     ) : (
                       <div className="flex h-full items-center justify-center text-2xl text-[#c99d55]/60">▶</div>
                     )}
-                    <span className="absolute bottom-2 left-2 rounded bg-[#04101d]/85 px-1.5 py-0.5 text-[10px] font-bold text-[#efd39d]">
+                    <span className="absolute bottom-2 left-2 rounded bg-[#04101d]/85 px-1.5 py-0.5 text-xs font-bold text-[#efd39d]">
                       {formatDuration(Number(item.duration || 0))}
                     </span>
                   </div>

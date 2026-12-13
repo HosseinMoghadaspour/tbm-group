@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { AlertCircle, CheckCircle2, Paperclip, Send } from 'lucide-react'
 import type { Locale } from '@/i18n/routing'
@@ -99,9 +99,14 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
   const t = labels[locale] ?? labels.fa
   const subjectOptions = Array.isArray(t.subjects) ? (t.subjects as string[]) : []
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const successRef = useRef<HTMLDivElement | null>(null)
   const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<FormValues>({
     defaultValues: { name: '', company: '', phone: '', email: '', subject: '', message: '', consent: false },
   })
+
+  useEffect(() => {
+    if (status === 'success') successRef.current?.focus()
+  }, [status])
 
   useEffect(() => {
     const productSlug = new URLSearchParams(window.location.search).get('product')
@@ -149,7 +154,7 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
   return (
     <div className={styles.formCard}>
       {status === 'success' ? (
-        <div className={styles.formFeedback} role="status" aria-live="polite">
+        <div className={styles.formFeedback} role="status" aria-live="polite" tabIndex={-1} ref={successRef}>
           <span className={styles.feedbackIcon}><CheckCircle2 size={27} /></span>
           <h3>{t.successTitle}</h3>
           <p>{t.success}</p>
@@ -165,10 +170,12 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
                 <span>{t.name} <i>*</i></span>
                 <input
                   autoComplete="name"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'contact-name-error' : undefined}
                   placeholder={locale === 'en' ? 'Enter your full name' : locale === 'ar' ? 'أدخل اسمك الكامل' : 'نام و نام خانوادگی خود را وارد کنید'}
                   {...register('name', { required: true, minLength: 2 })}
                 />
-                {errors.name && <small>{t.required}</small>}
+                {errors.name && <small id="contact-name-error">{t.required}</small>}
               </label>
 
               <label className={styles.field}>
@@ -186,13 +193,15 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
                   autoComplete="tel"
                   dir="ltr"
                   inputMode="tel"
+                  aria-invalid={Boolean(errors.phone)}
+                  aria-describedby={errors.phone ? 'contact-phone-error' : undefined}
                   placeholder="09xx xxx xxxx"
                   {...register('phone', {
                     required: true,
                     validate: (value) => /^[+0-9۰-۹٠-٩\s()-]{8,24}$/.test(value.trim()),
                   })}
                 />
-                {errors.phone && <small>{errors.phone.type === 'validate' ? t.invalidPhone : t.required}</small>}
+                {errors.phone && <small id="contact-phone-error">{errors.phone.type === 'validate' ? t.invalidPhone : t.required}</small>}
               </label>
 
               <label className={styles.field}>
@@ -201,31 +210,40 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
                   autoComplete="email"
                   dir="ltr"
                   inputMode="email"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'contact-email-error' : undefined}
                   placeholder="name@example.com"
                   {...register('email', {
                     validate: (value) => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
                   })}
                 />
-                {errors.email && <small>{t.invalidEmail}</small>}
+                {errors.email && <small id="contact-email-error">{t.invalidEmail}</small>}
               </label>
 
               <label className={styles.field + ' ' + styles.fullField}>
                 <span>{t.subject} <i>*</i></span>
-                <select defaultValue="" {...register('subject', { required: true })}>
+                <select
+                  defaultValue=""
+                  aria-invalid={Boolean(errors.subject)}
+                  aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
+                  {...register('subject', { required: true })}
+                >
                   <option value="" disabled>{t.subjectPlaceholder}</option>
                   {(t.subjects as string[]).map((subject) => <option key={subject} value={subject}>{subject}</option>)}
                 </select>
-                {errors.subject && <small>{t.required}</small>}
+                {errors.subject && <small id="contact-subject-error">{t.required}</small>}
               </label>
 
               <label className={styles.field + ' ' + styles.fullField}>
                 <span>{t.message} <i>*</i></span>
                 <textarea
                   rows={5}
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'contact-message-error' : undefined}
                   placeholder={locale === 'en' ? 'Describe your request in a few sentences...' : locale === 'ar' ? 'يرجى وصف طلبك في بضع جمل...' : 'درخواست خود را با ذکر جزئیات لازم شرح دهید...'}
                   {...register('message', { required: true, minLength: 10 })}
                 />
-                {errors.message && <small>{t.required}</small>}
+                {errors.message && <small id="contact-message-error">{t.required}</small>}
               </label>
             </div>
 
@@ -240,10 +258,15 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
 
             <div className={styles.formBottom}>
               <label className={styles.consentRow}>
-                <input type="checkbox" {...register('consent', { required: true })} />
+                <input
+                  type="checkbox"
+                  aria-invalid={Boolean(errors.consent)}
+                  aria-describedby={errors.consent ? 'contact-consent-error' : undefined}
+                  {...register('consent', { required: true })}
+                />
                 <span>{t.consent}</span>
               </label>
-              {errors.consent && <small>{t.required}</small>}
+              {errors.consent && <small id="contact-consent-error">{t.required}</small>}
               <button type="submit" disabled={status === 'submitting'}>
                 <Send size={16} />
                 {status === 'submitting' ? t.submitting : t.submit}

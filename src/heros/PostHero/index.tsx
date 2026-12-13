@@ -35,7 +35,7 @@ export const PostHero: FC<{ post: Post; locale?: Locale }> = ({ post, locale = '
       )}
       <div className="absolute inset-0 -z-10 bg-gradient-to-br from-[#07182a]/90 via-[#0a1e32]/90 to-[#102c47]/95" />
       <div className="container relative mx-auto max-w-[1240px] pb-14 pt-36 md:pb-20">
-        <nav className="mb-9 flex flex-wrap items-center gap-2 text-[11px] text-white/60" aria-label="Breadcrumb">
+        <nav className="mb-9 flex flex-wrap items-center gap-2 text-xs text-white/60" aria-label="Breadcrumb">
           <Link href="/">{t.home}</Link>
           <ArrowLeft size={13} />
           <Link href="/posts">{t.articles}</Link>
@@ -46,7 +46,7 @@ export const PostHero: FC<{ post: Post; locale?: Locale }> = ({ post, locale = '
           <div className="mb-5 flex flex-wrap gap-2">
             {categories.map((category, index) =>
               typeof category === 'object' && category !== null ? (
-                <span key={category.id ?? index} className="rounded-full border border-[#eed19a]/35 bg-[#eed19a]/10 px-3 py-1 text-[10px] font-bold text-[#f2d7a6]">
+                <span key={category.id ?? index} className="rounded-full border border-[#eed19a]/35 bg-[#eed19a]/10 px-3 py-1 text-xs font-bold text-[#f2d7a6]">
                   {category.title}
                 </span>
               ) : null,

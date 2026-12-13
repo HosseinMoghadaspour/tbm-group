@@ -62,7 +62,7 @@ export const Card: FC<{
               if (typeof category === 'object' && category !== null) {
                 return (
                   <Fragment key={category.id ?? index}>
-                    <span className="rounded-full border border-[#c99d55]/35 bg-[#0a263c] px-2.5 py-1 text-[10px] font-bold text-[#efd39d]">
+                    <span className="rounded-full border border-[#c99d55]/35 bg-[#0a263c] px-2.5 py-1 text-xs font-bold text-[#efd39d]">
                       {category.title || 'TBM'}
                     </span>
                   </Fragment>

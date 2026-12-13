@@ -21,11 +21,11 @@
 .brandMark span:last-child { bottom: 0; inset-inline-end: 0; border-color: #fff; }
 .brandText { display: flex; flex-direction: column; line-height: .82; }
 .brandText strong { font-size: 35px; font-weight: 950; letter-spacing: -.08em; }
-.brandText small { margin-inline-start: 5px; margin-top: 5px; font-size: 9px; font-weight: 800; letter-spacing: .25em; }
+.brandText small { margin-inline-start: 5px; margin-top: 5px; font-size: 12px; font-weight: 800; letter-spacing: .25em; }
 .brandBlock p { max-width: 400px; margin: 22px 0 0; color: rgba(255,255,255,.58); font-size: 13px; line-height: 2.2; }
 .footerNav, .footerContact { display: flex; flex-direction: column; align-items: flex-start; gap: 13px; }
 .footerNav h2, .footerContact h2 { margin: 0 0 7px; color: #eed29d; font-size: 15px; font-weight: 800; }
-.footerNav a, .footerContact a, .footerContact p { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: rgba(255,255,255,.66); font-size: 12px; line-height: 1.9; text-decoration: none; transition: color .2s ease; }
+.footerNav a, .footerContact a, .footerContact p { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: rgba(255,255,255,.66); font-size: 13px; line-height: 1.9; text-decoration: none; transition: color .2s ease; }
 .footerNav a:hover, .footerContact a:hover { color: #efd19a; }
 .footerContact svg { flex: 0 0 auto; margin-top: 3px; color: #d3aa68; }
 .footerContact p { max-width: 360px; }
@@ -35,13 +35,16 @@
   border: 1px solid rgba(201, 157, 85, .3);
   border-radius: 6px;
   color: #d8c39b;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: none;
 }
 .socialRow a:hover { border-color: rgba(239, 211, 157, .7); color: #efd19a; }
+.enamad { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.enamadSeal { display: inline-flex; width: max-content; padding: 5px; border-radius: 8px; background: #fff; line-height: 0; }
+.enamadSeal img { display: block; width: 96px; height: auto; }
 .legalLinks { display: inline-flex; flex-wrap: wrap; gap: 14px; }
-.legalLinks a { color: rgba(255,255,255,.58); font-size: 11px; text-decoration: none; }
+.legalLinks a { color: rgba(255,255,255,.58); font-size: 12px; text-decoration: none; }
 .legalLinks a:hover { color: #efd19a; }
 .footerBottom {
   width: min(1240px, 100%);
@@ -53,13 +56,13 @@
   gap: 18px;
   border-top: 1px solid rgba(255,255,255,.12);
   color: rgba(255,255,255,.45);
-  font-size: 10px;
+  font-size: 12px;
 }
 @media (max-width: 760px) {
   .footer { padding: 45px 19px 0; }
   .footerTop { grid-template-columns: 1fr 1fr; gap: 32px 20px; }
   .brandBlock { grid-column: 1 / -1; }
-  .brandBlock p { margin-top: 15px; font-size: 12px; }
+  .brandBlock p { margin-top: 15px; font-size: 13px; }
   .footerBottom { min-height: 72px; align-items: flex-start; justify-content: center; flex-direction: column; gap: 5px; padding: 13px 0; }
 }
 

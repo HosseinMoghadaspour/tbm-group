@@ -10,6 +10,7 @@ import { contactContent } from '@/data/contact-content'
 import { getCMSContactContent } from '@/utilities/cmsContent'
 import { socialLinks } from '@/lib/marketing/social'
 import { CookieSettingsButton } from '@/components/CookieSettingsButton'
+import { EnamadSeal } from '@/components/EnamadSeal'
 import { NewsletterForm } from '@/components/NewsletterForm'
 
 const footerCopy = {
@@ -23,6 +24,7 @@ const footerCopy = {
     crm: 'سامانه CRM و ثبت درخواست',
     applications: 'حوزه‌های کاربرد',
     articles: 'مقالات و راهنماها',
+    presentations: 'ارائه‌ها و اسلایدها',
     videos: 'ویدیوها',
     faq: 'پرسش‌های متداول',
     contact: 'تماس با ما',
@@ -33,6 +35,7 @@ const footerCopy = {
     privacy: 'حریم خصوصی',
     cookies: 'سیاست کوکی',
     social: 'شبکه‌های اجتماعی',
+    enamad: 'نماد اعتماد الکترونیکی',
   },
   en: {
     description: 'TBM Industrial Group designs and manufactures power electronics equipment and supplies specialized electrical components, voltage stabilizers, UPS systems and industrial power solutions.',
@@ -44,6 +47,7 @@ const footerCopy = {
     crm: 'CRM request system',
     applications: 'Applications',
     articles: 'Articles and guides',
+    presentations: 'Presentations and slides',
     videos: 'Videos',
     faq: 'Frequently asked questions',
     contact: 'Contact us',
@@ -54,6 +58,7 @@ const footerCopy = {
     privacy: 'Privacy',
     cookies: 'Cookie policy',
     social: 'Social media',
+    enamad: 'Electronic trust seal',
   },
   ar: {
     description: 'مجموعة TBM الصناعية تصمم وتصنع معدات إلكترونيات القدرة وتورد المكونات الكهربائية المتخصصة ومثبتات الجهد وأنظمة UPS وحلول الطاقة الصناعية.',
@@ -65,6 +70,7 @@ const footerCopy = {
     crm: 'نظام CRM وتسجيل الطلب',
     applications: 'مجالات الاستخدام',
     articles: 'المقالات والأدلة',
+    presentations: 'العروض والشرائح',
     videos: 'الفيديوهات',
     faq: 'الأسئلة الشائعة',
     contact: 'اتصل بنا',
@@ -75,6 +81,7 @@ const footerCopy = {
     privacy: 'الخصوصية',
     cookies: 'سياسة ملفات الارتباط',
     social: 'شبكات التواصل',
+    enamad: 'شارة الثقة الإلكترونية',
   },
 } satisfies Record<Locale, Record<string, string>>
 
@@ -136,6 +143,7 @@ export async function Footer() {
         { id: 'crm', label: t.crm, href: '/crm' },
         { id: 'applications', label: t.applications, href: '/applications' },
         { id: 'posts', label: t.articles, href: '/posts' },
+        { id: 'presentations', label: t.presentations, href: '/presentations' },
         { id: 'videos', label: t.videos, href: '/videos' },
         { id: 'faq', label: t.faq, href: '/faq' },
         { id: 'contact', label: t.contact, href: '/contact' },
@@ -179,6 +187,10 @@ export async function Footer() {
           <a href={'tel:' + toTel(contact.phoneNumbers.salesPrimary)}><PhoneCall size={16} /><bdi>{contact.phoneNumbers.salesPrimary}</bdi></a>
           <a href={'mailto:' + contact.emailAddresses.main}><Mail size={16} />{contact.emailAddresses.main}</a>
           <p><MapPin size={16} />{address}</p>
+          <div className={styles.enamad}>
+            <h2>{t.enamad}</h2>
+            <EnamadSeal className={styles.enamadSeal} label={t.enamad} />
+          </div>
         </div>
       </div>
       <div className={styles.footerBottom}>

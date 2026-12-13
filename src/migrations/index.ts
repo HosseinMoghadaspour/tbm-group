@@ -12,6 +12,7 @@ import * as migration_20261209_183749_marketing_newsletter from './20261209_1837
 import * as migration_20261209_191128_videos_collection from './20261209_191128_videos_collection';
 import * as migration_20261209_193759_ai_generations from './20261209_193759_ai_generations';
 import * as migration_20261210_090436_product_categories from './20261210_090436_product_categories';
+import * as migration_20261212_133831_telefonchi from './20261212_133831_telefonchi';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261210_090436_product_categories.up,
     down: migration_20261210_090436_product_categories.down,
-    name: '20261210_090436_product_categories'
+    name: '20261210_090436_product_categories',
+  },
+  {
+    up: migration_20261212_133831_telefonchi.up,
+    down: migration_20261212_133831_telefonchi.down,
+    name: '20261212_133831_telefonchi'
   },
 ];

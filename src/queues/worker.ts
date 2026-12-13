@@ -8,6 +8,7 @@ import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
 import { redisConnection } from './connection'
 import { notifyTBMSalesTeam } from '@/lib/advisor/notifications'
 import { sendLeadAutoReply, sendLeadSalesNotification } from '@/lib/marketing/email'
+import { sendLeadToTelefonchi, telefonchiLeadWebhookConfigured } from '@/lib/integrations/telefonchi'
 import { QUEUE_NAME } from './queue'
 
 type LeadCreatedData = {
@@ -62,6 +63,15 @@ async function handleLeadCreated(data: LeadCreatedData) {
       console.log(`[leads] Customer auto-reply sent for lead ${data.id}.`)
     } else {
       console.log(`[leads] Customer auto-reply skipped for lead ${data.id}: ${autoReply.reason}`)
+    }
+
+    if (telefonchiLeadWebhookConfigured()) {
+      const delivery = await sendLeadToTelefonchi(lead)
+      if (delivery.sent) {
+        console.log(`[leads] Lead ${data.id} sent to Telefonchi (HTTP ${delivery.status}).`)
+      } else {
+        console.warn(`[leads] Telefonchi lead delivery failed for ${data.id}: ${delivery.reason}`)
+      }
     }
   }
 

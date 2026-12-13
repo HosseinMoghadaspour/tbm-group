@@ -267,7 +267,9 @@ html[data-theme='light'] {
     --font-site-sans: var(--font-geist-sans), Tahoma, Arial, sans-serif;
   }
 
-  html[lang='fa'] {
+  /* The layout renders lang="fa-IR", so :lang(fa) is used instead of
+     [lang='fa'] to keep Vazir applied to Persian pages. */
+  html:lang(fa) {
     --font-site-sans: 'Vazir', var(--font-geist-sans), Tahoma, Arial, sans-serif;
   }
 
@@ -297,17 +299,23 @@ html[data-theme='light'] {
   }
 
   /* Persian headings need natural spacing and Vazir's native bold weight. */
-  html[lang='fa'] :is(h1, h2, h3, h4, h5, h6) {
+  html:lang(fa) :is(h1, h2, h3, h4, h5, h6) {
     font-weight: 700;
     letter-spacing: normal;
   }
 
-  html[lang='fa'] .hero h1 {
+  html:lang(fa) .hero h1 {
     line-height: 1.55;
   }
 
-  html[lang='fa'] :is(button, input, select, textarea) {
+  html:lang(fa) :is(button, input, select, textarea) {
     font-family: inherit;
+  }
+
+  /* Vazir is slightly wider than Geist; give Persian body copy a little
+     more breathing room without changing Latin pages. */
+  html:lang(fa) body {
+    line-height: 1.7;
   }
 }
 

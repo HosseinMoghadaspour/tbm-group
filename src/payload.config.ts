@@ -15,6 +15,7 @@ import { ContentAutomationPlans } from './collections/ContentAutomationPlans'
 import { ContentAutomationAssets } from './collections/ContentAutomationAssets'
 import { ContentAutomationRuns } from './collections/ContentAutomationRuns'
 import { Leads } from './collections/Leads'
+import { PhoneCalls } from './collections/PhoneCalls'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
@@ -35,6 +36,7 @@ import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { CONTENT_AUTOMATION_QUEUE, GenerateContentRunTask, PollContentAutomationTask } from './lib/content-automation/tasks'
 import { AI_PUBLISH_QUEUE, ApplyScheduledAiGenerationTask } from './lib/ai/tasks'
+import { TELEFONCHI_SYNC_QUEUE, SyncTelefonchiCallsTask } from './lib/integrations/tasks'
 import { resendEmailAdapter } from './lib/marketing/emailAdapter'
 import { marketingMetricsEndpoint } from './endpoints/marketingMetrics'
 import { marketingConfigEndpoint } from './endpoints/marketingConfig'
@@ -256,6 +258,7 @@ export default buildConfig({
     AiGenerations,
     Subscribers,
     Leads,
+    PhoneCalls,
     ChatConversations,
     Users,
   ],
@@ -284,13 +287,14 @@ export default buildConfig({
         return authHeader === `Bearer ${secret}`
       },
     },
-    tasks: [PollContentAutomationTask, GenerateContentRunTask, ApplyScheduledAiGenerationTask],
+    tasks: [PollContentAutomationTask, GenerateContentRunTask, ApplyScheduledAiGenerationTask, SyncTelefonchiCallsTask],
     // Payload's autoRun needs a long-lived Node process. The default queue runs
     // scheduled publishing, and the AI queue applies admin-scheduled content.
     // The content-automation queue is gated to a single scheduler instance.
     autoRun: [
       { cron: '* * * * *', queue: 'default', limit: 10 },
       { cron: '* * * * *', queue: AI_PUBLISH_QUEUE, limit: 5 },
+      { cron: '*/10 * * * *', queue: TELEFONCHI_SYNC_QUEUE, limit: 1 },
       ...(contentAutomationEnabled && contentAutomationSchedulerInstance
         ? [{ cron: '* * * * *', queue: CONTENT_AUTOMATION_QUEUE, limit: 3 }]
         : []),

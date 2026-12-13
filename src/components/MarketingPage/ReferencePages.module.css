@@ -34,7 +34,7 @@
 .servicesEyebrow {
   margin: 0 0 5px;
   color: var(--ref-gold-light);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .12em;
 }
@@ -85,7 +85,7 @@
   border-radius: 7px;
   color: #d7c18e;
   background: rgba(3, 18, 32, .55);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.8;
 }
 
@@ -237,7 +237,7 @@
   padding: 8px 7px;
   border-bottom: 1px solid rgba(201, 159, 78, .27);
   color: #f2dfb6;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1.7;
   text-align: center;
@@ -247,7 +247,7 @@
 .nodeNote {
   margin: 8px 8px 0;
   color: var(--ref-muted);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.8;
   text-align: center;
 }
@@ -266,7 +266,7 @@
   position: relative;
   padding: 3px 10px 3px 0;
   color: #d5dce2;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.6;
   white-space: nowrap;
   text-align: start;
@@ -299,7 +299,7 @@
 
 .nestedNode > h3 {
   padding: 6px 5px;
-  font-size: 9px;
+  font-size: 13px;
 }
 
 .nestedNode .capacityList {
@@ -307,12 +307,12 @@
 }
 
 .nestedNode .capacityList li {
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .nestedNode .nodeNote {
   margin: 6px;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .tableWrap {
@@ -327,7 +327,7 @@
   min-width: 215px;
   border-collapse: collapse;
   color: #d2dae2;
-  font-size: 8px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -375,7 +375,7 @@
 .referenceTableBlock h3 {
   margin: 0 0 10px;
   color: #f2dfb6;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   text-align: center;
 }
@@ -385,7 +385,7 @@
 }
 
 .referenceTableBlock .catalogTable {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 @media (max-width: 900px) {
@@ -443,7 +443,7 @@
 .benefit h3 {
   margin: 0;
   color: #f2e7d0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 850;
   line-height: 1.7;
 }
@@ -451,7 +451,7 @@
 .benefit p {
   margin: 3px 0 0;
   color: #aebbc8;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -544,7 +544,7 @@
 
 .trustItem strong {
   color: #f4e5c4;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 850;
   line-height: 1.7;
 }
@@ -552,7 +552,7 @@
 .trustItem span {
   margin-top: 2px;
   color: #afbdc9;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.7;
 }
 
@@ -594,7 +594,7 @@
 .requestAside > p {
   margin: 7px 0 16px;
   color: #b8c5d0;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.9;
 }
 
@@ -697,7 +697,7 @@
   flex: 1;
   margin: 0 0 9px;
   color: #c0cbd5;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.95;
   text-align: start;
 }
@@ -712,7 +712,7 @@
   border: 1px solid rgba(201, 159, 78, .84);
   border-radius: 20px;
   color: var(--ref-gold-light);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.5;
   transition: color .2s ease, background .2s ease;
@@ -774,7 +774,7 @@
   align-items: flex-start;
   gap: 6px;
   color: #bdc9d4;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.8;
 }
 
@@ -819,7 +819,7 @@
 .supportCard h3 {
   margin: 0 0 4px;
   color: #f2e4c4;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 850;
   line-height: 1.7;
 }
@@ -827,7 +827,7 @@
 .supportCard p {
   margin: 0;
   color: #aebbc8;
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.8;
 }
 
@@ -879,14 +879,14 @@
 .processNumber {
   margin-top: 7px;
   color: var(--ref-gold-light);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 900;
 }
 
 .processStep h3 {
   margin: 3px 0 2px;
   color: #f1e4c8;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 850;
   line-height: 1.7;
 }
@@ -895,7 +895,7 @@
   max-width: 145px;
   margin: 0;
   color: #aebbc8;
-  font-size: 8px;
+  font-size: 13px;
   line-height: 1.8;
 }
 
@@ -922,7 +922,7 @@
 .servicesBottomCta p {
   margin: 4px 0 0;
   color: #b5c2ce;
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.9;
 }
 
@@ -940,7 +940,7 @@
 
 .requestField span {
   color: #ddcfb1;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -957,13 +957,13 @@
   color: #f1f3f5;
   background: rgba(2, 17, 30, .65);
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   transition: border-color .18s ease, box-shadow .18s ease;
 }
 
 .requestField small {
   color: #e8a39a;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .requestField textarea {
@@ -997,7 +997,7 @@
   border-radius: 8px;
   color: #bdc9d4;
   background: rgba(4, 20, 34, .58);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.8;
 }
 
@@ -1019,7 +1019,7 @@
   align-items: flex-start;
   gap: 9px;
   color: #9fb3c2;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.9;
   cursor: pointer;
 }
@@ -1044,7 +1044,7 @@
   color: #14283d;
   background: linear-gradient(130deg, #f1d28f, #c18d3e);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
   cursor: pointer;
   transition: filter .2s ease, transform .2s ease;
@@ -1067,7 +1067,7 @@
   border-radius: 7px;
   color: #d6e8d9;
   background: rgba(56, 122, 79, .18);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.9;
 }
 
@@ -1083,7 +1083,7 @@
   color: var(--ref-gold-light);
   background: transparent;
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -1123,7 +1123,7 @@
   border-radius: 7px;
   color: var(--ref-gold-light);
   background: rgba(6, 26, 43, .6);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   text-decoration: none;
   transition: background .2s ease, border-color .2s ease;
@@ -1159,7 +1159,7 @@
   }
 
   .catalogLead {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.9;
   }
 
@@ -1191,7 +1191,7 @@
   }
 
   .branchNode > h3 {
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .catalogBenefits {
@@ -1221,11 +1221,11 @@
   }
 
   .benefit h3 {
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .benefit p {
-    font-size: 8px;
+    font-size: 13px;
   }
 
   .servicesHero {
@@ -1259,7 +1259,7 @@
   }
 
   .servicesHeroInner > p:not(.servicesEyebrow) {
-    font-size: 11px;
+    font-size: 13px;
     margin-bottom: 17px;
   }
 
@@ -1281,11 +1281,11 @@
   }
 
   .trustItem strong {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .trustItem span {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .servicesLayout {
@@ -1319,11 +1319,11 @@
   }
 
   .serviceCardTop h3 {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .serviceCard > p {
-    font-size: 8px;
+    font-size: 13px;
   }
 
   .projectService {

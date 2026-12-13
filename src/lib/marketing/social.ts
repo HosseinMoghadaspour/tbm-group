@@ -16,6 +16,7 @@ export const socialLinks: SocialLink[] = [
   { label: 'LinkedIn', href: configured(process.env.NEXT_PUBLIC_LINKEDIN_URL) },
   { label: 'Instagram', href: configured(process.env.NEXT_PUBLIC_INSTAGRAM_URL) },
   { label: 'Telegram', href: configured(process.env.NEXT_PUBLIC_TELEGRAM_URL) },
+  { label: 'Eitaa', href: configured(process.env.NEXT_PUBLIC_EITAA_URL) },
   { label: 'YouTube', href: configured(process.env.NEXT_PUBLIC_YOUTUBE_URL) },
   { label: 'Aparat', href: configured(process.env.NEXT_PUBLIC_APARAT_URL) },
   { label: 'WhatsApp', href: configured(process.env.NEXT_PUBLIC_WHATSAPP_URL) },

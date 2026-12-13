@@ -1,0 +1,31 @@
+# Production TLS for tbmgroup.ir.
+#
+# Start it together with the base stack:
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d --build
+#
+# Caddy obtains and renews the Let's Encrypt certificate automatically. The
+# certificate files live in the caddy_data volume, so keep it across deploys.
+{
+  email info@tbmgroup.ir
+}
+
+# Canonical host: keep everything on the apex domain.
+www.tbmgroup.ir {
+  redir https://tbmgroup.ir{uri} permanent
+}
+
+tbmgroup.ir {
+  encode zstd gzip
+
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "SAMEORIGIN"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    -Server
+  }
+
+  # The Next.js app listens on 3000 inside the Compose network. Keep port 3000
+  # closed in the firewall; only Caddy's 80/443 should be reachable publicly.
+  reverse_proxy app:3000
+}

@@ -236,6 +236,8 @@ The seed script will also create a demo user for demonstration purposes only:
 
 ## Production
 
+> TBM-specific deployment instructions (Docker Compose, TLS with Caddy, backups and launch checklist) are in [docs/deployment-fa.md](docs/deployment-fa.md).
+
 To run Payload in production, you need to build and start the Admin panel. To do so, follow these steps:
 
 1. Invoke the `next build` script by running `pnpm build` or `npm run build` in your project root. This creates a `.next` directory with a production-ready admin bundle.

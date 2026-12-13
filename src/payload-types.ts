@@ -82,6 +82,7 @@ export interface Config {
     'ai-generations': AiGeneration;
     subscribers: Subscriber;
     leads: Lead;
+    'phone-calls': PhoneCall;
     'chat-conversations': ChatConversation;
     users: User;
     redirects: Redirect;
@@ -116,6 +117,7 @@ export interface Config {
     'ai-generations': AiGenerationsSelect<false> | AiGenerationsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
+    'phone-calls': PhoneCallsSelect<false> | PhoneCallsSelect<true>;
     'chat-conversations': ChatConversationsSelect<false> | ChatConversationsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
@@ -161,6 +163,7 @@ export interface Config {
       pollContentAutomation: TaskPollContentAutomation;
       generateContentRun: TaskGenerateContentRun;
       applyScheduledAiGeneration: TaskApplyScheduledAiGeneration;
+      syncTelefonchiCalls: TaskSyncTelefonchiCalls;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -1529,6 +1532,47 @@ export interface Lead {
    * When the customer consented to be contacted.
    */
   contactConsentAt?: string | null;
+  telefonchiLastRequestId?: string | null;
+  telefonchiLastCallId?: string | null;
+  telefonchiLastCallAt?: string | null;
+  telefonchiLastCallStatus?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Telefonchi calls and click-to-call requests linked to website leads.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "phone-calls".
+ */
+export interface PhoneCall {
+  id: number;
+  provider?: 'telefonchi' | null;
+  callId?: string | null;
+  requestId?: string | null;
+  direction?: ('incoming' | 'outgoing' | 'local') | null;
+  status?: string | null;
+  sourceNumber?: string | null;
+  destNumber?: string | null;
+  extension?: string | null;
+  trunk?: string | null;
+  serviceId?: string | null;
+  waitSeconds?: number | null;
+  talkSeconds?: number | null;
+  startedAt?: string | null;
+  endedAt?: string | null;
+  recordingFileId?: string | null;
+  note?: string | null;
+  lead?: (number | null) | Lead;
+  raw?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1737,7 +1781,12 @@ export interface PayloadJob {
         executedAt: string;
         completedAt: string;
         taskSlug:
-          'inline' | 'pollContentAutomation' | 'generateContentRun' | 'applyScheduledAiGeneration' | 'schedulePublish';
+          | 'inline'
+          | 'pollContentAutomation'
+          | 'generateContentRun'
+          | 'applyScheduledAiGeneration'
+          | 'syncTelefonchiCalls'
+          | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1771,7 +1820,14 @@ export interface PayloadJob {
       }[]
     | null;
   taskSlug?:
-    | ('inline' | 'pollContentAutomation' | 'generateContentRun' | 'applyScheduledAiGeneration' | 'schedulePublish')
+    | (
+        | 'inline'
+        | 'pollContentAutomation'
+        | 'generateContentRun'
+        | 'applyScheduledAiGeneration'
+        | 'syncTelefonchiCalls'
+        | 'schedulePublish'
+      )
     | null;
   queue?: string | null;
   waitUntil?: string | null;
@@ -1854,6 +1910,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'leads';
         value: number | Lead;
+      } | null)
+    | ({
+        relationTo: 'phone-calls';
+        value: number | PhoneCall;
       } | null)
     | ({
         relationTo: 'chat-conversations';
@@ -2621,6 +2681,36 @@ export interface LeadsSelect<T extends boolean = true> {
   nextFollowUpAt?: T;
   closedAt?: T;
   contactConsentAt?: T;
+  telefonchiLastRequestId?: T;
+  telefonchiLastCallId?: T;
+  telefonchiLastCallAt?: T;
+  telefonchiLastCallStatus?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "phone-calls_select".
+ */
+export interface PhoneCallsSelect<T extends boolean = true> {
+  provider?: T;
+  callId?: T;
+  requestId?: T;
+  direction?: T;
+  status?: T;
+  sourceNumber?: T;
+  destNumber?: T;
+  extension?: T;
+  trunk?: T;
+  serviceId?: T;
+  waitSeconds?: T;
+  talkSeconds?: T;
+  startedAt?: T;
+  endedAt?: T;
+  recordingFileId?: T;
+  note?: T;
+  lead?: T;
+  raw?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3580,6 +3670,19 @@ export interface TaskApplyScheduledAiGeneration {
   input?: unknown;
   output: {
     applied: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSyncTelefonchiCalls".
+ */
+export interface TaskSyncTelefonchiCalls {
+  input?: unknown;
+  output: {
+    created: number;
+    updated: number;
+    linked: number;
+    failed: number;
   };
 }
 /**

@@ -20,6 +20,7 @@ import {
   Menu,
   Newspaper,
   PackagePlus,
+  PhoneCall,
   Settings,
   Sparkles,
   TrendingUp,
@@ -140,6 +141,7 @@ const sections: { title: Localized; links: SectionLink[] }[] = [
     title: { fa: 'فروش و CRM', en: 'Sales and CRM', ar: 'المبيعات وCRM' },
     links: [
       { href: '/admin/collections/leads', icon: Users, label: { fa: 'سرنخ‌های فروش', en: 'Sales leads', ar: 'العملاء المحتملون' } },
+      { href: '/admin/collections/phone-calls', icon: PhoneCall, label: { fa: 'تماس‌های تلفنی', en: 'Phone calls', ar: 'المكالمات الهاتفية' } },
       { href: '/admin/collections/chat-conversations', icon: Bot, label: { fa: 'گفتگوهای مشاور', en: 'Advisor conversations', ar: 'محادثات المستشار' } },
       { href: '/admin/collections/form-submissions', icon: Inbox, label: { fa: 'درخواست‌های فرم', en: 'Form submissions', ar: 'طلبات النماذج' } },
       { href: '/admin/globals/advisor-settings', icon: Settings, label: { fa: 'تنظیمات مشاور هوشمند', en: 'Smart Advisor settings', ar: 'إعدادات المستشار الذكي' } },

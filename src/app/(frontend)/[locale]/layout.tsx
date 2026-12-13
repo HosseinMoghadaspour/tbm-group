@@ -43,6 +43,9 @@ export default async function RootLayout({ children, params }: Args) {
   const { isEnabled } = await draftMode()
   const messages = await getMessages()
   const dir = rtlLocales.includes(locale as Locale) ? 'rtl' : 'ltr'
+  // Use the full BCP 47 tag for Persian so crawlers, screen readers and answer
+  // engines see the same language as the hreflang declarations.
+  const htmlLang = locale === 'fa' ? 'fa-IR' : locale
   const siteUrl = getServerSideURL()
 
   const structuredData = {
@@ -105,14 +108,33 @@ export default async function RootLayout({ children, params }: Args) {
   return (
     <html
       className={cn(GeistSans.variable, GeistMono.variable)}
-      lang={locale}
+      lang={htmlLang}
       dir={dir}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
       <head>
         <InitTheme />
+        {locale === 'fa' ? (
+          <>
+            <link
+              as="font"
+              crossOrigin="anonymous"
+              href="/fonts/Vazir.woff2"
+              rel="preload"
+              type="font/woff2"
+            />
+            <link
+              as="font"
+              crossOrigin="anonymous"
+              href="/fonts/Vazir-Bold.woff2"
+              rel="preload"
+              type="font/woff2"
+            />
+          </>
+        ) : null}
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link href="/llms.txt" rel="alternate" type="text/plain" title="Machine-readable site summary" />
         <meta name="theme-color" content="#0a1e32" />
       </head>
       <body>

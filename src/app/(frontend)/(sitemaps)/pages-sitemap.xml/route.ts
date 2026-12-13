@@ -35,7 +35,9 @@ const STATIC_ROUTES = [
   '/faq',
   '/posts',
   '/videos',
+  '/presentations',
   '/privacy',
+  '/warranty',
 ]
 
 export async function GET() {

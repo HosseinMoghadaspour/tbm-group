@@ -60,6 +60,16 @@ export const Leads: CollectionConfig = {
           label: { fa: 'مشخصات مشتری', en: 'Customer details', ar: 'بيانات العميل' },
           fields: [
             {
+              type: 'ui',
+              name: 'leadIntegrationsBar',
+              admin: {
+                components: {
+                  Field: '@/components/LeadIntegrations#LeadIntegrations',
+                },
+                disableListColumn: true,
+              },
+            },
+            {
               name: 'name',
               type: 'text',
               required: true,
@@ -440,6 +450,48 @@ export const Leads: CollectionConfig = {
           ar: 'متى وافق العميل على التواصل.',
         },
       },
+    },
+    {
+      type: 'collapsible',
+      label: {
+        fa: 'یکپارچه‌سازی تلفنچی',
+        en: 'Telefonchi integration',
+        ar: 'تكامل تلفنچي',
+      },
+      admin: {
+        initCollapsed: true,
+        description: {
+          fa: 'شناسه‌ها و وضعیت همگام‌سازی خودکار تماس‌ها با تلفنچی.',
+          en: 'Automatic call sync identifiers and status for Telefonchi.',
+          ar: 'معرفات وحالة المزامنة التلقائية للمكالمات مع تلفنچي.',
+        },
+      },
+      fields: [
+        {
+          name: 'telefonchiLastRequestId',
+          type: 'text',
+          label: { fa: 'آخرین درخواست تماس سریع', en: 'Last click-to-call request', ar: 'آخر طلب اتصال' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'telefonchiLastCallId',
+          type: 'text',
+          label: { fa: 'آخرین تماس تلفنچی', en: 'Last Telefonchi call', ar: 'آخر مكالمة تلفنچي' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'telefonchiLastCallAt',
+          type: 'date',
+          label: { fa: 'زمان آخرین تماس', en: 'Last call at', ar: 'وقت آخر مكالمة' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'telefonchiLastCallStatus',
+          type: 'text',
+          label: { fa: 'وضعیت آخرین تماس', en: 'Last call status', ar: 'حالة آخر مكالمة' },
+          admin: { readOnly: true },
+        },
+      ],
     },
   ],
   hooks: {

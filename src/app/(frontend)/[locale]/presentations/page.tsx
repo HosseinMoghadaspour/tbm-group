@@ -71,9 +71,54 @@ export default async function PresentationsPage({ params }: Args) {
 
   const presentations = result.docs as unknown as PresentationCard[]
   const t = copy[locale]
+  const base = getServerSideURL()
+  const canonical = base + '/' + locale + '/presentations'
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': canonical + '#webpage',
+        url: canonical,
+        name: t.title,
+        description: t.description,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
+        isPartOf: { '@id': base + '/#website' },
+        about: { '@id': base + '/#business' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی',
+            item: base + '/' + locale,
+          },
+          { '@type': 'ListItem', position: 2, name: t.title, item: canonical },
+        ],
+      },
+      ...(presentations.length
+        ? [
+            {
+              '@type': 'ItemList',
+              itemListElement: presentations.map((presentation, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                url: base + '/' + locale + '/presentations/' + presentation.slug,
+              })),
+            },
+          ]
+        : []),
+    ],
+  }
 
   return (
     <main className="container min-h-screen bg-[#061729] py-14 text-[#f4f7fa] md:py-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+      />
       <div className="mx-auto max-w-6xl">
         <p className="text-xs font-black tracking-[0.25em] text-[#efd39d]">{t.eyebrow}</p>
         <h1 className="mt-3 text-3xl font-black text-[#f4f7fa] md:text-5xl">{t.title}</h1>

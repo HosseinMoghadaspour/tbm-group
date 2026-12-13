@@ -22,6 +22,7 @@ import { HeroPowerScene } from '@/components/TbmHome/HeroPowerScene'
 import { contactContent } from '@/data/contact-content'
 import { warrantyContent } from '@/data/warranty-content'
 import type { Locale } from '@/i18n/routing'
+import { getServerSideURL } from '@/utilities/getURL'
 
 import { WarrantyRequestForm, WarrantyTrackingForm } from './WarrantyForms'
 import styles from './warranty.module.css'
@@ -56,9 +57,42 @@ export function WarrantyPage({ locale }: { locale: Locale }) {
   const dir = locale === 'en' ? 'ltr' : 'rtl'
   const heroIcons = [ShieldCheck, Headphones, Clock, Lock]
   const bottomIcons = [ShieldCheck, Clock, Headphones, MapPinned, Users]
+  const base = getServerSideURL()
+  const pageUrl = base + '/' + locale + '/warranty'
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': pageUrl + '#webpage',
+        url: pageUrl,
+        name: c.title,
+        description: c.lead,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
+        isPartOf: { '@id': base + '/#website' },
+        about: { '@id': base + '/#business' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی',
+            item: base + '/' + locale,
+          },
+          { '@type': 'ListItem', position: 2, name: c.title, item: pageUrl },
+        ],
+      },
+    ],
+  }
 
   return (
     <main className={styles.page} lang={locale} dir={dir}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+      />
       <section className={styles.hero}>
         <HeroPowerScene className={styles.heroScene} anchor={locale === 'en' ? 'right' : 'left'} />
         <div className={styles.heroOverlay} />

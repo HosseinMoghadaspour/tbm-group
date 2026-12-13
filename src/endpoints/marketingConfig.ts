@@ -2,6 +2,7 @@ import type { Endpoint } from 'payload'
 
 import { socialLinks } from '@/lib/marketing/social'
 import { isAnthropicConfigured } from '@/lib/anthropic'
+import { telefonchiConfigured, telefonchiLeadWebhookConfigured } from '@/lib/integrations/telefonchi'
 
 /**
  * Marketing integration status for the admin tools page. Returns booleans only
@@ -29,6 +30,9 @@ export const marketingConfigEndpoint: Endpoint = {
         ),
         ai: isAnthropicConfigured(),
         aiModel: process.env.CONTENT_AI_MODEL?.trim() || process.env.CHAT_MODEL?.trim() || '',
+        telefonchi: telefonchiConfigured(),
+        telefonchiLeadWebhook: telefonchiLeadWebhookConfigured(),
+        telefonchiWebhook: Boolean(process.env.TELEFONCHI_WEBHOOK_SECRET?.trim()),
         googleVerification: Boolean(process.env.GOOGLE_SITE_VERIFICATION?.trim()),
         bingVerification: Boolean(process.env.BING_SITE_VERIFICATION?.trim()),
         social: socialLinks.map((link) => link.label),

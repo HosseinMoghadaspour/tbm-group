@@ -16,6 +16,7 @@ import {
   Mail,
   MapPin,
   PhoneCall,
+  Send,
   ShieldCheck,
   TrendingUp,
   Wrench,
@@ -25,6 +26,8 @@ import { InfiniteCardSlider } from '@/components/InfiniteCardSlider'
 import { OpenChatButton } from '@/components/OpenChatButton'
 import { HeroPowerScene } from './HeroPowerScene'
 import { contactContent } from '@/data/contact-content'
+import { clientLogos } from '@/data/clients'
+import { socialLinks } from '@/lib/marketing/social'
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -67,6 +70,9 @@ const copy = {
       'خدمات و پشتیبانی',
       'تأمین قطعات تخصصی',
     ],
+    clientsEyebrow: 'اعتماد صنایع',
+    clientsTitle: 'برخی از مشتریان ما',
+    clientsIntro: 'همراهی گروه صنعتی TBM با سازمان‌ها و صنایع بزرگ کشور',
     consultation: 'درخواست مشاوره',
     about: 'درباره گروه',
     productsCta: 'مشاهده محصولات',
@@ -120,6 +126,9 @@ const copy = {
       'Service and support',
       'Specialized spare parts',
     ],
+    clientsEyebrow: 'Trusted by industry',
+    clientsTitle: 'Some of our customers',
+    clientsIntro: 'TBM Industrial Group works with leading organizations and industries.',
     consultation: 'Request consultation',
     about: 'About TBM',
     productsCta: 'Explore products',
@@ -170,6 +179,9 @@ const copy = {
       'الخدمات والدعم',
       'قطع غيار متخصصة',
     ],
+    clientsEyebrow: 'ثقة القطاعات',
+    clientsTitle: 'بعض عملائنا',
+    clientsIntro: 'تعمل مجموعة TBM الصناعية مع مؤسسات وقطاعات رائدة.',
     consultation: 'طلب استشارة',
     about: 'عن المجموعة',
     productsCta: 'استكشف المنتجات',
@@ -195,7 +207,7 @@ const products = [
       'Servo, relay, static and hybrid technologies',
       'تقنيات السيرفو والريليه والستاتيك والهايبرد',
     ],
-    image: 'https://tbmgroup.ir/wp-content/uploads/2022/05/Hybrid-TBM-Stabilizer-247x296.jpg',
+    image: '/images/tbm/hybrid-stabilizer.webp',
     href: '/products',
     icon: Gauge,
   },
@@ -206,7 +218,7 @@ const products = [
       'Uninterruptible power for sensitive equipment',
       'طاقة غير منقطعة للمعدات الحساسة',
     ],
-    image: 'https://tbmgroup.ir/wp-content/uploads/2021/12/55546541-247x296.jpg',
+    image: '/images/tbm/ups-product.webp',
     href: '/products/ups',
     icon: BatteryCharging,
   },
@@ -217,7 +229,7 @@ const products = [
       'Standby power and generator accessories',
       'الطاقة الاحتياطية وملحقات المولدات',
     ],
-    image: 'https://tbmgroup.ir/wp-content/uploads/2019/03/TBM_slaid2-1-510x354.png',
+    image: '/images/tbm/diesel-generator.webp',
     href: '/products/generator-avr',
     icon: Zap,
   },
@@ -228,7 +240,7 @@ const products = [
       'Generator voltage control and regulation',
       'التحكم في جهد المولد وتنظيمه',
     ],
-    image: 'https://tbmgroup.ir/wp-content/uploads/2015/07/DG-Electrophoru-png-1-510x439.png',
+    image: '/images/tbm/avr-regulator.webp',
     href: '/products/generator-avr',
     icon: CircuitBoard,
   },
@@ -277,7 +289,7 @@ const projects = [
       'Power continuity for critical equipment',
       'استمرارية الطاقة للمعدات الحساسة',
     ],
-    image: 'https://tbmgroup.ir/wp-content/uploads/2021/12/IMG_20211109_5454135305-247x296.jpg',
+    image: '/images/tbm/healthcare.webp',
   },
   {
     title: [
@@ -308,7 +320,7 @@ const projects = [
       'Presenting TBM products and technologies',
       'عرض منتجات وتقنيات TBM',
     ],
-    image: 'https://tbmgroup.ir/wp-content/uploads/2023/12/IMG_4187-533x400.jpg',
+    image: '/images/tbm/exhibition.webp',
   },
 ] as const
 
@@ -317,6 +329,7 @@ const li = (locale: Locale) => (locale === 'en' ? 1 : locale === 'ar' ? 2 : 0)
 export async function TbmHome({ locale }: { locale: Locale }) {
   const t = copy[locale] ?? copy.fa
   const c = contactContent[locale] ?? contactContent.fa
+  const eitaa = socialLinks.find((link) => link.label === 'Eitaa')
   const url = getServerSideURL()
   const homeUrl = url + '/' + locale
   const digits = c.phoneNumbers.tehran.replace(/\D/g, '')
@@ -438,6 +451,11 @@ export async function TbmHome({ locale }: { locale: Locale }) {
         <a href="https://wa.me/989058630442" target="_blank" rel="noreferrer" aria-label="WhatsApp">
           <span className={styles.whatsappMark}>◉</span>
         </a>
+        {eitaa ? (
+          <a href={eitaa.href} target="_blank" rel="noreferrer" aria-label="Eitaa">
+            <Send size={19} />
+          </a>
+        ) : null}
         <a href={'tel:' + phoneHref} aria-label={t.phone}>
           <PhoneCall size={19} />
         </a>
@@ -510,6 +528,28 @@ export async function TbmHome({ locale }: { locale: Locale }) {
             <span>{label}</span>
           </div>
         ))}
+      </section>
+
+      <section className={styles.clientsSection} aria-labelledby="clients-title">
+        <div className={styles.sectionHeading}>
+          <p className={styles.sectionEyebrow}>{t.clientsEyebrow}</p>
+          <h2 id="clients-title">{t.clientsTitle}</h2>
+          <p>{t.clientsIntro}</p>
+        </div>
+        <div className={styles.clientsGrid}>
+          {clientLogos.map((src) => (
+            <div className={styles.clientCard} key={src}>
+              <Image
+                src={src}
+                alt=""
+                width={160}
+                height={70}
+                sizes="(max-width: 680px) 26vw, (max-width: 1120px) 20vw, 150px"
+                className={styles.clientLogo}
+              />
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className={styles.gallerySection}>
@@ -680,7 +720,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
           </div>
           <div className={styles.contactPhoto}>
             <Image
-              src="https://tbmgroup.ir/wp-content/uploads/2023/12/new-product-225x400.jpg"
+              src="/images/tbm/contact-product.webp"
               alt="TBM products and exhibition"
               fill
               sizes="160px"

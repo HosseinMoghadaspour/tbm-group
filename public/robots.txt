@@ -5,24 +5,43 @@ Disallow: /admin/*
 Disallow: /api/*
 Disallow: /next/preview
 
-# AI and answer-engine crawlers are explicitly allowed.
+# AI and answer-engine crawlers are explicitly allowed on public content.
+# Private admin/API paths stay blocked for every group: a specific bot group
+# does not inherit the rules from the wildcard group.
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /api/*
+Disallow: /next/preview
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /api/*
+Disallow: /next/preview
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /api/*
+Disallow: /next/preview
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /api/*
+Disallow: /next/preview
 
 User-agent: CCBot
 Allow: /
-
-# Host
-Host: https://tbmgroup.ir
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /api/*
+Disallow: /next/preview
 
 # Sitemaps
 Sitemap: https://tbmgroup.ir/sitemap.xml

@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
       {
         pathname: '/images/tbm/**',
       },
+      {
+        pathname: '/images/clients/**',
+      },
     ],
     qualities: [75, 82, 85, 86, 100],
     remotePatterns: [

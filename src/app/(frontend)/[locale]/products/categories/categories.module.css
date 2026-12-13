@@ -11,7 +11,7 @@
   gap: 0.45rem;
   margin-bottom: 1.4rem;
   color: rgba(255, 255, 255, 0.45);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
 }
 
 .breadcrumb a {
@@ -27,7 +27,7 @@
 .eyebrow {
   margin: 0 0 0.6rem;
   color: #c99d55;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 900;
   letter-spacing: 0.18em;
 }
@@ -93,7 +93,7 @@
 .groupHead p {
   margin: 0;
   color: rgba(255, 255, 255, 0.58);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   line-height: 1.9;
 }
 
@@ -121,7 +121,7 @@
 .categoryText {
   margin: 0 0 0.6rem;
   color: rgba(255, 255, 255, 0.55);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   line-height: 1.9;
 }
 
@@ -140,14 +140,14 @@
 .series h4 {
   margin: 0 0 0.45rem;
   color: #d8c39b;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   font-weight: 800;
 }
 
 .sectionLabel {
   margin: 0.2rem 0 0.45rem;
   color: rgba(255, 255, 255, 0.42);
-  font-size: 0.64rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
 }
@@ -167,7 +167,7 @@
   border-radius: 0.35rem;
   color: rgba(234, 242, 246, 0.82);
   background: rgba(10, 38, 60, 0.9);
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
   direction: ltr;
 }
@@ -180,7 +180,7 @@
 .tableWrap table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .tableWrap th,
@@ -221,7 +221,7 @@
   border: 1px solid rgba(201, 157, 85, 0.4);
   border-radius: 0.5rem;
   color: #efd39d;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 800;
   text-decoration: none;
 }

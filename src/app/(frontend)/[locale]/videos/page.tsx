@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { getServerSideURL } from '@/utilities/getURL'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -97,9 +98,54 @@ export default async function VideosPage({ params }: Props) {
   })
 
   const videos = result.docs
+  const base = getServerSideURL()
+  const canonical = base + '/' + locale + '/videos'
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': canonical + '#webpage',
+        url: canonical,
+        name: t.title,
+        description: t.intro,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
+        isPartOf: { '@id': base + '/#website' },
+        about: { '@id': base + '/#business' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی',
+            item: base + '/' + locale,
+          },
+          { '@type': 'ListItem', position: 2, name: t.title, item: canonical },
+        ],
+      },
+      ...(videos.length
+        ? [
+            {
+              '@type': 'ItemList',
+              itemListElement: videos.map((video, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                url: base + '/' + locale + '/videos/' + video.slug,
+              })),
+            },
+          ]
+        : []),
+    ],
+  }
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-16 md:py-24" dir={rtl ? 'rtl' : 'ltr'}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+      />
       <header className="mb-10 max-w-2xl">
         <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">{t.eyebrow}</p>
         <h1 className="mb-4 text-3xl font-black leading-tight text-white md:text-4xl">{t.title}</h1>
@@ -132,16 +178,16 @@ export default async function VideosPage({ params }: Props) {
                   ) : (
                     <div className="flex h-full items-center justify-center text-3xl text-[#c99d55]/60">▶</div>
                   )}
-                  <span className="absolute bottom-3 left-3 rounded-md bg-[#04101d]/85 px-2 py-1 text-[11px] font-bold text-[#efd39d]">
+                  <span className="absolute bottom-3 left-3 rounded-md bg-[#04101d]/85 px-2 py-1 text-xs font-bold text-[#efd39d]">
                     {formatDuration(Number(video.duration || 0))}
                   </span>
                   {video.aspectRatio === '9:16' ? (
-                    <span className="absolute top-3 right-3 rounded-md bg-[#04101d]/85 px-2 py-1 text-[10px] font-bold text-white/70">
+                    <span className="absolute top-3 right-3 rounded-md bg-[#04101d]/85 px-2 py-1 text-xs font-bold text-white/70">
                       9:16
                     </span>
                   ) : null}
                   {video.aiGenerated ? (
-                    <span className="absolute top-3 left-3 rounded-md bg-[#c99d55]/90 px-2 py-1 text-[10px] font-black text-[#061729]">
+                    <span className="absolute top-3 left-3 rounded-md bg-[#c99d55]/90 px-2 py-1 text-xs font-black text-[#061729]">
                       AI
                     </span>
                   ) : null}
@@ -151,7 +197,7 @@ export default async function VideosPage({ params }: Props) {
                   {video.description ? (
                     <p className="line-clamp-2 text-xs leading-6 text-white/60">{video.description}</p>
                   ) : null}
-                  <span className="mt-3 inline-block text-[11px] font-bold text-[#efd39d]">{t.watch} ↗</span>
+                  <span className="mt-3 inline-block text-xs font-bold text-[#efd39d]">{t.watch} ↗</span>
                 </div>
               </Link>
             )

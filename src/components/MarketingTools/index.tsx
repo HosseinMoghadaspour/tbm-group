@@ -17,6 +17,9 @@ type MarketingConfig = {
   indexNow: boolean
   instagram: boolean
   ai?: boolean
+  telefonchi?: boolean
+  telefonchiLeadWebhook?: boolean
+  telefonchiWebhook?: boolean
   googleVerification: boolean
   bingVerification: boolean
   social: string[]
@@ -53,6 +56,8 @@ const copy = {
     indexNow: 'IndexNow',
     instagram: 'استوری اینستاگرام',
     aiStatus: 'تولید محتوا با AI',
+    telefonchi: 'تلفنچی (تلفن ابری)',
+    telefonchiLeadWebhook: 'ارسال سرنخ به تلفنچی',
     googleVerification: 'تأیید گوگل',
     bingVerification: 'تأیید Bing',
     social: 'پروفایل‌های اجتماعی',
@@ -90,6 +95,8 @@ const copy = {
     indexNow: 'IndexNow',
     instagram: 'Instagram Stories',
     aiStatus: 'AI content generation',
+    telefonchi: 'Telefonchi (cloud PBX)',
+    telefonchiLeadWebhook: 'Lead delivery to Telefonchi',
     googleVerification: 'Google verification',
     bingVerification: 'Bing verification',
     social: 'Social profiles',
@@ -127,6 +134,8 @@ const copy = {
     indexNow: 'IndexNow',
     instagram: 'قصص إنستغرام',
     aiStatus: 'توليد المحتوى بالذكاء الاصطناعي',
+    telefonchi: 'تلفنچي (هاتف سحابي)',
+    telefonchiLeadWebhook: 'إرسال العملاء إلى تلفنچي',
     googleVerification: 'تحقق Google',
     bingVerification: 'تحقق Bing',
     social: 'ملفات التواصل',
@@ -205,6 +214,8 @@ export default function MarketingTools() {
         { key: 'indexNow', label: t.indexNow, ok: config.indexNow },
         { key: 'instagram', label: t.instagram, ok: config.instagram },
         { key: 'ai', label: t.aiStatus, ok: Boolean(config.ai) },
+        { key: 'telefonchi', label: t.telefonchi, ok: Boolean(config.telefonchi) },
+        { key: 'telefonchiLeadWebhook', label: t.telefonchiLeadWebhook, ok: Boolean(config.telefonchiLeadWebhook) },
         { key: 'googleVerification', label: t.googleVerification, ok: config.googleVerification },
         { key: 'bingVerification', label: t.bingVerification, ok: config.bingVerification },
       ]

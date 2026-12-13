@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useLocale } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
@@ -35,6 +35,7 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 28)
@@ -42,6 +43,32 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  // Escape closes the mobile menu and page scroll is locked while it is open,
+  // so the user cannot lose the menu behind the page content.
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButtonRef.current?.focus()
+    }
+    // Close again if the viewport grows back to desktop while the mobile menu
+    // is open, otherwise the page would stay scroll-locked.
+    const desktop = window.matchMedia('(min-width: 1201px)')
+    const onViewportChange = () => {
+      if (desktop.matches) setMenuOpen(false)
+    }
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', onKeyDown)
+    desktop.addEventListener('change', onViewportChange)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKeyDown)
+      desktop.removeEventListener('change', onViewportChange)
+    }
+  }, [menuOpen])
   const labels = locale === 'en' ? 'en' : locale === 'ar' ? 'ar' : 'fa'
   const accessibility = locale === 'en'
     ? { open: 'Open navigation', close: 'Close navigation', main: 'Main navigation', language: 'Language', home: 'Home' }
@@ -70,6 +97,7 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
         </Link>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className={styles.menuButton}
           aria-label={menuOpen ? accessibility.close : accessibility.open}
@@ -120,7 +148,7 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
           >
             <Search size={17} />
           </Link>
-          <div className={styles.languageSwitch} aria-label={accessibility.language}>
+          <div className={styles.languageSwitch} role="group" aria-label={accessibility.language}>
             {(['fa', 'en', 'ar'] as Locale[]).map((item) => (
               <Link
                 aria-label={item === 'fa' ? 'فارسی' : item === 'en' ? 'English' : 'العربية'}
