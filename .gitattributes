@@ -1,0 +1,5 @@
+# Keep local-only artefacts out of `git archive` and GitHub ZIP exports.
+*.log export-ignore
+tsconfig.tsbuildinfo export-ignore
+package-lock.json export-ignore
+tmp-create-admin.ts export-ignore
