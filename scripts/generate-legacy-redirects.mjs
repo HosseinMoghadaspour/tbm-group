@@ -82,7 +82,7 @@ const categoryDestination = (slug) => {
   ) {
     return '/fa/faq'
   }
-  if (value.startsWith('of-you') || value.startsWith('image-exhibitions')) return '/fa/projects'
+  if (value.startsWith('of-you') || value.startsWith('image-exhibitions')) return '/fa/applications'
   if (value.startsWith('سیم-پیچی')) return '/fa/services'
   if (value.startsWith('تابلو-برق-صنعتی')) return '/fa/products/industrial-panels'
   if (value.startsWith('استابلایزر-هیبرید')) return '/fa/products/hybrid-stabilizer'
@@ -99,7 +99,7 @@ const PAGE_DESTINATIONS = new Map([
   ['checkout', '/fa/contact'],
   ['my-account', '/fa/crm'],
   ['blog', '/fa/faq'],
-  ['exhibitions', '/fa/projects'],
+  ['exhibitions', '/fa/applications'],
   ['electrical-enclosure', '/fa/products/industrial-panels'],
   ['services-winding', '/fa/services'],
   ['yith-compare', '/fa/products'],
@@ -147,8 +147,8 @@ const CATEGORY_DESTINATIONS = new Map([
   ['stbquestion', '/fa/faq'],
   ['upsquestion', '/fa/faq'],
   ['general-questions', '/fa/faq'],
-  ['of-you', '/fa/projects'],
-  ['image-exhibitions', '/fa/projects'],
+  ['of-you', '/fa/applications'],
+  ['image-exhibitions', '/fa/applications'],
   ['%d8%b3%db%8c%d9%85-%d9%be%db%8c%da%86%db%8c', '/fa/services'],
   [
     '%d8%aa%d8%a7%d8%a8%d9%84%d9%88-%d8%a8%d8%b1%d9%82-%d8%b5%d9%86%d8%b9%d8%aa%db%8c',
@@ -166,8 +166,8 @@ const POST_CATEGORY_DESTINATIONS = new Map([
   [556, '/fa/faq'], // stbquestion
   [555, '/fa/faq'], // upsquestion
   [20, '/fa/faq'], // general-questions
-  [577, '/fa/projects'], // image-exhibitions
-  [576, '/fa/projects'], // of-you
+  [577, '/fa/applications'], // image-exhibitions
+  [576, '/fa/applications'], // of-you
   [22, '/fa/services'], // سیم پیچی
   [19, '/fa/products/industrial-panels'], // تابلو برق صنعتی
   [18, '/fa/products/hybrid-stabilizer'], // استابلایزر هیبرید

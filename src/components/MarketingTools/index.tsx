@@ -20,6 +20,8 @@ type MarketingConfig = {
   telefonchi?: boolean
   telefonchiLeadWebhook?: boolean
   telefonchiWebhook?: boolean
+  didar?: boolean
+  didarDeals?: boolean
   googleVerification: boolean
   bingVerification: boolean
   social: string[]
@@ -58,6 +60,8 @@ const copy = {
     aiStatus: 'تولید محتوا با AI',
     telefonchi: 'تلفنچی (تلفن ابری)',
     telefonchiLeadWebhook: 'ارسال سرنخ به تلفنچی',
+    didar: 'دیدار (CRM) - مسیر پشتیبان',
+    didarDeals: 'ایجاد معامله در دیدار',
     googleVerification: 'تأیید گوگل',
     bingVerification: 'تأیید Bing',
     social: 'پروفایل‌های اجتماعی',
@@ -97,6 +101,8 @@ const copy = {
     aiStatus: 'AI content generation',
     telefonchi: 'Telefonchi (cloud PBX)',
     telefonchiLeadWebhook: 'Lead delivery to Telefonchi',
+    didar: 'Didar (CRM) - manual fallback',
+    didarDeals: 'Deal creation in Didar',
     googleVerification: 'Google verification',
     bingVerification: 'Bing verification',
     social: 'Social profiles',
@@ -136,6 +142,8 @@ const copy = {
     aiStatus: 'توليد المحتوى بالذكاء الاصطناعي',
     telefonchi: 'تلفنچي (هاتف سحابي)',
     telefonchiLeadWebhook: 'إرسال العملاء إلى تلفنچي',
+    didar: 'دیدار (CRM) - مسار احتياطي',
+    didarDeals: 'إنشاء الصفقات في دیدار',
     googleVerification: 'تحقق Google',
     bingVerification: 'تحقق Bing',
     social: 'ملفات التواصل',
@@ -216,6 +224,8 @@ export default function MarketingTools() {
         { key: 'ai', label: t.aiStatus, ok: Boolean(config.ai) },
         { key: 'telefonchi', label: t.telefonchi, ok: Boolean(config.telefonchi) },
         { key: 'telefonchiLeadWebhook', label: t.telefonchiLeadWebhook, ok: Boolean(config.telefonchiLeadWebhook) },
+        { key: 'didar', label: t.didar, ok: Boolean(config.didar) },
+        { key: 'didarDeals', label: t.didarDeals, ok: Boolean(config.didarDeals) },
         { key: 'googleVerification', label: t.googleVerification, ok: config.googleVerification },
         { key: 'bingVerification', label: t.bingVerification, ok: config.bingVerification },
       ]

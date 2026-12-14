@@ -1536,6 +1536,16 @@ export interface Lead {
   telefonchiLastCallId?: string | null;
   telefonchiLastCallAt?: string | null;
   telefonchiLastCallStatus?: string | null;
+  didarContactId?: string | null;
+  didarDealId?: string | null;
+  /**
+   * Stable Didar key for this lead (TBM-<id>) used to prevent duplicates.
+   */
+  didarCustomerCode?: string | null;
+  didarSyncStatus?: ('not_synced' | 'synced' | 'partial' | 'failed') | null;
+  didarSyncedAt?: string | null;
+  didarLastAction?: string | null;
+  didarLastError?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2685,6 +2695,13 @@ export interface LeadsSelect<T extends boolean = true> {
   telefonchiLastCallId?: T;
   telefonchiLastCallAt?: T;
   telefonchiLastCallStatus?: T;
+  didarContactId?: T;
+  didarDealId?: T;
+  didarCustomerCode?: T;
+  didarSyncStatus?: T;
+  didarSyncedAt?: T;
+  didarLastAction?: T;
+  didarLastError?: T;
   updatedAt?: T;
   createdAt?: T;
 }

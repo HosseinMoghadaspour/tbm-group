@@ -22,6 +22,6 @@ export const config = {
   // Unknown .php/.txt paths still go through the locale middleware so they
   // resolve to a real 404 instead of a production 500.
   matcher: [
-    '/((?!admin|api|_next|llms\\.txt|llms-full\\.txt|ai\\.txt|robots\\.txt|sitemap\\.xml|pages-sitemap\\.xml|posts-sitemap\\.xml|presentations-sitemap\\.xml|videos-sitemap\\.xml|favicon\\.ico|.*\\.(?:png|jpg|jpeg|webp|avif|svg|gif|ico|css|js|map|woff|woff2|ttf|eot|mp4|webm|pdf|pptx?)$).*)',
+    '/((?!admin|api|_next|next/preview|next/exit-preview|next/seed|llms\\.txt|llms-full\\.txt|ai\\.txt|robots\\.txt|sitemap\\.xml|pages-sitemap\\.xml|posts-sitemap\\.xml|presentations-sitemap\\.xml|videos-sitemap\\.xml|favicon\\.ico|.*\\.(?:png|jpg|jpeg|webp|avif|svg|gif|ico|css|js|map|woff|woff2|ttf|eot|mp4|webm|pdf|pptx?)$).*)',
   ],
 }

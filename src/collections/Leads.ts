@@ -70,6 +70,16 @@ export const Leads: CollectionConfig = {
               },
             },
             {
+              type: 'ui',
+              name: 'didarSyncPanel',
+              admin: {
+                components: {
+                  Field: '@/components/DidarSyncPanel#DidarSyncPanel',
+                },
+                disableListColumn: true,
+              },
+            },
+            {
               name: 'name',
               type: 'text',
               required: true,
@@ -489,6 +499,80 @@ export const Leads: CollectionConfig = {
           name: 'telefonchiLastCallStatus',
           type: 'text',
           label: { fa: 'وضعیت آخرین تماس', en: 'Last call status', ar: 'حالة آخر مكالمة' },
+          admin: { readOnly: true },
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: {
+        fa: 'یکپارچه‌سازی دیدار (مسیر پشتیبان)',
+        en: 'Didar integration (manual fallback)',
+        ar: 'تكامل دیدار (مسار احتياطي)',
+      },
+      admin: {
+        initCollapsed: true,
+        description: {
+          fa: 'اگر تلفنچی نتوانست سرنخ را در دیدار ثبت کند، از پنل بالای همین صفحه دکمهٔ «ثبت در دیدار» را بزنید. قبل از ایجاد، دیدار بر اساس کد TBM، شماره و ایمیل جستجو می‌شود و رکورد تکراری ساخته نمی‌شود.',
+          en: 'If Telefonchi could not register the lead in Didar, use the “Register in Didar” button at the top of this page. Didar is searched by TBM code, phone and email before writing, so no duplicate record is created.',
+          ar: 'إذا لم يتمكن تلفنچي من تسجيل العميل في دیدار، استخدم زر «التسجيل في دیدار» أعلى الصفحة. يتم البحث في دیدار بالرمز TBM والهاتف والبريد قبل الكتابة، لذلك لا يُنشأ سجل مكرر.',
+        },
+      },
+      fields: [
+        {
+          name: 'didarContactId',
+          type: 'text',
+          label: { fa: 'شناسه مخاطب در دیدار', en: 'Didar contact id', ar: 'معرف جهة الاتصال في دیدار' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'didarDealId',
+          type: 'text',
+          label: { fa: 'شناسه معامله در دیدار', en: 'Didar deal id', ar: 'معرف الصفقة في دیدار' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'didarCustomerCode',
+          type: 'text',
+          label: { fa: 'کد مشتری TBM', en: 'TBM customer code', ar: 'رمز العميل TBM' },
+          admin: {
+            readOnly: true,
+            description: {
+              fa: 'شناسهٔ یکتای همین سرنخ در دیدار (TBM-<id>) که برای جلوگیری از تکرار استفاده می‌شود.',
+              en: 'Stable Didar key for this lead (TBM-<id>) used to prevent duplicates.',
+              ar: 'مفتاح ثابت لهذا العميل في دیدار (TBM-<id>) لمنع التكرار.',
+            },
+          },
+        },
+        {
+          name: 'didarSyncStatus',
+          type: 'select',
+          defaultValue: 'not_synced',
+          label: { fa: 'وضعیت ثبت در دیدار', en: 'Didar sync status', ar: 'حالة المزامنة مع دیدار' },
+          options: [
+            { label: { fa: 'ثبت نشده', en: 'Not synced', ar: 'لم تتم المزامنة' }, value: 'not_synced' },
+            { label: { fa: 'ثبت شد', en: 'Synced', ar: 'تمت المزامنة' }, value: 'synced' },
+            { label: { fa: 'ثبت شد با هشدار', en: 'Synced with warnings', ar: 'تمت مع تحذيرات' }, value: 'partial' },
+            { label: { fa: 'خطا', en: 'Failed', ar: 'فشل' }, value: 'failed' },
+          ],
+          admin: { readOnly: true },
+        },
+        {
+          name: 'didarSyncedAt',
+          type: 'date',
+          label: { fa: 'زمان آخرین ثبت', en: 'Last Didar sync', ar: 'آخر مزامنة مع دیدار' },
+          admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+        },
+        {
+          name: 'didarLastAction',
+          type: 'text',
+          label: { fa: 'آخرین عملیات', en: 'Last action', ar: 'آخر إجراء' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'didarLastError',
+          type: 'textarea',
+          label: { fa: 'آخرین هشدار / خطا', en: 'Last warning / error', ar: 'آخر تحذير / خطأ' },
           admin: { readOnly: true },
         },
       ],

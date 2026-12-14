@@ -29,6 +29,7 @@ const STATIC_ROUTES = [
   '',
   '/about',
   '/products',
+  '/products/categories',
   '/services',
   '/applications',
   '/contact',
@@ -112,7 +113,9 @@ export async function GET() {
   )
 
   const uniqueEntries = new Map(
-    [...staticEntries, ...productEntriesByLocale.flat(), ...cmsEntries].map((entry) => [entry.loc, entry] as const),
+    [...staticEntries, ...productEntriesByLocale.flat(), ...cmsEntries].map(
+      (entry) => [entry.loc, entry] as const,
+    ),
   )
 
   return getServerSideSitemap([...uniqueEntries.values()])

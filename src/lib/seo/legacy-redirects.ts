@@ -14,7 +14,7 @@ export type LegacyRedirect = {
 export const legacyRedirects: LegacyRedirect[] = [
   {
     source: '/exhibitions',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/yith-compare',
@@ -233,11 +233,11 @@ export const legacyRedirects: LegacyRedirect[] = [
   },
   {
     source: '/category/image-exhibitions',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/category/image-exhibitions/:rest*',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/category/about-us',
@@ -283,11 +283,11 @@ export const legacyRedirects: LegacyRedirect[] = [
   },
   {
     source: '/category/of-you',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/category/of-you/:rest*',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/category/uncategorized',
@@ -630,90 +630,90 @@ export const legacyRedirects: LegacyRedirect[] = [
   },
   {
     source: '/company-activity',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/stabilizer-type-compare',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d9%85%d8%b4%d8%ae%d8%b5%d8%a7%d8%aa-%d9%81%d9%86%db%8c-%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%87%db%8c%d8%a8%d8%b1%db%8c%d8%af',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%87%db%8c%d8%a8%d8%b1%db%8c%d8%af-%d8%aa%da%a9%d9%81%d8%a7%d8%b2',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/tbm-stb-golden-ts',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/stb-golden-ds',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/tbm-stb-golden-ds',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/tbm-avr-ranger-s',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/tbm-stabilizer-ranger',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d9%85%d8%b4%d8%ae%d8%b5%d8%a7%d8%aa-%d9%81%d9%86%db%8c-%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-%d8%aa%da%a9%d9%86%d9%88%d9%84%d9%88%da%98%db%8c',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source: '/%d8%af%d9%81%d8%aa%d8%b1%da%86%d9%87-%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-ups',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-3000-%d9%88%d8%a7%d8%aa-%d8%b3%d8%b1%d9%88%d9%85%d9%88%d8%aa%d9%88%d8%b1%db%8c-%d8%a8%d8%b1%d8%a7%db%8c-%d8%ad%d9%81%d8%a7%d8%b8%d8%aa',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%87%db%8c%d8%a8%d8%b1%db%8c%d8%af-%d8%a8%d8%b1%d8%a7%db%8c-%d8%aa%d9%82%d9%88%db%8c%d8%aa-%d8%a8%d8%b1%d9%82-%d8%a8%d8%a7%d8%ba-%d9%88',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-3%da%a9%d8%a7%d9%88%d8%a7-%d8%a7%d8%b3%d8%aa%d9%81%d8%a7%d8%af%d9%87-%d8%b4%d8%af%d9%87-%d8%a8%d8%b1%d8%a7%db%8c-%d9%85%d8%ad%d8%a7%d9%81',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%af%d9%81%d8%aa%d8%b1%da%86%d9%87-%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%87%d8%a7%db%8c-%d8%b1%d9%84%d9%87-%d8%a7%db%8c',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%af%d9%81%d8%aa%d8%b1%da%86%d9%87-%d8%b1%d8%a7%d9%87%d9%86%d9%85%d8%a7%db%8c-%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%87%d8%a7%db%8c-%d9%87%d8%a7%db%8c%d8%a8%d8%b1%db%8c',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-30%da%a9%d8%a7%d9%88%d8%a7-%d8%b1%d9%84%d9%87-%d8%a7%db%8c-%d8%af%d8%b1-%db%8c%da%a9-%d9%86%da%af%d8%a7',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-20-%da%a9%d8%a7%d9%88%d8%a7-%d8%b1%d9%84%d9%87-%d8%a7%db%8c-%d8%af%d8%b1-%db%8c%da%a9-%d9%86%da%af%d8%a7',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-15%da%a9%d8%a7%d9%88%d8%a7-%d8%b1%d9%84%d9%87-%d8%a7%db%8c-%d8%af%d8%b1-%db%8c%da%a9-%d9%86%da%af%d8%a7',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
@@ -723,67 +723,67 @@ export const legacyRedirects: LegacyRedirect[] = [
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-10%da%a9%d8%a7%d9%88%d8%a7-%d8%b1%d9%84%d9%87-%d8%a7%db%8c-%d8%af%d8%b1-%db%8c%da%a9-%d9%86%da%af%d8%a7',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d9%86%d9%85%d9%88%d8%af%d8%a7%d8%b1-%d8%a8%d8%a7%d8%b2%d8%af%d9%87%db%8c-%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%87%d8%a7%db%8c-%d9%87%db%8c%d8%a8%d8%b1%db%8c%d8%af',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-20%da%a9%db%8c%d9%84%d9%88-%d9%88%d8%a7%d8%aa-%d9%87%d8%a7%db%8c%d8%a8%d8%b1%db%8c%d8%af-%d8%af%d8%b1-%db%8c',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-8%da%a9%db%8c%d9%84%d9%88-%d9%88%d8%a7%d8%aa-%d9%87%d8%a7%db%8c%d8%a8%d8%b1%db%8c%d8%af-%d8%af%d8%b1-%db%8c',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-25%da%a9%db%8c%d9%84%d9%88-%d9%88%d8%a7%d8%aa-%d9%87%d8%a7%db%8c%d8%a8%d8%b1%db%8c%d8%af-%d8%af%d8%b1-%db%8c',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-15%da%a9%db%8c%d9%84%d9%88-%d9%88%d8%a7%d8%aa-%d9%87%d8%a7%db%8c%d8%a8%d8%b1%db%8c%d8%af-%d8%af%d8%b1-%db%8c',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-12%da%a9%db%8c%d9%84%d9%88-%d9%88%d8%a7%d8%aa-%d9%87%d8%a7%db%8c%d8%a8%d8%b1%db%8c%d8%af-%d8%af%d8%b1-%db%8c',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-10%da%a9%db%8c%d9%84%d9%88-%d9%88%d8%a7%d8%aa-%d9%87%d8%a7%db%8c%d8%a8%d8%b1%db%8c%d8%af-%d8%af%d8%b1-%db%8c',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d9%86%d8%b5%d8%a8-%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-10%da%a9%d8%a7%d9%88%d8%a7-%d8%b1%d9%84%d9%87-%d8%a7%db%8c-%d8%af%d8%b1-%d9%88%db%8c%d9%84%d8%a7-%d8%a8%d8%a7%d8%ba',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%db%8c%d9%88-%d9%be%db%8c-%d8%a7%d8%b3-6-%da%a9%db%8c%d9%84%d9%88-%d9%88%d8%a7%d8%aa-%d9%86%d8%b5%d8%a8-%d8%b4%d8%af%d9%87-%d8%af%d8%b1-%d9%85%d8%b7%d8%a8-%d8%af%d9%86%d8%af%d8%a7%d9%86-%d9%be%d8%b2',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-12-%da%a9%db%8c%d9%84%d9%88-%d9%88%d8%a7%d8%aa-%d9%87%d8%a7%db%8c%d8%a8%d8%b1%db%8c%d8%af-%d9%86%d8%b5%d8%a8-%d8%b4%d8%af%d9%87-%d8%af',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%db%8c%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d9%88%d9%84%d8%aa%d8%a7%da%98-10-%da%a9%db%8c%d9%84%d9%88-%d9%88%d8%a7%d8%aa-%d9%86%d8%b5%d8%a8-%d8%b4%d8%af%d9%87-%d8%af%d8%b1',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:
       '/%d8%a7%d8%b3%d8%aa%d9%81%d8%a7%d8%af%d9%87-%d8%a7%d8%b2-%d8%a7%d8%b3%d8%aa%d8%a7%d8%a8%d9%84%d8%a7%db%8c%d8%b2%d8%b1-%d8%af%d8%b1-%d9%85%d9%86%d8%b2%d9%84-%d9%85%d8%b3%da%a9%d9%88%d9%86%db%8c',
-    destination: '/fa/projects',
+    destination: '/fa/applications',
   },
   {
     source:

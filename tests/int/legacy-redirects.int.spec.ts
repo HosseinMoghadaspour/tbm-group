@@ -28,7 +28,7 @@ describe('legacy WordPress redirects', () => {
     ['/shop', '/fa/products'],
     ['/services-winding', '/fa/services'],
     ['/electrical-enclosure', '/fa/products/industrial-panels'],
-    ['/exhibitions', '/fa/projects'],
+    ['/exhibitions', '/fa/applications'],
     ['/product/tbm-stb-hsf-200k-t', '/fa/products/hybrid-stabilizer'],
     ['/product/tbm-avr-ranger-10k-s', '/fa/products/relay-stabilizer'],
     ['/product/avr_sx440', '/fa/products/generator-avr'],
@@ -36,7 +36,7 @@ describe('legacy WordPress redirects', () => {
     ['/product-category/stabilizer/stb-static', '/fa/products/static-stabilizer'],
     ['/product-category/ups/ups-smart', '/fa/products/special-ups'],
     ['/category/stbquestion', '/fa/faq'],
-    ['/category/image-exhibitions', '/fa/projects'],
+    ['/category/image-exhibitions', '/fa/applications'],
     ['/wp-admin', '/fa'],
   ] as [string, string][])('redirects %s to %s', (source, destination) => {
     expect(find(source)?.destination).toBe(destination)
