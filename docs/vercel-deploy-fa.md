@@ -18,8 +18,8 @@
 ### محیط اجرا
 
 - Node.js 22 (مطابق `package.json`)
-- Build Command: `pnpm build`
 - Install Command: `pnpm install --frozen-lockfile`
+- Build Command: طبق `vercel.json` اول مهاجرت‌ها و بعد `pnpm build`
 - Output: پیش‌فرض Next.js
 
 ---
@@ -33,9 +33,15 @@
 3. آن را به پروژه وصل کنید یا `DATABASE_URL` را از تنظیمات آن بردارید.
 4. برای Neon از آدرس **pooled** استفاده کنید.
 
-### اجرای مهاجرت‌ها قبل از اولین build
+### اجرای مهاجرت‌ها
 
-Vercel هنگام build صفحات استاتیک را می‌سازد و به دیتابیس نیاز دارد. قبل از deploy، از سیستم خودتان:
+`vercel.json` دستور build را طوری تنظیم می‌کند که مهاجرت‌ها روی همان دیتابیس اجرا شوند:
+
+```json
+"buildCommand": "DATABASE_URL=\"${DATABASE_URL_UNPOOLED:-$DATABASE_URL}\" pnpm payload migrate && pnpm build"
+```
+
+اتصال unpooled برای مهاجرت استفاده می‌شود چون PgBouncer با دستورات DDL مشکل دارد. اگر خواستید مهاجرت را دستی از سیستم خودتان اجرا کنید:
 
 ```bash
 DATABASE_URL="postgresql://..." pnpm install
@@ -114,7 +120,7 @@ NEXT_PUBLIC_WHATSAPP_URL=
 ## ۵. بعد از deploy
 
 1. `https://<project>.vercel.app/fa` را باز کنید.
-2. `https://<project>.vercel.app/admin` اولین کاربر ادمین را بسازید.
+2. `https://<project>.vercel.app/admin` وارد شوید. اگر هنوز کاربری ساخته نشده، اولین ادمین را همان‌جا بسازید و بلافاصله رمز را عوض کنید.
 3. چند مسیر را تست کنید:
    - `/fa/products`
    - `/fa/contact`
@@ -125,7 +131,27 @@ NEXT_PUBLIC_WHATSAPP_URL=
 
 ---
 
-## ۶. نکتهٔ امنیتی
+## ۷. انتشار بازبینی فعلی
+
+| مورد | مقدار |
+|---|---|
+| آدرس سایت | https://tbm-group-omega.vercel.app |
+| پنل مدیریت | https://tbm-group-omega.vercel.app/admin |
+| پروژهٔ Vercel | `tbm-group` در حساب `hosseinmoghadaspour0636-2289` |
+| دیتابیس | Neon با نام `tbm-group-db` (منطقهٔ `iad1`)، متصل به همان پروژه |
+| وضعیت | Production، وضعیت Ready |
+
+- مهاجرت‌ها هنگام build روی همین دیتابیس اجرا شده‌اند و پنل ادمین کار می‌کند.
+- اولین کاربر ادمین ساخته شده است؛ رمز اولیه را صاحب پروژه باید در اولین ورود عوض کند.
+- فرم درخواست مشاوره روی همین محیط تست شد و سرنخ در دیتابیس ذخیره می‌شود (`/api/leads/request`).
+- صفحات `/fa`، `/en`، `/ar`، محصولات، مقالات، تماس، `sitemap.xml`، `robots.txt` و `llms.txt` پاسخ ۲۰۰ می‌دهند.
+- محدودیت‌ها: بدون worker/Redis، بدون ایمیل خودکار و ارسال خودکار تلفنچی، و بدون آپلود پایدار رسانه.
+- محتوای صفحات از دادهٔ استاتیک پروژه می‌آید و دیتابیس CMS خالی است؛ برای ویرایش محتوا از پنل، ابتدا باید محتوا وارد شود.
+- دامنهٔ `*.vercel.app` ممکن است روی بعضی شبکه‌ها/ISPها در دسترس نباشد؛ دامنهٔ اصلی `tbmgroup.ir` این مشکل را ندارد.
+
+---
+
+## ۸. نکتهٔ امنیتی
 
 - هیچ کلید واقعی را در GitHub یا فایل‌های پروژه قرار ندهید.
 - کلیدها را فقط در Environment Variables ورسل یا `.env` سرور بگذارید.
