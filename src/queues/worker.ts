@@ -11,6 +11,10 @@ import { sendLeadAutoReply, sendLeadSalesNotification } from '@/lib/marketing/em
 import { sendLeadToTelefonchi, telefonchiLeadWebhookConfigured } from '@/lib/integrations/telefonchi'
 import { QUEUE_NAME } from './queue'
 
+if (!redisConnection) {
+  throw new Error('REDIS_URL is required to run the BullMQ worker.')
+}
+
 type LeadCreatedData = {
   id: string
   name: string

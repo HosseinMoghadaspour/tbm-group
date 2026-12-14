@@ -43,6 +43,8 @@ import { marketingConfigEndpoint } from './endpoints/marketingConfig'
 
 const contentAutomationEnabled = process.env.CONTENT_AUTOMATION_ENABLED === 'true'
 const contentAutomationSchedulerInstance = process.env.CONTENT_AUTOMATION_SCHEDULER_INSTANCE === 'true'
+// Vercel/serverless has no long-lived process for Payload's autoRun scheduler.
+const serverlessDeployment = process.env.VERCEL === '1'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -310,13 +312,15 @@ export default buildConfig({
     // Payload's autoRun needs a long-lived Node process. The default queue runs
     // scheduled publishing, and the AI queue applies admin-scheduled content.
     // The content-automation queue is gated to a single scheduler instance.
-    autoRun: [
-      { cron: '* * * * *', queue: 'default', limit: 10 },
-      { cron: '* * * * *', queue: AI_PUBLISH_QUEUE, limit: 5 },
-      { cron: '*/10 * * * *', queue: TELEFONCHI_SYNC_QUEUE, limit: 1 },
-      ...(contentAutomationEnabled && contentAutomationSchedulerInstance
-        ? [{ cron: '* * * * *', queue: CONTENT_AUTOMATION_QUEUE, limit: 3 }]
-        : []),
-    ],
+    autoRun: serverlessDeployment
+      ? []
+      : [
+          { cron: '* * * * *', queue: 'default', limit: 10 },
+          { cron: '* * * * *', queue: AI_PUBLISH_QUEUE, limit: 5 },
+          { cron: '*/10 * * * *', queue: TELEFONCHI_SYNC_QUEUE, limit: 1 },
+          ...(contentAutomationEnabled && contentAutomationSchedulerInstance
+            ? [{ cron: '* * * * *', queue: CONTENT_AUTOMATION_QUEUE, limit: 3 }]
+            : []),
+        ],
   },
 })

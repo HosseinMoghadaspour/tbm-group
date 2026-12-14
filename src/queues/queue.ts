@@ -4,15 +4,23 @@ import { redisConnection } from './connection'
 
 export const QUEUE_NAME = 'tbm-group'
 
-export const tasksQueue = new Queue(QUEUE_NAME, { connection: redisConnection })
-
 // Redis is an optional side-channel for lead notifications and chat summaries.
+// On serverless (Vercel) there is no long-lived worker, so the queue is null and
+// enqueue helpers become safe no-ops; the lead itself is still saved.
+export const tasksQueue = redisConnection
+  ? new Queue(QUEUE_NAME, { connection: redisConnection })
+  : null
+
 // A Redis outage must never block a contact-form submission, so every enqueue
 // is bounded by a short timeout and fails fast instead of retrying forever.
 const ENQUEUE_TIMEOUT_MS = 2500
 
 function enqueueWithTimeout<T>(promise: Promise<T>, label: string): Promise<T> {
-  if (redisConnection.status === 'end' || redisConnection.status === 'close') {
+  if (
+    !redisConnection ||
+    redisConnection.status === 'end' ||
+    redisConnection.status === 'close'
+  ) {
     return Promise.reject(new Error(`Redis is unavailable (${label}).`))
   }
 
@@ -41,6 +49,7 @@ type LeadCreatedJob = {
 }
 
 export async function enqueueLeadCreated(data: LeadCreatedJob) {
+  if (!tasksQueue) return
   await enqueueWithTimeout(
     tasksQueue.add('lead-created', data, {
       removeOnComplete: true,
@@ -55,6 +64,7 @@ type SummarizeChatJob = {
 }
 
 export async function enqueueSummarizeChat(data: SummarizeChatJob) {
+  if (!tasksQueue) return
   await enqueueWithTimeout(
     tasksQueue.add('summarize-chat', data, {
       removeOnComplete: true,
