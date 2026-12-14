@@ -13,6 +13,7 @@ import * as migration_20261209_191128_videos_collection from './20261209_191128_
 import * as migration_20261209_193759_ai_generations from './20261209_193759_ai_generations'
 import * as migration_20261210_090436_product_categories from './20261210_090436_product_categories'
 import * as migration_20261212_133831_telefonchi from './20261212_133831_telefonchi'
+import * as migration_20261213_131916_website_content_admin from './20261213_131916_website_content_admin'
 import * as migration_20261214_055125_didar_integration from './20261214_055125_didar_integration'
 
 export const migrations = [
@@ -90,6 +91,11 @@ export const migrations = [
     up: migration_20261212_133831_telefonchi.up,
     down: migration_20261212_133831_telefonchi.down,
     name: '20261212_133831_telefonchi',
+  },
+  {
+    up: migration_20261213_131916_website_content_admin.up,
+    down: migration_20261213_131916_website_content_admin.down,
+    name: '20261213_131916_website_content_admin',
   },
   {
     up: migration_20261214_055125_didar_integration.up,
