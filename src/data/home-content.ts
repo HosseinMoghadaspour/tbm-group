@@ -39,17 +39,17 @@ export type HomeCopy = {
 }
 
 const image = {
-  hero: '/images/tbm/power-infrastructure.webp',
-  stabilizer: '/images/tbm/power-electronics.webp',
-  ups: '/images/tbm/backup-power.webp',
-  generator: '/images/tbm/power-infrastructure.webp',
-  panel: '/images/tbm/industrial-panels.webp',
-  winding: '/images/tbm/power-electronics.webp',
-  components: '/images/tbm/power-electronics.webp',
-  oil: '/images/tbm/power-infrastructure.webp',
-  factory: '/images/tbm/industrial-panels.webp',
-  data: '/images/tbm/backup-power.webp',
-  healthcare: '/images/tbm/backup-power.webp',
+  hero: '/images/tbm/power-lines.webp',
+  stabilizer: '/images/tbm/stabilizer-hybrid.webp',
+  ups: '/images/tbm/ups-online.webp',
+  generator: '/images/tbm/generator-diesel.webp',
+  panel: '/images/tbm/panel-room.webp',
+  winding: '/images/tbm/winding-service.webp',
+  components: '/images/tbm/avr-module.webp',
+  oil: '/images/tbm/oil-gas.webp',
+  factory: '/images/tbm/factory.webp',
+  data: '/images/tbm/data-center.webp',
+  healthcare: '/images/tbm/healthcare.webp',
 }
 
 export const homeImages = image

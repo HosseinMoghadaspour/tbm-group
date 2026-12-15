@@ -82,6 +82,7 @@ export const defaultProductCategories: { groups: ProductGroup[] } = {
     {
       title: 'استابلایزر',
       icon: 'stabilizer',
+      image: '/images/tbm/stabilizer-hybrid.webp',
       description: 'تثبیت ولتاژ برای مصارف تک‌فاز و سه‌فاز صنعتی و تجاری.',
       categories: [
         {
@@ -105,6 +106,7 @@ export const defaultProductCategories: { groups: ProductGroup[] } = {
     {
       title: 'UPS',
       icon: 'ups',
+      image: '/images/tbm/ups-online.webp',
       description: 'تأمین برق پشتیبان بدون وقفه برای بارهای حساس.',
       categories: [
         {
@@ -123,6 +125,7 @@ export const defaultProductCategories: { groups: ProductGroup[] } = {
     {
       title: 'موتور برق',
       icon: 'generator',
+      image: '/images/tbm/generator-diesel.webp',
       description: 'ژنراتورهای قابل حمل و صنعتی برای تأمین برق مستقل.',
       categories: [
         {
@@ -148,6 +151,7 @@ export const defaultProductCategories: { groups: ProductGroup[] } = {
     {
       title: 'محصولات پروژه‌محور',
       icon: 'project',
+      image: '/images/tbm/solar-farm.webp',
       description: 'راهکارهای تأمین برق برای پروژه‌های صنعتی و خورشیدی.',
       categories: [
         {

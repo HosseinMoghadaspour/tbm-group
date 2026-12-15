@@ -25,20 +25,20 @@ const textItems = (value: unknown): string[] =>
     .filter(Boolean)
 
 const localUnsplashImages: Record<string, string> = {
-  'photo-1473341304170-971dccb5ac1e': '/images/tbm/power-infrastructure.webp',
-  'photo-1581092160607-ee22621dd758': '/images/tbm/power-electronics.webp',
-  'photo-1581092921461-eab62e97a780': '/images/tbm/backup-power.webp',
-  'photo-1513828583688-c52646db42da': '/images/tbm/power-infrastructure.webp',
-  'photo-1581092918056-0c4c3acd3789': '/images/tbm/industrial-panels.webp',
-  'photo-1567789884554-0b844b597180': '/images/tbm/industrial-panels.webp',
-  'photo-1581092335878-2d9ff86ca2bf': '/images/tbm/power-electronics.webp',
-  'photo-1516937941344-00b4e0337589': '/images/tbm/power-infrastructure.webp',
-  'photo-1558494949-ef010cbdcc31': '/images/tbm/backup-power.webp',
-  'photo-1584982751601-97dcc096659c': '/images/tbm/backup-power.webp',
-  'photo-1497366754035-f200968a6e72': '/images/tbm/power-infrastructure.webp',
+  'photo-1473341304170-971dccb5ac1e': '/images/tbm/power-lines.webp',
+  'photo-1581092160607-ee22621dd758': '/images/tbm/engineering.webp',
+  'photo-1581092921461-eab62e97a780': '/images/tbm/manufacturing.webp',
+  'photo-1513828583688-c52646db42da': '/images/tbm/factory.webp',
+  'photo-1581092918056-0c4c3acd3789': '/images/tbm/avr-module.webp',
+  'photo-1567789884554-0b844b597180': '/images/tbm/factory.webp',
+  'photo-1581092335878-2d9ff86ca2bf': '/images/tbm/engineering.webp',
+  'photo-1516937941344-00b4e0337589': '/images/tbm/oil-gas.webp',
+  'photo-1558494949-ef010cbdcc31': '/images/tbm/data-center.webp',
+  'photo-1584982751601-97dcc096659c': '/images/tbm/healthcare.webp',
+  'photo-1497366754035-f200968a6e72': '/images/tbm/office-building.webp',
 }
 
-function normalizeCMSImageURL(value: unknown, fallback = '/images/tbm/power-infrastructure.webp'): string {
+function normalizeCMSImageURL(value: unknown, fallback = '/images/tbm/engineering.webp'): string {
   const url = asText(value).trim()
   if (!url) return fallback
 

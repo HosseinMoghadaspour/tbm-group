@@ -344,13 +344,13 @@ function buildTaxonomyFamilies(
     none: Layers,
   }
   const images: Record<string, string> = {
-    project: marketingPages[locale].projects.image,
-    generator: marketingPages[locale].products.cards[6]?.image || data.image,
-    ups: data.cards[4]?.image || data.image,
-    stabilizer: data.cards[0]?.image || data.image,
-    solar: data.cards[3]?.image || data.image,
-    panel: data.image,
-    none: data.image,
+    project: '/images/tbm/solar-farm.webp',
+    generator: '/images/tbm/generator-diesel.webp',
+    ups: '/images/tbm/ups-online.webp',
+    stabilizer: '/images/tbm/stabilizer-hybrid.webp',
+    solar: '/images/tbm/solar-farm.webp',
+    panel: '/images/tbm/panel-room.webp',
+    none: '/images/tbm/panel-room.webp',
   }
   const order = ['project', 'generator', 'ups', 'stabilizer', 'solar', 'panel', 'none']
   const ordered = [...groups].sort(

@@ -187,11 +187,11 @@ const categoryNames: Record<string, Record<Locale, string>> = {
 }
 
 const fallbackImages: Record<string, string> = {
-  'voltage-stabilizers': '/images/tbm/power-electronics.webp',
-  'ups-backup-power': '/images/tbm/backup-power.webp',
-  'power-generation': '/images/tbm/power-infrastructure.webp',
-  'power-quality-guides': '/images/tbm/power-electronics.webp',
-  'industrial-control': '/images/tbm/industrial-panels.webp',
+  'voltage-stabilizers': '/images/tbm/stabilizer-hybrid.webp',
+  'ups-backup-power': '/images/tbm/ups-online.webp',
+  'power-generation': '/images/tbm/generator-diesel.webp',
+  'power-quality-guides': '/images/tbm/avr-module.webp',
+  'industrial-control': '/images/tbm/panel-room.webp',
 }
 
 const iconForCategory = (index: number) => {
@@ -216,7 +216,7 @@ const getPostImage = (post: ArchivePost) =>
 
 const getFallbackImage = (post: ArchivePost) => {
   const slug = getPostCategorySlugs(post)[0]
-  return (slug && fallbackImages[slug]) || '/images/tbm/power-electronics.webp'
+  return (slug && fallbackImages[slug]) || '/images/tbm/stabilizer-hybrid.webp'
 }
 
 const getPostDate = (post: ArchivePost, locale: Locale) => {
@@ -256,7 +256,7 @@ export function PostsArchiveExplorer({
       <section className={styles.archiveHero}>
         <Image
           className={styles.heroPhoto}
-          src="/images/tbm/industrial-panels.webp"
+          src="/images/tbm/panel-room.webp"
           alt={locale === 'en' ? 'Industrial power equipment at TBM' : locale === 'ar' ? 'معدات الطاقة الصناعية لدى TBM' : 'تجهیزات برق صنعتی گروه TBM'}
           fill priority sizes="100vw"
         />

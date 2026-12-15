@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import type { ComponentType } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -147,6 +148,11 @@ export default async function ProductCategoriesPage({ params }: Props) {
             return (
               <section className={styles.group} key={String(group.title) + groupIndex}>
                 <header className={styles.groupHead}>
+                  {group.image ? (
+                    <span className={styles.groupImage}>
+                      <Image src={group.image} alt={String(group.title || '')} fill sizes="84px" />
+                    </span>
+                  ) : null}
                   <span className={styles.groupIcon}><Icon size={22} /></span>
                   <div>
                     <h2>{group.title}</h2>

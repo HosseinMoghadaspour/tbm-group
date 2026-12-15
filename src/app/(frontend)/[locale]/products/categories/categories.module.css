@@ -83,6 +83,21 @@
   background: rgba(201, 157, 85, 0.1);
 }
 
+.groupImage {
+  position: relative;
+  width: 5.25rem;
+  height: 5.25rem;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1px solid rgba(201, 157, 85, 0.4);
+  border-radius: 0.75rem;
+  background: #071d31;
+}
+
+.groupImage img {
+  object-fit: cover;
+}
+
 .groupHead h2 {
   margin: 0 0 0.3rem;
   color: #efd39d;

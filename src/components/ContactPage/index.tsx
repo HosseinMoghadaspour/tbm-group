@@ -122,7 +122,7 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
 
       <section className={styles.hero} aria-labelledby="contact-title">
         <Image
-          src="/images/tbm/power-infrastructure.webp"
+          src="/images/tbm/power-lines.webp"
           alt={locale === 'en' ? 'Industrial facility and energy infrastructure' : locale === 'ar' ? 'منشأة صناعية وبنية تحتية للطاقة' : 'تأسیسات صنعتی و زیرساخت انرژی'}
           fill
           priority

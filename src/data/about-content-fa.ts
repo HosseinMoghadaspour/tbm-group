@@ -7,11 +7,11 @@ export const aboutContentFa = {
   tagline:
     'پیشرو در ارائه راهکارهای هوشمند تأمین انرژی، حفاظت الکتریکی و زیرساخت‌های برق صنعتی',
   heroImage:
-    '/images/tbm/power-infrastructure.webp',
+    '/images/tbm/workshop-transformer.webp',
   storyImage:
-    '/images/tbm/industrial-panels.webp',
+    '/images/tbm/engineering.webp',
   productImage:
-    '/images/tbm/power-electronics.webp',
+    '/images/tbm/stabilizer-hybrid.webp',
   primaryCta: 'مشاهده محصولات',
   secondaryCta: 'ارتباط با کارشناسان',
   facts: [
