@@ -82,29 +82,15 @@ function getReferrerOrigin(): string {
 }
 
 /**
- * Strips obvious personal data from event params before anything leaves the
- * browser. The server applies the same rule as a second line of defence.
+ * Allows only known, non-freeform analytics metadata before anything leaves
+ * the browser. The server applies the same allowlist as a second line of defence.
  */
-const PRIVATE_PARAM_KEYS = new Set([
-  'name',
-  'phone',
-  'phonenumber',
-  'email',
-  'message',
-  'address',
-  'nationalid',
-  'href',
-  'url',
-  'term',
-  'query',
-  'searchterm',
-  'page_location',
-])
+const ALLOWED_PARAM_KEYS = new Set(['path', 'slug', 'form', 'source_path', 'track', 'locale'])
 
 const sanitizeParams = (params: Record<string, unknown>): Record<string, unknown> => {
   const clean: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(params)) {
-    if (PRIVATE_PARAM_KEYS.has(key.toLowerCase())) continue
+    if (!ALLOWED_PARAM_KEYS.has(key.toLowerCase())) continue
     if (typeof value === 'string') clean[key] = value.slice(0, 300)
     else if (typeof value === 'number' || typeof value === 'boolean' || value === null) {
       clean[key] = value
