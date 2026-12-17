@@ -92,12 +92,8 @@ export function AnalyticsInitializer() {
     }
 
     if (pathname.includes('/search')) {
-      try {
-        const term = new URL(window.location.href).searchParams.get('q')
-        if (term) trackEvent('search', { term: term.slice(0, 120) })
-      } catch {
-        // Ignore malformed URLs.
-      }
+      // Record that a search happened without collecting the visitor's query.
+      trackEvent('search')
     }
   }, [pathname])
 
@@ -110,7 +106,7 @@ export function AnalyticsInitializer() {
       const trackName = element.getAttribute('data-track')
       const href = element.getAttribute('href') || ''
       let name: MarketingEventName | null = null
-      const params: Record<string, unknown> = { text: (element.textContent || '').trim().slice(0, 80) }
+      const params: Record<string, unknown> = {}
 
       if (trackName) name = 'cta_click'
       else if (href.startsWith('tel:')) name = 'phone_click'
@@ -120,7 +116,8 @@ export function AnalyticsInitializer() {
 
       if (!name) return
       if (trackName) params.track = trackName
-      if (href) params.href = href.slice(0, 300)
+      // Do not store link text or destinations: tel:, mailto: and WhatsApp URLs
+      // can contain personal contact details.
       trackEvent(name, params)
     }
 
