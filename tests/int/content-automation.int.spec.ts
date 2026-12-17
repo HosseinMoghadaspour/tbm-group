@@ -289,7 +289,12 @@ describe('Private AI content assets', () => {
     const getMock = vi.mocked(getPrivateBlob)
     getMock.mockResolvedValue({
       statusCode: 200,
-      stream: new Blob([fileBytes]).stream(),
+      stream: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(fileBytes))
+          controller.close()
+        },
+      }),
       blob: { contentType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' },
     } as never)
     process.env.VERCEL = '1'
