@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { ar } from '@payloadcms/translations/languages/ar'
 import { en } from '@payloadcms/translations/languages/en'
 import { fa } from '@payloadcms/translations/languages/fa'
@@ -45,6 +46,36 @@ const contentAutomationEnabled = process.env.CONTENT_AUTOMATION_ENABLED === 'tru
 const contentAutomationSchedulerInstance = process.env.CONTENT_AUTOMATION_SCHEDULER_INSTANCE === 'true'
 // Vercel/serverless has no long-lived process for Payload's autoRun scheduler.
 const serverlessDeployment = process.env.VERCEL === '1'
+const mediaBlobToken = process.env.MEDIA_BLOB_READ_WRITE_TOKEN?.trim()
+const privateAssetsBlobToken = process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN?.trim()
+
+// Vercel instances have ephemeral filesystems. Fail closed if either durable
+// storage target is missing instead of silently falling back to local disk.
+if (serverlessDeployment && !mediaBlobToken) {
+  throw new Error('MEDIA_BLOB_READ_WRITE_TOKEN is required on Vercel for public site media.')
+}
+if (serverlessDeployment && !privateAssetsBlobToken) {
+  throw new Error('PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN is required on Vercel for private AI assets.')
+}
+
+const blobStoragePlugins = mediaBlobToken
+  ? [
+      vercelBlobStorage({
+        enabled: true,
+        collections: {
+          media: {
+            prefix: 'media',
+            // This collection already has public read access. Direct Blob URLs
+            // avoid routing every image/video through a serverless function.
+            disablePayloadAccessControl: true,
+          },
+        },
+        token: mediaBlobToken,
+        clientUploads: true,
+        addRandomSuffix: true,
+      }),
+    ]
+  : []
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -286,9 +317,11 @@ export default buildConfig({
   endpoints: [advisorMetricsEndpoint, marketingMetricsEndpoint, marketingConfigEndpoint],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [HomePage, Header, Footer, ProductCategories, ContentAISettings, AdvisorSettings],
-  plugins,
+  plugins: [...plugins, ...blobStoragePlugins],
   secret: process.env.PAYLOAD_SECRET,
-  ...(process.env.RESEND_API_KEY ? { email: resendEmailAdapter } : {}),
+  // Register the adapter even when the key is absent. Email attempts then fail
+  // explicitly instead of Payload logging message bodies to serverless console.
+  email: resendEmailAdapter,
   sharp,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
