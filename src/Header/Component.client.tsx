@@ -126,18 +126,18 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
               {item.label}
             </Link>
           ))}
-          <Link
+          <a
             className={styles.mobileCall}
-            href="/contact#contact-form"
+            href="tel:+982188700280"
             onClick={() => setMenuOpen(false)}
           >
             <PhoneCall size={16} />
             {locale === 'en'
-              ? 'Request consultation'
+              ? 'Call support'
               : locale === 'ar'
-                ? 'طلب استشارة'
-                : 'درخواست مشاوره'}
-          </Link>
+                ? 'اتصل بالدعم'
+                : 'تماس با پشتیبانی'}
+          </a>
         </nav>
 
         <div className={styles.headerTools}>
@@ -168,16 +168,16 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
           </div>
         </div>
 
-        <Link className={styles.headerCta} href="/contact#contact-form">
+        <a className={styles.headerCta} href="tel:+982188700280">
           <PhoneCall size={16} />
           <span>
             {locale === 'en'
-              ? 'Request consultation'
+              ? 'Call support'
               : locale === 'ar'
-                ? 'طلب استشارة'
-                : 'درخواست مشاوره'}
+                ? 'اتصل بالدعم'
+                : 'تماس با پشتیبانی'}
           </span>
-        </Link>
+        </a>
       </div>
     </header>
   )
