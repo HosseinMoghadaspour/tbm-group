@@ -1,22 +1,24 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { inflateRawSync } from 'node:zlib'
-import { get as getPrivateBlob } from '@vercel/blob'
+import { get as getPrivateBlob, put as putPrivateBlob } from '@vercel/blob'
 import type { Payload } from 'payload'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+import { calculateNextContentRun, isValidRunTime, isValidTimeZone } from '@/lib/content-automation/schedule'
+import { createPresentation } from '@/lib/content-automation/presentation'
+import { buildCoverImageRequest } from '@/lib/content-automation/generator'
 
 vi.mock('@vercel/blob', () => ({
   del: vi.fn(),
   get: vi.fn(),
   put: vi.fn(),
 }))
-import { calculateNextContentRun, isValidRunTime, isValidTimeZone } from '@/lib/content-automation/schedule'
-import { createPresentation } from '@/lib/content-automation/presentation'
-import { buildCoverImageRequest } from '@/lib/content-automation/generator'
 import {
   PRIVATE_CONTENT_ASSET_DIRECTORY,
   publishPrivateContentAsset,
   resolvePrivateContentAssetPath,
+  savePrivateContentAsset,
 } from '@/lib/content-automation/publish-assets'
 
 describe('AI content automation scheduling', () => {
@@ -146,6 +148,98 @@ describe('Private AI content assets', () => {
     expect(() => resolvePrivateContentAssetPath('../public/secret.pptx')).toThrow()
     expect(() => resolvePrivateContentAssetPath('nested/secret.pptx')).toThrow()
     expect(() => resolvePrivateContentAssetPath('..')).toThrow()
+  })
+
+  it('stores generated AI bytes in the separate private Blob store and persists metadata only', async () => {
+    const originalVercel = process.env.VERCEL
+    const originalToken = process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN
+    process.env.VERCEL = '1'
+    process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN = 'test-private-storage-token'
+
+    const putMock = vi.mocked(putPrivateBlob)
+    putMock.mockResolvedValue({
+      pathname: 'content-automation-assets/tbm-private-save-test.webp',
+      url: 'https://private.blob.example/content-automation-assets/tbm-private-save-test.webp',
+    } as never)
+    const createMock = vi.fn().mockResolvedValue({
+      id: 44,
+      filename: 'tbm-private-save-test.webp',
+      blobPathname: 'content-automation-assets/tbm-private-save-test.webp',
+      assetType: 'cover',
+    })
+    const payload = {
+      find: vi.fn().mockResolvedValue({ docs: [] }),
+      create: createMock,
+    } as unknown as Payload
+
+    try {
+      const result = await savePrivateContentAsset(payload, {
+        filename: 'tbm-private-save-test.webp',
+        alt: 'Private cover',
+        assetType: 'cover',
+        data: Buffer.from('private-image-bytes'),
+        mimetype: 'image/webp',
+      })
+
+      expect(result.id).toBe(44)
+      expect(putMock).toHaveBeenCalledWith(
+        'content-automation-assets/tbm-private-save-test.webp',
+        Buffer.from('private-image-bytes'),
+        expect.objectContaining({
+          access: 'private',
+          token: 'test-private-storage-token',
+          contentType: 'image/webp',
+          allowOverwrite: true,
+        }),
+      )
+      const createArgs = createMock.mock.calls[0]?.[0] as {
+        collection: string
+        data: Record<string, unknown>
+        file?: unknown
+      }
+      expect(createArgs.collection).toBe('content-automation-assets')
+      expect(createArgs.data).toMatchObject({
+        filename: 'tbm-private-save-test.webp',
+        mimeType: 'image/webp',
+        filesize: 19,
+        blobPathname: 'content-automation-assets/tbm-private-save-test.webp',
+      })
+      expect(createArgs.file).toBeUndefined()
+    } finally {
+      if (originalVercel === undefined) Reflect.deleteProperty(process.env, 'VERCEL')
+      else process.env.VERCEL = originalVercel
+      if (originalToken === undefined) Reflect.deleteProperty(process.env, 'PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN')
+      else process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN = originalToken
+      putMock.mockReset()
+    }
+  })
+
+  it('refuses to write a private AI asset to local ephemeral disk on Vercel when the private token is missing', async () => {
+    const originalVercel = process.env.VERCEL
+    const originalToken = process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN
+    process.env.VERCEL = '1'
+    Reflect.deleteProperty(process.env, 'PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN')
+
+    try {
+      const payload = {
+        find: vi.fn(),
+        create: vi.fn(),
+      } as unknown as Payload
+      await expect(
+        savePrivateContentAsset(payload, {
+          filename: 'must-not-write.webp',
+          alt: 'Must not write',
+          assetType: 'cover',
+          data: Buffer.from('private'),
+          mimetype: 'image/webp',
+        }),
+      ).rejects.toThrow('PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN is required on Vercel')
+    } finally {
+      if (originalVercel === undefined) Reflect.deleteProperty(process.env, 'VERCEL')
+      else process.env.VERCEL = originalVercel
+      if (originalToken === undefined) Reflect.deleteProperty(process.env, 'PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN')
+      else process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN = originalToken
+    }
   })
 
   it('copies a private presentation into public Media only when promotion is requested', async () => {
