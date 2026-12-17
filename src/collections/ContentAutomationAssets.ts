@@ -1,8 +1,14 @@
 import type { CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { aiGroup } from './adminGroups'
-import { PRIVATE_CONTENT_ASSET_DIRECTORY } from '@/lib/content-automation/publish-assets'
 
+/**
+ * Metadata for unapproved AI-generated files.
+ *
+ * The binary content lives in a separate private Vercel Blob store. This
+ * collection is deliberately not a Payload upload collection, so no public
+ * URL or local filesystem path is generated for unapproved files.
+ */
 export const ContentAutomationAssets: CollectionConfig = {
   slug: 'content-automation-assets',
   labels: {
@@ -15,9 +21,9 @@ export const ContentAutomationAssets: CollectionConfig = {
     defaultColumns: ['alt', 'filename', 'mimeType', 'assetType', 'createdAt'],
     hidden: true,
     description: {
-      fa: 'فایل‌های خام تولیدشده توسط هوش مصنوعی تا زمان تأیید خارج از پوشه عمومی می‌مانند. این بخش فنی است و از منوی اصلی پنهان شده است.',
-      en: 'Raw AI-generated files stay outside the public directory until approval. Technical collection, hidden from the main navigation.',
-      ar: 'تبقى الملفات المنشأة بالذكاء الاصطناعي خارج المجلد العام حتى الموافقة. مجموعة فنية مخفية من القائمة.',
+      fa: 'فایل‌های خام تولیدشده توسط هوش مصنوعی در Blob خصوصی نگهداری می‌شوند و تا زمان تأیید قابل دسترسی عمومی نیستند.',
+      en: 'Raw AI-generated files are stored in private Blob storage and are not publicly accessible before approval.',
+      ar: 'تُحفظ الملفات الخام المنشأة بالذكاء الاصطناعي في تخزين خاص ولا تكون متاحة للعامة قبل الموافقة.',
     },
   },
   access: {
@@ -34,6 +40,33 @@ export const ContentAutomationAssets: CollectionConfig = {
       label: { fa: 'عنوان فایل', en: 'Asset title', ar: 'عنوان الملف' },
     },
     {
+      name: 'filename',
+      type: 'text',
+      required: true,
+      label: { fa: 'نام فایل', en: 'Filename', ar: 'اسم الملف' },
+      admin: { readOnly: true },
+    },
+    {
+      name: 'mimeType',
+      type: 'text',
+      required: true,
+      label: { fa: 'نوع فایل', en: 'MIME type', ar: 'نوع الملف' },
+      admin: { readOnly: true },
+    },
+    {
+      name: 'filesize',
+      type: 'number',
+      min: 0,
+      label: { fa: 'حجم فایل (بایت)', en: 'File size (bytes)', ar: 'حجم الملف (بايت)' },
+      admin: { readOnly: true },
+    },
+    {
+      name: 'blobPathname',
+      type: 'text',
+      label: { fa: 'مسیر خصوصی Blob', en: 'Private Blob pathname', ar: 'مسار Blob الخاص' },
+      admin: { readOnly: true, hidden: true },
+    },
+    {
       name: 'assetType',
       type: 'select',
       required: true,
@@ -44,8 +77,5 @@ export const ContentAutomationAssets: CollectionConfig = {
       label: { fa: 'نوع فایل', en: 'Asset type', ar: 'نوع الملف' },
     },
   ],
-  upload: {
-    staticDir: PRIVATE_CONTENT_ASSET_DIRECTORY,
-  },
   timestamps: true,
 }

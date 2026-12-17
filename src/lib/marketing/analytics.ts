@@ -72,16 +72,25 @@ function detectDevice(): 'mobile' | 'tablet' | 'desktop' {
   return 'desktop'
 }
 
+function getReferrerOrigin(): string {
+  if (typeof document === 'undefined' || !document.referrer) return ''
+  try {
+    return new URL(document.referrer).origin
+  } catch {
+    return ''
+  }
+}
+
 /**
- * Strips obvious personal data from event params before anything leaves the
- * browser. The server applies the same rule as a second line of defence.
+ * Allows only known, non-freeform analytics metadata before anything leaves
+ * the browser. The server applies the same allowlist as a second line of defence.
  */
-const PRIVATE_PARAM_KEYS = new Set(['name', 'phone', 'email', 'message', 'address', 'nationalid'])
+const ALLOWED_PARAM_KEYS = new Set(['path', 'slug', 'form', 'source_path', 'track', 'locale'])
 
 const sanitizeParams = (params: Record<string, unknown>): Record<string, unknown> => {
   const clean: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(params)) {
-    if (PRIVATE_PARAM_KEYS.has(key.toLowerCase())) continue
+    if (!ALLOWED_PARAM_KEYS.has(key.toLowerCase())) continue
     if (typeof value === 'string') clean[key] = value.slice(0, 300)
     else if (typeof value === 'number' || typeof value === 'boolean' || value === null) {
       clean[key] = value
@@ -104,7 +113,7 @@ export function trackEvent(name: MarketingEventName, params: Record<string, unkn
     path: window.location.pathname,
     locale: document.documentElement.lang || 'fa',
     sessionId: getMarketingSessionId(),
-    referrer: document.referrer || '',
+    referrer: getReferrerOrigin(),
     deviceType: detectDevice(),
     params: safeParams,
     consent: true,
@@ -120,7 +129,6 @@ export function trackEvent(name: MarketingEventName, params: Record<string, unkn
     gtag('event', name, {
       ...safeParams,
       page_path: window.location.pathname,
-      page_location: window.location.href,
       language: document.documentElement.lang || 'fa',
     })
   }

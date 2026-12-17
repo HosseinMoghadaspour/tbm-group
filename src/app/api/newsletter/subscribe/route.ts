@@ -110,6 +110,10 @@ export async function POST(req: NextRequest) {
 
     if (!result.sent) {
       console.warn('[newsletter] Confirmation email was not sent:', result.reason)
+      return Response.json(
+        { error: 'The confirmation email could not be sent. Please try again later.' },
+        { status: 503 },
+      )
     }
 
     return Response.json({ accepted: true }, { status: 202 })

@@ -4,6 +4,7 @@ import sharp from 'sharp'
 import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
 import { sendContentAutomationAlert } from './alerts'
 import { createPresentation, type PresentationLocale, type PresentationSlide } from './presentation'
+import { savePrivateContentAsset } from './publish-assets'
 
 type Locale = 'fa' | 'en' | 'ar'
 
@@ -501,28 +502,7 @@ async function savePrivateAsset(
   payload: Payload,
   input: { filename: string; alt: string; assetType: 'cover' | 'presentation'; data: Buffer; mimetype: string },
 ) {
-  const existing = await payload.find({
-    collection: 'content-automation-assets',
-    depth: 0,
-    limit: 1,
-    overrideAccess: true,
-    where: { filename: { equals: input.filename } },
-  })
-  if (existing.docs[0]) return existing.docs[0]
-
-  const file = {
-    name: input.filename,
-    data: input.data,
-    mimetype: input.mimetype,
-    size: input.data.byteLength,
-  }
-
-  return payload.create({
-    collection: 'content-automation-assets',
-    overrideAccess: true,
-    data: { alt: input.alt, assetType: input.assetType },
-    file,
-  })
+  return savePrivateContentAsset(payload, input)
 }
 
 export function buildCoverImageRequest(prompt: string) {

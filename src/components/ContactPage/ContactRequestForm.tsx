@@ -48,6 +48,7 @@ const labels = {
     invalidEmail: 'فرمت ایمیل معتبر نیست.',
     successTitle: 'درخواست شما ثبت شد',
     success: 'اطلاعات شما با موفقیت دریافت شد. کارشناسان TBM درخواست را بررسی و پیگیری می‌کنند.',
+    trackingLabel: 'کد پیگیری',
     errorTitle: 'ارسال درخواست ناموفق بود',
     error: 'لطفاً اتصال اینترنت را بررسی کنید و دوباره تلاش کنید یا با شماره‌های تماس درج‌شده ارتباط بگیرید.',
     privacy: 'اطلاعات تماس شما فقط برای پیگیری همین درخواست استفاده می‌شود.',
@@ -72,6 +73,7 @@ const labels = {
     invalidEmail: 'Please enter a valid email address.',
     successTitle: 'Your request has been received',
     success: 'Your information was submitted successfully. The TBM team will review and follow up.',
+    trackingLabel: 'Tracking code',
     errorTitle: 'The request could not be submitted',
     error: 'Please check your connection and try again, or contact us using the phone numbers shown on this page.',
     privacy: 'Your contact details are used only to follow up on this request.',
@@ -96,6 +98,7 @@ const labels = {
     invalidEmail: 'يرجى إدخال بريد إلكتروني صحيح.',
     successTitle: 'تم استلام طلبك',
     success: 'تم إرسال معلوماتك بنجاح. سيقوم فريق TBM بمراجعة الطلب ومتابعته.',
+    trackingLabel: 'رمز المتابعة',
     errorTitle: 'تعذر إرسال الطلب',
     error: 'يرجى التحقق من الاتصال والمحاولة مرة أخرى أو التواصل معنا عبر أرقام الهاتف في هذه الصفحة.',
     privacy: 'تُستخدم بيانات الاتصال الخاصة بك لمتابعة هذا الطلب فقط.',
@@ -110,6 +113,7 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
   const t = labels[locale] ?? labels.fa
   const subjectOptions = t.subjects as string[]
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [trackingCode, setTrackingCode] = useState('')
   const successRef = useRef<HTMLDivElement | null>(null)
   const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<FormValues>({
     defaultValues: { name: '', company: '', phone: '', email: '', subject: '', message: '', consent: false },
@@ -160,7 +164,9 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
         }),
       })
 
-      if (!response.ok) throw new Error('The lead could not be created')
+      const result = (await response.json()) as { trackingCode?: string }
+      if (!response.ok || !result.trackingCode) throw new Error('The lead could not be created')
+      setTrackingCode(result.trackingCode)
       setStatus('success')
       trackEvent('generate_lead', { form: 'contact_form', source_path: '/' + locale + '/contact' })
       reset()
@@ -176,7 +182,14 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
           <span className={styles.feedbackIcon}><CheckCircle2 size={27} /></span>
           <h3>{t.successTitle}</h3>
           <p>{t.success}</p>
-          <button type="button" onClick={() => setStatus('idle')}>
+          <p>
+            {t.trackingLabel}:{' '}
+            <strong><bdi dir="ltr">{trackingCode}</bdi></strong>
+          </p>
+          <button type="button" onClick={() => {
+            setTrackingCode('')
+            setStatus('idle')
+          }}>
             {locale === 'en' ? 'Send another request' : locale === 'ar' ? 'إرسال طلب آخر' : 'ثبت درخواست جدید'}
           </button>
         </div>
