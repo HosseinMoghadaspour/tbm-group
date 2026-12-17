@@ -258,7 +258,7 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
             <section className={styles.group} key={group.key}>
               <div className={styles.groupHead}>
                 <h2><span />{group.title}</h2>
-                <button type="button" onClick={() => setActiveGroup(group.key)}>
+                <button type="button" onClick={() => setActiveGroup('all')}>
                   {c.viewAll}
                   <ArrowLeft size={13} />
                 </button>
@@ -287,7 +287,7 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
           <section className={styles.group}>
             <div className={styles.groupHead}>
               <h2><span />{c.exhibitionsTitle}</h2>
-              <span className={styles.groupMeta}><Images size={14} />{c.viewAll}</span>
+              <span className={styles.groupMeta}><Images size={14} />{c.exhibitions.length}</span>
             </div>
             <div className={styles.exhibitionGrid}>
               {c.exhibitions.map((exhibition, index) => (
@@ -305,7 +305,7 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
           <section className={styles.group}>
             <div className={styles.groupHead}>
               <h2><span />{c.videosTitle}</h2>
-              <span className={styles.groupMeta}><Video size={14} />{c.viewAll}</span>
+              <span className={styles.groupMeta}><Video size={14} />{c.videos.length}</span>
             </div>
             <div className={styles.videoGrid}>
               {c.videos.map((video, index) => (

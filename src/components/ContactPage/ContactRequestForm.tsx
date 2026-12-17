@@ -20,6 +20,17 @@ type FormValues = {
 
 const normalizeDigits = (value: string) => value.replace(/[۰-۹٠-٩]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(digit) % 10))
 
+const productNames: Record<string, Record<Locale, string>> = {
+  'hybrid-stabilizer': { fa: 'استابلایزر هایبرید', en: 'Hybrid stabilizer', ar: 'مثبت الجهد الهجين' },
+  'servo-stabilizer': { fa: 'استابلایزر سرووموتوری', en: 'Servo stabilizer', ar: 'مثبت الجهد سيرفو' },
+  'relay-stabilizer': { fa: 'استابلایزر رله‌ای', en: 'Relay stabilizer', ar: 'مثبت الجهد بالريليه' },
+  'static-stabilizer': { fa: 'استابلایزر استاتیک', en: 'Static stabilizer', ar: 'مثبت الجهد الاستاتيكي' },
+  ups: { fa: 'دستگاه یو پی اس (UPS)', en: 'UPS system', ar: 'نظام UPS' },
+  'special-ups': { fa: 'یو پی اس خاص و هوشمند', en: 'Special smart UPS', ar: 'نظام UPS خاص وذكي' },
+  'generator-avr': { fa: 'دیزل ژنراتور و قطعات AVR', en: 'Diesel generator and AVR parts', ar: 'مولد الديزل وقطع AVR' },
+  'industrial-panels': { fa: 'تابلو برق صنعتی', en: 'Industrial electrical panel', ar: 'لوحة كهربائية صناعية' },
+}
+
 const labels = {
   fa: {
     name: 'نام و نام خانوادگی',
@@ -97,7 +108,7 @@ const labels = {
 
 export function ContactRequestForm({ locale }: { locale: Locale }) {
   const t = labels[locale] ?? labels.fa
-  const subjectOptions = Array.isArray(t.subjects) ? (t.subjects as string[]) : []
+  const subjectOptions = t.subjects as string[]
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const successRef = useRef<HTMLDivElement | null>(null)
   const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<FormValues>({
@@ -111,10 +122,17 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
   useEffect(() => {
     const productSlug = new URLSearchParams(window.location.search).get('product')
     if (productSlug) {
+      const productName = productNames[productSlug]?.[locale] || productSlug
+      const message =
+        locale === 'en'
+          ? 'Consultation request for: ' + productName
+          : locale === 'ar'
+            ? 'طلب استشارة حول: ' + productName
+            : 'درخواست مشاوره درباره محصول: ' + productName
       setValue('subject', subjectOptions[0] || '')
-      setValue('message', 'Product: ' + productSlug)
+      setValue('message', message)
     }
-  }, [setValue, subjectOptions])
+  }, [locale, setValue, subjectOptions])
 
   const onSubmit = async (data: FormValues) => {
     setStatus('submitting')

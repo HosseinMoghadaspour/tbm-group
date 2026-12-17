@@ -477,15 +477,20 @@
   color: var(--gold-light);
   background: rgba(6, 26, 43, .7);
   font-size: 11px;
-  cursor: pointer;
+  line-height: 1.8;
   overflow: hidden;
 }
 
-.fileBox input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
+.fileBox svg {
+  flex: 0 0 auto;
+}
+
+.fileLink {
+  color: var(--gold-light);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  width: fit-content;
 }
 
 .urgencyGrid {

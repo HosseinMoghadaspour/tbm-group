@@ -9,7 +9,6 @@ import type { Locale } from '@/i18n/routing'
 import { contactContent } from '@/data/contact-content'
 import { getCMSContactContent } from '@/utilities/cmsContent'
 import { socialLinks } from '@/lib/marketing/social'
-import { CookieSettingsButton } from '@/components/CookieSettingsButton'
 import { EnamadSeal } from '@/components/EnamadSeal'
 import { NewsletterForm } from '@/components/NewsletterForm'
 
@@ -21,7 +20,7 @@ const footerCopy = {
     products: 'محصولات',
     services: 'خدمات تخصصی',
     warranty: 'گارانتی و خدمات پس از فروش',
-    crm: 'سامانه CRM و ثبت درخواست',
+    crm: 'ثبت درخواست و پیگیری',
     applications: 'حوزه‌های کاربرد',
     articles: 'مقالات و راهنماها',
     presentations: 'ارائه‌ها و اسلایدها',
@@ -44,7 +43,7 @@ const footerCopy = {
     products: 'Products',
     services: 'Technical services',
     warranty: 'Warranty and after-sales',
-    crm: 'CRM request system',
+    crm: 'Request registration and follow-up',
     applications: 'Applications',
     articles: 'Articles and guides',
     presentations: 'Presentations and slides',
@@ -67,7 +66,7 @@ const footerCopy = {
     products: 'المنتجات',
     services: 'الخدمات الفنية',
     warranty: 'الضمان وخدمات ما بعد البيع',
-    crm: 'نظام CRM وتسجيل الطلب',
+    crm: 'تسجيل الطلب ومتابعته',
     applications: 'مجالات الاستخدام',
     articles: 'المقالات والأدلة',
     presentations: 'العروض والشرائح',
@@ -198,7 +197,6 @@ export async function Footer() {
         <div className={styles.legalLinks}>
           <Link href="/privacy">{t.privacy}</Link>
           <Link href="/privacy#cookies">{t.cookies}</Link>
-          <CookieSettingsButton />
         </div>
         <span>{tagline}</span>
       </div>

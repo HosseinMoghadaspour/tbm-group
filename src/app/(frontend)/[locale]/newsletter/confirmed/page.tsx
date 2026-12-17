@@ -12,7 +12,7 @@ type Status = 'confirmed' | 'unsubscribed' | 'invalid' | 'expired'
 
 const copy = {
   fa: {
-    eyebrow: 'TBM GROUP / NEWSLETTER',
+    eyebrow: 'گروه صنعتی TBM / خبرنامه',
     confirmed: {
       title: 'عضویت شما تأیید شد',
       text: 'از این پس راهنماهای فنی، مقالات و اطلاع‌رسانی محصولات TBM را دریافت می‌کنید. هر زمان بخواهید می‌توانید از لینک انتهای ایمیل انصراف دهید.',

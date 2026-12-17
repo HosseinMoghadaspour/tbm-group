@@ -14,7 +14,7 @@ type Props = { params: Promise<{ locale: Locale; slug: string }> }
 
 const copy = {
   fa: {
-    eyebrow: 'TBM GROUP / VIDEO',
+    eyebrow: 'گروه صنعتی TBM / ویدیو',
     home: 'ویدیوها',
     watch: 'تماشا',
     details: 'درباره این ویدیو',
@@ -36,7 +36,7 @@ const copy = {
     ai: 'This video was generated with AI.',
   },
   ar: {
-    eyebrow: 'TBM GROUP / VIDEO',
+    eyebrow: 'مجموعة TBM الصناعية / فيديو',
     home: 'الفيديوهات',
     watch: 'مشاهدة',
     details: 'عن هذا الفيديو',

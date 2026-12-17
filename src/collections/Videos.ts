@@ -161,6 +161,82 @@ export const Videos: CollectionConfig = {
     },
     {
       type: 'collapsible',
+      label: { fa: 'انتشار در پست اینستاگرام و کانال‌ها', en: 'Instagram post and channel publishing', ar: 'النشر كمنشور وعلى القنوات' },
+      admin: { initCollapsed: false },
+      fields: [
+        {
+          name: 'instagramCaption',
+          type: 'textarea',
+          maxLength: 2200,
+          label: { fa: 'متن پست و کانال (Caption)', en: 'Instagram / channel caption', ar: 'نص المنشور والقناة' },
+          admin: {
+            description: {
+              fa: 'برای پست اینستاگرام و همهٔ کانال‌ها (روبیکا، بله، ایتا و واتساپ) استفاده می‌شود.',
+              en: 'Used for the Instagram post and all channels (Rubika, Bale, Eitaa and WhatsApp).',
+              ar: 'يُستخدم لمنشور إنستغرام ولجميع القنوات (روبيكا، بله، إيتا وواتساب).',
+            },
+          },
+        },
+        {
+          name: 'postEnabled',
+          type: 'checkbox',
+          defaultValue: true,
+          label: { fa: 'این ویدیو برای پست اینستاگرام مجاز است', en: 'Allowed for Instagram post', ar: 'مسموح لمنشور إنستغرام' },
+        },
+        {
+          name: 'postStatus',
+          type: 'select',
+          defaultValue: 'idle',
+          options: [
+            { label: { fa: 'منتشر نشده', en: 'Not published', ar: 'لم يُنشر' }, value: 'idle' },
+            { label: { fa: 'در حال انتشار', en: 'Publishing', ar: 'جارٍ النشر' }, value: 'publishing' },
+            { label: { fa: 'منتشر شد', en: 'Published', ar: 'تم النشر' }, value: 'sent' },
+            { label: { fa: 'ناموفق', en: 'Failed', ar: 'فشل' }, value: 'failed' },
+          ],
+          label: { fa: 'وضعیت پست', en: 'Post status', ar: 'حالة المنشور' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'postMediaId',
+          type: 'text',
+          label: { fa: 'شناسه پست اینستاگرام', en: 'Instagram post media ID', ar: 'معرف منشور إنستغرام' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'postPublishedAt',
+          type: 'date',
+          label: { fa: 'زمان انتشار پست', en: 'Post published at', ar: 'وقت نشر المنشور' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'postLastAttemptAt',
+          type: 'date',
+          label: { fa: 'آخرین تلاش پست', en: 'Post last attempt', ar: 'آخر محاولة للمنشور' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'postError',
+          type: 'textarea',
+          label: { fa: 'خطای آخرین پست', en: 'Last post error', ar: 'آخر خطأ للمنشور' },
+          admin: { readOnly: true },
+        },
+        {
+          name: 'channelDeliveries',
+          type: 'json',
+          label: { fa: 'وضعیت ارسال به کانال‌ها', en: 'Channel delivery status', ar: 'حالة الإرسال إلى القنوات' },
+          admin: {
+            readOnly: true,
+            description: {
+              fa: 'آخرین نتیجهٔ ارسال به روبیکا، بله، ایتا و واتساپ برای هر ویدیو ذخیره می‌شود.',
+              en: 'Stores the latest delivery result per channel for this video.',
+              ar: 'يحفظ آخر نتيجة إرسال لكل قناة لهذا الفيديو.',
+            },
+          },
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
       label: { fa: 'انتشار در استوری اینستاگرام', en: 'Instagram story publishing', ar: 'النشر في قصة إنستغرام' },
       admin: { initCollapsed: true },
       fields: [

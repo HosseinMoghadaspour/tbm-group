@@ -123,7 +123,7 @@ const copy: Record<Locale, ChatCopy> = {
   fa: {
     bubbleLabel: 'گفتگو با مشاور هوشمند برق و انرژی TBM',
     title: 'مشاور هوشمند TBM',
-    eyebrow: 'مشاوره مهندسی و انتخاب محصول',
+    eyebrow: 'انتخاب محصول مناسب با چند پرسش ساده',
     online: 'آماده راهنمایی',
     greetingTitle: 'نیاز شما را می‌فهمم، محاسبه می‌کنم و راهکار پیشنهاد می‌دهم',
     greeting: 'برای شروع، مسیر مرتبط با نیازتان را انتخاب کنید. فقط سؤال‌های لازم را مرحله‌به‌مرحله می‌پرسم.',
@@ -146,9 +146,9 @@ const copy: Record<Locale, ChatCopy> = {
       { label: 'خدمات و پشتیبانی محصول', intent: 'after_sales', prompt: 'برای محصولی که تهیه کرده‌ام به خدمات یا پشتیبانی نیاز دارم. لطفاً مدل، شماره سریال و شرح مشکل را مرحله‌به‌مرحله بپرسید.' },
       { label: 'ارتباط با کارشناس انسانی', intent: 'human_expert', openLeadForm: true },
     ],
-    requestExpert: 'ثبت درخواست تماس کارشناس / استعلام',
-    leadTitle: 'ثبت درخواست در سامانه TBM',
-    leadDescription: 'اطلاعات تماس را ثبت کنید تا درخواست شما در CRM برای پیگیری کارشناسان ذخیره شود.',
+    requestExpert: 'ثبت درخواست تماس با کارشناس',
+    leadTitle: 'ثبت درخواست تماس با کارشناس',
+    leadDescription: 'شماره تماس خود را بگذارید تا کارشناسان TBM برای پیگیری با شما تماس بگیرند.',
     leadName: 'نام و نام خانوادگی',
     leadPhone: 'شماره تماس',
     leadEmail: 'ایمیل (اختیاری)',
@@ -157,7 +157,7 @@ const copy: Record<Locale, ChatCopy> = {
     leadConsent: 'با ثبت این فرم، با ذخیره اطلاعات تماس و خلاصه این گفتگو برای پیگیری درخواست موافقم.',
     leadSubmit: 'ثبت درخواست',
     leadSubmitting: 'در حال ثبت...',
-    leadSuccess: 'درخواست شما در CRM گروه صنعتی TBM ثبت شد. برای پیگیری فوری می‌توانید با کارشناسان تماس بگیرید.',
+    leadSuccess: 'درخواست شما ثبت شد. کارشناسان TBM به‌زودی با شما تماس می‌گیرند؛ برای پیگیری فوری می‌توانید با ما تماس بگیرید.',
     leadError: 'ثبت درخواست انجام نشد. لطفاً دوباره تلاش کنید یا مستقیماً با TBM تماس بگیرید.',
     leadClose: 'بازگشت به گفتگو',
     voice: 'ورود صوتی',
@@ -170,16 +170,16 @@ const copy: Record<Locale, ChatCopy> = {
     imageAnalyzing: 'در حال خواندن مشخصات تصویر...',
     imageError: 'تحلیل تصویر انجام نشد. تصویر واضح‌تری ارسال کنید یا اطلاعات پلاک را دستی بنویسید.',
     imagePrompt: 'اطلاعات زیر به‌صورت اولیه از تصویر استخراج شده‌اند؛ موارد را قطعی فرض نکنید و ابتدا از من بخواهید آن‌ها را تأیید کنم:\n',
-    candidateHeading: 'گزینه‌های پیشنهادی مشاور هوشمند',
-    candidatePending: 'پیش‌غربالگری اولیه؛ امتیاز فنی زیر آستانه است و تأیید کارشناس TBM لازم است',
-    candidateQualified: 'واجد شرایط فنی؛ موجودی و قیمت هنوز تأیید نشده است',
+    candidateHeading: 'محصولات پیشنهادی',
+    candidatePending: 'برای این گزینه هنوز تأیید نهایی کارشناس TBM لازم است',
+    candidateQualified: 'مناسب نیاز اعلام‌شده؛ موجودی و قیمت باید تأیید شود',
     candidateCapacity: 'ظرفیت',
-    candidateTechnology: 'تکنولوژی',
-    candidateWarranty: 'گارانتی',
-    candidateFit: 'تطابق فنی',
-    candidateOverall: 'امتیاز کل',
-    candidateConfidence: 'اطمینان',
-    candidateScoreCoverage: 'پوشش داده‌های امتیاز',
+    candidateTechnology: 'نوع فناوری',
+    candidateWarranty: 'مدت گارانتی',
+    candidateFit: 'میزان تطابق با نیاز',
+    candidateOverall: 'امتیاز کلی',
+    candidateConfidence: 'میزان اطمینان',
+    candidateScoreCoverage: 'کامل بودن اطلاعات',
     candidateTierRecommended: 'پیشنهاد TBM',
     candidateTierEconomic: 'گزینه اقتصادی',
     candidateTierProfessional: 'گزینه حرفه‌ای',
@@ -194,17 +194,17 @@ const copy: Record<Locale, ChatCopy> = {
     candidateDays: 'روز',
     candidateReasonCapacity: 'ظرفیت تأییدشده، بار محاسبه‌شده را با حاشیه اطمینان پوشش می‌دهد.',
     candidateReasonVoltage: 'بازه ولتاژ ورودی تأییدشده، محدوده اندازه‌گیری‌شده محل را پوشش می‌دهد.',
-    candidateReasonVerified: 'این SKU در کاتالوگ فنی تأییدشده TBM ثبت شده است.',
+    candidateReasonVerified: 'این محصول در فهرست فنی تأییدشده TBM ثبت شده است.',
     candidateView: 'مشاهده محصول',
-    candidateDatasheet: 'دیتاشیت',
+    candidateDatasheet: 'مشخصات فنی (PDF)',
     candidateQuote: 'استعلام قیمت',
-    candidateProforma: 'درخواست پیش‌فاکتور',
+    candidateProforma: 'پیش‌فاکتور',
     candidateRequest: 'درخواست بررسی کارشناس',
   },
   en: {
     bubbleLabel: 'Chat with the TBM Smart Power Advisor',
     title: 'TBM Smart Power Advisor',
-    eyebrow: 'Engineering-led product selection',
+    eyebrow: 'Find the right product with a few simple questions',
     online: 'Ready to guide you',
     greetingTitle: 'We understand the need, calculate and recommend',
     greeting: 'Choose the path that best matches your request. The advisor will ask only relevant questions, one step at a time.',
@@ -227,9 +227,9 @@ const copy: Record<Locale, ChatCopy> = {
       { label: 'Service and support', intent: 'after_sales', prompt: 'I need service for an existing product. Ask for model, serial number and fault description step by step.' },
       { label: 'Speak to a human specialist', intent: 'human_expert', openLeadForm: true },
     ],
-    requestExpert: 'Register a callback / quotation request',
-    leadTitle: 'Register a TBM request',
-    leadDescription: 'Add your contact details so the request can be stored in the TBM CRM for follow-up.',
+    requestExpert: 'Request a callback from a specialist',
+    leadTitle: 'Request a callback from a specialist',
+    leadDescription: 'Leave your phone number and the TBM team will call you to follow up.',
     leadName: 'Full name',
     leadPhone: 'Phone number',
     leadEmail: 'Email (optional)',
@@ -238,7 +238,7 @@ const copy: Record<Locale, ChatCopy> = {
     leadConsent: 'I agree to store my contact details and this conversation summary to process my request.',
     leadSubmit: 'Register request',
     leadSubmitting: 'Submitting...',
-    leadSuccess: 'Your request has been saved in the TBM CRM. For urgent follow-up, contact the TBM team directly.',
+    leadSuccess: 'Your request has been registered. The TBM team will contact you soon; for urgent follow-up, call us directly.',
     leadError: 'The request could not be saved. Please try again or contact TBM directly.',
     leadClose: 'Back to chat',
     voice: 'Voice input',
@@ -251,16 +251,16 @@ const copy: Record<Locale, ChatCopy> = {
     imageAnalyzing: 'Reading the image...',
     imageError: 'Image analysis failed. Try a clearer image or type the nameplate details.',
     imagePrompt: 'The following information was provisionally extracted from an image. Do not treat it as confirmed; ask me to verify it first:\n',
-    candidateHeading: 'Smart Advisor recommendations',
-    candidatePending: 'Preliminary pre-screen; technical fit is below the approval threshold and a TBM engineer must review it',
-    candidateQualified: 'Technically qualified; stock and price are not yet verified',
+    candidateHeading: 'Suggested products',
+    candidatePending: 'A TBM specialist must confirm this option before purchase',
+    candidateQualified: 'Fits your stated need; stock and price still need confirmation',
     candidateCapacity: 'Capacity',
-    candidateTechnology: 'Technology',
-    candidateWarranty: 'Warranty',
-    candidateFit: 'Technical fit',
+    candidateTechnology: 'Technology type',
+    candidateWarranty: 'Warranty period',
+    candidateFit: 'Match with your need',
     candidateOverall: 'Overall score',
     candidateConfidence: 'Confidence',
-    candidateScoreCoverage: 'Score data coverage',
+    candidateScoreCoverage: 'Data completeness',
     candidateTierRecommended: 'TBM recommendation',
     candidateTierEconomic: 'Economic option',
     candidateTierProfessional: 'Professional option',
@@ -275,17 +275,17 @@ const copy: Record<Locale, ChatCopy> = {
     candidateDays: 'days',
     candidateReasonCapacity: 'The verified rated capacity covers the calculated load with safety headroom.',
     candidateReasonVoltage: 'The verified input range covers the measured site voltage window.',
-    candidateReasonVerified: 'This SKU is recorded in the approved TBM technical catalog.',
+    candidateReasonVerified: 'This product is listed in the TBM verified technical catalog.',
     candidateView: 'View product',
-    candidateDatasheet: 'Datasheet',
+    candidateDatasheet: 'Technical datasheet (PDF)',
     candidateQuote: 'Request price',
-    candidateProforma: 'Request proforma',
+    candidateProforma: 'Proforma invoice',
     candidateRequest: 'Request engineer review',
   },
   ar: {
     bubbleLabel: 'محادثة مع مستشار الطاقة الذكي من TBM',
     title: 'مستشار TBM الذكي',
-    eyebrow: 'اختيار المنتجات بإرشاد هندسي',
+    eyebrow: 'اختيار المنتج المناسب بأسئلة بسيطة',
     online: 'جاهز للمساعدة',
     greetingTitle: 'نفهم احتياجك ونحسب ثم نقترح الحل',
     greeting: 'اختر المسار الأقرب إلى طلبك. سيطرح المستشار الأسئلة الضرورية فقط، سؤالاً واحداً في كل مرة.',
@@ -308,9 +308,9 @@ const copy: Record<Locale, ChatCopy> = {
       { label: 'الخدمة والدعم', intent: 'after_sales', prompt: 'أحتاج إلى خدمة لمنتج موجود لدي. اسأل عن الطراز والرقم التسلسلي ووصف العطل خطوة بخطوة.' },
       { label: 'التواصل مع مختص بشري', intent: 'human_expert', openLeadForm: true },
     ],
-    requestExpert: 'تسجيل طلب اتصال أو عرض سعر',
-    leadTitle: 'تسجيل طلب لدى TBM',
-    leadDescription: 'أدخل بيانات الاتصال ليتم حفظ طلبك في نظام CRM الخاص بـ TBM للمتابعة.',
+    requestExpert: 'طلب اتصال من مختص',
+    leadTitle: 'طلب اتصال من مختص',
+    leadDescription: 'اترك رقم هاتفك ليتواصل معك فريق TBM لمتابعة طلبك.',
     leadName: 'الاسم الكامل',
     leadPhone: 'رقم الهاتف',
     leadEmail: 'البريد الإلكتروني (اختياري)',
@@ -319,7 +319,7 @@ const copy: Record<Locale, ChatCopy> = {
     leadConsent: 'أوافق على حفظ بيانات الاتصال وملخص المحادثة لمعالجة طلبي.',
     leadSubmit: 'تسجيل الطلب',
     leadSubmitting: 'جارٍ التسجيل...',
-    leadSuccess: 'تم حفظ طلبك في نظام CRM لدى TBM. للمتابعة العاجلة، تواصل مباشرة مع فريق TBM.',
+    leadSuccess: 'تم تسجيل طلبك وسيتواصل معك فريق TBM قريباً؛ للمتابعة العاجلة اتصل بنا مباشرة.',
     leadError: 'تعذر حفظ الطلب. حاول مرة أخرى أو تواصل مع TBM مباشرة.',
     leadClose: 'العودة إلى المحادثة',
     voice: 'الإدخال الصوتي',
@@ -332,16 +332,16 @@ const copy: Record<Locale, ChatCopy> = {
     imageAnalyzing: 'جارٍ قراءة الصورة...',
     imageError: 'تعذر تحليل الصورة. أرسل صورة أوضح أو اكتب بيانات لوحة المواصفات.',
     imagePrompt: 'المعلومات التالية مستخرجة مبدئياً من صورة. لا تعتبرها مؤكدة واطلب مني التحقق منها أولاً:\n',
-    candidateHeading: 'توصيات المستشار الذكي',
-    candidatePending: 'فحص أولي؛ درجة المطابقة الفنية أقل من الحد وتتطلب مراجعة مهندس TBM',
-    candidateQualified: 'مؤهل فنياً؛ المخزون والسعر غير مؤكدين بعد',
+    candidateHeading: 'المنتجات المقترحة',
+    candidatePending: 'يحتاج هذا الخيار إلى تأكيد نهائي من مختص TBM قبل الشراء',
+    candidateQualified: 'يناسب احتياجك المذكور؛ يجب تأكيد المخزون والسعر',
     candidateCapacity: 'السعة',
-    candidateTechnology: 'التقنية',
-    candidateWarranty: 'الضمان',
-    candidateFit: 'المطابقة الفنية',
+    candidateTechnology: 'نوع التقنية',
+    candidateWarranty: 'مدة الضمان',
+    candidateFit: 'مدى المطابقة مع احتياجك',
     candidateOverall: 'الدرجة الإجمالية',
-    candidateConfidence: 'الثقة',
-    candidateScoreCoverage: 'تغطية بيانات الدرجة',
+    candidateConfidence: 'درجة الثقة',
+    candidateScoreCoverage: 'اكتمال المعلومات',
     candidateTierRecommended: 'توصية TBM',
     candidateTierEconomic: 'الخيار الاقتصادي',
     candidateTierProfessional: 'الخيار الاحترافي',
@@ -356,11 +356,11 @@ const copy: Record<Locale, ChatCopy> = {
     candidateDays: 'يوم',
     candidateReasonCapacity: 'السعة المعتمدة تغطي الحمل المحسوب بهامش أمان.',
     candidateReasonVoltage: 'نطاق الجهد المعتمد يغطي نطاق الجهد المقاس في الموقع.',
-    candidateReasonVerified: 'هذا SKU مسجل في كتالوج TBM الفني المعتمد.',
+    candidateReasonVerified: 'هذا المنتج مسجل في كتالوج TBM الفني المعتمد.',
     candidateView: 'عرض المنتج',
-    candidateDatasheet: 'ورقة البيانات',
+    candidateDatasheet: 'المواصفات الفنية (PDF)',
     candidateQuote: 'طلب السعر',
-    candidateProforma: 'طلب فاتورة أولية',
+    candidateProforma: 'فاتورة أولية',
     candidateRequest: 'طلب مراجعة مهندس',
   },
 }
@@ -617,7 +617,14 @@ export function ChatWidget({ locale }: { locale: Locale }) {
             {messages.length === 0 && (
               <div className={styles.welcome}>
                 <div className={styles.welcomeBrand}>
-                  <span className={styles.welcomeBadge}><Sparkles size={12} /> SMART POWER ADVISOR</span>
+                  <span className={styles.welcomeBadge}>
+                    <Sparkles size={12} />
+                    {locale === 'en'
+                      ? 'SMART PRODUCT ADVISOR'
+                      : locale === 'ar'
+                        ? 'المستشار الذكي لاختيار المنتج'
+                        : 'مشاور هوشمند انتخاب محصول'}
+                  </span>
                   <span className={styles.welcomeLine} />
                 </div>
                 <h3>{t.greetingTitle}</h3>
@@ -696,7 +703,10 @@ export function ChatWidget({ locale }: { locale: Locale }) {
                           <article className={styles.candidateCard} key={candidate.sku}>
                             <div className={styles.candidateTop}>
                               <strong>{candidate.productTitle}</strong>
-                              <span>{candidate.sku}</span>
+                              <span>
+                                {locale === 'en' ? 'Code: ' : locale === 'ar' ? 'الرمز: ' : 'کد محصول: '}
+                                {candidate.sku}
+                              </span>
                             </div>
                             <div className={styles.candidateBadges}>
                               {tierLabel ? (
@@ -719,14 +729,12 @@ export function ChatWidget({ locale }: { locale: Locale }) {
                                   {t.candidateConfidence}: {candidate.confidencePercent}%
                                 </span>
                               ) : null}
-                              {candidate.overallScore !== null && candidate.overallScoreCoverage < 100 ? (
-                                <span className={styles.candidateMetric}>
-                                  {t.candidateScoreCoverage}: {candidate.overallScoreCoverage}%
-                                </span>
-                              ) : null}
                             </div>
                             <div className={styles.candidateSpecs}>
-                              <span>{t.candidateCapacity}: {new Intl.NumberFormat(locale === 'fa' ? 'fa-IR' : locale).format(candidate.capacityVA)} VA</span>
+                              <span>
+                                {t.candidateCapacity}: {new Intl.NumberFormat(locale === 'fa' ? 'fa-IR' : locale).format(candidate.capacityVA)}{' '}
+                                {locale === 'fa' ? 'ولت‌آمپر (VA)' : locale === 'ar' ? 'فولت أمبير (VA)' : 'VA'}
+                              </span>
                               {candidate.technology ? <span>{t.candidateTechnology}: {candidate.technology}</span> : null}
                               {candidate.warrantyMonths ? <span>{t.candidateWarranty}: {candidate.warrantyMonths} {locale === 'fa' ? 'ماه' : locale === 'ar' ? 'شهر' : 'months'}</span> : null}
                             </div>

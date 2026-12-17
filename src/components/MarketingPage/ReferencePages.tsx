@@ -59,24 +59,24 @@ const catalogText = {
     eyebrow: 'گروه صنعتی TBM',
     title: 'دسته‌بندی محصولات',
     intro: 'نمایش گرافیکی ساختار جامع و زیرشاخه‌های محصولات',
-    hint: 'برای مرور ساختار، روی هر گروه حرکت کنید یا زیرشاخه‌ها را باز کنید',
+    hint: 'محصولات هر گروه به‌صورت دسته‌بندی‌شده نمایش داده شده است',
     benefits: [
       ['تحویل سریع', 'ارسال به سراسر ایران'],
       ['پشتیبانی تخصصی', 'پاسخ‌گویی سریع و همراهی فنی'],
       ['گارانتی معتبر', 'ضمانت اصالت و کیفیت'],
       ['مشاوره تخصصی', 'انتخاب هوشمندانه متناسب با نیاز'],
     ],
-    project: 'محصولات پروژه‌محور',
-    motor: 'موتور برق',
+    project: 'محصولات سفارشی پروژه‌ها',
+    motor: 'موتور برق (ژنراتور)',
     ups: 'UPS',
     stabilizer: 'استابلایزر',
-    subProjects: 'دیزل صنعتی سفارشی',
+    subProjects: 'دیزل ژنراتور صنعتی سفارشی',
     gensetProjects: 'پروژه‌های دیزل ژنراتور',
     solarProjects: 'پمپ‌های خورشیدی',
     singlePhase: 'تک‌فاز',
     threePhase: 'سه‌فاز',
-    online: 'UPS ONLINE',
-    lineInteractive: 'UPS LINE INTERACTIVE',
+    online: 'UPS آنلاین (برق پایدار و بدون وقفه)',
+    lineInteractive: 'UPS لاین اینتراکتیو (برق پشتیبان اقتصادی)',
     capacities: 'ظرفیت‌های قابل ارائه',
     brands: 'برندهای محصولات',
     power: 'توان',
@@ -284,16 +284,16 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
           title: copy.solarProjects,
           children: [
             {
-              title: 'On Grid',
+              title: fa ? 'متصل به شبکه (On Grid)' : 'On Grid',
               children: [
-                { title: fa ? 'مبدلات عمومی' : 'General converters', note: '20kW' },
+                { title: fa ? 'مبدل‌های عمومی' : 'General converters', note: '20kW' },
                 { title: fa ? 'اینورتر خورشیدی' : 'Solar inverter', note: '500kW' },
               ],
             },
             {
-              title: 'Off Grid',
+              title: fa ? 'مستقل از شبکه (Off Grid)' : 'Off Grid',
               children: [
-                { title: fa ? 'مبدلات عمومی' : 'General converters', note: '20kW' },
+                { title: fa ? 'مبدل‌های عمومی' : 'General converters', note: '20kW' },
                 { title: fa ? 'اینورتر خورشیدی' : 'Solar inverter', note: '500kW' },
               ],
             },
@@ -578,7 +578,7 @@ const serviceCopy = {
       ['تأمین قطعات اصلی', 'قطعات اورجینال با ضمانت اصالت'],
       ['قراردادهای نگهداری', 'قراردادهای دوره‌ای برای انواع تجهیزات'],
       ['ارتقا و بهینه‌سازی', 'ارتقای سیستم‌های موجود و بهینه‌سازی عملکرد'],
-      ['پشتیبانی سریع ۲۴', 'پاسخ‌گویی سریع در تمام روزهای هفته'],
+      ['پشتیبانی سریع شبانه‌روزی', 'پاسخ‌گویی سریع در تمام روزهای هفته'],
       ['خدمات در محل', 'اعزام کارشناس در محل پروژه'],
     ],
     processTitle: 'فرآیند ارائه خدمات',
@@ -790,7 +790,7 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
                     </div>
                     <p>{item.description}</p>
                     <Link href="/contact#contact-form" className={styles.outlineButton}>
-                      {locale === 'en' ? 'View services' : locale === 'ar' ? 'عرض الخدمات' : 'مشاهده خدمات'}
+                      {locale === 'en' ? 'Request this service' : locale === 'ar' ? 'طلب هذه الخدمة' : 'درخواست این خدمات'}
                       <ArrowLeft size={15} />
                     </Link>
                   </article>
@@ -809,7 +809,7 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
                 {copy.projectPoints.map((point) => <li key={point}><CheckCircle2 size={14} />{point}</li>)}
               </ul>
               <Link href="/contact#contact-form" className={styles.outlineButton}>
-                {locale === 'en' ? 'View services' : locale === 'ar' ? 'عرض الخدمات' : 'مشاهده خدمات'}<ArrowLeft size={15} />
+                {locale === 'en' ? 'Request generator services' : locale === 'ar' ? 'طلب خدمات المولدات' : 'درخواست خدمات ژنراتور'}<ArrowLeft size={15} />
               </Link>
             </div>
           </section>

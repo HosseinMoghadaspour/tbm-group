@@ -1,7 +1,7 @@
 'use client'
 
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { CheckCircle2, Send, Upload } from 'lucide-react'
+import { useRef, useState, type FormEvent } from 'react'
+import { CheckCircle2, Mail, Send } from 'lucide-react'
 
 import { warrantyContent } from '@/data/warranty-content'
 import type { Locale } from '@/i18n/routing'
@@ -9,6 +9,16 @@ import { getAttribution } from '@/lib/marketing/attribution'
 import { trackEvent } from '@/lib/marketing/analytics'
 
 import styles from './warranty.module.css'
+
+const currentPersianYear = () => {
+  try {
+    return new Intl.DateTimeFormat('en-US-u-ca-persian', { year: 'numeric' })
+      .format(new Date())
+      .replace(/\D/g, '')
+  } catch {
+    return '1405'
+  }
+}
 
 const newSessionId = () => {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -22,12 +32,6 @@ export function WarrantyRequestForm({ locale }: { locale: Locale }) {
   const sessionRef = useRef(newSessionId())
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
   const [tracking, setTracking] = useState('')
-  const [fileName, setFileName] = useState('')
-
-  const handleFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    setFileName(file ? file.name : '')
-  }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -45,7 +49,6 @@ export function WarrantyRequestForm({ locale }: { locale: Locale }) {
       subject ? 'Subject: ' + subject : '',
       requestType ? 'Request type: ' + requestType : '',
       description,
-      fileName ? 'Attachment: ' + fileName : '',
     ]
       .filter(Boolean)
       .join('\n')
@@ -70,7 +73,7 @@ export function WarrantyRequestForm({ locale }: { locale: Locale }) {
       if (!response.ok || !data.leadId) throw new Error(data.error || 'Request failed')
 
       trackEvent('generate_lead', { form: 'warranty_request', source_path: '/' + locale + '/warranty' })
-      setTracking('TBM-1405-' + String(data.leadId).padStart(5, '0'))
+      setTracking('TBM-' + currentPersianYear() + '-' + String(data.leadId).padStart(5, '0'))
       setStatus('success')
     } catch {
       setStatus('error')
@@ -119,14 +122,16 @@ export function WarrantyRequestForm({ locale }: { locale: Locale }) {
         <textarea name="description" required rows={4} maxLength={1800} placeholder={f.description} />
       </label>
 
-      <label className={styles.fileField}>
+      <div className={styles.fileField}>
         <span>{f.file}</span>
         <span className={styles.fileBox}>
-          <Upload size={18} />
-          <span>{fileName || f.fileHint}</span>
-          <input type="file" accept=".jpg,.jpeg,.png,.pdf" onChange={handleFile} />
+          <Mail size={18} />
+          <span>{f.fileHint}</span>
         </span>
-      </label>
+        <a className={styles.fileLink} href="mailto:info@tbmgroup.ir?subject=TBM%20Warranty%20Request" dir="ltr">
+          info@tbmgroup.ir
+        </a>
+      </div>
 
       <label className={styles.consent}>
         <input type="checkbox" required />
@@ -155,12 +160,19 @@ export function WarrantyTrackingForm({ locale }: { locale: Locale }) {
     <form className={styles.trackingForm} onSubmit={handleSubmit} dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <label>
         <span>{f.trackingCode}</span>
-        <input name="code" required placeholder="TBM-1403-12345" dir="ltr" />
+        <input name="code" required placeholder={'TBM-' + currentPersianYear() + '-12345'} dir="ltr" />
       </label>
       <label>
         <span>{f.trackingPhone}</span>
         <input name="phone" required type="tel" placeholder="09xxxxxxxxx" dir="ltr" />
       </label>
+      <p className={styles.formNote}>
+        {locale === 'en'
+          ? 'Request follow-up steps:'
+          : locale === 'ar'
+            ? 'مراحل متابعة الطلب:'
+            : 'مراحل رسیدگی به درخواست:'}
+      </p>
       <div className={styles.statusList}>
         <span><i className={styles.dotBlue} />{f.statuses[0]}</span>
         <span><i className={styles.dotBlue} />{f.statuses[1]}</span>

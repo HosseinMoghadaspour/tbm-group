@@ -41,7 +41,7 @@ export function FAQPage({ locale, content }: { locale: Locale; content?: FaqPage
       ? 'For questions that require engineering calculations, send your equipment specifications, consumption details, electrical-panel photos or project information to TBM specialists so they can suggest a solution for the actual site conditions.'
       : locale === 'ar'
         ? 'للأسئلة التي تتطلب حسابات فنية، أرسل مواصفات المعدات وبيانات الاستهلاك وصور اللوحة الكهربائية أو معلومات المشروع إلى متخصصي TBM لاقتراح الحل المناسب لظروف الموقع الفعلية.'
-        : 'در صورتی که پاسخ دقیق به سؤال شما نیازمند محاسبات فنی باشد، می‌توانید مشخصات تجهیزات، میزان مصرف، تصاویر تابلو برق یا اطلاعات پروژه خود را برای کارشناسان گروه صنعتی TBM ارسال نمایید تا مناسب‌ترین راهکار متناسب با شرایط واقعی پروژه پیشنهاد شود.'
+        : 'اگر پاسخ دقیق به سؤال شما به محاسبه فنی نیاز دارد، مشخصات تجهیزات، میزان مصرف، عکس تابلو برق یا اطلاعات پروژه را برای کارشناسان TBM بفرستید تا راهکار مناسب شرایط واقعی پروژه پیشنهاد شود.'
 
   return (
     <main className={styles.page} dir={locale === 'en' ? 'ltr' : 'rtl'}>

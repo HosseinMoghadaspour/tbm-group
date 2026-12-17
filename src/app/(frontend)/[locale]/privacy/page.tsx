@@ -18,8 +18,8 @@ const content = {
         body: 'برای پاسخ به درخواست شما، پیگیری فروش و خدمات پس از فروش، بهبود تجربهٔ سایت و سنجش اثربخشی کانال‌های بازاریابی. اطلاعات شخصی را برای مقاصد دیگر یا تبلیغات شخص ثالث استفاده نمی‌کنیم.',
       },
       {
-        title: 'کوکی و رضایت',
-        body: 'کوکی‌های ضروری برای عملکرد سایت همیشه فعال هستند. کوکی‌ها و رویدادهای تحلیلی فقط پس از انتخاب «قبول همه» فعال می‌شوند. با انتخاب «فقط ضروری» هیچ رویداد تحلیلی ارسال نمی‌شود. می‌توانید با پاک‌کردن داده‌های سایت در مرورگر، انتخاب خود را بازنشانی کنید.',
+        title: 'کوکی‌ها',
+        body: 'کوکی‌های ضروری برای عملکرد سایت و کوکی‌ها و رویدادهای تحلیلی ناشناس برای بهبود تجربهٔ سایت همیشه فعال هستند. اطلاعات شخصی مانند نام، تلفن یا ایمیل در این رویدادها ذخیره نمی‌شود. می‌توانید کوکی‌های ذخیره‌شده را از تنظیمات مرورگر خود پاک کنید.',
       },
       {
         title: 'خبرنامه و تأیید دوعاملی',
@@ -49,8 +49,8 @@ const content = {
         body: 'To answer your request, follow up on sales and after-sales service, improve the website experience and measure marketing channel effectiveness. We do not sell personal data or use it for third-party advertising.',
       },
       {
-        title: 'Cookies and consent',
-        body: 'Essential cookies are always active for website functionality. Analytics cookies and events are enabled only after you choose “Accept all”. Choosing “Necessary only” sends no analytics events. You can reset your choice by clearing site data in your browser.',
+        title: 'Cookies',
+        body: 'Essential cookies for website functionality and anonymous analytics cookies/events are always active to improve the site experience. No personal data such as name, phone or email is stored in these events. You can clear stored cookies from your browser settings.',
       },
       {
         title: 'Newsletter and double opt-in',
@@ -80,8 +80,8 @@ const content = {
         body: 'للرد على طلبكم ومتابعة المبيعات وخدمات ما بعد البيع وتحسين تجربة الموقع وقياس فعالية قنوات التسويق. لا نبيع البيانات الشخصية ولا نستخدمها لإعلانات طرف ثالث.',
       },
       {
-        title: 'ملفات الارتباط والموافقة',
-        body: 'ملفات الارتباط الضرورية تعمل دائماً. لا تُفعّل ملفات وأحداث التحليلات إلا بعد اختيار «قبول الكل». اختيار «الضروري فقط» لا يرسل أي أحداث تحليلية. يمكنكم إعادة ضبط اختياركم بمسح بيانات الموقع من المتصفح.',
+        title: 'ملفات الارتباط',
+        body: 'ملفات الارتباط الضرورية ل عمل الموقع وملفات وأحداث التحليلات المجهولة تعمل دائماً لتحسين تجربة الموقع. لا تُخزّن بيانات شخصية مثل الاسم أو الهاتف أو البريد في هذه الأحداث. يمكنكم مسح ملفات الارتباط المخزنة من إعدادات المتصفح.',
       },
       {
         title: 'النشرة والتأكيد المزدوج',
@@ -160,27 +160,35 @@ export default async function PrivacyPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
-      <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">TBM GROUP / PRIVACY</p>
+      <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">
+        {locale === 'en' ? 'TBM GROUP / PRIVACY' : locale === 'ar' ? 'مجموعة TBM / الخصوصية' : 'گروه صنعتی TBM / حریم خصوصی'}
+      </p>
       <h1 className="mb-5 text-3xl font-black leading-tight text-white md:text-4xl">{t.title}</h1>
       <p className="mb-10 text-sm leading-8 text-white/70">{t.intro}</p>
 
       <div className="space-y-8">
-        {t.sections.map((section) => (
-          <section key={section.title}>
+        {t.sections.map((section, index) => (
+          <section key={section.title} id={index === 2 ? 'cookies' : undefined}>
             <h2 className="mb-2 text-lg font-extrabold text-[#efd39d]">{section.title}</h2>
             <p className="text-sm leading-8 text-white/70">{section.body}</p>
           </section>
         ))}
       </div>
 
-      <section id="cookies" className="mt-12 rounded-2xl border border-[#c99d55]/30 bg-[#081f33] p-5">
+      <section className="mt-12 rounded-2xl border border-[#c99d55]/30 bg-[#081f33] p-5">
         <h2 className="mb-2 text-lg font-extrabold text-[#efd39d]">{t.contactTitle}</h2>
         <p className="text-sm leading-8 text-white/70">
           <a className="text-[#efd39d] underline" href="mailto:info@tbmgroup.ir">info@tbmgroup.ir</a>
           {' — '}
           <a className="text-[#efd39d] underline" href="tel:+982188700280">+98 21 8870 0280</a>
         </p>
-        <p className="mt-3 text-xs text-white/45">TBM Industrial Group — Dezful, Khuzestan, Iran</p>
+        <p className="mt-3 text-xs text-white/45">
+          {locale === 'en'
+            ? 'TBM Industrial Group — Dezful, Khuzestan, Iran'
+            : locale === 'ar'
+              ? 'مجموعة TBM الصناعية — دزفول، خوزستان، إيران'
+              : 'گروه صنعتی TBM — دزفول، خوزستان، ایران'}
+        </p>
       </section>
     </main>
   )

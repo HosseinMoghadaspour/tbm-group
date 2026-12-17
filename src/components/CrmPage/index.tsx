@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import {
   BadgeCheck,
   CheckCircle2,
@@ -13,7 +13,6 @@ import {
   PhoneCall,
   Send,
   ShieldCheck,
-  Upload,
   Users,
   Zap,
 } from 'lucide-react'
@@ -66,42 +65,42 @@ type Copy = {
 
 const copy: Record<Locale, Copy> = {
   fa: {
-    eyebrow: 'TBM INDUSTRIAL GROUP / CRM',
-    title: 'سامانه CRM و ثبت درخواست مشتری',
-    subtitle: 'ثبت هوشمند درخواست‌ها؛ نیازسنجی دقیق و پیگیری حرفه‌ای',
+    eyebrow: 'گروه صنعتی TBM / ثبت درخواست',
+    title: 'ثبت و پیگیری درخواست مشتری',
+    subtitle: 'فرم ساده برای ثبت درخواست؛ کارشناسان TBM آن را بررسی و پیگیری می‌کنند.',
     benefits: [
-      { title: 'تحلیل فنی دقیق', text: 'بررسی تخصصی توسط کارشناسان' },
-      { title: 'پیگیری شفاف', text: 'دریافت کد پیگیری و مشاهده وضعیت' },
-      { title: 'فرم حرفه‌ای و استاندارد', text: 'فرم چندبخشی با راهنمای گام‌به‌گام' },
+      { title: 'بررسی کارشناسی', text: 'درخواست شما توسط کارشناسان TBM بررسی می‌شود' },
+      { title: 'پیگیری شفاف', text: 'کد پیگیری دریافت می‌کنید و می‌توانید درخواست را پیگیری کنید' },
+      { title: 'فرم راهنمادار', text: 'پرسش‌های مرحله‌به‌مرحله با توضیح ساده' },
       { title: 'پاسخگویی سریع', text: 'پاسخگویی در کوتاه‌ترین زمان ممکن' },
     ],
-    steps: ['اطلاعات فردی', 'موضوع درخواست', 'اطلاعات فنی و نیازمندی', 'توضیحات تکمیلی', 'آدرس و زمان تماس', 'ثبت نهایی'],
-    sectionTitles: ['اطلاعات فردی', 'موضوع درخواست', 'اطلاعات فنی و نیازمندی', 'توضیحات تکمیلی و یادداشت صوتی', 'آدرس و زمان تماس', 'درجه فوریت و تأیید نهایی'],
+    steps: ['اطلاعات تماس', 'موضوع درخواست', 'اطلاعات برق و مصرف', 'توضیحات تکمیلی', 'آدرس و زمان تماس', 'ثبت نهایی'],
+    sectionTitles: ['اطلاعات تماس', 'موضوع درخواست', 'اطلاعات برق و مصرف', 'توضیحات تکمیلی', 'آدرس و زمان تماس (اختیاری)', 'فوریت و تأیید نهایی'],
     fields: {
       name: 'نام و نام خانوادگی',
       phone: 'شماره تماس',
       email: 'ایمیل',
-      company: 'نام شرکت / سازمان',
-      position: 'سمت',
-      nationalId: 'کد ملی / شناسه',
+      company: 'نام شرکت یا سازمان',
+      position: 'سمت شغلی',
+      nationalId: 'کد ملی',
       requestType: 'نوع درخواست',
-      productCategory: 'دسته محصول',
-      modelOrCapacity: 'مدل یا ظرفیت موردنیاز',
-      description: 'شرح نیاز',
-      inputVoltage: 'ولتاژ ورودی',
-      consumersCount: 'تعداد مصرف‌کننده',
+      productCategory: 'محصول موردنیاز',
+      modelOrCapacity: 'مدل یا ظرفیت (اگر می‌دانید)',
+      description: 'شرح درخواست',
+      inputVoltage: 'ولتاژ برق محل',
+      consumersCount: 'تعداد دستگاه‌ها',
       powerConsumption: 'توان مصرفی',
-      loadType: 'نوع بار',
-      sitePowerStatus: 'وضعیت برق سایت',
-      supportNeeded: 'نیاز به پشتیبانی',
-      technicalNeeds: 'مشخصات فنی',
-      files: 'فایل‌ها و مدارک',
+      loadType: 'نوع دستگاه‌ها',
+      sitePowerStatus: 'وضعیت برق محل',
+      supportNeeded: 'پشتیبانی موردنیاز',
+      technicalNeeds: 'نیازهای اضافه',
+      files: 'ارسال فایل‌ها و مدارک',
       province: 'استان',
       city: 'شهر',
       postalCode: 'کد پستی',
       address: 'آدرس کامل',
       preferredDate: 'تاریخ تماس ترجیحی',
-      preferredTime: 'بازه زمانی',
+      preferredTime: 'بازه زمانی تماس',
       urgency: 'درجه فوریت',
       consent: 'با ثبت این فرم، با ذخیره اطلاعات و پیگیری درخواست توسط کارشناسان TBM موافقم.',
     },
@@ -110,57 +109,57 @@ const copy: Record<Locale, Copy> = {
       phone: 'شماره تماس خود را وارد کنید',
       email: 'ایمیل خود را وارد کنید',
       company: 'نام شرکت یا سازمان',
-      position: 'سمت خود را وارد کنید',
-      nationalId: 'کد ملی یا شناسه',
-      modelOrCapacity: 'مثلاً 10000VA یا مدل مشخص',
+      position: 'سمت شغلی خود را وارد کنید',
+      nationalId: 'کد ملی',
+      modelOrCapacity: 'مثلاً ۱۰۰۰۰ ولت‌آمپر (VA) یا نام مدل',
       requestType: 'انتخاب کنید',
       productCategory: 'انتخاب کنید',
-      description: 'نیاز یا مشکل خود را توضیح دهید...',
-      inputVoltage: 'مثلاً 220V یا 380V',
-      consumersCount: 'تعداد تجهیزات یا مصرف‌کننده',
-      powerConsumption: 'مثلاً 5000W',
-      loadType: 'نوع بار مصرفی',
-      sitePowerStatus: 'وضعیت برق محل نصب',
-      supportNeeded: 'نوع پشتیبانی موردنیاز',
+      description: 'مثلاً: برای منزل استابلایزر می‌خواهم / دستگاه یو پی اس من خطا می‌دهد...',
+      inputVoltage: 'مثلاً ۲۲۰ ولت یا ۳۸۰ ولت',
+      consumersCount: 'مثلاً ۵ دستگاه',
+      powerConsumption: 'مثلاً ۵۰۰۰ وات (روی پلاک دستگاه نوشته شده)',
+      loadType: 'مثلاً موتور، کولر، یخچال، سرور یا دستگاه صنعتی',
+      sitePowerStatus: 'مثلاً قطعی مکرر، ولتاژ پایین یا نوسان شدید',
+      supportNeeded: 'مثلاً نصب، آموزش، تعمیر یا تأمین قطعه',
       province: 'استان',
       city: 'شهر',
       postalCode: 'کد پستی',
       address: 'آدرس کامل محل نصب',
       preferredDate: 'تاریخ تماس',
-      preferredTime: 'بازه زمانی تماس',
+      preferredTime: 'مثلاً صبح یا بعدازظهر',
     },
     requestOptions: [
       { value: 'price_quote', label: 'استعلام قیمت' },
-      { value: 'technical_consultation', label: 'مشاوره فنی' },
+      { value: 'technical_consultation', label: 'مشاوره خرید و انتخاب محصول' },
       { value: 'after_sales', label: 'پشتیبانی و خدمات پس از فروش' },
       { value: 'complaint', label: 'ثبت شکایت' },
       { value: 'other', label: 'سایر' },
     ],
     productOptions: [
-      { value: 'stabilizer', label: 'استابلایزر' },
-      { value: 'ups', label: 'UPS' },
+      { value: 'stabilizer', label: 'استابلایزر (تثبیت‌کننده ولتاژ)' },
+      { value: 'ups', label: 'یو پی اس (برق پشتیبان بدون وقفه)' },
       { value: 'protector', label: 'محافظ برق' },
       { value: 'generator', label: 'موتور برق' },
       { value: 'solar', label: 'سیستم خورشیدی' },
-      { value: 'industrial_panel', label: 'تابلو / پنل صنعتی' },
+      { value: 'industrial_panel', label: 'تابلو برق صنعتی' },
       { value: 'diesel_generator', label: 'دیزل ژنراتور' },
-      { value: 'other', label: 'سایر' },
+      { value: 'other', label: 'سایر / نمی‌دانم' },
     ],
     urgencyOptions: [
-      { value: 'normal', label: 'عادی', text: 'در سریع‌ترین زمان ممکن' },
+      { value: 'normal', label: 'عادی', text: 'در زمان معمول' },
       { value: 'important', label: 'مهم', text: 'در اولویت بررسی' },
-      { value: 'urgent', label: 'فوری', text: 'نیاز به اقدام فوری' },
-      { value: 'sos', label: 'بحرانی (SOS)', text: 'نیاز به اقدام فوری و فوری' },
+      { value: 'urgent', label: 'فوری', text: 'نیاز به اقدام سریع' },
+      { value: 'sos', label: 'اضطراری', text: 'برای شرایط اضطراری مثل قطعی کامل برق' },
     ],
     technicalOptions: [
       { value: 'single_phase', label: 'تک‌فاز' },
       { value: 'three_phase', label: 'سه‌فاز' },
-      { value: 'installation', label: 'نیاز به نصب' },
-      { value: 'training', label: 'نیاز به آموزش' },
+      { value: 'installation', label: 'نصب و راه‌اندازی' },
+      { value: 'training', label: 'آموزش استفاده' },
       { value: 'maintenance', label: 'قرارداد نگهداری' },
       { value: 'emergency_support', label: 'پشتیبانی اضطراری' },
-      { value: 'remote_monitoring', label: 'مانیتورینگ از راه دور' },
-      { value: 'energy_audit', label: 'ممیزی انرژی' },
+      { value: 'remote_monitoring', label: 'پایش از راه دور' },
+      { value: 'energy_audit', label: 'بهینه‌سازی مصرف برق' },
     ],
     summary: {
       title: 'خلاصه درخواست',
@@ -174,7 +173,7 @@ const copy: Record<Locale, Copy> = {
       submitted: 'ثبت شد',
     },
     processTitle: 'فرآیند رسیدگی به درخواست شما',
-    process: ['ثبت درخواست در سیستم', 'بررسی کارشناسان', 'نیازسنجی و جمع‌آوری اطلاعات', 'پیشنهاد راهکار مناسب', 'پیگیری و پاسخ نهایی'],
+    process: ['ثبت درخواست در سایت', 'بررسی توسط کارشناسان', 'تماس برای تکمیل اطلاعات', 'پیشنهاد راهکار مناسب', 'پیگیری و پاسخ نهایی'],
     supportTitle: 'پشتیبانی و ارتباط',
     supportText: 'برای راهنمایی و مشاوره با ما در ارتباط باشید',
     supportHours: 'شنبه تا پنجشنبه، ۸ تا ۱۷',
@@ -183,7 +182,7 @@ const copy: Record<Locale, Copy> = {
     submit: 'ثبت نهایی درخواست',
     submitting: 'در حال ثبت...',
     successTitle: 'درخواست شما با موفقیت ثبت شد.',
-    successText: 'درخواست شما در سامانه CRM گروه صنعتی TBM ثبت شد و برای کارشناسان ارسال گردید.',
+    successText: 'کد پیگیری زیر را ذخیره کنید. کارشناسان TBM درخواست شما را بررسی و با شما تماس می‌گیرند.',
     trackingLabel: 'کد پیگیری',
     newRequest: 'ثبت درخواست جدید',
     error: 'ثبت درخواست انجام نشد. لطفاً دوباره تلاش کنید یا با پشتیبانی TBM تماس بگیرید.',
@@ -196,14 +195,14 @@ const copy: Record<Locale, Copy> = {
     ],
     optional: 'اختیاری',
     required: 'الزامی',
-    voiceTitle: 'ضبط صوت',
-    voiceText: 'در صورت تمایل، توضیحات خود را به‌صورت فایل صوتی پیوست کنید.',
-    fileText: 'حداکثر ۵ مگابایت — فرمت‌های مجاز: JPG، PDF، PNG، MP3',
+    voiceTitle: 'توضیحات بیشتر',
+    voiceText: 'هر توضیح اضافه‌ای که به بررسی درخواست کمک می‌کند اینجا بنویسید.',
+    fileText: 'در این فرم امکان بارگذاری فایل وجود ندارد. فایل‌ها را به info@tbmgroup.ir ایمیل کنید و نام و شماره تماس خود را بنویسید.',
   },
   en: {
-    eyebrow: 'TBM INDUSTRIAL GROUP / CRM',
-    title: 'TBM CRM and Customer Request System',
-    subtitle: 'Smart request intake, precise needs assessment and professional follow-up',
+    eyebrow: 'TBM INDUSTRIAL GROUP / REQUEST',
+    title: 'Register and Track Your Request',
+    subtitle: 'A simple request form; TBM specialists review and follow up on every request.',
     benefits: [
       { title: 'Accurate technical analysis', text: 'Reviewed by TBM specialists' },
       { title: 'Transparent follow-up', text: 'Tracking code and status visibility' },
@@ -285,7 +284,7 @@ const copy: Record<Locale, Copy> = {
       { value: 'normal', label: 'Normal', text: 'As soon as possible' },
       { value: 'important', label: 'Important', text: 'Priority review' },
       { value: 'urgent', label: 'Urgent', text: 'Immediate action required' },
-      { value: 'sos', label: 'Critical (SOS)', text: 'Critical and urgent action' },
+      { value: 'sos', label: 'Emergency', text: 'For emergency situations such as a full outage' },
     ],
     technicalOptions: [
       { value: 'single_phase', label: 'Single-phase' },
@@ -318,7 +317,7 @@ const copy: Record<Locale, Copy> = {
     submit: 'Submit request',
     submitting: 'Submitting...',
     successTitle: 'Your request has been submitted successfully.',
-    successText: 'Your request was saved in the TBM CRM and sent to the specialists.',
+    successText: 'Save the tracking code below. TBM specialists will review your request and contact you.',
     trackingLabel: 'Tracking code',
     newRequest: 'Submit a new request',
     error: 'The request could not be saved. Please try again or contact TBM support.',
@@ -331,14 +330,14 @@ const copy: Record<Locale, Copy> = {
     ],
     optional: 'Optional',
     required: 'Required',
-    voiceTitle: 'Voice note',
-    voiceText: 'You may attach a voice note describing your request.',
-    fileText: 'Maximum 5 MB — allowed: JPG, PDF, PNG, MP3',
+    voiceTitle: 'Additional details',
+    voiceText: 'Add any extra details that help us review your request.',
+    fileText: 'Files cannot be uploaded in this form. Email them to info@tbmgroup.ir and include your name and phone number.',
   },
   ar: {
-    eyebrow: 'TBM INDUSTRIAL GROUP / CRM',
-    title: 'نظام CRM وتسجيل طلبات العملاء',
-    subtitle: 'تسجيل ذكي للطلبات؛ تقييم دقيق للاحتياج ومتابعة احترافية',
+    eyebrow: 'مجموعة TBM الصناعية / تسجيل الطلب',
+    title: 'تسجيل طلب العميل ومتابعته',
+    subtitle: 'نموذج بسيط لتسجيل الطلب؛ يراجعه مختصو TBM ويتابعونه معك.',
     benefits: [
       { title: 'تحليل فني دقيق', text: 'مراجعة متخصصة من خبراء TBM' },
       { title: 'متابعة شفافة', text: 'رمز تتبع وإمكانية معرفة الحالة' },
@@ -420,7 +419,7 @@ const copy: Record<Locale, Copy> = {
       { value: 'normal', label: 'عادي', text: 'في أقرب وقت ممكن' },
       { value: 'important', label: 'مهم', text: 'مراجعة ذات أولوية' },
       { value: 'urgent', label: 'عاجل', text: 'يتطلب إجراءً فورياً' },
-      { value: 'sos', label: 'حرج (SOS)', text: 'إجراء عاجل وحرج' },
+      { value: 'sos', label: 'طارئ', text: 'لحالات الطوارئ مثل انقطاع الكهرباء الكامل' },
     ],
     technicalOptions: [
       { value: 'single_phase', label: 'أحادي الطور' },
@@ -453,7 +452,7 @@ const copy: Record<Locale, Copy> = {
     submit: 'تسجيل الطلب النهائي',
     submitting: 'جارٍ التسجيل...',
     successTitle: 'تم تسجيل طلبك بنجاح.',
-    successText: 'تم حفظ طلبك في نظام CRM لمجموعة TBM وإرساله إلى المختصين.',
+    successText: 'احفظ رمز التتبع أدناه. سيراجع مختصو TBM طلبك ويتواصلون معك.',
     trackingLabel: 'رمز التتبع',
     newRequest: 'تسجيل طلب جديد',
     error: 'تعذر حفظ الطلب. حاول مرة أخرى أو تواصل مع دعم TBM.',
@@ -466,9 +465,9 @@ const copy: Record<Locale, Copy> = {
     ],
     optional: 'اختياري',
     required: 'مطلوب',
-    voiceTitle: 'ملاحظة صوتية',
-    voiceText: 'يمكنك إرفاق ملاحظة صوتية توضح طلبك.',
-    fileText: 'الحد الأقصى 5 ميغابايت — الصيغ المسموحة: JPG، PDF، PNG، MP3',
+    voiceTitle: 'تفاصيل إضافية',
+    voiceText: 'اكتب أي تفاصيل إضافية تساعدنا في مراجعة طلبك.',
+    fileText: 'لا يمكن رفع الملفات في هذا النموذج. أرسلها إلى info@tbmgroup.ir مع ذكر اسمك ورقم هاتفك.',
   },
 }
 
@@ -490,7 +489,6 @@ type FormState = {
   sitePowerStatus: string
   supportNeeded: string
   technicalNeeds: string[]
-  files: string[]
   audioNote: string
   province: string
   city: string
@@ -520,7 +518,6 @@ const emptyForm: FormState = {
   sitePowerStatus: '',
   supportNeeded: '',
   technicalNeeds: [],
-  files: [],
   audioNote: '',
   province: '',
   city: '',
@@ -559,11 +556,6 @@ export function CrmPage({ locale }: { locale: Locale }) {
         ? previous.technicalNeeds.filter((item) => item !== value)
         : [...previous.technicalNeeds, value],
     }))
-  }
-
-  const handleFiles = (event: ChangeEvent<HTMLInputElement>) => {
-    const names = Array.from(event.target.files || []).map((file) => file.name).slice(0, 6)
-    update('files', names)
   }
 
   const reset = () => {
@@ -683,9 +675,9 @@ export function CrmPage({ locale }: { locale: Locale }) {
                   <label><span>{t.fields.name} *</span><input required value={form.name} onChange={(e) => update('name', e.target.value)} placeholder={t.placeholders.name} maxLength={120} /></label>
                   <label><span>{t.fields.phone} *</span><input required type="tel" dir="ltr" value={form.phone} onChange={(e) => update('phone', e.target.value)} placeholder={t.placeholders.phone} maxLength={40} /></label>
                   <label><span>{t.fields.email} <i>{t.optional}</i></span><input type="email" dir="ltr" value={form.email} onChange={(e) => update('email', e.target.value)} placeholder={t.placeholders.email} maxLength={160} /></label>
-                  <label><span>{t.fields.company}</span><input value={form.company} onChange={(e) => update('company', e.target.value)} placeholder={t.placeholders.company} maxLength={160} /></label>
-                  <label><span>{t.fields.position}</span><input value={form.position} onChange={(e) => update('position', e.target.value)} placeholder={t.placeholders.position} maxLength={120} /></label>
-                  <label><span>{t.fields.nationalId}</span><input dir="ltr" value={form.nationalId} onChange={(e) => update('nationalId', e.target.value)} placeholder={t.placeholders.nationalId} maxLength={30} /></label>
+                  <label><span>{t.fields.company} <i>{t.optional}</i></span><input value={form.company} onChange={(e) => update('company', e.target.value)} placeholder={t.placeholders.company} maxLength={160} /></label>
+                  <label><span>{t.fields.position} <i>{t.optional}</i></span><input value={form.position} onChange={(e) => update('position', e.target.value)} placeholder={t.placeholders.position} maxLength={120} /></label>
+                  <label><span>{t.fields.nationalId} <i>{t.optional}</i></span><input dir="ltr" value={form.nationalId} onChange={(e) => update('nationalId', e.target.value)} placeholder={t.placeholders.nationalId} maxLength={30} /></label>
                 </div>
               </section>
 
@@ -694,7 +686,7 @@ export function CrmPage({ locale }: { locale: Locale }) {
                 <div className={styles.fieldGrid}>
                   <label><span>{t.fields.requestType} *</span><select required value={form.requestType} onChange={(e) => update('requestType', e.target.value)}><option value="" disabled>{t.placeholders.requestType || '—'}</option>{t.requestOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
                   <label><span>{t.fields.productCategory} *</span><select required value={form.productCategory} onChange={(e) => update('productCategory', e.target.value)}><option value="" disabled>{t.placeholders.productCategory || '—'}</option>{t.productOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-                  <label><span>{t.fields.modelOrCapacity}</span><input value={form.modelOrCapacity} onChange={(e) => update('modelOrCapacity', e.target.value)} placeholder={t.placeholders.modelOrCapacity} maxLength={160} /></label>
+                  <label><span>{t.fields.modelOrCapacity} <i>{t.optional}</i></span><input value={form.modelOrCapacity} onChange={(e) => update('modelOrCapacity', e.target.value)} placeholder={t.placeholders.modelOrCapacity} maxLength={160} /></label>
                 </div>
                 <label className={styles.fullField}><span>{t.fields.description} *</span><textarea required rows={4} value={form.description} onChange={(e) => update('description', e.target.value)} placeholder={t.placeholders.description} maxLength={2000} /></label>
               </section>
@@ -702,12 +694,12 @@ export function CrmPage({ locale }: { locale: Locale }) {
               <section className={styles.formSection}>
                 <h2><span>{numberFormat.format(3)}</span>{t.sectionTitles[2]}</h2>
                 <div className={styles.fieldGrid}>
-                  <label><span>{t.fields.inputVoltage}</span><input value={form.inputVoltage} onChange={(e) => update('inputVoltage', e.target.value)} placeholder={t.placeholders.inputVoltage} maxLength={120} /></label>
-                  <label><span>{t.fields.consumersCount}</span><input value={form.consumersCount} onChange={(e) => update('consumersCount', e.target.value)} placeholder={t.placeholders.consumersCount} maxLength={60} /></label>
-                  <label><span>{t.fields.powerConsumption}</span><input value={form.powerConsumption} onChange={(e) => update('powerConsumption', e.target.value)} placeholder={t.placeholders.powerConsumption} maxLength={120} /></label>
-                  <label><span>{t.fields.loadType}</span><input value={form.loadType} onChange={(e) => update('loadType', e.target.value)} placeholder={t.placeholders.loadType} maxLength={120} /></label>
-                  <label><span>{t.fields.sitePowerStatus}</span><input value={form.sitePowerStatus} onChange={(e) => update('sitePowerStatus', e.target.value)} placeholder={t.placeholders.sitePowerStatus} maxLength={160} /></label>
-                  <label><span>{t.fields.supportNeeded}</span><input value={form.supportNeeded} onChange={(e) => update('supportNeeded', e.target.value)} placeholder={t.placeholders.supportNeeded} maxLength={160} /></label>
+                  <label><span>{t.fields.inputVoltage} <i>{t.optional}</i></span><input value={form.inputVoltage} onChange={(e) => update('inputVoltage', e.target.value)} placeholder={t.placeholders.inputVoltage} maxLength={120} /></label>
+                  <label><span>{t.fields.consumersCount} <i>{t.optional}</i></span><input value={form.consumersCount} onChange={(e) => update('consumersCount', e.target.value)} placeholder={t.placeholders.consumersCount} maxLength={60} /></label>
+                  <label><span>{t.fields.powerConsumption} <i>{t.optional}</i></span><input value={form.powerConsumption} onChange={(e) => update('powerConsumption', e.target.value)} placeholder={t.placeholders.powerConsumption} maxLength={120} /></label>
+                  <label><span>{t.fields.loadType} <i>{t.optional}</i></span><input value={form.loadType} onChange={(e) => update('loadType', e.target.value)} placeholder={t.placeholders.loadType} maxLength={120} /></label>
+                  <label><span>{t.fields.sitePowerStatus} <i>{t.optional}</i></span><input value={form.sitePowerStatus} onChange={(e) => update('sitePowerStatus', e.target.value)} placeholder={t.placeholders.sitePowerStatus} maxLength={160} /></label>
+                  <label><span>{t.fields.supportNeeded} <i>{t.optional}</i></span><input value={form.supportNeeded} onChange={(e) => update('supportNeeded', e.target.value)} placeholder={t.placeholders.supportNeeded} maxLength={160} /></label>
                 </div>
                 <div className={styles.chips}>
                   {t.technicalOptions.map((option) => (
@@ -716,32 +708,32 @@ export function CrmPage({ locale }: { locale: Locale }) {
                     </button>
                   ))}
                 </div>
-                <label className={styles.fileField}>
+                <div className={styles.fileField}>
                   <span>{t.fields.files}</span>
                   <span className={styles.fileBox}>
-                    <Upload size={17} />
-                    <span>{form.files.length ? form.files.join('، ') : t.fileText}</span>
-                    <input type="file" multiple accept=".jpg,.jpeg,.png,.pdf,.mp3" onChange={handleFiles} />
+                    <Mail size={17} />
+                    <span>{t.fileText}</span>
                   </span>
-                </label>
+                  <a className={styles.fileLink} href={'mailto:' + email + '?subject=TBM%20Request'} dir="ltr">{email}</a>
+                </div>
               </section>
 
               <section className={styles.formSection}>
                 <h2><span>{numberFormat.format(4)}</span>{t.sectionTitles[3]}</h2>
                 <p className={styles.sectionText}>{t.voiceText}</p>
-                <label className={styles.fullField}><span>{t.voiceTitle}</span><textarea rows={3} value={form.audioNote} onChange={(e) => update('audioNote', e.target.value)} placeholder={t.voiceText} maxLength={1000} /></label>
+                <label className={styles.fullField}><span>{t.voiceTitle} <i>{t.optional}</i></span><textarea rows={3} value={form.audioNote} onChange={(e) => update('audioNote', e.target.value)} placeholder={t.voiceText} maxLength={1000} /></label>
               </section>
 
               <section className={styles.formSection}>
                 <h2><span>{numberFormat.format(5)}</span>{t.sectionTitles[4]}</h2>
                 <div className={styles.fieldGrid}>
-                  <label><span>{t.fields.province}</span><input value={form.province} onChange={(e) => update('province', e.target.value)} placeholder={t.placeholders.province} maxLength={120} /></label>
-                  <label><span>{t.fields.city}</span><input value={form.city} onChange={(e) => update('city', e.target.value)} placeholder={t.placeholders.city} maxLength={120} /></label>
-                  <label><span>{t.fields.postalCode}</span><input dir="ltr" value={form.postalCode} onChange={(e) => update('postalCode', e.target.value)} placeholder={t.placeholders.postalCode} maxLength={30} /></label>
-                  <label><span>{t.fields.preferredDate}</span><input type="date" value={form.preferredDate} onChange={(e) => update('preferredDate', e.target.value)} /></label>
-                  <label><span>{t.fields.preferredTime}</span><input value={form.preferredTime} onChange={(e) => update('preferredTime', e.target.value)} placeholder={t.placeholders.preferredTime} maxLength={60} /></label>
+                  <label><span>{t.fields.province} <i>{t.optional}</i></span><input value={form.province} onChange={(e) => update('province', e.target.value)} placeholder={t.placeholders.province} maxLength={120} /></label>
+                  <label><span>{t.fields.city} <i>{t.optional}</i></span><input value={form.city} onChange={(e) => update('city', e.target.value)} placeholder={t.placeholders.city} maxLength={120} /></label>
+                  <label><span>{t.fields.postalCode} <i>{t.optional}</i></span><input dir="ltr" value={form.postalCode} onChange={(e) => update('postalCode', e.target.value)} placeholder={t.placeholders.postalCode} maxLength={30} /></label>
+                  <label><span>{t.fields.preferredDate} <i>{t.optional}</i></span><input type="date" value={form.preferredDate} onChange={(e) => update('preferredDate', e.target.value)} /></label>
+                  <label><span>{t.fields.preferredTime} <i>{t.optional}</i></span><input value={form.preferredTime} onChange={(e) => update('preferredTime', e.target.value)} placeholder={t.placeholders.preferredTime} maxLength={60} /></label>
                 </div>
-                <label className={styles.fullField}><span>{t.fields.address}</span><textarea rows={2} value={form.address} onChange={(e) => update('address', e.target.value)} placeholder={t.placeholders.address} maxLength={500} /></label>
+                <label className={styles.fullField}><span>{t.fields.address} <i>{t.optional}</i></span><textarea rows={2} value={form.address} onChange={(e) => update('address', e.target.value)} placeholder={t.placeholders.address} maxLength={500} /></label>
               </section>
 
               <section className={styles.formSection}>

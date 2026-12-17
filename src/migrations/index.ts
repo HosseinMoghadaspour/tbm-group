@@ -1,20 +1,21 @@
-import * as migration_20261128_204114_initial from './20261128_204114_initial'
-import * as migration_20261201_070747_website_content_admin from './20261201_070747_website_content_admin'
-import * as migration_20261204_170000_smart_power_advisor from './20261204_170000_smart_power_advisor'
-import * as migration_20261204_172953_website_content_admin from './20261204_172953_website_content_admin'
-import * as migration_20261205_112902_website_content_admin from './20261205_112902_website_content_admin'
-import * as migration_20261207_152530_website_content_admin from './20261207_152530_website_content_admin'
-import * as migration_20261207_155459_website_content_admin from './20261207_155459_website_content_admin'
-import * as migration_20261207_184735_website_content_admin from './20261207_184735_website_content_admin'
-import * as migration_20261209_062208_advisor_scoring from './20261209_062208_advisor_scoring'
-import * as migration_20261209_130006_marketing_analytics from './20261209_130006_marketing_analytics'
-import * as migration_20261209_183749_marketing_newsletter from './20261209_183749_marketing_newsletter'
-import * as migration_20261209_191128_videos_collection from './20261209_191128_videos_collection'
-import * as migration_20261209_193759_ai_generations from './20261209_193759_ai_generations'
-import * as migration_20261210_090436_product_categories from './20261210_090436_product_categories'
-import * as migration_20261212_133831_telefonchi from './20261212_133831_telefonchi'
-import * as migration_20261213_131916_website_content_admin from './20261213_131916_website_content_admin'
-import * as migration_20261214_055125_didar_integration from './20261214_055125_didar_integration'
+import * as migration_20261128_204114_initial from './20261128_204114_initial';
+import * as migration_20261201_070747_website_content_admin from './20261201_070747_website_content_admin';
+import * as migration_20261204_170000_smart_power_advisor from './20261204_170000_smart_power_advisor';
+import * as migration_20261204_172953_website_content_admin from './20261204_172953_website_content_admin';
+import * as migration_20261205_112902_website_content_admin from './20261205_112902_website_content_admin';
+import * as migration_20261207_152530_website_content_admin from './20261207_152530_website_content_admin';
+import * as migration_20261207_155459_website_content_admin from './20261207_155459_website_content_admin';
+import * as migration_20261207_184735_website_content_admin from './20261207_184735_website_content_admin';
+import * as migration_20261209_062208_advisor_scoring from './20261209_062208_advisor_scoring';
+import * as migration_20261209_130006_marketing_analytics from './20261209_130006_marketing_analytics';
+import * as migration_20261209_183749_marketing_newsletter from './20261209_183749_marketing_newsletter';
+import * as migration_20261209_191128_videos_collection from './20261209_191128_videos_collection';
+import * as migration_20261209_193759_ai_generations from './20261209_193759_ai_generations';
+import * as migration_20261210_090436_product_categories from './20261210_090436_product_categories';
+import * as migration_20261212_133831_telefonchi from './20261212_133831_telefonchi';
+import * as migration_20261213_131916_website_content_admin from './20261213_131916_website_content_admin';
+import * as migration_20261214_055125_didar_integration from './20261214_055125_didar_integration';
+import * as migration_20261216_135604_social_publishing from './20261216_135604_social_publishing';
 
 export const migrations = [
   {
@@ -102,4 +103,9 @@ export const migrations = [
     down: migration_20261214_055125_didar_integration.down,
     name: '20261214_055125_didar_integration',
   },
-]
+  {
+    up: migration_20261216_135604_social_publishing.up,
+    down: migration_20261216_135604_social_publishing.down,
+    name: '20261216_135604_social_publishing'
+  },
+];

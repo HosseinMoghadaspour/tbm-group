@@ -145,7 +145,7 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
           <div className={styles.heroMark} aria-hidden="true">
             <span className={styles.markSquare} />
             <strong>TBM</strong>
-            <small>INDUSTRIAL GROUP</small>
+            <small>{locale === 'en' ? 'INDUSTRIAL GROUP' : locale === 'ar' ? 'مجموعة صناعية' : 'گروه صنعتی'}</small>
           </div>
         </div>
         <div className={styles.benefitBar}>

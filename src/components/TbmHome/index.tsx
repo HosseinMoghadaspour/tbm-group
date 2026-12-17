@@ -37,17 +37,17 @@ const copy = {
   fa: {
     title: 'نوآور در صنعت الکترونیک ایران',
     description:
-      'طراحی و تولید تجهیزات الکترونیک قدرت، تثبیت ولتاژ و راهکارهای برق پایدار؛ از مشاوره مهندسی تا نصب و خدمات پس از فروش.',
+      'طراحی و تولید استابلایزر (تثبیت‌کننده ولتاژ)، یو پی اس و تجهیزات برق صنعتی؛ همراه با مشاوره، نصب و خدمات پس از فروش.',
     products: 'محصولات گروه صنعتی TBM',
     productsIntro: 'تجهیزات تخصصی برای حفاظت، کنترل و پایداری برق در کاربردهای مختلف',
     projects: 'حوزه‌های کاربرد و پروژه‌های صنعتی',
     projectsIntro: 'راهکارهای برق و انرژی برای محیط‌های صنعتی، زیرساختی، درمانی و سازمانی',
-    crm: 'ارتباط هوشمند با CRM',
+    crm: 'ثبت و پیگیری درخواست',
     crmText:
-      'درخواست مشاوره، فروش یا خدمات پس از فروش خود را ثبت کنید تا در مسیر پیگیری کارشناسان قرار بگیرد.',
-    ai: 'چت هوشمند TBM',
+      'درخواست مشاوره، خرید یا خدمات پس از فروش را ثبت کنید و کد پیگیری بگیرید تا کارشناسان TBM آن را پیگیری کنند.',
+    ai: 'مشاور هوشمند انتخاب محصول',
     aiText:
-      'نیاز برقی خود را توضیح دهید؛ دستیار هوشمند با پرسش‌های مرحله‌ای اطلاعات فنی لازم را جمع‌آوری می‌کند.',
+      'توضیح دهید چه تجهیزاتی دارید یا چه مشکلی در برق محل شما وجود دارد؛ مشاور با چند پرسش ساده، محصول مناسب را پیشنهاد می‌دهد.',
     contact: 'راه‌های ارتباط با ما',
     contactText: 'برای مشاوره خرید، استعلام و خدمات تخصصی با کارشناسان TBM در ارتباط باشید.',
     features: [
@@ -98,12 +98,12 @@ const copy = {
     projects: 'Industrial applications and projects',
     projectsIntro:
       'Power and energy solutions for industrial, infrastructure, healthcare and enterprise environments',
-    crm: 'Smart CRM connection',
+    crm: 'Register and track a request',
     crmText:
-      'Register a consultation, sales or service request and let the relevant TBM team follow up.',
-    ai: 'TBM AI Assistant',
+      'Register a consultation, sales or service request and receive a tracking code so the TBM team can follow up on it.',
+    ai: 'Smart product advisor',
     aiText:
-      'Describe your power requirements. The advisor asks guided questions to collect the technical details needed for product selection.',
+      'Tell us what equipment you have or what problem you see with your power supply. The advisor asks a few simple questions and suggests a suitable product.',
     contact: 'Contact our team',
     contactText: 'Talk to TBM specialists about product advice, quotations and technical services.',
     features: [
@@ -152,11 +152,11 @@ const copy = {
     productsIntro: 'معدات لحماية الطاقة والتحكم بها وتثبيتها في التطبيقات التجارية والصناعية',
     projects: 'مجالات الاستخدام والمشاريع الصناعية',
     projectsIntro: 'حلول الكهرباء والطاقة للمنشآت الصناعية والبنية التحتية والقطاع الطبي والمؤسسات',
-    crm: 'التواصل الذكي مع CRM',
-    crmText: 'سجّل طلب الاستشارة أو المبيعات أو خدمات ما بعد البيع ليتابعه فريق TBM المختص.',
-    ai: 'مساعد TBM الذكي',
+    crm: 'تسجيل الطلب ومتابعته',
+    crmText: 'سجّل طلب الاستشارة أو المبيعات أو خدمات ما بعد البيع واحصل على رمز تتبع ليتابعه فريق TBM المختص.',
+    ai: 'المستشار الذكي لاختيار المنتج',
     aiText:
-      'اشرح احتياجك الكهربائي؛ يطرح المستشار أسئلة متتابعة لجمع التفاصيل الفنية اللازمة لاختيار الحل.',
+      'اشرح ما لديك من أجهزة أو مشكلة الكهرباء في موقعك؛ يطرح المستشار أسئلة بسيطة ويقترح المنتج المناسب.',
     contact: 'تواصل مع فريقنا',
     contactText: 'تواصل مع متخصصي TBM للحصول على استشارة المنتجات والأسعار والخدمات الفنية.',
     features: [
@@ -378,7 +378,11 @@ export async function TbmHome({ locale }: { locale: Locale }) {
             <p className={styles.eyebrow}>
               <span className={styles.eyebrowLine} />
               <span className={styles.liveDot} />
-              TBM INDUSTRIAL GROUP
+              {locale === 'en'
+                ? 'TBM INDUSTRIAL GROUP'
+                : locale === 'ar'
+                  ? 'مجموعة TBM الصناعية'
+                  : 'گروه صنعتی TBM'}
             </p>
             <h1>
               <span className={styles.heroTitle}>{t.title}</span>
@@ -536,19 +540,29 @@ export async function TbmHome({ locale }: { locale: Locale }) {
           <h2 id="clients-title">{t.clientsTitle}</h2>
           <p>{t.clientsIntro}</p>
         </div>
-        <div className={styles.clientsGrid}>
-          {clientLogos.map((src) => (
-            <div className={styles.clientCard} key={src}>
-              <Image
-                src={src}
-                alt=""
-                width={160}
-                height={70}
-                sizes="(max-width: 680px) 26vw, (max-width: 1120px) 20vw, 150px"
-                className={styles.clientLogo}
-              />
-            </div>
-          ))}
+        <div className={styles.clientsMarquee}>
+          <div className={styles.clientsTrack}>
+            {[0, 1].map((groupIndex) => (
+              <div
+                className={styles.clientsGroup}
+                key={groupIndex}
+                aria-hidden={groupIndex === 1 ? true : undefined}
+              >
+                {clientLogos.map((src) => (
+                  <div className={styles.clientItem} key={groupIndex + '-' + src}>
+                    <Image
+                      src={src}
+                      alt=""
+                      width={160}
+                      height={70}
+                      sizes="(max-width: 680px) 110px, 150px"
+                      className={styles.clientLogo}
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -586,7 +600,13 @@ export async function TbmHome({ locale }: { locale: Locale }) {
         <article className={styles.actionCard}>
           <span className={styles.cardShine} data-shine aria-hidden="true" />
           <div className={styles.cardCopy}>
-            <span className={styles.cardEyebrow}>TBM CUSTOMER CARE</span>
+            <span className={styles.cardEyebrow}>
+              {locale === 'en'
+                ? 'REQUEST REGISTRATION & FOLLOW-UP'
+                : locale === 'ar'
+                  ? 'تسجيل الطلب ومتابعته'
+                  : 'ثبت و پیگیری درخواست'}
+            </span>
             <h2>{t.crm}</h2>
             <p>{t.crmText}</p>
             <ul>
@@ -612,7 +632,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
                   ? 'Customer request tracking'
                   : locale === 'ar'
                     ? 'متابعة طلبات العملاء'
-                    : 'مسیر مشخص برای ارتباط با مشتری'}
+                    : 'دریافت کد پیگیری برای هر درخواست'}
               </li>
             </ul>
             <Link href="/crm" className={styles.cardButton}>
@@ -626,7 +646,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
                 <i />
                 <i />
                 <i />
-                <span>TBM CRM</span>
+                <span>TBM</span>
               </div>
               <div className={styles.crmMetric}>
                 <b />
@@ -647,7 +667,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
                 <i />
               </div>
             </div>
-            <span className={styles.crmSeal}>CRM</span>
+            <span className={styles.crmSeal}>TBM</span>
           </div>
         </article>
         <article className={styles.actionCard}>
@@ -663,7 +683,13 @@ export async function TbmHome({ locale }: { locale: Locale }) {
             <i />
           </div>
           <div className={styles.cardCopy}>
-            <span className={styles.cardEyebrow}>SMART POWER ADVISOR</span>
+            <span className={styles.cardEyebrow}>
+              {locale === 'en'
+                ? 'SMART PRODUCT ADVISOR'
+                : locale === 'ar'
+                  ? 'المستشار الذكي لاختيار المنتج'
+                  : 'مشاور هوشمند انتخاب محصول'}
+            </span>
             <h2>{t.ai}</h2>
             <p>{t.aiText}</p>
             <ul>
@@ -681,7 +707,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
                   ? 'Technical requirements'
                   : locale === 'ar'
                     ? 'جمع المتطلبات الفنية'
-                    : 'استعلام فنی و مرحله‌ای'}
+                    : 'پرسش‌های ساده و مرحله‌به‌مرحله'}
               </li>
               <li>
                 <CheckCircle2 size={14} />
@@ -698,7 +724,13 @@ export async function TbmHome({ locale }: { locale: Locale }) {
         <article className={styles.actionCard}>
           <span className={styles.cardShine} data-shine aria-hidden="true" />
           <div className={styles.contactCardCopy}>
-            <span className={styles.cardEyebrow}>TALK TO TBM</span>
+            <span className={styles.cardEyebrow}>
+              {locale === 'en'
+                ? 'CONTACT OUR SPECIALISTS'
+                : locale === 'ar'
+                  ? 'تواصل مع المتخصصين'
+                  : 'ارتباط با کارشناسان'}
+            </span>
             <h2>{t.contact}</h2>
             <p>{t.contactText}</p>
             <a href={'tel:' + phoneHref}>

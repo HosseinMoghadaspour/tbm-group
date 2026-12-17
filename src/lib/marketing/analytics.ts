@@ -28,18 +28,9 @@ const SESSION_KEY = 'tbm-marketing-session'
 
 export const CONSENT_EVENT = 'tbm-consent-change'
 
-const readConsent = (): ConsentState => {
-  try {
-    const raw = window.localStorage.getItem(CONSENT_KEY)
-    return raw ? (JSON.parse(raw) as ConsentState) : {}
-  } catch {
-    return {}
-  }
-}
-
+// Analytics is always on for this site; no cookie banner or prior consent is required.
 export function hasAnalyticsConsent(): boolean {
-  if (typeof window === 'undefined') return false
-  return readConsent().analytics === true
+  return true
 }
 
 export function setAnalyticsConsent(consent: boolean, marketing = false) {
@@ -101,8 +92,8 @@ const sanitizeParams = (params: Record<string, unknown>): Record<string, unknown
 
 /**
  * Sends an anonymous event to the first-party analytics endpoint. If external
- * GA/GTM is configured it is also pushed to the dataLayer. No event leaves the
- * browser without analytics consent.
+ * GA/GTM is configured it is also pushed to the dataLayer. Analytics is always
+ * accepted on this site; personal fields are stripped before sending.
  */
 export function trackEvent(name: MarketingEventName, params: Record<string, unknown> = {}) {
   if (typeof window === 'undefined' || !hasAnalyticsConsent()) return

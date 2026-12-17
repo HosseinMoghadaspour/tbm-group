@@ -10,17 +10,17 @@ type Props = {
 
 const meta = {
   fa: {
-    title: 'سامانه CRM و ثبت درخواست مشتری | گروه صنعتی TBM',
+    title: 'ثبت درخواست و پیگیری مشتری | گروه صنعتی TBM',
     description:
-      'ثبت هوشمند درخواست مشتریان TBM؛ استعلام قیمت، مشاوره فنی، پشتیبانی، خدمات پس از فروش و ثبت شکایت با پیگیری حرفه‌ای.',
+      'ثبت درخواست مشتریان TBM؛ استعلام قیمت، مشاوره خرید، پشتیبانی، خدمات پس از فروش و ثبت شکایت با کد پیگیری.',
   },
   en: {
-    title: 'CRM and Customer Request System | TBM Industrial Group',
+    title: 'Customer Request and Follow-up | TBM Industrial Group',
     description:
       'Submit a TBM customer request: quotation, technical consultation, support, after-sales service or complaint with professional follow-up.',
   },
   ar: {
-    title: 'نظام CRM وتسجيل طلبات العملاء | مجموعة TBM الصناعية',
+    title: 'تسجيل طلب العميل ومتابعته | مجموعة TBM الصناعية',
     description:
       'تسجيل طلبات عملاء TBM: عرض سعر، استشارة فنية، دعم، خدمات ما بعد البيع أو شكوى مع متابعة احترافية.',
   },

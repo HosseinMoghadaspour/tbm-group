@@ -13,7 +13,7 @@ type Props = { params: Promise<{ locale: Locale }> }
 
 const copy = {
   fa: {
-    eyebrow: 'TBM GROUP / VIDEOS',
+    eyebrow: 'گروه صنعتی TBM / ویدیوها',
     title: 'ویدیوهای TBM',
     intro: 'معرفی محصولات، راهنماهای فنی و نمونه‌های کاربرد؛ ویدیوهای منتشرشده توسط تیم TBM.',
     emptyTitle: 'هنوز ویدیویی منتشر نشده است',
@@ -21,7 +21,7 @@ const copy = {
     contact: 'درخواست مشاوره',
     watch: 'تماشای ویدیو',
     duration: 'مدت',
-    ai: 'تولیدشده با AI',
+    ai: 'تولیدشده با هوش مصنوعی',
   },
   en: {
     eyebrow: 'TBM GROUP / VIDEOS',
@@ -35,7 +35,7 @@ const copy = {
     ai: 'AI generated',
   },
   ar: {
-    eyebrow: 'TBM GROUP / VIDEOS',
+    eyebrow: 'مجموعة TBM الصناعية / الفيديوهات',
     title: 'فيديوهات TBM',
     intro: 'تعريف بالمنتجات وأدلة فنية وأمثلة تطبيقية ينشرها فريق TBM.',
     emptyTitle: 'لا توجد فيديوهات منشورة بعد',
@@ -188,7 +188,7 @@ export default async function VideosPage({ params }: Props) {
                   ) : null}
                   {video.aiGenerated ? (
                     <span className="absolute top-3 left-3 rounded-md bg-[#c99d55]/90 px-2 py-1 text-xs font-black text-[#061729]">
-                      AI
+                      {locale === 'en' ? 'AI' : locale === 'ar' ? 'ذكاء اصطناعي' : 'هوش مصنوعی'}
                     </span>
                   ) : null}
                 </div>

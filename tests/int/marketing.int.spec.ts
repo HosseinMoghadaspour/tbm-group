@@ -74,7 +74,7 @@ describe('SEO titles', () => {
   })
 })
 
-describe('analytics consent gate', () => {
+describe('always-on analytics', () => {
   const originalSendBeacon = navigator.sendBeacon
 
   beforeEach(() => {
@@ -92,14 +92,17 @@ describe('analytics consent gate', () => {
     vi.restoreAllMocks()
   })
 
-  it('never sends an event before consent', async () => {
-    const fetchMock = vi.fn()
+  it('sends an event immediately without a consent choice', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
     vi.stubGlobal('fetch', fetchMock)
 
     const { trackEvent } = await import('@/lib/marketing/analytics')
     trackEvent('page_view', { path: '/fa' })
 
-    expect(fetchMock).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const request = fetchMock.mock.calls[0]?.[1] as RequestInit
+    const body = JSON.parse(String(request.body))
+    expect(body.consent).toBe(true)
   })
 
   it('sends an anonymous event after consent', async () => {

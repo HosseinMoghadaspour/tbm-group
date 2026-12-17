@@ -27,6 +27,11 @@ export const Media: CollectionConfig = {
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'updatedAt'],
     listSearchableFields: ['filename', 'alt'],
+    components: {
+      edit: {
+        beforeDocumentControls: ['@/components/SocialMediaPublisher#SocialMediaPublisher'],
+      },
+    },
     description: {
       fa: 'تصاویر، ویدیوها و فایل‌های سایت. برای دسترسی سریع‌تر از پوشه‌ها استفاده کنید و برای تصاویر، متن جایگزین بنویسید.',
       en: 'Images, videos and website files. Use folders and always add alt text for images.',

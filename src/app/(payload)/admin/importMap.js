@@ -23,6 +23,7 @@ import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { SocialMediaPublisher as SocialMediaPublisher_d70d475e8aed27d4425815e3af3b0752 } from '@/components/SocialMediaPublisher'
 import { LeadIntegrations as LeadIntegrations_115bfb6cb4cb4f1a427f28f7f2ad4e3d } from '@/components/LeadIntegrations'
 import { DidarSyncPanel as DidarSyncPanel_80eb1daa080ff9b5638a80f3718c8c5d } from '@/components/DidarSyncPanel'
 import { TelefonchiSyncButton as TelefonchiSyncButton_9dedb4194b9dc15675b70fe19000910a } from '@/components/TelefonchiSyncButton'
@@ -68,6 +69,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@/components/SocialMediaPublisher#SocialMediaPublisher": SocialMediaPublisher_d70d475e8aed27d4425815e3af3b0752,
   "@/components/LeadIntegrations#LeadIntegrations": LeadIntegrations_115bfb6cb4cb4f1a427f28f7f2ad4e3d,
   "@/components/DidarSyncPanel#DidarSyncPanel": DidarSyncPanel_80eb1daa080ff9b5638a80f3718c8c5d,
   "@/components/TelefonchiSyncButton#TelefonchiSyncButton": TelefonchiSyncButton_9dedb4194b9dc15675b70fe19000910a,

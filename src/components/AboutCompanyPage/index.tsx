@@ -74,7 +74,7 @@ export function AboutCompanyPage() {
               <ArrowLeft size={13} />
               <span>درباره ما</span>
             </nav>
-            <p className={styles.eyebrow}>{content.eyebrow}</p>
+            <p className={styles.eyebrow}>{content.eyebrow === 'TBM Industrial Group' ? 'گروه صنعتی TBM' : content.eyebrow}</p>
             <h1>{content.title}</h1>
             <p className={styles.heroIntro}>{content.tagline}</p>
             <div className={styles.heroActions}>

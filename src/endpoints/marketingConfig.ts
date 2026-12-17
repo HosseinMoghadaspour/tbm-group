@@ -1,6 +1,8 @@
 import type { Endpoint } from 'payload'
 
 import { socialLinks } from '@/lib/marketing/social'
+import { channelsConfigured } from '@/lib/marketing/channels'
+import { instagramConfigured } from '@/lib/marketing/instagram'
 import { isAnthropicConfigured } from '@/lib/anthropic'
 import { didarConfigured, didarDealConfigured } from '@/lib/integrations/didar'
 import {
@@ -31,10 +33,8 @@ export const marketingConfigEndpoint: Endpoint = {
         ga4: Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim()),
         gtm: Boolean(process.env.NEXT_PUBLIC_GTM_ID?.trim()),
         indexNow: Boolean(process.env.INDEXNOW_KEY?.trim()),
-        instagram: Boolean(
-          process.env.INSTAGRAM_ACCESS_TOKEN?.trim() &&
-          process.env.INSTAGRAM_BUSINESS_ACCOUNT_ID?.trim(),
-        ),
+        instagram: instagramConfigured(),
+        channels: channelsConfigured(),
         ai: isAnthropicConfigured(),
         aiModel: process.env.CONTENT_AI_MODEL?.trim() || process.env.CHAT_MODEL?.trim() || '',
         telefonchi: telefonchiConfigured(),

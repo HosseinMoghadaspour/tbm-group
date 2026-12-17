@@ -40,13 +40,13 @@ export type PortfolioContent = {
 }
 
 const fa: PortfolioContent = {
-  eyebrow: 'TBM INDUSTRIAL GROUP / PORTFOLIO',
-  title: 'پورتفولیوی پروژه‌ها و نمایشگاه‌ها',
+  eyebrow: 'گروه صنعتی TBM / نمونه‌کارها',
+  title: 'پروژه‌ها و نمایشگاه‌ها',
   subtitle: 'نمونه‌ای از پروژه‌های انجام‌شده توسط گروه صنعتی TBM در سراسر کشور',
   stats: [
     { value: '۳۵۰+', label: 'پروژه انجام‌شده' },
     { value: '۱۲۰+', label: 'مشتری سازمانی' },
-    { value: '۱۵+', label: 'سال تجربه' },
+    { value: '۱۸+', label: 'سال تجربه' },
     { value: 'کلیه استان‌ها', label: 'پروژه در سراسر کشور' },
   ],
   categoriesTitle: 'دسته‌بندی پروژه‌ها',
@@ -57,13 +57,13 @@ const fa: PortfolioContent = {
   completed: 'پروژه‌های تکمیل‌شده',
   completedCount: '۱۶',
   searchLabel: 'جستجوی پروژه',
-  searchPlaceholder: 'نام پروژه، کارفرما، محصول...',
+  searchPlaceholder: 'نام پروژه یا شهر...',
   catalogButton: 'مشاهده کاتالوگ تخصصی',
   catalogNote: 'برای مشاهده جزئیات بیشتر، کاتالوگ محصولات را ببینید.',
   viewAll: 'مشاهده همه',
   empty: 'پروژه‌ای با این مشخصات پیدا نشد.',
   exhibitionsTitle: 'نمایشگاه‌ها',
-  videosTitle: 'ویدیوهای تبلیغاتی',
+  videosTitle: 'ویدیوهای معرفی',
   groups: [
     {
       key: 'hospitals',
@@ -150,7 +150,7 @@ const en: PortfolioContent = {
   stats: [
     { value: '350+', label: 'Projects completed' },
     { value: '120+', label: 'Enterprise customers' },
-    { value: '15+', label: 'Years of experience' },
+    { value: '18+', label: 'Years of experience' },
     { value: 'All provinces', label: 'Projects nationwide' },
   ],
   categoriesTitle: 'Project categories',
@@ -161,13 +161,13 @@ const en: PortfolioContent = {
   completed: 'Completed projects',
   completedCount: '16',
   searchLabel: 'Search projects',
-  searchPlaceholder: 'Project name, client, product...',
+  searchPlaceholder: 'Project name or city...',
   catalogButton: 'View specialized catalog',
   catalogNote: 'For more details, view the product catalog.',
   viewAll: 'View all',
   empty: 'No project matched this search.',
   exhibitionsTitle: 'Exhibitions',
-  videosTitle: 'Promotional videos',
+  videosTitle: 'Introductory videos',
   groups: [
     {
       key: 'hospitals',
@@ -248,13 +248,13 @@ const en: PortfolioContent = {
 }
 
 const ar: PortfolioContent = {
-  eyebrow: 'TBM INDUSTRIAL GROUP / PORTFOLIO',
-  title: 'ملف المشاريع والمعارض',
+  eyebrow: 'مجموعة TBM الصناعية / نماذج المشاريع',
+  title: 'المشاريع والمعارض',
   subtitle: 'نماذج من المشاريع التي أنجزتها مجموعة TBM الصناعية في جميع أنحاء البلاد',
   stats: [
     { value: '+350', label: 'مشروع منجز' },
     { value: '+120', label: 'عميل مؤسسي' },
-    { value: '+15', label: 'سنة خبرة' },
+    { value: '+18', label: 'سنة خبرة' },
     { value: 'جميع المحافظات', label: 'مشاريع في كل البلاد' },
   ],
   categoriesTitle: 'تصنيف المشاريع',
@@ -265,13 +265,13 @@ const ar: PortfolioContent = {
   completed: 'مشاريع مكتملة',
   completedCount: '16',
   searchLabel: 'البحث عن مشروع',
-  searchPlaceholder: 'اسم المشروع، العميل، المنتج...',
+  searchPlaceholder: 'اسم المشروع أو المدينة...',
   catalogButton: 'عرض الكتالوج المتخصص',
   catalogNote: 'لمزيد من التفاصيل، اطلع على كتالوج المنتجات.',
   viewAll: 'عرض الكل',
   empty: 'لا يوجد مشروع مطابق.',
   exhibitionsTitle: 'المعارض',
-  videosTitle: 'فيديوهات ترويجية',
+  videosTitle: 'فيديوهات تعريفية',
   groups: [
     {
       key: 'hospitals',

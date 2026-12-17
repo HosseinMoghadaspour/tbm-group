@@ -1150,6 +1150,28 @@ export interface Video {
    * Exact tool/model name for internal documentation only.
    */
   aiTool?: string | null;
+  /**
+   * Used for the Instagram post and all channels (Rubika, Bale, Eitaa and WhatsApp).
+   */
+  instagramCaption?: string | null;
+  postEnabled?: boolean | null;
+  postStatus?: ('idle' | 'publishing' | 'sent' | 'failed') | null;
+  postMediaId?: string | null;
+  postPublishedAt?: string | null;
+  postLastAttemptAt?: string | null;
+  postError?: string | null;
+  /**
+   * Stores the latest delivery result per channel for this video.
+   */
+  channelDeliveries?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   storyEnabled?: boolean | null;
   /**
    * Use a public HTTPS URL when the file lives on another CDN; otherwise the media file URL is used.
@@ -2382,6 +2404,14 @@ export interface VideosSelect<T extends boolean = true> {
   publishedAt?: T;
   aiGenerated?: T;
   aiTool?: T;
+  instagramCaption?: T;
+  postEnabled?: T;
+  postStatus?: T;
+  postMediaId?: T;
+  postPublishedAt?: T;
+  postLastAttemptAt?: T;
+  postError?: T;
+  channelDeliveries?: T;
   storyEnabled?: T;
   instagramVideoUrl?: T;
   storyStatus?: T;

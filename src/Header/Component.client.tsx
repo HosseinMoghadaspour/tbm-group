@@ -22,7 +22,7 @@ const fallbackNavigation = [
   },
   { id: 'about', fa: 'درباره ما', en: 'About us', ar: 'من نحن', href: '/about' },
   { id: 'posts', fa: 'مقالات', en: 'Articles', ar: 'المقالات', href: '/posts' },
-  { id: 'faq', fa: 'سوالات متداول', en: 'FAQ', ar: 'الأسئلة الشائعة', href: '/faq' },
+  { id: 'faq', fa: 'پرسش‌های متداول', en: 'FAQ', ar: 'الأسئلة الشائعة', href: '/faq' },
   { id: 'contact', fa: 'تماس با ما', en: 'Contact', ar: 'اتصل بنا', href: '/contact' },
 ]
 

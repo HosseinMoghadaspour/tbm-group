@@ -125,18 +125,24 @@ returned by the endpoint.
 `GET /api/marketing/config` is authenticated and returns booleans only; secrets
 and recipient addresses never reach the browser.
 
-## 7. Videos and Instagram stories
+## 7. Videos, Instagram and channel publishing
 
 - collection: **Website content → Videos** (`videos`) linked to **Media** files;
 - public pages: `/[locale]/videos` and `/[locale]/videos/[slug]` with `VideoObject`
   schema, sitemap entries and IndexNow submission;
-- publishing: `POST /api/instagram/story` (admins only);
-- studio: `/admin/video-studio` shows requirements, video status and a publish
-  button per video.
+- publishing API: `POST /api/social/publish` (admins only) with
+  `target`: `instagram-story`, `instagram-post`, `rubika`, `bale`, `eitaa` or
+  `whatsapp` and one of `videoId` / `mediaId`;
+- legacy endpoint: `POST /api/instagram/story` is kept for existing scripts;
+- studio: `/admin/video-studio` shows requirements, connection status, video
+  status and story/post/channel buttons per video;
+- images and media files: the Media edit view includes a **Publish to Instagram
+  and channels** panel (caption, story/post and channel buttons).
 
 Each video stores its file, poster, duration, aspect ratio, language, optional
-AI-generation metadata and Instagram status (`idle`, `publishing`, `sent`,
-`failed`) with the last error.
+AI-generation metadata, Instagram story status, Instagram post status and the
+last delivery result per channel (`channelDeliveries`). Videos also have an
+`instagramCaption` field used as the post/channel caption.
 
 Instagram prerequisites and limits:
 
@@ -148,13 +154,47 @@ INSTAGRAM_API_VERSION=v21.0
 
 - professional Instagram account linked to a Facebook Page;
 - token permission `instagram_content_publish`;
-- public HTTPS video URL (Instagram fetches the file itself; localhost fails);
-- 9:16 vertical, up to 60 seconds, MP4 H.264/AAC;
-- stories are ephemeral (24 hours); publishing again requires the force flag,
-  which the studio enables only after an explicit confirmation workflow.
+- public HTTPS media URL (Instagram fetches the file itself; localhost fails);
+- story video: 9:16 vertical, up to 60 seconds, MP4 H.264/AAC;
+- feed post: image posts use `IMAGE`, video posts use `REELS` (up to 15
+  minutes, caption up to 2200 characters); feed images should be between 4:5
+  and 1.91:1;
+- stories are ephemeral (24 hours); publishing again requires the force flag.
 
-When the token or account id is missing, publishing stays disabled and the
-endpoint returns 503 without touching the video record.
+Channel publishing (for apps where stories/posts are unavailable or limited):
+
+```env
+RUBIKA_BOT_TOKEN=
+RUBIKA_CHANNEL_ID=
+BALE_BOT_TOKEN=
+BALE_CHANNEL_ID=
+EITAA_API_TOKEN=
+EITAA_CHANNEL_ID=
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+WHATSAPP_RECIPIENTS=
+```
+
+- **Rubika**: bot API v3 (`requestSendFile` → upload → `sendFile`). Add the bot
+  to the channel and promote it to admin; `RUBIKA_CHANNEL_ID` is the channel
+  `chat_id`.
+- **Bale**: bot API (`sendPhoto` / `sendVideo`) via `https://tapi.bale.ai`.
+  The bot must be a channel admin and `BALE_CHANNEL_ID` can be the channel
+  username or numeric chat id.
+- **Eitaa**: EitaaYar bot API (`https://eitaayar.ir/api/{token}/sendFile`).
+  Add the EitaaYar bot (`@sender`) to the channel as admin and use the channel
+  `chat_id` from the EitaaYar panel (or the channel username without `@`).
+- **WhatsApp**: Meta does not provide a public API for posting to WhatsApp
+  Status or WhatsApp Channels. The integration therefore uses the official
+  WhatsApp Business Cloud API to send the image/video message to the phone
+  numbers listed in `WHATSAPP_RECIPIENTS` (E.164 format without `+`). If you
+  need a real WhatsApp Channel post, it must be done manually in the app.
+
+When a provider's credentials are missing, that button stays disabled and the
+API returns 503 without touching the video record. The server that runs the
+project must be able to reach the provider endpoints (for Iranian providers
+this is usually fine from inside or outside Iran; Instagram/WhatsApp need
+access to Meta's Graph API, so an Iranian host without a proxy will fail).
 
 ## 8. Search engines and indexing
 

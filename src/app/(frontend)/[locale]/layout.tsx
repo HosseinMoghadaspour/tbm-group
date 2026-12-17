@@ -12,7 +12,6 @@ import { draftMode } from 'next/headers'
 import { AdminBar } from '@/components/AdminBar'
 import { AnalyticsInitializer } from '@/components/AnalyticsInitializer'
 import { ChatWidget } from '@/components/ChatWidget'
-import { MarketingConsent } from '@/components/MarketingConsent'
 import { ScrollMotion } from '@/components/ScrollMotion'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
@@ -151,7 +150,6 @@ export default async function RootLayout({ children, params }: Args) {
             <Footer />
             <ChatWidget locale={locale as Locale} />
             <AnalyticsInitializer />
-            <MarketingConsent />
           </Providers>
         </NextIntlClientProvider>
       </body>

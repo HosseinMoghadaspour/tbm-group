@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
     preferredDate: asText(body.preferredDate, 40),
     preferredTime: asText(body.preferredTime, 60),
     files: asStringArray(body.files, 6),
-    audioNote: asText(body.audioNote, 160),
+    audioNote: asText(body.audioNote, 1000),
     source: 'crm_request_form',
   }
 
@@ -155,7 +155,7 @@ export async function POST(req: NextRequest) {
     technicalProfile.inputVoltage ? 'Input voltage: ' + technicalProfile.inputVoltage : '',
     technicalProfile.powerConsumption ? 'Power consumption: ' + technicalProfile.powerConsumption : '',
     technicalProfile.address ? 'Address: ' + technicalProfile.address : '',
-    technicalProfile.audioNote ? 'Voice note: ' + technicalProfile.audioNote : '',
+    technicalProfile.audioNote ? 'Additional notes: ' + technicalProfile.audioNote : '',
   ]
     .filter(Boolean)
     .join('\n')

@@ -25,7 +25,7 @@ type Props = { params: Promise<{ locale: Locale }> }
 const copy = {
   fa: {
     title: 'دسته‌بندی محصولات',
-    intro: 'نمایش ساختار گرافیکی جامع و زیرمجموعه‌های محصولات TBM.',
+    intro: 'فهرست کامل محصولات TBM و مدل‌های هر دسته.',
     products: 'همهٔ محصولات',
     contact: 'درخواست مشاوره',
     capacities: 'ظرفیت‌ها و مدل‌ها',
@@ -136,7 +136,13 @@ export default async function ProductCategoriesPage({ params }: Props) {
       </nav>
 
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>TBM GROUP / PRODUCT CATEGORIES</p>
+        <p className={styles.eyebrow}>
+          {locale === 'en'
+            ? 'TBM GROUP / PRODUCT CATEGORIES'
+            : locale === 'ar'
+              ? 'مجموعة TBM / فئات المنتجات'
+              : 'گروه صنعتی TBM / دسته‌بندی محصولات'}
+        </p>
         <h1>{t.title}</h1>
         <p>{t.intro}</p>
       </header>
