@@ -100,7 +100,6 @@ export function checkPublicVideoUrl(value?: string | null): PublicVideoCheck {
 
   if (url.protocol !== 'https:') return { ok: false, reason: 'not_https' }
   if (url.username || url.password) return { ok: false, reason: 'invalid' }
-  if (url.port && url.port !== '443') return { ok: false, reason: 'not_https' }
 
   const hostname = url.hostname.toLowerCase().replace(/\.$/, '')
   const isIpLiteral = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname) || hostname.startsWith('[')
@@ -113,6 +112,7 @@ export function checkPublicVideoUrl(value?: string | null): PublicVideoCheck {
     hostname.endsWith('.home.arpa')
 
   if (isIpLiteral || isLocalHostname) return { ok: false, reason: 'local' }
+  if (url.port && url.port !== '443') return { ok: false, reason: 'not_https' }
   if (!allowedSocialMediaHosts().has(hostname)) {
     return { ok: false, reason: 'host_not_allowed' }
   }
