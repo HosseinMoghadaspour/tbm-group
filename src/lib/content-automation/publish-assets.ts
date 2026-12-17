@@ -75,6 +75,14 @@ export async function savePrivateContentAsset(
     throw new Error('Private content asset is empty or exceeds the 100 MiB limit.')
   }
 
+  const existing = await payload.find({
+    collection: 'content-automation-assets',
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    where: { filename: { equals: safeFilename } },
+  })
+
   const token = privateBlobToken()
   let blobPathname: string | null = null
 
@@ -83,22 +91,15 @@ export async function savePrivateContentAsset(
       access: 'private',
       token,
       contentType: input.mimetype,
-      addRandomSuffix: false,
-      allowOverwrite: true,
+      // Every revision gets a new immutable pathname. If the DB update fails,
+      // cleanup can safely delete only this new object, never the prior asset.
+      addRandomSuffix: true,
     })
     blobPathname = blob.pathname
   } else {
     await mkdir(PRIVATE_CONTENT_ASSET_DIRECTORY, { recursive: true })
     await writeFile(resolvePrivateContentAssetPath(safeFilename), input.data)
   }
-
-  const existing = await payload.find({
-    collection: 'content-automation-assets',
-    depth: 0,
-    limit: 1,
-    overrideAccess: true,
-    where: { filename: { equals: safeFilename } },
-  })
 
   const data = {
     filename: safeFilename,
