@@ -189,7 +189,7 @@ describe('Private AI content assets', () => {
           access: 'private',
           token: 'test-private-storage-token',
           contentType: 'image/webp',
-          allowOverwrite: true,
+          addRandomSuffix: true,
         }),
       )
       const createArgs = createMock.mock.calls[0]?.[0] as {
