@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { leadAttributionFields, sanitizeAttribution } from '@/lib/marketing/attribution-server'
+import { checkPublicVideoUrl } from '@/lib/marketing/instagram'
 import { stripBrandSuffix, withBrand } from '@/utilities/seoTitle'
 
 describe('marketing attribution sanitizer', () => {
@@ -70,6 +71,45 @@ describe('SEO titles', () => {
       'درباره ما | گروه صنعتی TBM',
     ]) {
       expect(stripBrandSuffix(value)).toBe(value.startsWith('درباره') ? 'درباره ما' : 'About')
+    }
+  })
+})
+
+describe('social media URL allowlist', () => {
+  const originalServerUrl = process.env.NEXT_PUBLIC_SERVER_URL
+  const originalAllowedHosts = process.env.SOCIAL_MEDIA_ALLOWED_HOSTS
+
+  beforeEach(() => {
+    process.env.NEXT_PUBLIC_SERVER_URL = 'https://tbmgroup.ir'
+    process.env.SOCIAL_MEDIA_ALLOWED_HOSTS = 'cdn.example.com, media.example.net'
+  })
+
+  afterEach(() => {
+    if (originalServerUrl === undefined) delete process.env.NEXT_PUBLIC_SERVER_URL
+    else process.env.NEXT_PUBLIC_SERVER_URL = originalServerUrl
+
+    if (originalAllowedHosts === undefined) delete process.env.SOCIAL_MEDIA_ALLOWED_HOSTS
+    else process.env.SOCIAL_MEDIA_ALLOWED_HOSTS = originalAllowedHosts
+  })
+
+  it('accepts the website origin and explicitly configured CDN hosts', () => {
+    expect(checkPublicVideoUrl('https://tbmgroup.ir/media/video.mp4').ok).toBe(true)
+    expect(checkPublicVideoUrl('https://cdn.example.com/video.mp4').ok).toBe(true)
+    expect(checkPublicVideoUrl('https://media.example.net/image.webp').ok).toBe(true)
+  })
+
+  it('rejects arbitrary hosts, local addresses, credentials and non-HTTPS URLs', () => {
+    for (const value of [
+      'https://attacker.example/file.mp4',
+      'https://sub.cdn.example.com/file.mp4',
+      'http://tbmgroup.ir/media/video.mp4',
+      'https://localhost/media/video.mp4',
+      'https://127.0.0.1/media/video.mp4',
+      'https://[::1]/media/video.mp4',
+      'https://user:password@tbmgroup.ir/media/video.mp4',
+      'https://tbmgroup.ir:8443/media/video.mp4',
+    ]) {
+      expect(checkPublicVideoUrl(value).ok, value).toBe(false)
     }
   })
 })
