@@ -74,7 +74,7 @@ describe('SEO titles', () => {
   })
 })
 
-describe('always-on analytics', () => {
+describe('always-on analytics privacy', () => {
   const originalSendBeacon = navigator.sendBeacon
 
   beforeEach(() => {
@@ -103,6 +103,33 @@ describe('always-on analytics', () => {
     const request = fetchMock.mock.calls[0]?.[1] as RequestInit
     const body = JSON.parse(String(request.body))
     expect(body.consent).toBe(true)
+  })
+
+  it('does not send raw link destinations or search queries', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+    Object.defineProperty(document, 'referrer', {
+      configurable: true,
+      value: 'https://external.example/page?email=visitor@example.com',
+    })
+
+    const { trackEvent } = await import('@/lib/marketing/analytics')
+    trackEvent('phone_click', {
+      href: 'tel:+989123456789',
+      url: 'https://example.com/contact?phone=989123456789',
+      term: 'visitor@example.com',
+      email: 'visitor@example.com',
+      track: 'header-phone',
+    })
+
+    const request = fetchMock.mock.calls[0]?.[1] as RequestInit
+    const body = JSON.parse(String(request.body))
+    expect(body.params.href).toBeUndefined()
+    expect(body.params.url).toBeUndefined()
+    expect(body.params.term).toBeUndefined()
+    expect(body.params.email).toBeUndefined()
+    expect(body.params.track).toBe('header-phone')
+    expect(body.referrer).toBe('https://external.example')
   })
 
   it('sends an anonymous event after consent', async () => {
