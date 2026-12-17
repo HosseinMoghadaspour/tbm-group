@@ -27,21 +27,7 @@ const ALLOWED_EVENTS = new Set([
 ])
 
 const LOCALES = new Set(['fa', 'en', 'ar'])
-const PRIVATE_KEYS = new Set([
-  'name',
-  'phone',
-  'phonenumber',
-  'email',
-  'message',
-  'address',
-  'nationalid',
-  'href',
-  'url',
-  'term',
-  'query',
-  'searchterm',
-  'page_location',
-])
+const ALLOWED_PARAM_KEYS = new Set(['path', 'slug', 'form', 'source_path', 'track', 'locale'])
 
 const asText = (value: unknown, max: number): string =>
   typeof value === 'string' ? value.trim().slice(0, max) : ''
@@ -50,7 +36,7 @@ const cleanParams = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
   const result: Record<string, unknown> = {}
   for (const [key, raw] of Object.entries(value as Record<string, unknown>).slice(0, 30)) {
-    if (PRIVATE_KEYS.has(key.toLowerCase())) continue
+    if (!ALLOWED_PARAM_KEYS.has(key.toLowerCase())) continue
     if (typeof raw === 'string') result[key] = raw.slice(0, 300)
     else if (typeof raw === 'number' || typeof raw === 'boolean' || raw === null) result[key] = raw
   }
