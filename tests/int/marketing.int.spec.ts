@@ -119,6 +119,8 @@ describe('always-on analytics privacy', () => {
       url: 'https://example.com/contact?phone=989123456789',
       term: 'visitor@example.com',
       email: 'visitor@example.com',
+      customerPhone: '+989123456789',
+      text: 'Call us at +989123456789',
       track: 'header-phone',
     })
 
@@ -128,6 +130,8 @@ describe('always-on analytics privacy', () => {
     expect(body.params.url).toBeUndefined()
     expect(body.params.term).toBeUndefined()
     expect(body.params.email).toBeUndefined()
+    expect(body.params.customerPhone).toBeUndefined()
+    expect(body.params.text).toBeUndefined()
     expect(body.params.track).toBe('header-phone')
     expect(body.referrer).toBe('https://external.example')
   })
