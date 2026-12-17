@@ -85,10 +85,10 @@ describe('social media URL allowlist', () => {
   })
 
   afterEach(() => {
-    if (originalServerUrl === undefined) delete process.env.NEXT_PUBLIC_SERVER_URL
+    if (originalServerUrl === undefined) Reflect.deleteProperty(process.env, 'NEXT_PUBLIC_SERVER_URL')
     else process.env.NEXT_PUBLIC_SERVER_URL = originalServerUrl
 
-    if (originalAllowedHosts === undefined) delete process.env.SOCIAL_MEDIA_ALLOWED_HOSTS
+    if (originalAllowedHosts === undefined) Reflect.deleteProperty(process.env, 'SOCIAL_MEDIA_ALLOWED_HOSTS')
     else process.env.SOCIAL_MEDIA_ALLOWED_HOSTS = originalAllowedHosts
   })
 
