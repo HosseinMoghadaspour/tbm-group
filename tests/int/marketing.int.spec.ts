@@ -2,7 +2,35 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { leadAttributionFields, sanitizeAttribution } from '@/lib/marketing/attribution-server'
 import { checkPublicVideoUrl } from '@/lib/marketing/instagram'
+import { sendTransactionalEmail } from '@/lib/marketing/email'
 import { stripBrandSuffix, withBrand } from '@/utilities/seoTitle'
+
+describe('transactional email configuration', () => {
+  it('fails explicitly without a Resend API key and never calls the network', async () => {
+    const originalKey = process.env.RESEND_API_KEY
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    Reflect.deleteProperty(process.env, 'RESEND_API_KEY')
+
+    try {
+      await expect(
+        sendTransactionalEmail({
+          to: ['editor@example.com'],
+          subject: 'Test',
+          html: '<p>Test</p>',
+        }),
+      ).resolves.toEqual({
+        sent: false,
+        reason: 'RESEND_API_KEY is not configured.',
+      })
+      expect(fetchMock).not.toHaveBeenCalled()
+    } finally {
+      if (originalKey === undefined) Reflect.deleteProperty(process.env, 'RESEND_API_KEY')
+      else process.env.RESEND_API_KEY = originalKey
+      vi.unstubAllGlobals()
+    }
+  })
+})
 
 describe('marketing attribution sanitizer', () => {
   it('keeps known anonymous fields and drops personal data', () => {
