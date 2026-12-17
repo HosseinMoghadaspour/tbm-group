@@ -98,14 +98,14 @@ const publishApprovedContent: CollectionAfterChangeHook = async ({
   const postId = getRelationId(doc.generatedPost)
 
   if (coverPrompt && !coverAssetId && doc.contentType !== 'slides_only') {
-    throw new Error('This run requested an AI cover image. Upload or attach a cover image before approving it.')
+    throw new Error('This run requested an AI cover image. Generate the cover again before approving the run; direct uploads to the private AI asset collection are disabled.')
   }
 
   if (doc.contentType !== 'slides_only' && !postId) {
     throw new Error('This run has no generated article. Retry generation or create and attach the article draft before approving it.')
   }
   if (doc.contentType !== 'article' && presentationAssetIds.length === 0) {
-    throw new Error('This run has no PowerPoint file. Upload or attach the presentation before approving it.')
+    throw new Error('This run has no PowerPoint file. Generate a presentation before approving the run; direct uploads to the private AI asset collection are disabled.')
   }
 
   try {
