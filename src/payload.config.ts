@@ -179,14 +179,40 @@ export default buildConfig({
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
       beforeLogin: ['@/components/BeforeLogin'],
-      // Keep the admin interface language switch visible after login too, not
-      // only on the login screen.
-      beforeNavLinks: ['@/components/AdminLanguageSwitcher'],
+      Nav: '@/components/AdminNav#AdminNav',
       // The curated dashboard replaces Payload's default collection cards so editors
-      // get one clear, categorized entry point instead of a duplicated grid.
+      // get one clear, simple entry point instead of a duplicated grid.
       views: {
         dashboard: {
           Component: '@/components/AdminDashboard#default',
+        },
+        contentStudio: {
+          Component: '@/components/AdminStudio#default',
+          path: '/content-studio',
+          meta: {
+            title: 'استودیو محتوا',
+          },
+        },
+        chatSettings: {
+          Component: '@/components/AdminChatSettings#default',
+          path: '/chat-settings',
+          meta: {
+            title: 'مدیریت چت',
+          },
+        },
+        telefonchiPage: {
+          Component: '@/components/AdminTelefonchi#default',
+          path: '/telefonchi',
+          meta: {
+            title: 'تلفنچی',
+          },
+        },
+        didarPage: {
+          Component: '@/components/AdminDidar#default',
+          path: '/didar',
+          meta: {
+            title: 'دیدار CRM',
+          },
         },
         marketingTools: {
           Component: '@/components/MarketingTools#default',

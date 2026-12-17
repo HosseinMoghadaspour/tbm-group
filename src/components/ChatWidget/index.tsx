@@ -59,6 +59,7 @@ type ChatCopy = {
   sending: string
   close: string
   minimize: string
+  callNow: string
   error: string
   privacy: string
   suggestionsTitle: string
@@ -132,6 +133,7 @@ const copy: Record<Locale, ChatCopy> = {
     sending: 'در حال تحلیل و پاسخ‌گویی',
     close: 'بستن مشاور',
     minimize: 'کوچک کردن پنجره',
+    callNow: 'تماس با پشتیبانی',
     error: 'ارتباط برقرار نشد. لطفاً دوباره تلاش کنید یا با کارشناسان TBM تماس بگیرید.',
     privacy: 'قیمت، موجودی و زمان تحویل فقط پس از اتصال به سامانه واقعی فروش/انبار قابل تأیید است.',
     suggestionsTitle: 'از کدام مسیر شروع کنیم؟',
@@ -213,6 +215,7 @@ const copy: Record<Locale, ChatCopy> = {
     sending: 'Analyzing your requirements',
     close: 'Close advisor',
     minimize: 'Minimize advisor',
+    callNow: 'Call support',
     error: 'Connection failed. Please try again or contact the TBM team.',
     privacy: 'Price, stock and delivery can only be confirmed by a connected live sales or inventory system.',
     suggestionsTitle: 'Choose a starting path',
@@ -294,6 +297,7 @@ const copy: Record<Locale, ChatCopy> = {
     sending: 'جارٍ تحليل المتطلبات',
     close: 'إغلاق المستشار',
     minimize: 'تصغير النافذة',
+    callNow: 'اتصل بالدعم',
     error: 'تعذر الاتصال. حاول مرة أخرى أو تواصل مع فريق TBM.',
     privacy: 'لا يمكن تأكيد السعر أو المخزون أو موعد التسليم إلا من خلال نظام مبيعات أو مخزون مباشر متصل.',
     suggestionsTitle: 'اختر نقطة البداية',
@@ -607,6 +611,15 @@ export function ChatWidget({ locale }: { locale: Locale }) {
               <Image src="/tbm-group-logo.png" alt="TBM Group" width={78} height={29} className={styles.headerLogo} />
             </div>
             <div className={styles.headerActions}>
+              <a
+                className={styles.callSupport}
+                href="tel:+982188700280"
+                aria-label={t.callNow}
+                title={t.callNow}
+              >
+                <PhoneCall size={14} />
+                <span>{t.callNow}</span>
+              </a>
               <button type="button" aria-label={t.minimize} onClick={() => setOpen(false)}><Minus size={17} /></button>
               <button type="button" aria-label={t.close} onClick={() => setOpen(false)}><X size={18} /></button>
             </div>

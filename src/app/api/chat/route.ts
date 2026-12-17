@@ -57,6 +57,24 @@ async function findConversation(sessionId: string): Promise<StoredConversation |
   }
 }
 
+const loadChatSettings = async (): Promise<{ companyInfo: string; chatInstructions: string }> => {
+  try {
+    const payload = await getPayload({ config })
+    const global = (await payload.findGlobal({
+      slug: 'content-ai-settings',
+      depth: 0,
+      overrideAccess: true,
+    })) as unknown as { approvedFacts?: string | null; defaultReferenceNotes?: string | null }
+    return {
+      companyInfo: typeof global?.approvedFacts === 'string' ? global.approvedFacts.trim() : '',
+      chatInstructions:
+        typeof global?.defaultReferenceNotes === 'string' ? global.defaultReferenceNotes.trim() : '',
+    }
+  } catch {
+    return { companyInfo: '', chatInstructions: '' }
+  }
+}
+
 async function logConversation(
   sessionId: string,
   locale: Locale,
@@ -247,9 +265,10 @@ export async function POST(req: NextRequest) {
         intent: extractedOrStored.intent === 'unknown' ? requestedIntent : extractedOrStored.intent,
       }
     : null
-  const [catalog, advisorSettings] = await Promise.all([
+  const [catalog, advisorSettings, chatSettings] = await Promise.all([
     getVerifiedAdvisorCatalog(locale),
     getAdvisorSettings(),
+    loadChatSettings(),
   ])
   const inventoryResult = await fetchInventorySnapshots(catalog.map((sku) => sku.sku))
   const inventory: Record<string, InventorySnapshot> = inventoryResult.configured
@@ -273,6 +292,12 @@ export async function POST(req: NextRequest) {
 
   const system = [
     SUPPORT_SYSTEM_PROMPT,
+    '',
+    'ADMIN-MANAGED COMPANY INFORMATION (written by TBM admin, authoritative; use it to introduce TBM and its products):',
+    chatSettings.companyInfo || 'No extra company notes configured.',
+    '',
+    'ADMIN-MANAGED CHAT INSTRUCTIONS (follow these strictly):',
+    chatSettings.chatInstructions || 'Guide the visitor simply and encourage them to call TBM support.',
     '',
     'VERIFIED PRIVATE TBM SKU CATALOG (admin-managed records only):',
     catalogContext,

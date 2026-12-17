@@ -32,11 +32,15 @@ import { ReindexButton as ReindexButton_aead06e4cbf6b2620c5c51c9ab283634 } from 
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { RowLabel as RowLabel_ec255a65fa6fa8d1faeb09cf35284224 } from '@/Header/RowLabel'
 import { RowLabel as RowLabel_1f6ff6ff633e3695d348f4f3c58f1466 } from '@/Footer/RowLabel'
+import { AdminNav as AdminNav_a202ad21aea188adfad41087711ba85c } from '@/components/AdminNav'
 import { AdminIcon as AdminIcon_f9c9f7175d475499f9d3342a8b7225c9 } from '@/components/AdminBranding'
 import { AdminLogo as AdminLogo_f9c9f7175d475499f9d3342a8b7225c9 } from '@/components/AdminBranding'
 import { default as default_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/components/BeforeLogin'
-import { default as default_6fe9709984e1f80bb613551b816b58fa } from '@/components/AdminLanguageSwitcher'
 import { default as default_d2e5e8cdcf265e3c61c4d683161d9698 } from '@/components/AdminDashboard'
+import { default as default_2c185407ebc6dba4b73e87185b82fbe0 } from '@/components/AdminStudio'
+import { default as default_bab4d8563cac2b0339cdc0966cbbd498 } from '@/components/AdminChatSettings'
+import { default as default_6fae0a025496ec605e8c6d8260453950 } from '@/components/AdminTelefonchi'
+import { default as default_df5f2727478bbda3ceccb7fcab629928 } from '@/components/AdminDidar'
 import { default as default_b89f4f748ae522de2900dbc2dfba997e } from '@/components/MarketingTools'
 import { default as default_c55a39db7328807215368acf925d7808 } from '@/components/VideoStudio'
 import { default as default_de3321155bd01b344755566fd6d2acbe } from '@/components/AIQueue'
@@ -78,11 +82,15 @@ export const importMap = {
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "@/Header/RowLabel#RowLabel": RowLabel_ec255a65fa6fa8d1faeb09cf35284224,
   "@/Footer/RowLabel#RowLabel": RowLabel_1f6ff6ff633e3695d348f4f3c58f1466,
+  "@/components/AdminNav#AdminNav": AdminNav_a202ad21aea188adfad41087711ba85c,
   "@/components/AdminBranding#AdminIcon": AdminIcon_f9c9f7175d475499f9d3342a8b7225c9,
   "@/components/AdminBranding#AdminLogo": AdminLogo_f9c9f7175d475499f9d3342a8b7225c9,
   "@/components/BeforeLogin#default": default_8a7ab0eb7ab5c511aba12e68480bfe5e,
-  "@/components/AdminLanguageSwitcher#default": default_6fe9709984e1f80bb613551b816b58fa,
   "@/components/AdminDashboard#default": default_d2e5e8cdcf265e3c61c4d683161d9698,
+  "@/components/AdminStudio#default": default_2c185407ebc6dba4b73e87185b82fbe0,
+  "@/components/AdminChatSettings#default": default_bab4d8563cac2b0339cdc0966cbbd498,
+  "@/components/AdminTelefonchi#default": default_6fae0a025496ec605e8c6d8260453950,
+  "@/components/AdminDidar#default": default_df5f2727478bbda3ceccb7fcab629928,
   "@/components/MarketingTools#default": default_b89f4f748ae522de2900dbc2dfba997e,
   "@/components/VideoStudio#default": default_c55a39db7328807215368acf925d7808,
   "@/components/AIQueue#default": default_de3321155bd01b344755566fd6d2acbe,

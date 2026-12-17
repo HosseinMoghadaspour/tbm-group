@@ -1317,7 +1317,7 @@ export interface ContentAutomationRun {
   createdAt: string;
 }
 /**
- * Raw AI-generated files stay outside the public directory until approval. Technical collection, hidden from the main navigation.
+ * Raw AI-generated files are stored in private Blob storage and are not publicly accessible before approval.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "content-automation-assets".
@@ -1325,18 +1325,13 @@ export interface ContentAutomationRun {
 export interface ContentAutomationAsset {
   id: number;
   alt: string;
+  filename: string;
+  mimeType: string;
+  filesize?: number | null;
+  blobPathname?: string | null;
   assetType: 'cover' | 'presentation';
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * Anonymous marketing events (page views, clicks, form submissions). Used to measure channels and the conversion funnel; no personal data.
@@ -2605,18 +2600,13 @@ export interface ContentAutomationRunsSelect<T extends boolean = true> {
  */
 export interface ContentAutomationAssetsSelect<T extends boolean = true> {
   alt?: T;
-  assetType?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
   filename?: T;
   mimeType?: T;
   filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
+  blobPathname?: T;
+  assetType?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

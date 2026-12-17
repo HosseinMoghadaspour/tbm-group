@@ -1,0 +1,629 @@
+import { createHash } from 'node:crypto'
+import type { Payload } from 'payload'
+import sharp from 'sharp'
+
+import { CHAT_MODEL, getAnthropicClient, isAnthropicConfigured } from '@/lib/anthropic'
+
+export const STUDIO_PREFIX = '[studio] '
+export type StudioKind = 'article' | 'video'
+type Locale = 'fa' | 'en' | 'ar'
+
+export class StudioError extends Error {}
+
+const STUDIO_SYSTEM_PROMPT = `You are the content studio AI for TBM Industrial Group (tbmgroup.ir), an Iranian manufacturer of power electronics, voltage stabilizers, UPS/backup power, AVR parts, diesel generators, industrial electrical panels and solar solutions.
+
+Non-negotiable rules:
+- Never invent product models, prices, stock, delivery times, certifications, awards or engineering promises.
+- Keep technical statements general and safe; for exact sizing or risky work, tell the reader to call TBM support.
+- Always end articles and captions with a friendly invitation to call TBM support: 021 8870 0280 (Tehran) or 061 4232 9070 (Dezful).
+- Write simple, clear, friendly Persian/English/Arabic for ordinary customers (not engineers only).
+- Return ONLY valid JSON. No markdown, no code fences, no commentary.`
+
+function extractJson(text: string): Record<string, unknown> {
+  const cleaned = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim()
+  const start = cleaned.indexOf('{')
+  const end = cleaned.lastIndexOf('}')
+  if (start === -1 || end <= start) throw new StudioError('پاسخ هوش مصنوعی قابل خواندن نبود. دوباره تلاش کنید.')
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1)) as Record<string, unknown>
+  } catch {
+    throw new StudioError('پاسخ هوش مصنوعی معتبر نبود. دوباره تلاش کنید.')
+  }
+}
+
+const asText = (value: unknown, max = 4000): string =>
+  typeof value === 'string' ? value.trim().slice(0, max) : ''
+
+function normalizePrompt(value: string): string {
+  return value.trim().replace(/\s+/g, ' ').toLowerCase()
+}
+
+export function promptHash(kind: StudioKind, prompt: string): string {
+  return createHash('sha256').update(kind + ':' + normalizePrompt(prompt)).digest('hex').slice(0, 32)
+}
+
+function slugify(value: string): string {
+  const normalized = value
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 70)
+  return normalized || 'tbm-guide'
+}
+
+const textNode = (text: string) => ({
+  type: 'text',
+  detail: 0,
+  format: 0,
+  mode: 'normal',
+  style: '',
+  text,
+  version: 1,
+})
+
+function paragraph(text: string, direction: 'rtl' | 'ltr') {
+  return {
+    type: 'paragraph',
+    children: [textNode(text)],
+    direction,
+    format: '',
+    indent: 0,
+    textFormat: 0,
+    version: 1,
+  }
+}
+
+function heading(text: string, direction: 'rtl' | 'ltr', tag: 'h2' | 'h3' = 'h2') {
+  return {
+    type: 'heading',
+    children: [textNode(text)],
+    direction,
+    format: '',
+    indent: 0,
+    tag,
+    version: 1,
+  }
+}
+
+function buildLexicalContent(
+  intro: string,
+  sections: { heading: string; body: string }[],
+  conclusion: string,
+  locale: Locale,
+) {
+  const direction = locale === 'en' ? 'ltr' : 'rtl'
+  const children: Record<string, unknown>[] = []
+  if (intro) children.push(paragraph(intro, direction))
+  for (const section of sections) {
+    if (section.heading) children.push(heading(section.heading, direction))
+    if (section.body) children.push(paragraph(section.body, direction))
+  }
+  if (conclusion) children.push(paragraph(conclusion, direction))
+  if (!children.length) children.push(paragraph(' ', direction))
+  return {
+    root: {
+      type: 'root',
+      children,
+      direction,
+      format: '',
+      indent: 0,
+      version: 1,
+    },
+  }
+}
+
+async function generateImageBuffer(prompt: string, orientation: 'landscape' | 'portrait'): Promise<Buffer | null> {
+  const apiKey = process.env.OPENAI_API_KEY?.trim()
+  if (!apiKey || /^(YOUR_|ci-only|placeholder)/i.test(apiKey)) return null
+  try {
+    const response = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: process.env.CONTENT_IMAGE_MODEL?.trim() || 'gpt-image-1',
+        prompt:
+          prompt +
+          ' Professional industrial photography style matching a dark navy and gold brand. No text, no letters, no logo, no watermark.',
+        size: orientation === 'portrait' ? '1024x1536' : '1536x1024',
+        quality: 'medium',
+        output_format: 'png',
+        n: 1,
+      }),
+      signal: AbortSignal.timeout(120_000),
+    })
+    if (!response.ok) return null
+    const json = (await response.json()) as { data?: { b64_json?: string; url?: string }[] }
+    const entry = json.data?.[0]
+    let original: Buffer | null = null
+    if (entry?.b64_json) original = Buffer.from(entry.b64_json, 'base64')
+    else if (entry?.url) {
+      const download = await fetch(entry.url, { signal: AbortSignal.timeout(60_000) })
+      if (download.ok) original = Buffer.from(await download.arrayBuffer())
+    }
+    if (!original || original.byteLength < 1000) return null
+    const resized =
+      orientation === 'portrait'
+        ? sharp(original).rotate().resize({ width: 1080, height: 1920, fit: 'cover', position: 'attention' })
+        : sharp(original).rotate().resize({ width: 1600, height: 900, fit: 'cover', position: 'attention' })
+    return await resized.webp({ quality: 84, effort: 4 }).toBuffer()
+  } catch {
+    return null
+  }
+}
+
+async function saveMediaFromBuffer(payload: Payload, buffer: Buffer, filename: string, alt: string) {
+  try {
+    const media = await payload.create({
+      collection: 'media',
+      data: { alt } as never,
+      file: {
+        data: buffer,
+        mimetype: 'image/webp',
+        name: filename,
+        size: buffer.length,
+      },
+      overrideAccess: true,
+    })
+    return media.id
+  } catch (error) {
+    payload.logger.error({ err: error, msg: 'Studio media upload failed; continuing without image.' })
+    return null
+  }
+}
+
+async function askAnthropic(system: string, prompt: string): Promise<Record<string, unknown>> {
+  if (!isAnthropicConfigured()) throw new StudioError('کلید ANTHROPIC_API_KEY تنظیم نشده است.')
+  const response = await getAnthropicClient().messages.create({
+    model: CHAT_MODEL,
+    max_tokens: 4500,
+    system,
+    messages: [{ role: 'user', content: prompt }],
+  })
+  const text = response.content
+    .map((part) => ('text' in part && typeof part.text === 'string' ? part.text : ''))
+    .join('\n')
+  return extractJson(text)
+}
+
+type GenerationDoc = {
+  id: string | number
+  target?: string | null
+  targetId?: string | null
+  targetLabel?: string | null
+  locale?: string | null
+  instructions?: string | null
+  generated?: Record<string, unknown> | null
+  status?: string | null
+  scheduledAt?: string | null
+  appliedAt?: string | null
+  error?: string | null
+  createdAt?: string | null
+}
+
+async function listStudioDocs(payload: Payload): Promise<GenerationDoc[]> {
+  const result = await payload.find({
+    collection: 'ai-generations',
+    where: { targetLabel: { like: STUDIO_PREFIX.trim() } },
+    sort: '-createdAt',
+    limit: 120,
+    depth: 0,
+    overrideAccess: true,
+  })
+  return (result.docs as unknown as GenerationDoc[]).filter((doc) =>
+    typeof doc.targetLabel === 'string' && doc.targetLabel.startsWith(STUDIO_PREFIX),
+  )
+}
+
+export async function listStudioItems(payload: Payload) {
+  const docs = await listStudioDocs(payload)
+  const items = []
+  for (const doc of docs) {
+    const generated = (doc.generated || {}) as Record<string, unknown>
+    const kind: StudioKind = generated.studioKind === 'video' ? 'video' : 'article'
+    let postInfo: { status?: string | null; slug?: string | null } = {}
+    let coverUrl: string | null = null
+    if (kind === 'article' && doc.targetId) {
+      try {
+        const post = await payload.findByID({
+          collection: 'posts',
+          id: doc.targetId,
+          depth: 0,
+          overrideAccess: true,
+          disableErrors: true,
+        })
+        if (post) postInfo = { status: (post as { _status?: string })._status, slug: post.slug }
+      } catch {
+        // Draft post may have been removed; the studio item still shows its status.
+      }
+    }
+    if (typeof generated.coverId === 'number' || typeof generated.coverId === 'string') {
+      try {
+        const media = (await payload.findByID({
+          collection: 'media',
+          id: generated.coverId as string | number,
+          depth: 0,
+          overrideAccess: true,
+          disableErrors: true,
+        })) as { url?: string | null; sizes?: Record<string, { url?: string | null }> } | null
+        coverUrl = media?.sizes?.large?.url || media?.url || null
+      } catch {
+        coverUrl = null
+      }
+    }
+    items.push({
+      id: String(doc.id),
+      kind,
+      status: doc.status || 'pending',
+      prompt: generated.prompt || doc.instructions || '',
+      locale: doc.locale || 'fa',
+      title: generated.title || doc.targetLabel?.replace(STUDIO_PREFIX, '') || 'بدون عنوان',
+      data: generated,
+      coverUrl,
+      postId: doc.targetId || null,
+      postStatus: postInfo.status || null,
+      postSlug: postInfo.slug || null,
+      scheduledAt: doc.scheduledAt || null,
+      appliedAt: doc.appliedAt || null,
+      error: doc.error || null,
+      createdAt: doc.createdAt || new Date().toISOString(),
+    })
+  }
+  return items
+}
+
+export async function generateArticleItem(
+  payload: Payload,
+  input: { prompt: string; locale: Locale; userId?: string | number },
+) {
+  const prompt = input.prompt.trim()
+  const hash = promptHash('article', prompt)
+  const existing = (await listStudioDocs(payload)).find((doc) => {
+    const generated = (doc.generated || {}) as Record<string, unknown>
+    return generated.studioKind !== 'video' && generated.promptHash === hash && doc.status !== 'discarded'
+  })
+  if (existing) return { duplicate: true, item: (await listStudioItems(payload)).find((item) => item.id === String(existing.id)) }
+
+  const recent = await payload.find({
+    collection: 'posts',
+    limit: 20,
+    sort: '-createdAt',
+    depth: 0,
+    overrideAccess: true,
+    locale: input.locale,
+  })
+  const recentTitles = (recent.docs as unknown as { title?: string }[])
+    .map((post) => post.title)
+    .filter(Boolean)
+    .slice(0, 15)
+
+  const localeLabel = input.locale === 'en' ? 'English' : input.locale === 'ar' ? 'Arabic' : 'Persian (Farsi)'
+  const userPrompt = `Write a complete website article in ${localeLabel}.
+Topic / instruction from the admin: ${prompt}
+
+Existing recent article titles — do NOT repeat these topics or produce near-duplicates: ${recentTitles.join(' | ') || 'none'}
+
+Return exactly this JSON shape:
+{
+  "title": "clear customer-friendly title",
+  "slug": "english-short-slug-with-hyphens",
+  "excerpt": "1-2 sentence summary",
+  "metaTitle": "SEO title up to 70 chars",
+  "metaDescription": "SEO description up to 160 chars",
+  "introduction": "opening paragraph",
+  "sections": [{"heading": "section heading", "body": "paragraph (100-180 words)"}],
+  "conclusion": "closing paragraph inviting the reader to call TBM support",
+  "coverPrompt": "English description of a fitting industrial cover photo"
+}
+Use 4 to 6 sections. Simple, practical language for customers.`
+
+  const raw = await askAnthropic(STUDIO_SYSTEM_PROMPT, userPrompt)
+  const title = asText(raw.title, 160) || prompt.slice(0, 80)
+  const slugBase = slugify(asText(raw.slug, 90) || title)
+  const sections = Array.isArray(raw.sections)
+    ? (raw.sections as Record<string, unknown>[])
+        .map((section) => ({
+          heading: asText(section?.heading, 200),
+          body: asText(section?.body, 4000),
+        }))
+        .filter((section) => section.heading || section.body)
+    : []
+  if (!sections.length) throw new StudioError('مقاله تولید شد اما بخش‌های آن خالی بود. دوباره تلاش کنید.')
+
+  const coverBuffer = await generateImageBuffer(asText(raw.coverPrompt, 600) || title, 'landscape')
+  const coverId = coverBuffer
+    ? await saveMediaFromBuffer(payload, coverBuffer, `studio-article-${hash}.webp`, title)
+    : null
+
+  const existingSlugs = await payload.find({
+    collection: 'posts',
+    where: { slug: { equals: slugBase } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const slug = existingSlugs.docs.length ? slugBase + '-' + hash.slice(0, 6) : slugBase
+
+  const content = buildLexicalContent(
+    asText(raw.introduction, 2000),
+    sections,
+    asText(raw.conclusion, 2000),
+    input.locale,
+  )
+
+  const post = await payload.create({
+    collection: 'posts',
+    locale: input.locale,
+    depth: 0,
+    overrideAccess: true,
+    data: {
+      title,
+      slug,
+      _status: 'draft',
+      content,
+      heroImage: coverId || null,
+      meta: {
+        title: asText(raw.metaTitle, 120) || title,
+        description: asText(raw.metaDescription, 300) || asText(raw.excerpt, 300),
+        image: coverId || null,
+      },
+    } as never,
+  })
+
+  const generated = {
+    studio: true,
+    studioKind: 'article',
+    prompt,
+    promptHash: hash,
+    title,
+    slug,
+    excerpt: asText(raw.excerpt, 500),
+    metaTitle: asText(raw.metaTitle, 120),
+    metaDescription: asText(raw.metaDescription, 300),
+    sections,
+    coverId,
+  }
+
+  const doc = await payload.create({
+    collection: 'ai-generations',
+    overrideAccess: true,
+    data: {
+      target: 'posts',
+      targetId: String(post.id),
+      targetLabel: STUDIO_PREFIX + title,
+      locale: input.locale,
+      instructions: prompt,
+      generated,
+      status: 'pending',
+      model: CHAT_MODEL,
+    } as never,
+  })
+
+  payload.logger.info({ docId: doc.id, postId: post.id, msg: 'Studio article draft generated.' })
+  return { duplicate: false, item: (await listStudioItems(payload)).find((item) => item.id === String(doc.id)) }
+}
+
+export async function generateVideoItem(
+  payload: Payload,
+  input: { prompt: string; locale: Locale },
+) {
+  const prompt = input.prompt.trim()
+  const hash = promptHash('video', prompt)
+  const existing = (await listStudioDocs(payload)).find((doc) => {
+    const generated = (doc.generated || {}) as Record<string, unknown>
+    return generated.studioKind === 'video' && generated.promptHash === hash && doc.status !== 'discarded'
+  })
+  if (existing) return { duplicate: true, item: (await listStudioItems(payload)).find((item) => item.id === String(existing.id)) }
+
+  const localeLabel = input.locale === 'en' ? 'English' : input.locale === 'ar' ? 'Arabic' : 'Persian (Farsi)'
+  const userPrompt = `Create a short vertical Instagram video plan (9:16, about 30-45 seconds) in ${localeLabel}.
+Topic / instruction from the admin: ${prompt}
+
+Return exactly this JSON shape:
+{
+  "title": "short internal title",
+  "caption": "Instagram caption (2-4 short lines) ending with a clear invitation to call TBM support 021 8870 0280",
+  "hashtags": ["#tag1", "#tag2"],
+  "hook": "first 3-second attention line",
+  "scenes": [{"duration": 6, "onScreenText": "short bold text on the video", "voiceover": "one simple sentence", "visualPrompt": "English description of the shot"}],
+  "cta": "final call to action mentioning the phone number",
+  "coverPrompt": "English description of a vertical poster image"
+}
+Use 5 to 7 scenes with simple, friendly wording.`
+
+  const raw = await askAnthropic(STUDIO_SYSTEM_PROMPT, userPrompt)
+  const title = asText(raw.title, 160) || prompt.slice(0, 80)
+  const scenes = Array.isArray(raw.scenes)
+    ? (raw.scenes as Record<string, unknown>[]).map((scene) => ({
+        duration: Number(scene?.duration) || 5,
+        onScreenText: asText(scene?.onScreenText, 200),
+        voiceover: asText(scene?.voiceover, 400),
+        visualPrompt: asText(scene?.visualPrompt, 600),
+      }))
+    : []
+  const hashtags = Array.isArray(raw.hashtags)
+    ? (raw.hashtags as unknown[]).map((tag) => asText(tag, 60)).filter(Boolean)
+    : []
+
+  const coverBuffer = await generateImageBuffer(asText(raw.coverPrompt, 600) || title, 'portrait')
+  const coverId = coverBuffer
+    ? await saveMediaFromBuffer(payload, coverBuffer, `studio-video-${hash}.webp`, title)
+    : null
+
+  const generated = {
+    studio: true,
+    studioKind: 'video',
+    prompt,
+    promptHash: hash,
+    title,
+    caption: asText(raw.caption, 2000),
+    hashtags,
+    hook: asText(raw.hook, 400),
+    scenes,
+    cta: asText(raw.cta, 600),
+    coverId,
+    published: false,
+  }
+
+  const doc = await payload.create({
+    collection: 'ai-generations',
+    overrideAccess: true,
+    data: {
+      target: 'videos',
+      targetLabel: STUDIO_PREFIX + title,
+      locale: input.locale,
+      instructions: prompt,
+      generated,
+      status: 'pending',
+      model: CHAT_MODEL,
+    } as never,
+  })
+
+  return { duplicate: false, item: (await listStudioItems(payload)).find((item) => item.id === String(doc.id)) }
+}
+
+async function publishArticlePost(payload: Payload, doc: GenerationDoc) {
+  if (!doc.targetId) throw new StudioError('مقاله مرتبط پیدا نشد.')
+  await payload.update({
+    collection: 'posts',
+    id: doc.targetId,
+    depth: 0,
+    overrideAccess: true,
+    data: { _status: 'published', publishedAt: new Date().toISOString() } as never,
+  })
+}
+
+export async function approveStudioItem(
+  payload: Payload,
+  input: { id: string; scheduledAt?: string | null },
+) {
+  const doc = (await payload.findByID({
+    collection: 'ai-generations',
+    id: input.id,
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as GenerationDoc
+  if (!doc) throw new StudioError('مورد موردنظر پیدا نشد.')
+  const generated = (doc.generated || {}) as Record<string, unknown>
+  if (generated.studioKind === 'video') {
+    if (doc.status === 'applied') return { ok: true }
+    const now = new Date().toISOString()
+    const future = input.scheduledAt && new Date(input.scheduledAt).getTime() > Date.now()
+    await payload.update({
+      collection: 'ai-generations',
+      id: doc.id,
+      overrideAccess: true,
+      data: {
+        status: future ? 'scheduled' : 'applied',
+        ...(future ? { scheduledAt: input.scheduledAt } : { appliedAt: now }),
+        generated: { ...generated, approvedAt: now, scheduleAt: future ? input.scheduledAt : null },
+      } as never,
+    })
+    return { ok: true }
+  }
+
+  if (doc.status === 'applied') return { ok: true }
+  const future = input.scheduledAt && new Date(input.scheduledAt).getTime() > Date.now() + 60_000
+  if (future) {
+    await payload.update({
+      collection: 'ai-generations',
+      id: doc.id,
+      overrideAccess: true,
+      data: { status: 'scheduled', scheduledAt: input.scheduledAt } as never,
+    })
+    return { ok: true, scheduled: true }
+  }
+  await publishArticlePost(payload, doc)
+  await payload.update({
+    collection: 'ai-generations',
+    id: doc.id,
+    overrideAccess: true,
+    data: { status: 'applied', appliedAt: new Date().toISOString() } as never,
+  })
+  return { ok: true }
+}
+
+export async function rejectStudioItem(payload: Payload, id: string) {
+  const doc = (await payload.findByID({
+    collection: 'ai-generations',
+    id,
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as GenerationDoc
+  if (!doc) throw new StudioError('مورد موردنظر پیدا نشد.')
+  const generated = (doc.generated || {}) as Record<string, unknown>
+  if (generated.studioKind !== 'video' && doc.targetId) {
+    try {
+      const post = (await payload.findByID({
+        collection: 'posts',
+        id: doc.targetId,
+        depth: 0,
+        overrideAccess: true,
+        disableErrors: true,
+      })) as { _status?: string } | null
+      if (post && post._status !== 'published') {
+        await payload.delete({ collection: 'posts', id: doc.targetId, overrideAccess: true })
+      }
+    } catch {
+      // Ignore missing draft post.
+    }
+  }
+  await payload.update({
+    collection: 'ai-generations',
+    id,
+    overrideAccess: true,
+    data: { status: 'discarded' } as never,
+  })
+  return { ok: true }
+}
+
+export async function publishDueStudioItems(payload: Payload) {
+  const now = new Date().toISOString()
+  const due = await payload.find({
+    collection: 'ai-generations',
+    where: {
+      and: [
+        { status: { equals: 'scheduled' } },
+        { scheduledAt: { less_than_equal: now } },
+        { targetLabel: { like: STUDIO_PREFIX.trim() } },
+      ],
+    },
+    limit: 20,
+    depth: 0,
+    overrideAccess: true,
+  })
+  let published = 0
+  for (const raw of due.docs as unknown as GenerationDoc[]) {
+    const generated = (raw.generated || {}) as Record<string, unknown>
+    try {
+      if (generated.studioKind === 'video') {
+        await payload.update({
+          collection: 'ai-generations',
+          id: raw.id,
+          overrideAccess: true,
+          data: { status: 'applied', appliedAt: now } as never,
+        })
+      } else {
+        await publishArticlePost(payload, raw)
+        await payload.update({
+          collection: 'ai-generations',
+          id: raw.id,
+          overrideAccess: true,
+          data: { status: 'applied', appliedAt: now } as never,
+        })
+      }
+      published += 1
+    } catch (error) {
+      await payload
+        .update({
+          collection: 'ai-generations',
+          id: raw.id,
+          overrideAccess: true,
+          data: { error: error instanceof Error ? error.message.slice(0, 500) : 'Publish failed.' } as never,
+        })
+        .catch(() => {})
+    }
+  }
+  return { published }
+}
