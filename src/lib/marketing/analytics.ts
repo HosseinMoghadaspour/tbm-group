@@ -72,11 +72,34 @@ function detectDevice(): 'mobile' | 'tablet' | 'desktop' {
   return 'desktop'
 }
 
+function getReferrerOrigin(): string {
+  if (typeof document === 'undefined' || !document.referrer) return ''
+  try {
+    return new URL(document.referrer).origin
+  } catch {
+    return ''
+  }
+}
+
 /**
  * Strips obvious personal data from event params before anything leaves the
  * browser. The server applies the same rule as a second line of defence.
  */
-const PRIVATE_PARAM_KEYS = new Set(['name', 'phone', 'email', 'message', 'address', 'nationalid'])
+const PRIVATE_PARAM_KEYS = new Set([
+  'name',
+  'phone',
+  'phonenumber',
+  'email',
+  'message',
+  'address',
+  'nationalid',
+  'href',
+  'url',
+  'term',
+  'query',
+  'searchterm',
+  'page_location',
+])
 
 const sanitizeParams = (params: Record<string, unknown>): Record<string, unknown> => {
   const clean: Record<string, unknown> = {}
@@ -104,7 +127,7 @@ export function trackEvent(name: MarketingEventName, params: Record<string, unkn
     path: window.location.pathname,
     locale: document.documentElement.lang || 'fa',
     sessionId: getMarketingSessionId(),
-    referrer: document.referrer || '',
+    referrer: getReferrerOrigin(),
     deviceType: detectDevice(),
     params: safeParams,
     consent: true,
@@ -120,7 +143,6 @@ export function trackEvent(name: MarketingEventName, params: Record<string, unkn
     gtag('event', name, {
       ...safeParams,
       page_path: window.location.pathname,
-      page_location: window.location.href,
       language: document.documentElement.lang || 'fa',
     })
   }
