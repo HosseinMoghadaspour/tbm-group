@@ -43,11 +43,49 @@ const graphError = (body: unknown, fallback: string): string => {
 
 export type PublicVideoCheck =
   | { ok: true; url: string }
-  | { ok: false; reason: 'missing' | 'not_https' | 'local' | 'invalid' }
+  | { ok: false; reason: 'missing' | 'not_https' | 'local' | 'invalid' | 'host_not_allowed' }
 
 /**
- * Instagram fetches the media itself, so the URL must be a public HTTPS
- * address. Localhost and plain HTTP are rejected before any API call.
+ * Only trusted media origins may be passed to third-party publishing APIs or
+ * downloaded by this server. The site's public origin is allowed automatically;
+ * additional CDN hostnames must be listed explicitly in SOCIAL_MEDIA_ALLOWED_HOSTS.
+ */
+function allowedSocialMediaHosts(): Set<string> {
+  const hosts = new Set<string>()
+  const serverOrigin = process.env.NEXT_PUBLIC_SERVER_URL?.trim() || 'https://tbmgroup.ir'
+
+  try {
+    hosts.add(new URL(serverOrigin).hostname.toLowerCase().replace(/\.$/, ''))
+  } catch {
+    // An invalid server URL leaves only explicitly configured CDN hosts.
+  }
+
+  for (const candidate of (process.env.SOCIAL_MEDIA_ALLOWED_HOSTS || '').split(',')) {
+    const value = candidate.trim()
+    if (!value) continue
+
+    try {
+      const parsed = new URL(value.includes('://') ? value : 'https://' + value)
+      if (
+        parsed.protocol === 'https:' &&
+        !parsed.username &&
+        !parsed.password &&
+        (!parsed.port || parsed.port === '443')
+      ) {
+        hosts.add(parsed.hostname.toLowerCase().replace(/\.$/, ''))
+      }
+    } catch {
+      // Ignore malformed allowlist entries.
+    }
+  }
+
+  return hosts
+}
+
+/**
+ * Instagram and channel providers fetch these URLs independently. Restrict
+ * them to the website origin or an explicitly configured CDN; HTTPS alone
+ * does not make an arbitrary URL safe.
  */
 export function checkPublicVideoUrl(value?: string | null): PublicVideoCheck {
   const raw = value?.trim()
@@ -61,10 +99,25 @@ export function checkPublicVideoUrl(value?: string | null): PublicVideoCheck {
   }
 
   if (url.protocol !== 'https:') return { ok: false, reason: 'not_https' }
-  if (/(?:^|\.)(?:localhost|127\.0\.0\.1)$/i.test(url.hostname)) {
-    return { ok: false, reason: 'local' }
+  if (url.username || url.password) return { ok: false, reason: 'invalid' }
+  if (url.port && url.port !== '443') return { ok: false, reason: 'not_https' }
+
+  const hostname = url.hostname.toLowerCase().replace(/\.$/, '')
+  const isIpLiteral = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname) || hostname.startsWith('[')
+  const isLocalHostname =
+    hostname === 'localhost' ||
+    hostname.endsWith('.localhost') ||
+    hostname.endsWith('.local') ||
+    hostname.endsWith('.internal') ||
+    hostname.endsWith('.lan') ||
+    hostname.endsWith('.home.arpa')
+
+  if (isIpLiteral || isLocalHostname) return { ok: false, reason: 'local' }
+  if (!allowedSocialMediaHosts().has(hostname)) {
+    return { ok: false, reason: 'host_not_allowed' }
   }
 
+  url.hash = ''
   return { ok: true, url: url.toString() }
 }
 
