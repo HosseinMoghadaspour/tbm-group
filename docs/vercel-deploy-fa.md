@@ -73,8 +73,11 @@ DIDAR_API_KEY=
 DIDAR_OWNER_ID=
 DIDAR_PIPELINE_ID=
 DIDAR_PIPELINE_STAGE_ID=
-RESEND_API_KEY=
+RESEND_API_KEY=                 # کلید واقعی Resend؛ در Git ثبت نشود
+LEAD_FROM_EMAIL=no-reply@tbmgroup.ir
 LEAD_NOTIFICATION_EMAIL=
+MEDIA_BLOB_READ_WRITE_TOKEN=    # توکن مخزن عمومی media در Vercel
+PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN= # توکن مخزن خصوصی خروجی AI
 NEXT_PUBLIC_EITAA_URL=
 NEXT_PUBLIC_WHATSAPP_URL=
 ```
@@ -94,11 +97,15 @@ NEXT_PUBLIC_WHATSAPP_URL=
 - خود سرنخ در پنل ذخیره می‌شود و مسیر دستی دیدار کار می‌کند.
 - برای رفتار کامل (worker + Redis) از Docker/VPS استفاده کنید؛ `docker-compose.yml` آماده است.
 
-### فایل‌های رسانه
+### فایل‌های رسانه و ذخیره‌سازی
 
-- آپلودهای Payload به‌صورت پیش‌فرض در `public/media` ذخیره می‌شوند؛ فایل‌سیستم Vercel موقتی است.
-- تصاویر استاتیک داخل `public/images` مشکلی ندارند.
-- برای آپلود پایدار در ادمین، باید `@payloadcms/storage-vercel-blob` (یا S3) اضافه و `BLOB_READ_WRITE_TOKEN` تنظیم شود. برای نسخهٔ بازبینی، آپلود جدید را در نظر نگیرید.
+- مجموعهٔ عمومی Payload با `@payloadcms/storage-vercel-blob` به Blob store عمومی `tbm-group-public-media` متصل است. توکن آن `MEDIA_BLOB_READ_WRITE_TOKEN` است.
+- `Media` از آپلود مستقیم کلاینت استفاده می‌کند تا محدودیت 4.5MB آپلود سمت سرور Vercel دور زده شود. فایل‌ها از URL عمومی Blob خوانده می‌شوند؛ دسترسی عمومی این مجموعه با سیاست فعلی سایت سازگار است.
+- فایل‌های خام هوش مصنوعی در Blob store جداگانه و خصوصی `tbm-group-private-ai-assets-prod` ذخیره می‌شوند. توکن آن `PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN` است و فقط سمت سرور استفاده می‌شود.
+- مجموعهٔ `content-automation-assets` اکنون فقط متادیتا و pathname خصوصی را در PostgreSQL نگه می‌دارد؛ فایل خام از URL عمومی سرو نمی‌شود. هنگام تأیید سردبیر، برنامه باینری خصوصی را با توکن سرور می‌خواند و آن را به مجموعهٔ عمومی `media` منتقل می‌کند.
+- روی Vercel اگر یکی از دو توکن Blob تعریف نشده باشد، برنامه از دیسک موقت استفاده نمی‌کند و با خطای روشن متوقف می‌شود. در توسعهٔ محلی، اگر توکن‌ها تنظیم نشده باشند، ذخیره‌سازی محلی حفظ می‌شود.
+- تصاویر استاتیک داخل `public/images` همچنان از خود build سرو می‌شوند.
+- **فایل‌های قدیمی خودکار منتقل نمی‌شوند.** محتویات قبلی `public/media` و فایل‌های خصوصی سرور/بکاپ قبلی را به مخزن مناسب منتقل کنید و سپس URL فایل‌های موجود در دیتابیس را بررسی کنید. فایل خصوصی تأییدنشده را به Blob عمومی منتقل نکنید.
 
 ### زمان‌بند خودکار
 
@@ -110,10 +117,12 @@ NEXT_PUBLIC_WHATSAPP_URL=
   ```
   (Vercel به‌صورت خودکار هدر `Authorization: Bearer $CRON_SECRET` را برای cron می‌فرستد.)
 
-### هوش مصنوعی و دارایی‌های خصوصی
+### ایمیل و هوش مصنوعی
 
-- `private/content-automation-assets` روی Vercel پایدار نیست.
-- برای نسخهٔ بازبینی، `CONTENT_AUTOMATION_ENABLED=false` بگذارید.
+- آداپتور Resend در Payload همیشه ثبت است. اگر `RESEND_API_KEY` تعریف نشده باشد، ارسال ایمیل با خطای مشخص رد می‌شود و متن ایمیل در log چاپ نمی‌شود.
+- برای فعال‌کردن ایمیل واقعی، کلید را در Environment Variables محیط Production (و Preview برای آزمایش) اضافه کنید؛ دامنهٔ فرستنده را در Resend تأیید کنید و رکوردهای SPF/DKIM را در DNS بسازید.
+- `LEAD_FROM_EMAIL` باید روی آدرس یک دامنهٔ تأییدشده باشد. `LEAD_NOTIFICATION_EMAIL` نیز مقصد اعلان‌های فروش است.
+- فایل‌های خام AI در Blob خصوصی ذخیره می‌شوند؛ این ذخیره‌سازی به Worker دائمی وابسته نیست، اما اجرای زمان‌بندی‌شدهٔ Jobهای Payload همچنان به Worker/صف دائمی نیاز دارد.
 
 ---
 
@@ -127,7 +136,7 @@ NEXT_PUBLIC_WHATSAPP_URL=
    - `/admin`
    - `/sitemap.xml`
 4. لینک را برای بازبینی بفرستید.
-5. بعد از تأیید، یا روی همان Vercel با دامنهٔ `tbmgroup.ir` بروید، یا برای worker/رسانه به VPS/Docker منتقل شوید.
+5. بعد از تأیید، دامنهٔ نهایی را به پروژه متصل و `NEXT_PUBLIC_SERVER_URL` را با آن هماهنگ کنید. برای worker و صف دائمی از Docker/VPS استفاده کنید؛ Blob رسانه در Vercel اکنون پایدار است.
 
 ---
 
@@ -145,7 +154,7 @@ NEXT_PUBLIC_WHATSAPP_URL=
 - اولین کاربر ادمین ساخته شده است؛ رمز اولیه را صاحب پروژه باید در اولین ورود عوض کند.
 - فرم درخواست مشاوره روی همین محیط تست شد و سرنخ در دیتابیس ذخیره می‌شود (`/api/leads/request`).
 - صفحات `/fa`، `/en`، `/ar`، محصولات، مقالات، تماس، `sitemap.xml`، `robots.txt` و `llms.txt` پاسخ ۲۰۰ می‌دهند.
-- محدودیت‌ها: بدون worker/Redis، بدون ایمیل خودکار و ارسال خودکار تلفنچی، و بدون آپلود پایدار رسانه.
+- محدودیت‌ها: بدون worker دائمی/Redis در Vercel؛ ارسال ایمیل تا افزودن کلید واقعی Resend فعال نیست؛ فایل‌های قدیمی رسانه هنوز باید به Blobهای جدید منتقل شوند.
 - محتوای صفحات از دادهٔ استاتیک پروژه می‌آید و دیتابیس CMS خالی است؛ برای ویرایش محتوا از پنل، ابتدا باید محتوا وارد شود.
 - دامنهٔ `*.vercel.app` ممکن است روی بعضی شبکه‌ها/ISPها در دسترس نباشد؛ دامنهٔ اصلی `tbmgroup.ir` این مشکل را ندارد.
 
