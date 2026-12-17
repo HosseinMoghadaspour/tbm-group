@@ -27,7 +27,21 @@ const ALLOWED_EVENTS = new Set([
 ])
 
 const LOCALES = new Set(['fa', 'en', 'ar'])
-const PRIVATE_KEYS = new Set(['name', 'phone', 'email', 'message', 'address', 'nationalId'])
+const PRIVATE_KEYS = new Set([
+  'name',
+  'phone',
+  'phonenumber',
+  'email',
+  'message',
+  'address',
+  'nationalid',
+  'href',
+  'url',
+  'term',
+  'query',
+  'searchterm',
+  'page_location',
+])
 
 const asText = (value: unknown, max: number): string =>
   typeof value === 'string' ? value.trim().slice(0, max) : ''
@@ -36,11 +50,22 @@ const cleanParams = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
   const result: Record<string, unknown> = {}
   for (const [key, raw] of Object.entries(value as Record<string, unknown>).slice(0, 30)) {
-    if (PRIVATE_KEYS.has(key)) continue
+    if (PRIVATE_KEYS.has(key.toLowerCase())) continue
     if (typeof raw === 'string') result[key] = raw.slice(0, 300)
     else if (typeof raw === 'number' || typeof raw === 'boolean' || raw === null) result[key] = raw
   }
   return result
+}
+
+const safeReferrerOrigin = (value: unknown): string => {
+  const raw = asText(value, 500)
+  if (!raw) return ''
+  try {
+    const url = new URL(raw)
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin : ''
+  } catch {
+    return ''
+  }
 }
 
 const deviceType = (value: unknown): 'mobile' | 'tablet' | 'desktop' => {
@@ -64,8 +89,9 @@ export async function POST(req: NextRequest) {
     })
     if (!limit.allowed) return new Response(null, { status: 204 })
 
-    const path = asText(body.path, 300)
-    if (!path.startsWith('/')) return new Response(null, { status: 204 })
+    const rawPath = asText(body.path, 300)
+    const path = rawPath.split(/[?#]/, 1)[0]
+    if (!path.startsWith('/') || path.startsWith('//')) return new Response(null, { status: 204 })
 
     const locale = (LOCALES.has(String(body.locale)) ? String(body.locale) : 'fa') as
       | 'fa'
@@ -83,7 +109,7 @@ export async function POST(req: NextRequest) {
         path,
         locale,
         sessionId,
-        referrer: asText(body.referrer, 500),
+        referrer: safeReferrerOrigin(body.referrer),
         deviceType: deviceType(body.deviceType),
         params: cleanParams(body.params),
         consent,
