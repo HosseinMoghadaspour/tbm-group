@@ -1,3 +1,5 @@
+import { checkPublicMediaUrl } from './instagram'
+
 export type ChannelId = 'whatsapp' | 'rubika' | 'bale' | 'eitaa'
 
 export const CHANNEL_IDS: ChannelId[] = ['rubika', 'bale', 'eitaa', 'whatsapp']
@@ -90,16 +92,95 @@ const pickError = (body: Record<string, unknown>, fallback: string): string => {
   return typeof found === 'string' ? found : fallback
 }
 
+const MAX_IMAGE_DOWNLOAD_BYTES = 20 * 1024 * 1024
+const MAX_VIDEO_DOWNLOAD_BYTES = 100 * 1024 * 1024
+const MEDIA_REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
+
 async function downloadMedia(media: ChannelMedia): Promise<{ blob: Blob; filename: string; mimeType: string }> {
-  const response = await fetch(media.url, { signal: AbortSignal.timeout(60000) })
+  const maxBytes = media.kind === 'image' ? MAX_IMAGE_DOWNLOAD_BYTES : MAX_VIDEO_DOWNLOAD_BYTES
+  let requestUrl = media.url
+  let response: Response | null = null
+
+  // Do not let fetch follow redirects automatically: every destination must
+  // pass the same trusted-host validation as the original media URL.
+  for (let redirectCount = 0; redirectCount <= 3; redirectCount += 1) {
+    const check = checkPublicMediaUrl(requestUrl)
+    if (!check.ok) {
+      throw new Error('The media URL must use HTTPS on the website host or an approved CDN.')
+    }
+
+    response = await fetch(check.url, {
+      signal: AbortSignal.timeout(60000),
+      redirect: 'manual',
+    })
+
+    if (!MEDIA_REDIRECT_STATUSES.has(response.status)) break
+
+    const location = response.headers.get('location')
+    if (!location || redirectCount === 3) {
+      throw new Error('The media URL returned an invalid or excessive redirect.')
+    }
+    requestUrl = new URL(location, check.url).toString()
+  }
+
+  if (!response) throw new Error('Could not download the media file.')
+  if (MEDIA_REDIRECT_STATUSES.has(response.status)) {
+    throw new Error('The media URL returned an excessive redirect.')
+  }
   if (!response.ok) {
     throw new Error('Could not download the media file (HTTP ' + response.status + ').')
   }
-  const buffer = await response.arrayBuffer()
-  if (buffer.byteLength === 0) throw new Error('The media file is empty.')
 
-  const headerType = response.headers.get('content-type')?.split(';')[0]?.trim()
-  const mimeType = media.mimeType || headerType || (media.kind === 'image' ? 'image/jpeg' : 'video/mp4')
+  const contentLength = Number(response.headers.get('content-length'))
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    await response.body?.cancel()
+    throw new Error('The media file exceeds the allowed size.')
+  }
+
+  const headerType = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()
+  if (headerType && headerType !== 'application/octet-stream' && !headerType.startsWith(media.kind + '/')) {
+    await response.body?.cancel()
+    throw new Error('The downloaded file type does not match the selected media.')
+  }
+
+  const reader = response.body?.getReader()
+  if (!reader) throw new Error('The media response did not contain a readable file.')
+
+  const chunks: Uint8Array[] = []
+  let totalBytes = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      totalBytes += value.byteLength
+      if (totalBytes > maxBytes) {
+        await reader.cancel()
+        throw new Error('The media file exceeds the allowed size.')
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+
+  if (totalBytes === 0) throw new Error('The media file is empty.')
+
+  const buffer = new Uint8Array(totalBytes)
+  let offset = 0
+  for (const chunk of chunks) {
+    buffer.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+
+  const fallbackType = media.kind === 'image' ? 'image/jpeg' : 'video/mp4'
+  const mimeType =
+    headerType && headerType !== 'application/octet-stream'
+      ? headerType
+      : media.mimeType || fallbackType
+  if (!mimeType.toLowerCase().startsWith(media.kind + '/')) {
+    throw new Error('The media file type is not supported.')
+  }
+
   const extension =
     mimeType.includes('png')
       ? 'png'
