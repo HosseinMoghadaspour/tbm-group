@@ -1,8 +1,15 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { inflateRawSync } from 'node:zlib'
+import { get as getPrivateBlob } from '@vercel/blob'
 import type { Payload } from 'payload'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@vercel/blob', () => ({
+  del: vi.fn(),
+  get: vi.fn(),
+  put: vi.fn(),
+}))
 import { calculateNextContentRun, isValidRunTime, isValidTimeZone } from '@/lib/content-automation/schedule'
 import { createPresentation } from '@/lib/content-automation/presentation'
 import { buildCoverImageRequest } from '@/lib/content-automation/generator'
@@ -176,6 +183,58 @@ describe('Private AI content assets', () => {
       expect(createArgs.file.data.equals(fileBytes)).toBe(true)
     } finally {
       await rm(filePath, { force: true })
+    }
+  })
+
+  it('reads an unapproved asset from the private Blob store with its dedicated token', async () => {
+    const filename = 'tbm-private-cloud-test.pptx'
+    const pathname = 'content-automation-assets/' + filename
+    const originalVercel = process.env.VERCEL
+    const originalToken = process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN
+    const fileBytes = Buffer.from('private-cloud-pptx')
+    const getMock = vi.mocked(getPrivateBlob)
+    getMock.mockResolvedValue({
+      statusCode: 200,
+      stream: new Blob([fileBytes]).stream(),
+      blob: { contentType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' },
+    } as never)
+    process.env.VERCEL = '1'
+    process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN = 'test-private-storage-token'
+
+    const createMock = vi.fn().mockResolvedValue({ id: 722 })
+    const payload = {
+      findByID: vi.fn().mockResolvedValue({
+        id: 43,
+        filename,
+        blobPathname: pathname,
+        alt: 'Private cloud presentation',
+        mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        assetType: 'presentation',
+      }),
+      find: vi.fn().mockResolvedValue({ docs: [] }),
+      create: createMock,
+    } as unknown as Payload
+
+    try {
+      const publicMediaId = await publishPrivateContentAsset(payload, 43, 'presentation')
+
+      expect(publicMediaId).toBe(722)
+      expect(getMock).toHaveBeenCalledWith(pathname, {
+        access: 'private',
+        token: 'test-private-storage-token',
+      })
+      const createArgs = createMock.mock.calls[0]?.[0] as {
+        collection: string
+        file: { name: string; data: Buffer; mimetype: string }
+      }
+      expect(createArgs.collection).toBe('media')
+      expect(createArgs.file.data.equals(fileBytes)).toBe(true)
+    } finally {
+      if (originalVercel === undefined) Reflect.deleteProperty(process.env, 'VERCEL')
+      else process.env.VERCEL = originalVercel
+      if (originalToken === undefined) Reflect.deleteProperty(process.env, 'PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN')
+      else process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN = originalToken
+      getMock.mockReset()
     }
   })
 
