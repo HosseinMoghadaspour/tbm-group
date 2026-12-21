@@ -507,3 +507,16 @@
   .advisorAvatar { width:33px; height:33px; flex-basis:33px; }
   .advisorButton { min-height:31px; margin-top:7px; font-size: 12px; }
 }
+
+/* Light sweep across the main call to action on hover. */
+.primaryButton { position: relative; overflow: hidden; }
+.primaryButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+  transform: translateX(-110%);
+  transition: transform .6s ease;
+  pointer-events: none;
+}
+.primaryButton:hover::after { transform: translateX(110%); }

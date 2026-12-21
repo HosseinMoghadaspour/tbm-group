@@ -1,3 +1,4 @@
+import { VoltageWave } from '@/components/VoltageWave'
 import { getCMSContactContent } from '@/utilities/cmsContent'
 import Image from 'next/image'
 import {
@@ -402,6 +403,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
               <span className={styles.heroTitle}>{t.title}</span>
             </h1>
             <p className={styles.heroDescription}>{t.description}</p>
+            <VoltageWave locale={locale} />
             <div className={styles.heroActions}>
               <Link className={styles.primaryButton} href="/products">
                 {t.productsCta}

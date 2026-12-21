@@ -336,3 +336,26 @@ html[data-theme='light'] {
 @media (max-width: 1200px) {
   .tbm-site-body { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Lightweight polish: CSS only, no extra JavaScript. */
+.tbm-site-body :is(h1, h2, h3) { text-wrap: balance; }
+.tbm-site-body ::selection { background: #c99d55; color: #061729; }
+.tbm-site-body :is(a, button, summary):focus-visible { outline: 2px solid #5fd3d6; outline-offset: 3px; }
+
+/* Reading progress line, driven by scroll in browsers that support it. */
+@supports (animation-timeline: scroll()) {
+  .tbm-site-body::after {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    height: 3px;
+    background: linear-gradient(90deg, #5fd3d6, #c99d55);
+    transform-origin: left;
+    pointer-events: none;
+    animation: tbm-progress linear both;
+    animation-timeline: scroll(root);
+  }
+  [dir='rtl'] .tbm-site-body::after { transform-origin: right; }
+}
+@keyframes tbm-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }

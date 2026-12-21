@@ -1,0 +1,25 @@
+.wave { width: min(100%, 320px); margin: 0 0 10px; }
+.wave svg { display: block; width: 100%; height: auto; overflow: visible; }
+.wave path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: draw 0.9s linear both;
+}
+.noisy { stroke: #e0785c; opacity: 0.75; }
+.wave .clean { stroke: #5fd3d6; animation: draw 1.4s 0.9s ease-out both; }
+.wave figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: #aabcc9;
+  font-size: 12px;
+}
+
+@keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave path { animation: none !important; }
+}
