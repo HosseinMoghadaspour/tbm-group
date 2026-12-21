@@ -1,3 +1,4 @@
+import { getCMSContactContent } from '@/utilities/cmsContent'
 import { ArrowLeft, ArrowUpLeft, Clock3, Headphones, PhoneCall, ShieldCheck, Zap } from 'lucide-react'
 import { BrandLogo } from '@/components/BrandLogo'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
@@ -9,12 +10,12 @@ import styles from './faq.module.css'
 import { FAQExplorer } from './FAQExplorer.client'
 import { faqContent, type FaqPageCopy } from '@/data/faq-content'
 
-export function FAQPage({ locale, content }: { locale: Locale; content?: FaqPageCopy | null }) {
+export async function FAQPage({ locale, content }: { locale: Locale; content?: FaqPageCopy | null }) {
   const t = content ?? faqContent[locale] ?? faqContent.fa
   const base = getServerSideURL()
   const canonical = base + '/' + locale + '/faq'
   const items = t.groups.flatMap((group) => group.items)
-  const supportPhones = getSupportPhones(locale)
+  const supportPhones = getSupportPhones(locale, await getCMSContactContent(locale))
   const logoAlt =
     locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'
   const schema = {

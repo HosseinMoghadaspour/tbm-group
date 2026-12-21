@@ -1,0 +1,38 @@
+.bar { display: none; }
+
+@media (max-width: 1200px) {
+  .bar {
+    position: fixed;
+    z-index: 70;
+    inset-inline-start: 14px;
+    inset-block-end: calc(14px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid rgba(201, 157, 85, 0.35);
+    border-radius: 999px;
+    background: rgba(10, 28, 46, 0.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .call,
+  .whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .call { padding: 0 14px; background: #9a6f2e; }
+  .whatsapp { width: 42px; background: #167c4a; }
+}
+
+@media print {
+  .bar { display: none; }
+}

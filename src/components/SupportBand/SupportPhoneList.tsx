@@ -1,3 +1,6 @@
+'use client'
+
+import { useSupportContact } from '@/components/SupportBand/SupportContactProvider'
 import { Building2, Factory, Headset, PhoneCall, Siren, Wrench } from 'lucide-react'
 import type { Locale } from '@/i18n/routing'
 import {
@@ -45,7 +48,8 @@ export function SupportPhoneList({
   className,
   ariaLabel,
 }: Props) {
-  const channels = getSupportChannels(locale).filter((channel) => !ids || ids.includes(channel.id))
+  const contact = useSupportContact()
+  const channels = getSupportChannels(locale, contact).filter((channel) => !ids || ids.includes(channel.id))
   if (!channels.length) return null
 
   const classes = [layout === 'list' ? styles.list : styles.chips, dense ? styles.dense : '', className]
