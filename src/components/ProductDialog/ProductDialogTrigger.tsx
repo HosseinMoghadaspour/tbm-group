@@ -122,13 +122,19 @@ export function ProductDialogTrigger({
               aria-labelledby={titleId}
               onClose={close}
               onClick={(event) => {
+                // The portal still bubbles React events through the trigger
+                // wrapper, which would immediately reopen the dialog.
+                event.stopPropagation()
                 if (event.target === dialogRef.current) close()
               }}
             >
               <button
                 type="button"
                 className={styles.closeButton}
-                onClick={close}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  close()
+                }}
                 aria-label={t.close}
               >
                 <X size={18} aria-hidden="true" />
