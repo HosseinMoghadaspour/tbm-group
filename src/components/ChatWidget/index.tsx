@@ -2,7 +2,7 @@
 
 import { useSupportContact } from '@/components/SupportBand/SupportContactProvider'
 import Image from 'next/image'
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
 import {
   ArrowUpRight,
   Bot,
@@ -13,6 +13,7 @@ import {
   Mic,
   Minus,
   PhoneCall,
+  RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
@@ -21,7 +22,7 @@ import {
 } from 'lucide-react'
 
 import type { Locale } from '@/i18n/routing'
-import { getSupportPhones, telHref } from '@/data/support'
+import { getSupportPhones, supportHours, telHref } from '@/data/support'
 import type { AdvisorIntent, RecommendationCandidate } from '@/lib/advisor/types'
 import { getAttribution } from '@/lib/marketing/attribution'
 import { trackEvent } from '@/lib/marketing/analytics'
@@ -54,6 +55,8 @@ type ChatCopy = {
   title: string
   eyebrow: string
   online: string
+  quickMode: string
+  newChat: string
   greetingTitle: string
   greeting: string
   placeholder: string
@@ -128,6 +131,8 @@ const copy: Record<Locale, ChatCopy> = {
     title: 'مشاور هوشمند TBM',
     eyebrow: 'انتخاب محصول مناسب با چند پرسش ساده',
     online: 'آماده راهنمایی',
+    quickMode: 'پاسخ‌گویی سریع',
+    newChat: 'شروع گفتگوی جدید',
     greetingTitle: 'نیاز شما را می‌فهمم، محاسبه می‌کنم و راهکار پیشنهاد می‌دهم',
     greeting: 'برای شروع، مسیر مرتبط با نیازتان را انتخاب کنید. فقط سؤال‌های لازم را مرحله‌به‌مرحله می‌پرسم.',
     placeholder: 'نیاز یا مشکل برق خود را توضیح دهید...',
@@ -210,6 +215,8 @@ const copy: Record<Locale, ChatCopy> = {
     title: 'TBM Smart Power Advisor',
     eyebrow: 'Find the right product with a few simple questions',
     online: 'Ready to guide you',
+    quickMode: 'Quick guide mode',
+    newChat: 'Start a new conversation',
     greetingTitle: 'We understand the need, calculate and recommend',
     greeting: 'Choose the path that best matches your request. The advisor will ask only relevant questions, one step at a time.',
     placeholder: 'Describe your electrical need or problem...',
@@ -292,6 +299,8 @@ const copy: Record<Locale, ChatCopy> = {
     title: 'مستشار TBM الذكي',
     eyebrow: 'اختيار المنتج المناسب بأسئلة بسيطة',
     online: 'جاهز للمساعدة',
+    quickMode: 'إرشاد سريع',
+    newChat: 'بدء محادثة جديدة',
     greetingTitle: 'نفهم احتياجك ونحسب ثم نقترح الحل',
     greeting: 'اختر المسار الأقرب إلى طلبك. سيطرح المستشار الأسئلة الضرورية فقط، سؤالاً واحداً في كل مرة.',
     placeholder: 'اشرح احتياجك أو مشكلة الكهرباء...',
@@ -373,10 +382,107 @@ const copy: Record<Locale, ChatCopy> = {
 
 const emptyLead: LeadFields = { name: '', phone: '', email: '', company: '', city: '' }
 
+const createSessionId = () => {
+  try {
+    if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
+  } catch {
+    // Fall through to the timestamp-based id.
+  }
+  return 'tbm-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
+}
+
+const phoneTokenPattern = /^(?:\+?98|0)\d{2,3}(?:[\s\u00a0-]?\d{3,4}){2}$/
+
+function renderInline(text: string, keyPrefix: string): ReactNode[] {
+  const tokens = text.split(
+    /(\[[^\]]+\]\((?:https?:\/\/|\/(?:fa|en|ar)\/)[^)\s]+\)|\*\*[^*]+\*\*|https?:\/\/[^\s)]+|\/(?:fa|en|ar)\/[A-Za-z0-9\-_/]+|(?<![\d])(?:\+?98|0)\d{2,3}(?:[\s\u00a0-]?\d{3,4}){2}(?!\d))/g,
+  )
+  return tokens.filter(Boolean).map((token, index) => {
+    const key = keyPrefix + '-' + index
+    const bold = token.match(/^\*\*([^*]+)\*\*$/)
+    if (bold) return <strong key={key}>{bold[1]}</strong>
+    const markdownLink = token.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/(?:fa|en|ar)\/)[^)\s]+)\)$/)
+    if (markdownLink) {
+      const href = markdownLink[2]
+      const external = /^https?:\/\//i.test(href)
+      return (
+        <a
+          key={key}
+          href={href}
+          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {markdownLink[1]}
+        </a>
+      )
+    }
+    if (/^(https?:\/\/|\/(?:fa|en|ar)\/)/.test(token)) {
+      const external = /^https?:\/\//i.test(token)
+      return (
+        <a
+          key={key}
+          href={token}
+          dir="ltr"
+          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {token}
+        </a>
+      )
+    }
+    if (phoneTokenPattern.test(token)) {
+      return (
+        <bdi key={key} dir="ltr" className={styles.phoneInline}>
+          {token}
+        </bdi>
+      )
+    }
+    return <span key={key}>{token}</span>
+  })
+}
+
+/** Safe, dependency-free rich text renderer for assistant answers. */
+function RichMessage({ text }: { text: string }) {
+  const lines = text.split(/\r?\n/)
+  const blocks: ReactNode[] = []
+  let listItems: string[] = []
+  let listCount = 0
+
+  const flushList = () => {
+    if (!listItems.length) return
+    listCount += 1
+    const currentCount = listCount
+    const items = listItems
+    listItems = []
+    blocks.push(
+      <ul className={styles.richList} key={'list-' + currentCount}>
+        {items.map((item, index) => (
+          <li key={index}>{renderInline(item, 'li-' + currentCount + '-' + index)}</li>
+        ))}
+      </ul>,
+    )
+  }
+
+  lines.forEach((line, index) => {
+    const bullet = line.match(/^\s*[•\-*]\s+(.*)$/)
+    if (bullet) {
+      listItems.push(bullet[1])
+      return
+    }
+    flushList()
+    if (!line.trim()) {
+      blocks.push(<span className={styles.richGap} key={'gap-' + index} aria-hidden="true" />)
+      return
+    }
+    blocks.push(<p key={'line-' + index}>{renderInline(line, 'line-' + index)}</p>)
+  })
+  flushList()
+  return <>{blocks}</>
+}
+
 export function ChatWidget({ locale }: { locale: Locale }) {
   const supportContact = useSupportContact()
   const t = copy[locale] ?? copy.fa
   const isRtl = locale !== 'en'
+  const supportTehran = getSupportPhones(locale, supportContact).tehran
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
@@ -390,29 +496,36 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   const [voiceState, setVoiceState] = useState<VoiceState>('idle')
   const [imageConsent, setImageConsent] = useState(false)
   const [imageStatus, setImageStatus] = useState<'idle' | 'analyzing' | 'error'>('idle')
+  const [serviceMode, setServiceMode] = useState<'ai' | 'fallback' | null>(null)
   const sessionIdRef = useRef('')
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null)
+  const abortRef = useRef<AbortController | null>(null)
   useEffect(() => {
     try {
       const key = 'tbm-chat-session'
       const existing = sessionStorage.getItem(key)
-      const generated =
-        typeof crypto !== 'undefined' && 'randomUUID' in crypto
-          ? crypto.randomUUID()
-          : String(Date.now()) + Math.random().toString(36).slice(2)
-      sessionIdRef.current = existing || generated
+      sessionIdRef.current = existing || createSessionId()
       sessionStorage.setItem(key, sessionIdRef.current)
     } catch {
-      sessionIdRef.current = 'tbm-' + Date.now().toString(36)
+      sessionIdRef.current = createSessionId()
     }
 
     const openAssistant = () => setOpen(true)
     window.addEventListener('tbm:open-chat', openAssistant)
     return () => window.removeEventListener('tbm:open-chat', openAssistant)
   }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
@@ -436,15 +549,30 @@ export function ChatWidget({ locale }: { locale: Locale }) {
     setInput('')
     setShowLeadForm(false)
     setIsStreaming(true)
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
 
     try {
+      const conversationPayload = nextMessages
+        .slice(-24)
+        .map(({ role, content }) => ({ role, content }))
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sessionId: sessionIdRef.current, locale, intent: intentOverride ?? selectedIntent, messages: nextMessages }),
+        signal: controller.signal,
+        body: JSON.stringify({
+          sessionId: sessionIdRef.current,
+          locale,
+          intent: intentOverride ?? selectedIntent,
+          messages: conversationPayload,
+        }),
       })
 
       if (!response.ok || !response.body) throw new Error('Chat request failed')
+
+      const responseMode = response.headers.get('X-TBM-Advisor-Mode')
+      setServiceMode(responseMode === 'fallback' ? 'fallback' : 'ai')
 
       const rawCandidates = response.headers.get('X-TBM-Advisor-Candidates')
       let candidates: RecommendationCandidate[] = []
@@ -464,17 +592,52 @@ export function ChatWidget({ locale }: { locale: Locale }) {
       while (true) {
         const { done, value } = await reader.read()
         if (done) break
+        if (controller.signal.aborted) {
+          reader.cancel().catch(() => {})
+          return
+        }
         assistantText += decoder.decode(value, { stream: true })
         setMessages([...nextMessages, { role: 'assistant', content: assistantText }])
       }
 
       assistantText += decoder.decode()
+      if (!assistantText.trim()) throw new Error('Empty chat response')
       setMessages([...nextMessages, { role: 'assistant', content: assistantText, candidates }])
       reader.releaseLock()
-    } catch {
+    } catch (error) {
+      if ((error as Error)?.name === 'AbortError') return
       setMessages([...nextMessages, { role: 'assistant', content: t.error }])
     } finally {
-      setIsStreaming(false)
+      if (abortRef.current === controller) {
+        abortRef.current = null
+        setIsStreaming(false)
+      }
+    }
+  }
+
+  const resetChat = () => {
+    abortRef.current?.abort()
+    abortRef.current = null
+    recognitionRef.current?.stop()
+    setMessages([])
+    setInput('')
+    setIsStreaming(false)
+    setShowLeadForm(false)
+    setLeadFields(emptyLead)
+    setLeadConsent(false)
+    setLeadStatus('idle')
+    setSelectedIntent('unknown')
+    setSelectedCandidateSku(null)
+    setVoiceState('idle')
+    setImageConsent(false)
+    setImageStatus('idle')
+    setServiceMode(null)
+    const nextSession = createSessionId()
+    sessionIdRef.current = nextSession
+    try {
+      sessionStorage.setItem('tbm-chat-session', nextSession)
+    } catch {
+      // Session storage may be unavailable in private mode.
     }
   }
 
@@ -491,6 +654,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
 
   useEffect(() => () => {
     recognitionRef.current?.stop()
+    abortRef.current?.abort()
   }, [])
 
   const startVoiceInput = () => {
@@ -598,33 +762,53 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   return (
     <div className={styles.widget} dir={isRtl ? 'rtl' : 'ltr'}>
       {open && (
-        <section className={styles.panel} aria-label={t.title}>
+        <section className={styles.panel} role="dialog" aria-modal="false" aria-label={t.title}>
           <header className={styles.panelHeader}>
-            <div className={styles.headerBrand}>
-              <div className={styles.avatar}>
-                <span className={styles.avatarOrbit} />
-                <Bot size={23} strokeWidth={1.7} />
-                <span className={styles.avatarSpark}><Sparkles size={10} /></span>
+            <div className={styles.headerTop}>
+              <div className={styles.headerBrand}>
+                <div className={styles.avatar}>
+                  <span className={styles.avatarOrbit} />
+                  <Bot size={23} strokeWidth={1.7} />
+                  <span className={styles.avatarSpark}><Sparkles size={10} /></span>
+                </div>
+                <div className={styles.headerCopy}>
+                  <div className={styles.headerEyebrow}>{t.eyebrow}</div>
+                  <h2>{t.title}</h2>
+                  <span className={styles.online} data-mode={serviceMode ?? 'ai'}>
+                    <i />
+                    {serviceMode === 'fallback' ? t.quickMode : t.online}
+                  </span>
+                </div>
               </div>
-              <div className={styles.headerCopy}>
-                <div className={styles.headerEyebrow}>{t.eyebrow}</div>
-                <h2>{t.title}</h2>
-                <span className={styles.online}><i />{t.online}</span>
+              <div className={styles.headerActions}>
+                {messages.length > 0 && (
+                  <button
+                    type="button"
+                    aria-label={t.newChat}
+                    title={t.newChat}
+                    onClick={resetChat}
+                  >
+                    <RotateCcw size={15} />
+                  </button>
+                )}
+                <button type="button" aria-label={t.minimize} onClick={() => setOpen(false)}><Minus size={17} /></button>
+                <button type="button" aria-label={t.close} onClick={() => setOpen(false)}><X size={18} /></button>
               </div>
-              <Image src="/tbm-group-logo.png" alt="TBM Group" width={78} height={29} className={styles.headerLogo} />
             </div>
-            <div className={styles.headerActions}>
+            <div className={styles.headerSupport}>
+              <span className={styles.supportLogoPlate}>
+                <Image src="/tbm-group-logo.png" alt="TBM Group" width={68} height={25} className={styles.supportLogo} />
+              </span>
               <a
                 className={styles.callSupport}
-                href={telHref(getSupportPhones(locale, supportContact).tehran)}
+                href={telHref(supportTehran)}
                 aria-label={t.callNow}
-                title={t.callNow}
+                title={t.callNow + ' · ' + (supportHours[locale] ?? supportHours.fa)}
               >
                 <PhoneCall size={14} />
                 <span>{t.callNow}</span>
+                <bdi dir="ltr">{supportTehran}</bdi>
               </a>
-              <button type="button" aria-label={t.minimize} onClick={() => setOpen(false)}><Minus size={17} /></button>
-              <button type="button" aria-label={t.close} onClick={() => setOpen(false)}><X size={18} /></button>
             </div>
             <div className={styles.headerGlow} />
           </header>
@@ -670,9 +854,15 @@ export function ChatWidget({ locale }: { locale: Locale }) {
                 {message.role === 'assistant' && <span className={styles.messageAvatar}><Bot size={15} /></span>}
                 <div className={styles.messageContent}>
                   <div className={message.role === 'user' ? styles.userMessage : styles.assistantMessage}>
-                    {message.content || (isStreaming && index === messages.length - 1 ? (
+                    {message.content ? (
+                      message.role === 'assistant' ? (
+                        <RichMessage text={message.content} />
+                      ) : (
+                        message.content
+                      )
+                    ) : isStreaming && index === messages.length - 1 ? (
                       <span className={styles.typing} aria-label={t.sending}><i /><i /><i /></span>
-                    ) : '')}
+                    ) : null}
                   </div>
                   {message.role === 'assistant' && message.candidates?.length ? (
                     <div className={styles.candidateList}>

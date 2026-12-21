@@ -6,6 +6,7 @@ import config from '@payload-config'
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -142,12 +143,13 @@ export default async function VideosPage({ params }: Props) {
   }
 
   return (
-    <main className="min-h-screen bg-[#061729] px-5 pb-20 pt-32 text-white md:pt-36" dir={rtl ? 'rtl' : 'ltr'}>
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#061729] px-5 pb-20 pt-32 text-white md:pt-36" dir={rtl ? 'rtl' : 'ltr'}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
-      <div className="mx-auto max-w-6xl">
+      <DepthDecor variant="both" side="end" bounded />
+      <div className="relative z-[2] mx-auto max-w-6xl">
       <header className="mb-10 max-w-2xl">
         <div className="relative mb-5 w-[146px] rounded-2xl border border-[#fff6e0]/90 bg-gradient-to-br from-[#fffaf0] via-[#ead9bb] to-[#d4ba8c] px-4 pb-3 pt-2.5 shadow-[0_18px_38px_rgba(0,0,0,.38),0_0_0_5px_rgba(201,157,85,.1)]">
           <BrandLogo
@@ -175,7 +177,7 @@ export default async function VideosPage({ params }: Props) {
               <Link
                 key={video.id}
                 href={'/videos/' + video.slug}
-                className="group overflow-hidden rounded-2xl border border-[#c99d55]/20 bg-[#081f33] no-underline transition hover:border-[#c99d55]/60"
+                className="group overflow-hidden rounded-2xl border border-[#c99d55]/20 bg-[#081f33] no-underline shadow-[0_10px_24px_rgba(0,0,0,.16)] transition duration-300 hover:-translate-y-1 hover:border-[#c99d55]/60 hover:shadow-[0_20px_42px_rgba(0,0,0,.32)]"
               >
                 <div className="relative aspect-video overflow-hidden bg-[#04101d]">
                   {poster ? (

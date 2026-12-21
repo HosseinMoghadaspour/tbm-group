@@ -1648,3 +1648,126 @@
   .catalogBrand,
   .servicesBrand { transition: none; }
 }
+
+/* ---------- 3D depth polish (CSS-only, content stays above decor) ---------- */
+.catalogIntro {
+  position: relative;
+  overflow: hidden;
+}
+.catalogIntro > :not([aria-hidden='true']) {
+  position: relative;
+  z-index: 1;
+}
+.catalogDecor {
+  opacity: .95;
+}
+.servicesHeroDecor {
+  z-index: 0;
+}
+
+.familyCard {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    0 18px 34px rgba(0, 0, 0, .24),
+    0 0 17px rgba(201, 159, 78, .08);
+  transform-style: preserve-3d;
+}
+.familyIcon {
+  width: 42px;
+  height: 42px;
+  margin-top: 2px;
+  border: 1px solid rgba(201, 159, 78, .42);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(201, 159, 78, .2), rgba(201, 159, 78, .04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 8px 16px rgba(0, 0, 0, .2);
+}
+.familyCard h2 {
+  margin-top: 8px;
+}
+.branchNode,
+.nestedNode {
+  transition: border-color .22s ease, box-shadow .22s ease, background .22s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .branchNode:hover {
+    border-color: rgba(240, 207, 131, .95);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, .24), 0 0 18px rgba(201, 159, 78, .12);
+  }
+}
+
+.supportGrid {
+  perspective: 1200px;
+}
+.supportCard {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: border-color .22s ease, background .22s ease, box-shadow .22s ease;
+}
+.supportCard:hover {
+  border-color: rgba(240, 213, 158, .72);
+  background: rgba(13, 44, 68, .96);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .28);
+}
+.supportCard:hover .cardShine {
+  opacity: 1;
+}
+
+.projectService {
+  transition: transform .28s ease, border-color .22s ease, box-shadow .22s ease;
+  transform-style: preserve-3d;
+}
+.projectService:hover {
+  border-color: rgba(240, 213, 158, .68);
+  box-shadow: 0 20px 42px rgba(0, 0, 0, .26);
+}
+.projectVisual {
+  overflow: hidden;
+  border-radius: 8px;
+}
+.projectVisual img {
+  transition: transform .55s cubic-bezier(.2, .7, .2, 1);
+}
+.projectService:hover .projectVisual img {
+  transform: scale(1.05) rotate(-1.2deg);
+}
+
+.processStep {
+  padding: 13px 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition: transform .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;
+}
+.processStep:hover {
+  transform: translateY(-4px);
+  border-color: rgba(201, 159, 78, .32);
+  background: rgba(9, 34, 55, .55);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, .2);
+}
+.processIcon {
+  box-shadow: 0 10px 20px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .1);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+.processStep:hover .processIcon {
+  transform: translateY(-3px) rotateY(12deg) rotateX(-6deg);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, .28), 0 0 18px rgba(201, 159, 78, .18);
+}
+
+@media (hover: none), (max-width: 720px) {
+  .processStep:hover,
+  .projectService:hover {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .branchNode,
+  .nestedNode,
+  .supportCard,
+  .projectService,
+  .projectVisual img,
+  .processStep,
+  .processIcon {
+    transition: none;
+  }
+}

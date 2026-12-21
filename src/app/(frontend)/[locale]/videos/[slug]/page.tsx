@@ -173,7 +173,7 @@ export default async function VideoPage({ params }: Props) {
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div className="overflow-hidden rounded-2xl border border-[#c99d55]/25 bg-black">
+        <div className="overflow-hidden rounded-2xl border border-[#c99d55]/25 bg-black shadow-[0_24px_50px_rgba(0,0,0,.32)] transition duration-300 hover:border-[#c99d55]/50">
           {media?.url ? (
             <video
               controls
@@ -208,7 +208,7 @@ export default async function VideoPage({ params }: Props) {
             </p>
           ) : null}
 
-          <div className="mt-6 rounded-2xl border border-[#c99d55]/25 bg-[#081f33] p-5">
+          <div className="mt-6 rounded-2xl border border-[#c99d55]/25 bg-[#081f33] p-5 shadow-[0_16px_34px_rgba(0,0,0,.2)] transition duration-300 hover:-translate-y-1 hover:border-[#c99d55]/60 hover:shadow-[0_22px_44px_rgba(0,0,0,.32)]">
             <strong className="mb-2 block text-sm font-extrabold text-white">{t.ctaTitle}</strong>
             <p className="mb-4 text-xs leading-7 text-white/60">{t.ctaText}</p>
             <Link

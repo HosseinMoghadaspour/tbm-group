@@ -10,6 +10,7 @@ import {
   Sparkles, Video, Wrench, Zap,
 } from 'lucide-react'
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import styles from './posts.module.css'
 
@@ -260,6 +261,7 @@ export function PostsArchiveExplorer({
           fill priority sizes="100vw"
         />
         <div className={styles.heroShade} />
+        <DepthDecor variant="both" side="end" className={styles.heroDecor} />
         <div className={styles.archiveHeroInner}>
           <div className={styles.heroBrand}>
             <span className={styles.heroBrandHalo} aria-hidden="true" />
@@ -314,13 +316,14 @@ export function PostsArchiveExplorer({
             {isFiltered ? <Link href={archiveHref('', '') as never}>{t.clear}<ArrowLeft size={14} /></Link> : null}
           </div>
 
-          <div className={styles.categoryGrid}>
+          <div className={styles.categoryGrid} data-motion-tilt="true">
             {categories.map((category, index) => {
               const Icon = iconForCategory(index)
               const items = directoryPosts.filter((post) => getPostCategorySlugs(post).includes(category.slug)).slice(0, 4)
               const active = category.slug === categorySlug
               return (
-                <article className={active ? styles.categoryPanelActive : styles.categoryPanel} key={category.id} data-motion="reveal">
+                <article className={active ? styles.categoryPanelActive : styles.categoryPanel} key={category.id}>
+                  <span className={styles.cardShine} data-shine aria-hidden="true" />
                   <div className={styles.categoryPanelHead}>
                     <h2>{getCategoryTitle(category, locale)}</h2><span><Icon size={19} /></span>
                   </div>
@@ -356,6 +359,7 @@ export function PostsArchiveExplorer({
                   const date = getPostDate(post, locale)
                   return (
                     <article className={styles.featuredCard} key={post.id} data-motion="depth">
+                      <span className={styles.cardShine} data-shine aria-hidden="true" />
                       <Link className={styles.featuredImage} href={('/posts/' + post.slug) as never}>
                         {image?.url ? (
                           <Image src={image.url} alt={image.alt || post.title} fill sizes="(max-width: 760px) 100vw, 33vw" />
@@ -398,9 +402,10 @@ export function PostsArchiveExplorer({
               <div><span>{t.videos}</span><small>{t.videosHint}</small></div><Video size={20} />
             </div>
             {videos.length ? (
-              <div className={styles.videoGrid}>
+              <div className={styles.videoGrid} data-motion-tilt="true">
                 {videos.slice(0, 4).map((item) => (
                   <article className={styles.videoCard} key={item.id}>
+                    <span className={styles.cardShine} data-shine aria-hidden="true" />
                     <div className={styles.videoFrame}>
                       <video controls preload="metadata" playsInline poster={item.thumbnailURL || undefined}>
                         <source src={item.url || undefined} type={item.mimeType || 'video/mp4'} />

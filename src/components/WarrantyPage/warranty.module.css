@@ -716,3 +716,32 @@
     animation-duration: .01ms !important;
   }
 }
+
+/* ---------- 3D depth polish ---------- */
+.tabs a {
+  transition: transform .22s ease, border-color .22s ease, background .22s ease, color .22s ease, box-shadow .22s ease;
+}
+.panel {
+  transition: transform .25s ease, border-color .22s ease, box-shadow .25s ease;
+}
+.bottomBar > div {
+  transition: transform .25s ease, color .22s ease, background .22s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabs a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, .22);
+  }
+  .panel:hover {
+    transform: translateY(-2px);
+    border-color: rgba(240, 213, 158, .5);
+    box-shadow: 0 20px 42px rgba(0, 0, 0, .24);
+  }
+  .bottomBar > div:hover {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabs a, .panel, .bottomBar > div { transition: none; }
+  .tabs a:hover, .panel:hover, .bottomBar > div:hover { transform: none; }
+}

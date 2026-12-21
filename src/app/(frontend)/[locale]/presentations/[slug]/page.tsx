@@ -5,6 +5,7 @@ import { FileDown } from 'lucide-react'
 import { getPayload } from 'payload'
 
 import configPromise from '@payload-config'
+import { DepthDecor } from '@/components/DepthDecor'
 import type { Locale } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -81,8 +82,9 @@ export default async function PresentationDetailPage({ params }: Args) {
       : null
 
   return (
-    <main className="container min-h-screen bg-[#061729] pb-20 pt-32 text-[#f4f7fa] md:pt-36">
-      <article className="mx-auto max-w-4xl">
+    <main className="container relative isolate min-h-screen overflow-hidden bg-[#061729] pb-20 pt-32 text-[#f4f7fa] md:pt-36">
+      <DepthDecor variant="orbit" />
+      <article className="relative z-[2] mx-auto max-w-4xl">
         <Link
           href={`/${locale}/presentations`}
           className="text-sm font-bold text-[#efd39d] underline decoration-[#c99d55] underline-offset-4"
@@ -104,7 +106,7 @@ export default async function PresentationDetailPage({ params }: Args) {
           <img
             src={cover.url}
             alt={cover.alt || presentation.title}
-            className="mt-8 aspect-[16/9] w-full rounded-xl border border-[#c99d55]/30 object-cover"
+            className="mt-8 aspect-[16/9] w-full rounded-xl border border-[#c99d55]/30 object-cover shadow-[0_24px_50px_rgba(0,0,0,.34)] transition duration-300 hover:-translate-y-1 hover:border-[#c99d55]/60"
           />
         ) : null}
 

@@ -24,6 +24,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
@@ -546,6 +547,7 @@ export function ProductCatalogPage({
     <main className={styles.catalogPage} dir={rtl ? 'rtl' : 'ltr'}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
       <section className={styles.catalogIntro} data-motion="reveal">
+        <DepthDecor variant="both" side="both" className={styles.catalogDecor} />
         <div className={styles.catalogBrand}>
           <span className={styles.catalogBrandHalo} aria-hidden="true" />
           <BrandLogo
@@ -834,9 +836,7 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
       <section className={styles.servicesHero}>
         <Image src={marketingPages[locale].about.image} alt={copy.title} fill priority sizes="100vw" className={styles.servicesHeroImage} />
         <div className={styles.servicesHeroShade} />
-        <div className={styles.servicesHeroRings} aria-hidden="true">
-          <span /><span /><span />
-        </div>
+        <DepthDecor variant="orbit" className={styles.servicesHeroDecor} />
         <div className={styles.servicesHeroInner}>
           <div className={styles.servicesBrand}>
             <span className={styles.servicesBrandHalo} aria-hidden="true" />
@@ -922,7 +922,7 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
             </div>
           </section>
 
-          <section className={styles.projectService}>
+          <section className={styles.projectService} data-motion="reveal">
             <div className={styles.projectVisual}>
               <Image src={marketingPages[locale].products.cards[6].image} alt={copy.projectTitle} fill sizes="(max-width: 720px) 100vw, 30vw" />
             </div>
@@ -943,11 +943,12 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
               <h2>{copy.supportTitle}</h2>
               <span />
             </div>
-            <div className={styles.supportGrid}>
+            <div className={styles.supportGrid} data-motion="depth-stagger" data-motion-tilt="true">
               {copy.supportItems.map((item, index) => {
                 const Icon = supportIcons[index]
                 return (
                   <article className={styles.supportCard} key={item[0]}>
+                    <span className={styles.cardShine} data-shine aria-hidden="true" />
                     <Icon size={31} strokeWidth={1.5} />
                     <h3>{item[0]}</h3>
                     <p>{item[1]}</p>

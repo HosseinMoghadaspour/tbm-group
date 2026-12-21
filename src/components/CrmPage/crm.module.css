@@ -783,3 +783,29 @@
     animation-duration: .01ms !important;
   }
 }
+
+/* ---------- 3D depth polish ---------- */
+.summarySide {
+  box-shadow: 0 22px 48px rgba(0, 0, 0, .26), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+.summarySide::before {
+  content: '';
+  position: absolute;
+  inset-inline: 14%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 213, 158, .55), transparent);
+  pointer-events: none;
+}
+.bottomStats > div {
+  transition: transform .25s ease, border-color .22s ease, background .22s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .bottomStats > div:hover {
+    transform: translateY(-3px) perspective(700px) rotateX(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottomStats > div { transition: none; }
+  .bottomStats > div:hover { transform: none; }
+}

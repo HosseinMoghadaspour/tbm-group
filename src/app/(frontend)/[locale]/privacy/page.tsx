@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Clock3, ShieldCheck } from 'lucide-react'
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { supportHours } from '@/data/support'
 import type { Locale } from '@/i18n/routing'
@@ -164,11 +165,12 @@ export default async function PrivacyPage({ params }: Props) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(201,157,85,.16),transparent_42%),radial-gradient(ellipse_at_100%_100%,rgba(35,182,200,.1),transparent_46%)]"
       />
+      <DepthDecor variant="both" side="both" bounded />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
-      <div className="mx-auto max-w-3xl">
+      <div className="relative z-[2] mx-auto max-w-3xl">
         <div className="relative mb-6 w-[152px] rounded-2xl border border-[#fff6e0]/90 bg-gradient-to-br from-[#fffaf0] via-[#ead9bb] to-[#d4ba8c] px-4 pb-3 pt-2.5 shadow-[0_18px_38px_rgba(0,0,0,.38),0_0_0_5px_rgba(201,157,85,.1)]">
           <BrandLogo
             className="block h-auto w-full object-contain"
@@ -193,7 +195,7 @@ export default async function PrivacyPage({ params }: Props) {
           ))}
         </div>
 
-        <section className="mt-12 rounded-2xl border border-[#c99d55]/35 bg-[#081f33] p-5">
+        <section className="relative mt-12 overflow-hidden rounded-2xl border border-[#c99d55]/35 bg-[#081f33] p-5 shadow-[0_18px_38px_rgba(0,0,0,.18)] transition duration-300 hover:-translate-y-1 hover:border-[#c99d55]/60 hover:shadow-[0_24px_50px_rgba(0,0,0,.3)]">
           <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold text-[#efd39d]">
             <ShieldCheck size={20} aria-hidden="true" />
             {t.contactTitle}

@@ -17,6 +17,7 @@ import {
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { supportHours } from '@/data/support'
 import { withBrand } from '@/utilities/seoTitle'
@@ -135,6 +136,7 @@ export default async function ProductCategoriesPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
+      <DepthDecor variant="both" side="end" bounded />
 
       <nav className={styles.breadcrumb}>
         <Link href="/products">{t.breadcrumb}</Link>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import type { Locale } from '@/i18n/routing'
 
@@ -100,8 +101,9 @@ export default async function NewsletterConfirmedPage({ params, searchParams }: 
   const rtl = locale !== 'en'
 
   return (
-    <main className="min-h-screen bg-[#061729] px-5 pb-20 pt-32 text-white md:pt-36" dir={rtl ? 'rtl' : 'ltr'}>
-      <div className="mx-auto max-w-2xl">
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#061729] px-5 pb-20 pt-32 text-white md:pt-36" dir={rtl ? 'rtl' : 'ltr'}>
+      <DepthDecor variant="both" side="both" bounded />
+      <div className="relative z-[2] mx-auto max-w-2xl">
         <div className="relative mb-6 w-[146px] rounded-2xl border border-[#fff6e0]/90 bg-gradient-to-br from-[#fffaf0] via-[#ead9bb] to-[#d4ba8c] px-4 pb-3 pt-2.5 shadow-[0_18px_38px_rgba(0,0,0,.38),0_0_0_5px_rgba(201,157,85,.1)]">
           <BrandLogo
             className="block h-auto w-full object-contain"

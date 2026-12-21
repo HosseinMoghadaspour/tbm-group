@@ -725,3 +725,82 @@
 }
 .contactBrand img { display: block; width: 100%; height: auto; object-fit: contain; }
 .contactPhones { margin: 2px 0 8px; }
+
+/* ---------- 3D depth polish for archive hero and cards ---------- */
+.heroDecor {
+  z-index: 0;
+}
+.archiveHeroInner {
+  z-index: 2;
+}
+.categoryGrid,
+.videoGrid {
+  perspective: 1300px;
+}
+.categoryPanel,
+.categoryPanelActive,
+.videoCard {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: border-color .22s ease, box-shadow .22s ease, background .22s ease;
+}
+.categoryPanel:hover,
+.categoryPanelActive:hover,
+.videoCard:hover {
+  border-color: rgba(237, 203, 139, .75);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, .28);
+}
+.featuredCard {
+  position: relative;
+  transition: border-color .22s ease, box-shadow .25s ease, transform .25s ease;
+}
+.featuredCard:hover {
+  border-color: rgba(237, 203, 139, .65);
+  box-shadow: 0 20px 42px rgba(0, 0, 0, .28);
+  transform: translateY(-4px);
+}
+.cardShine {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 50%), rgba(255, 255, 255, .32), rgba(255, 255, 255, .06) 34%, transparent 60%);
+  mix-blend-mode: screen;
+  transition: opacity .28s ease;
+}
+.categoryPanel:hover .cardShine,
+.categoryPanelActive:hover .cardShine,
+.featuredCard:hover .cardShine,
+.videoCard:hover .cardShine {
+  opacity: 1;
+}
+.topicButton,
+.topicButtonActive {
+  transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .topicButton:hover {
+    transform: translateY(-3px) perspective(700px) rotateX(2deg);
+  }
+  .topicButtonActive:hover {
+    transform: translateY(-3px) perspective(700px) rotateX(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .categoryPanel,
+  .categoryPanelActive,
+  .videoCard,
+  .featuredCard,
+  .topicButton,
+  .topicButtonActive,
+  .cardShine {
+    transition: none;
+  }
+  .featuredCard:hover,
+  .topicButton:hover,
+  .topicButtonActive:hover {
+    transform: none;
+  }
+}

@@ -291,3 +291,66 @@
   .heroRingB { animation: none; }
   .heroBrand { transition: none; }
 }
+
+/* ---------- 3D card polish for the FAQ explorer ---------- */
+.group {
+  position: relative;
+  overflow: hidden;
+  transition: border-color .22s ease, box-shadow .25s ease, transform .25s ease;
+}
+.group::before {
+  content: '';
+  position: absolute;
+  inset-inline: 12%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 213, 158, .55), transparent);
+  pointer-events: none;
+}
+.faqItem {
+  transform-style: preserve-3d;
+}
+.faqItem summary::after {
+  transition: transform .25s ease, color .2s ease;
+}
+.faqItem summary:hover::after {
+  transform: translateY(-50%) scale(1.18);
+}
+.filter,
+.filterActive,
+.searchBox {
+  transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease;
+}
+.searchBox:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .22), 0 0 0 3px rgba(201, 157, 85, .12);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover {
+    border-color: rgba(238, 209, 154, .62);
+    box-shadow: 0 20px 42px rgba(0, 0, 0, .24);
+    transform: translateY(-2px);
+  }
+  .faqItem:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, .16);
+  }
+  .filter:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .group,
+  .faqItem,
+  .filter,
+  .filterActive,
+  .searchBox,
+  .faqItem summary::after {
+    transition: none;
+  }
+  .group:hover,
+  .faqItem:hover,
+  .filter:hover {
+    transform: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
   INSTAGRAM_POST_MAX_SECONDS,
@@ -12,6 +12,10 @@ import {
 } from '@/lib/marketing/targets'
 
 const originalEnv = { ...process.env }
+
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_SERVER_URL = 'https://tbmgroup.ir'
+})
 
 afterEach(() => {
   for (const key of Object.keys(process.env)) {

@@ -1,6 +1,7 @@
 import { getCMSContactContent } from '@/utilities/cmsContent'
 import { ArrowLeft, ArrowUpLeft, Clock3, Headphones, PhoneCall, ShieldCheck, Zap } from 'lucide-react'
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
@@ -58,13 +59,7 @@ export async function FAQPage({ locale, content }: { locale: Locale; content?: F
       />
 
       <section className={styles.hero} data-motion="reveal">
-        <div className={styles.heroScene} aria-hidden="true">
-          <span className={styles.heroRingA} />
-          <span className={styles.heroRingB} />
-          <span className={styles.heroRingC} />
-          <span className={styles.heroOrbA} />
-          <span className={styles.heroOrbB} />
-        </div>
+        <DepthDecor variant="both" side="both" className={styles.heroScene} />
         <div className={styles.heroInner}>
           <div className={styles.heroBrand}>
             <span className={styles.heroBrandHalo} aria-hidden="true" />

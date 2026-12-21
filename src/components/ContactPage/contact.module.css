@@ -506,3 +506,32 @@
   .heroOrbitA, .heroOrbitB { animation: none; }
   .contactPage *, .contactPage *::before, .contactPage *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* ---------- 3D depth polish ---------- */
+.locationSection,
+.ctaStrip {
+  transition: transform .25s ease, border-color .22s ease, box-shadow .25s ease;
+}
+.fact {
+  border-radius: 10px;
+  transition: transform .25s ease, background .22s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .locationSection:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 42px rgba(0, 0, 0, .26);
+  }
+  .ctaStrip:hover {
+    transform: translateY(-2px);
+    border-color: rgba(240, 213, 158, .5);
+    box-shadow: 0 20px 42px rgba(0, 0, 0, .22);
+  }
+  .fact:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, .035);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .locationSection, .ctaStrip, .fact { transition: none; }
+  .locationSection:hover, .ctaStrip:hover, .fact:hover { transform: none; }
+}

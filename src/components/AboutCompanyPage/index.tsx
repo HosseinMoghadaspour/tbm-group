@@ -114,11 +114,12 @@ export function AboutCompanyPage() {
       </section>
 
       <section className={styles.factsWrap} aria-label="توانمندی‌های گروه صنعتی TBM">
-        <div className={styles.facts}>
+        <div className={styles.facts} data-motion-tilt="true">
           {content.facts.map((fact, index) => {
             const Icon = factIcons[index] ?? Award
             return (
               <article className={styles.fact} key={fact.label}>
+                <span className={styles.cardShine} data-shine aria-hidden="true" />
                 <span className={styles.factIcon}><Icon size={21} /></span>
                 <div><strong>{fact.value}</strong><small>{fact.label}</small></div>
               </article>
@@ -153,11 +154,12 @@ export function AboutCompanyPage() {
           <h2>{content.milestonesTitle}</h2>
           <p>{content.milestonesIntro}</p>
         </div>
-        <div className={styles.milestones} data-motion="stagger">
+        <div className={styles.milestones} data-motion="stagger" data-motion-tilt="true">
           {content.milestones.map((item, index) => {
             const Icon = milestoneIcons[index] ?? Lightbulb
             return (
               <article className={styles.milestone} key={item.title}>
+                <span className={styles.cardShine} data-shine aria-hidden="true" />
                 <div className={styles.milestoneIcon}><Icon size={22} /></div>
                 <span className={styles.milestonePeriod}>{item.period}</span>
                 <h3>{item.title}</h3>
@@ -168,14 +170,16 @@ export function AboutCompanyPage() {
         </div>
       </section>
 
-      <section className={styles.missionVision} data-motion="stagger">
+      <section className={styles.missionVision} data-motion="stagger" data-motion-tilt="true">
         <article className={styles.promiseCard}>
+          <span className={styles.cardShine} data-shine aria-hidden="true" />
           <span className={styles.promiseIcon}><Lightbulb size={24} /></span>
           <p className={styles.sectionEyebrow}>هدف و رویکرد</p>
           <h2>{content.missionTitle}</h2>
           <p>{content.mission}</p>
         </article>
         <article className={styles.promiseCard + ' ' + styles.visionCard}>
+          <span className={styles.cardShine} data-shine aria-hidden="true" />
           <span className={styles.promiseIcon}><Globe2 size={24} /></span>
           <p className={styles.sectionEyebrow}>نگاه به آینده</p>
           <h2>{content.visionTitle}</h2>
@@ -189,11 +193,12 @@ export function AboutCompanyPage() {
           <h2>{content.industriesTitle}</h2>
           <p>{content.industriesIntro}</p>
         </div>
-        <div className={styles.industries} data-motion="stagger">
+        <div className={styles.industries} data-motion="stagger" data-motion-tilt="true">
           {content.industries.map((item, index) => {
             const Icon = industryIcons[index] ?? Factory
             return (
               <article className={styles.industry} key={item.title}>
+                <span className={styles.cardShine} data-shine aria-hidden="true" />
                 <span><Icon size={23} /></span>
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>

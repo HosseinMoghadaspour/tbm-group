@@ -5,6 +5,7 @@ declare global {
       DATABASE_URL: string
       REDIS_URL: string
       ANTHROPIC_API_KEY: string
+      ANTHROPIC_BASE_URL?: string
       CHAT_MODEL?: string
       OPENAI_API_KEY?: string
       NEXT_PUBLIC_SERVER_URL: string

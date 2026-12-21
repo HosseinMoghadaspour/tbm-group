@@ -1,10 +1,21 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
   INSTAGRAM_STORY_MAX_SECONDS,
   checkPublicVideoUrl,
   storyEligibility,
 } from '@/lib/marketing/instagram'
+
+const originalServerUrl = process.env.NEXT_PUBLIC_SERVER_URL
+
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_SERVER_URL = 'https://tbmgroup.ir'
+})
+
+afterEach(() => {
+  if (originalServerUrl === undefined) Reflect.deleteProperty(process.env, 'NEXT_PUBLIC_SERVER_URL')
+  else process.env.NEXT_PUBLIC_SERVER_URL = originalServerUrl
+})
 
 describe('Instagram story video checks', () => {
   it('accepts public HTTPS URLs', () => {

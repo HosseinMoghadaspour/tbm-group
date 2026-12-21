@@ -8,6 +8,16 @@ export const isAnthropicConfigured = (): boolean => {
 }
 
 /**
+ * Optional Anthropic-compatible gateway base URL. When TBM uses a regional
+ * gateway such as AvalAI, set ANTHROPIC_BASE_URL=https://api.avalai.ir.
+ */
+export const getAnthropicBaseURL = (): string | undefined => {
+  const baseURL = process.env.ANTHROPIC_BASE_URL?.trim()
+  if (!baseURL || !/^https?:\/\//i.test(baseURL)) return undefined
+  return baseURL.replace(/\/+$/, '')
+}
+
+/**
  * Create the Anthropic SDK client only when a server-side request needs it.
  * Payload config and CMS tooling import application modules in test/build
  * environments; eager construction makes browser-like tests fail on import.
@@ -24,7 +34,13 @@ export function getAnthropicClient(): Anthropic {
   }
 
   if (!anthropicClient) {
-    anthropicClient = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY!.trim() })
+    const baseURL = getAnthropicBaseURL()
+    anthropicClient = new Anthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY!.trim(),
+      ...(baseURL ? { baseURL } : {}),
+      timeout: 60_000,
+      maxRetries: 1,
+    })
   }
 
   return anthropicClient

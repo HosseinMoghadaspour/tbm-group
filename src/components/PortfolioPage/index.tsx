@@ -25,6 +25,7 @@ import {
 
 import { Link } from '@/i18n/navigation'
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { supportHours } from '@/data/support'
 import { portfolioContent } from '@/data/portfolio'
@@ -190,6 +191,7 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
     <main className={styles.page} dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <section className={styles.hero}>
         <div className={styles.heroGlow} aria-hidden="true" />
+        <DepthDecor variant="orbit" className={styles.heroDecor} />
         <div className={styles.heroInner}>
           <div className={styles.heroBrand}>
             <span className={styles.heroBrandHalo} aria-hidden="true" />
@@ -278,9 +280,10 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
                   <ArrowLeft size={13} />
                 </button>
               </div>
-              <div className={styles.projectRow} data-motion="depth-stagger">
+              <div className={styles.projectRow} data-motion="depth-stagger" data-motion-tilt="true">
                 {group.projects.map((project, index) => (
                   <article className={styles.projectCard} key={group.key + project.name + index}>
+                    <span className={styles.cardShine} data-shine aria-hidden="true" />
                     <div className={styles.projectImage}>
                       <BuildingThumb variant={(groupIndex * 3 + index) % 6} />
                       <span className={styles.projectTag}>{group.tag}</span>
@@ -304,9 +307,10 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
               <h2><span />{c.exhibitionsTitle}</h2>
               <span className={styles.groupMeta}><Images size={14} />{c.exhibitions.length}</span>
             </div>
-            <div className={styles.exhibitionGrid}>
+            <div className={styles.exhibitionGrid} data-motion="stagger" data-motion-tilt="true">
               {c.exhibitions.map((exhibition, index) => (
                 <article className={styles.exhibitionCard} key={exhibition.title}>
+                  <span className={styles.cardShine} data-shine aria-hidden="true" />
                   <div className={styles.exhibitionImage}>
                     <BoothThumb variant={index} />
                   </div>
@@ -322,9 +326,10 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
               <h2><span />{c.videosTitle}</h2>
               <span className={styles.groupMeta}><Video size={14} />{c.videos.length}</span>
             </div>
-            <div className={styles.videoGrid}>
+            <div className={styles.videoGrid} data-motion="stagger" data-motion-tilt="true">
               {c.videos.map((video, index) => (
                 <article className={styles.videoCard} key={video.title}>
+                  <span className={styles.cardShine} data-shine aria-hidden="true" />
                   <VideoThumb variant={index} />
                   <span className={styles.duration}>{video.duration}</span>
                   <h3>{video.title}</h3>

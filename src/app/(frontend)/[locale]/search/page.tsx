@@ -10,6 +10,7 @@ import styles from './search.module.css'
 import { Link } from '@/i18n/navigation'
 import { ArrowLeft, Headphones, Search as SearchIcon } from 'lucide-react'
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import type { CardPostData } from '@/components/Card'
 import { productCatalog } from '@/data/marketing'
@@ -126,6 +127,7 @@ export default async function SearchPage({ params, searchParams }: Args) {
     <main className={styles.searchPage} dir={locale === 'en' ? 'ltr' : 'rtl'}>
       <PageClient />
       <section className={styles.searchHero}>
+        <DepthDecor variant="orbit" className={styles.searchDecor} />
         <div className={styles.searchHeroInner}>
           <div className={styles.heroBrand}>
             <span className={styles.heroBrandHalo} aria-hidden="true" />

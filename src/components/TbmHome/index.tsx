@@ -772,14 +772,15 @@ export async function TbmHome({ locale }: { locale: Locale }) {
               <ArrowUpLeft size={15} />
             </Link>
           </div>
-          <div className={styles.contactPhoto}>
-            <Image
-              src="/images/tbm/contact-product.webp"
-              alt="TBM products and exhibition"
-              fill
-              sizes="160px"
-              className={styles.contactPhotoImage}
-            />
+          <div className={styles.contactVisual} aria-hidden="true">
+            <span className={styles.contactRing} />
+            <span className={styles.contactRingAlt} />
+            <span className={styles.contactIcon}>
+              <Headset size={58} strokeWidth={1.35} />
+            </span>
+            <i />
+            <i />
+            <i />
           </div>
         </article>
       </section>

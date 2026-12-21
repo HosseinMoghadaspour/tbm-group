@@ -6,9 +6,11 @@ import {
   getAnthropicClient,
   CHAT_MODEL,
   SUPPORT_SYSTEM_PROMPT,
+  isAnthropicConfigured,
 } from '@/lib/anthropic'
 import { routing, type Locale } from '@/i18n/routing'
 import { enqueueSummarizeChat } from '@/queues/queue'
+import { buildFallbackReply } from '@/lib/advisor/fallback'
 import { extractAdvisorProfile } from '@/lib/advisor/profile-extraction'
 import { getVerifiedAdvisorCatalog, formatVerifiedCatalogForAI } from '@/lib/advisor/catalog'
 import { assessEngineeringReadiness } from '@/lib/advisor/engineering'
@@ -20,6 +22,12 @@ import { getAdvisorSettings } from '@/lib/advisor/settings'
 import type { AdvisorProfile, AdvisorIntent, AdvisorScoringSettings, InventorySnapshot } from '@/lib/advisor/types'
 
 export const runtime = 'nodejs'
+
+// If the provider is unreachable or rejects the key, serve the quick guide
+// immediately for a short cooling-off window instead of retrying on every
+// message. The next request after the window probes the provider again.
+let aiCooldownUntil = 0
+const AI_FAILURE_COOLDOWN_MS = 60_000
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
@@ -210,7 +218,24 @@ function sanitizeMessages(value: unknown): ChatMessage[] | null {
   }
 
   if (messages[messages.length - 1]?.role !== 'user') return null
-  return messages
+  const trimmed = messages.slice(-24)
+  while (trimmed.length && trimmed[0].role !== 'user') trimmed.shift()
+  return trimmed.length ? trimmed : null
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms)
+    promise
+      .then((value) => {
+        clearTimeout(timer)
+        resolve(value)
+      })
+      .catch(() => {
+        clearTimeout(timer)
+        resolve(fallback)
+      })
+  })
 }
 
 export async function POST(req: NextRequest) {
@@ -249,14 +274,24 @@ export async function POST(req: NextRequest) {
   if (!messages) return new Response('Invalid chat messages', { status: 400 })
 
   const existing = await findConversation(sessionId)
-  let extractedProfile: AdvisorProfile | null = null
+  const aiAvailable = isAnthropicConfigured() && Date.now() >= aiCooldownUntil
 
   // Extract a structured profile after the conversation has enough context.
   // Extraction is a separate tool call so technical facts are not guessed from
-  // free-form text or hidden inside the assistant's prose response.
-  if (messages.length >= 3) {
-    extractedProfile = await extractAdvisorProfile(messages, locale)
-  }
+  // free-form text or hidden inside the assistant's prose response. It runs in
+  // parallel with catalog/settings loading and never blocks the reply for more
+  // than 9 seconds; failures fall back to the stored profile.
+  const extractionPromise =
+    messages.length >= 3 && aiAvailable
+      ? withTimeout(extractAdvisorProfile(messages, locale).catch(() => null), 9000, null)
+      : Promise.resolve(null)
+
+  const [extractedProfile, catalog, advisorSettings, chatSettings] = await Promise.all([
+    extractionPromise,
+    getVerifiedAdvisorCatalog(locale),
+    getAdvisorSettings(),
+    loadChatSettings(),
+  ])
 
   const extractedOrStored = extractedProfile ?? existing?.advisorProfile ?? null
   const profile: AdvisorProfile | null = extractedOrStored
@@ -265,11 +300,6 @@ export async function POST(req: NextRequest) {
         intent: extractedOrStored.intent === 'unknown' ? requestedIntent : extractedOrStored.intent,
       }
     : null
-  const [catalog, advisorSettings, chatSettings] = await Promise.all([
-    getVerifiedAdvisorCatalog(locale),
-    getAdvisorSettings(),
-    loadChatSettings(),
-  ])
   const inventoryResult = await fetchInventorySnapshots(catalog.map((sku) => sku.sku))
   const inventory: Record<string, InventorySnapshot> = inventoryResult.configured
     ? Object.fromEntries(inventoryResult.snapshots.map((snapshot) => [snapshot.sku, snapshot]))
@@ -305,33 +335,161 @@ export async function POST(req: NextRequest) {
     stateContext,
   ].join('\n')
 
+  const buildHeaders = (mode: 'ai' | 'fallback') => ({
+    'Content-Type': 'text/plain; charset=utf-8',
+    'Cache-Control': 'no-cache, no-store, no-transform',
+    'X-Content-Type-Options': 'nosniff',
+    'X-TBM-Advisor-Mode': mode,
+    ...(advisorMatch?.candidates.length
+      ? {
+          'X-TBM-Advisor-Candidates': encodeURIComponent(
+            JSON.stringify(
+              advisorMatch.candidates.map(({ commercialPriority: _priority, ...candidate }) => candidate),
+            ),
+          ),
+          'X-TBM-Advisor-Needs-Engineer': String(advisorMatch.requiresEngineer),
+          'X-TBM-Advisor-Qualified': String(advisorMatch.technicalQualified),
+          'X-TBM-Advisor-Threshold': String(advisorMatch.threshold),
+          'X-TBM-Advisor-Confidence': String(advisorMatch.candidates[0]?.confidencePercent ?? ''),
+        }
+      : {
+          'X-TBM-Advisor-Qualified': 'false',
+          'X-TBM-Advisor-Threshold': String(advisorSettings.technicalFitThreshold),
+        }),
+  })
+
+  const fullFallback = () =>
+    buildFallbackReply({ locale, intent: requestedIntent, messages, profile })
+  const continuationFallback = () =>
+    buildFallbackReply({
+      locale,
+      intent: requestedIntent,
+      messages,
+      profile,
+      continuation: true,
+    })
+
+  const fallbackResponse = () => {
+    const fallbackText = fullFallback()
+    void logConversation(
+      sessionId,
+      locale,
+      [...messages, { role: 'assistant', content: fallbackText }],
+      profile,
+    )
+    return new Response(fallbackText, { headers: buildHeaders('fallback') })
+  }
+
+  if (!aiAvailable) {
+    return fallbackResponse()
+  }
+
   let stream
   try {
-    stream = getAnthropicClient().messages.stream({
-      model: CHAT_MODEL,
-      max_tokens: 1400,
-      system,
-      messages: messages.map((message) => ({
-        role: message.role,
-        content: message.content,
-      })),
-    })
+    stream = getAnthropicClient().messages.stream(
+      {
+        model: CHAT_MODEL,
+        max_tokens: 1400,
+        system,
+        messages: messages.map((message) => ({
+          role: message.role,
+          content: message.content,
+        })),
+      },
+      { timeout: 20_000, maxRetries: 0 },
+    )
   } catch (error) {
-    console.error('[advisor] Could not start assistant response:', error)
-    return new Response('The advisor is temporarily unavailable.', { status: 503 })
+    console.error('[advisor] Could not start assistant response; using local fallback:', error)
+    aiCooldownUntil = Date.now() + AI_FAILURE_COOLDOWN_MS
+    return fallbackResponse()
+  }
+
+  // Wait for the provider to accept the stream before committing to an AI-mode
+  // response. Authentication, quota and network errors surface here, allowing
+  // the route to return the quick guide with the correct mode header instead of
+  // breaking an already-opened stream.
+  const connected = await new Promise<boolean>((resolve) => {
+    let settled = false
+    const finish = (value: boolean) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve(value)
+    }
+    const timer = setTimeout(() => {
+      try {
+        stream.abort()
+      } catch {
+        // Ignore abort errors.
+      }
+      finish(false)
+    }, 8_000)
+    stream.on('error', (error) => {
+      console.error('[advisor] AI provider unavailable; using local fallback:', error)
+      finish(false)
+    })
+    stream.on('abort', () => finish(false))
+    stream.on('connect', () => finish(true))
+  })
+
+  if (!connected) {
+    aiCooldownUntil = Date.now() + AI_FAILURE_COOLDOWN_MS
+    return fallbackResponse()
   }
 
   const encoder = new TextEncoder()
   let fullText = ''
+  let closed = false
 
   const readable = new ReadableStream({
     start(controller) {
+      const closeSafely = () => {
+        try {
+          controller.close()
+        } catch {
+          // The client may already have closed the stream.
+        }
+      }
+      const sendFallback = () => {
+        if (closed) return
+        closed = true
+        aiCooldownUntil = Date.now() + AI_FAILURE_COOLDOWN_MS
+        const partial = fullText.trim()
+        const continuation = partial ? `\n\n${continuationFallback()}` : ''
+        const finalText = partial ? partial + continuation : fullFallback()
+        fullText = finalText
+        try {
+          controller.enqueue(encoder.encode(partial ? continuation : finalText))
+        } catch {
+          // The client may already have closed the stream.
+        }
+        closeSafely()
+        void logConversation(
+          sessionId,
+          locale,
+          [...messages, { role: 'assistant', content: finalText }],
+          profile,
+        )
+      }
+
       stream.on('text', (text) => {
+        if (closed) return
         fullText += text
-        controller.enqueue(encoder.encode(text))
+        try {
+          controller.enqueue(encoder.encode(text))
+        } catch {
+          closed = true
+        }
       })
       stream.on('end', () => {
-        controller.close()
+        if (closed) return
+        if (!fullText.trim()) {
+          sendFallback()
+          return
+        }
+        closed = true
+        aiCooldownUntil = 0
+        closeSafely()
         void logConversation(
           sessionId,
           locale,
@@ -340,38 +498,26 @@ export async function POST(req: NextRequest) {
         )
       })
       stream.on('error', (error) => {
-        console.error('[advisor] Streaming response failed:', error)
-        controller.error(error)
+        console.error('[advisor] AI stream failed; using local fallback:', error)
+        sendFallback()
+      })
+      stream.on('abort', () => {
+        // Client cancelled; close quietly and avoid unhandled SDK rejections.
+        if (!closed) {
+          closed = true
+          closeSafely()
+        }
       })
     },
     cancel() {
-      stream.abort()
+      closed = true
+      try {
+        stream.abort()
+      } catch {
+        // Ignore abort failures from an already finished stream.
+      }
     },
   })
 
-  return new Response(readable, {
-    headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'no-cache, no-transform',
-      'X-Content-Type-Options': 'nosniff',
-      ...(advisorMatch?.candidates.length
-        ? {
-            'X-TBM-Advisor-Candidates': encodeURIComponent(
-              JSON.stringify(
-                advisorMatch.candidates.map(({ commercialPriority: _priority, ...candidate }) => candidate),
-              ),
-            ),
-            'X-TBM-Advisor-Needs-Engineer': String(advisorMatch.requiresEngineer),
-            'X-TBM-Advisor-Qualified': String(advisorMatch.technicalQualified),
-            'X-TBM-Advisor-Threshold': String(advisorMatch.threshold),
-            'X-TBM-Advisor-Confidence': String(
-              advisorMatch.candidates[0]?.confidencePercent ?? '',
-            ),
-          }
-        : {
-            'X-TBM-Advisor-Qualified': 'false',
-            'X-TBM-Advisor-Threshold': String(advisorSettings.technicalFitThreshold),
-          }),
-    },
-  })
+  return new Response(readable, { headers: buildHeaders('ai') })
 }

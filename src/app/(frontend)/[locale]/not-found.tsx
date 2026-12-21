@@ -1,6 +1,7 @@
 import { Link } from '@/i18n/navigation'
 import { Headphones, Home, Search, ShieldAlert } from 'lucide-react'
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import type { Locale } from '@/i18n/routing'
 
@@ -41,7 +42,8 @@ export default function NotFound() {
   return (
     <main className="relative isolate flex min-h-[72vh] items-center overflow-hidden bg-[#081a2c] px-5 py-32 text-white">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_20%,rgba(201,157,85,.18),transparent_30rem),linear-gradient(125deg,#07182a,#17344f)]" />
-      <div className="mx-auto w-full max-w-3xl text-center">
+      <DepthDecor variant="both" side="both" />
+      <div className="relative z-[2] mx-auto w-full max-w-3xl text-center">
         <div className="relative mx-auto mb-7 w-[156px] rounded-2xl border border-[#fff6e0]/90 bg-gradient-to-br from-[#fffaf0] via-[#ead9bb] to-[#d4ba8c] px-4 pb-3 pt-2.5 shadow-[0_18px_38px_rgba(0,0,0,.38),0_0_0_5px_rgba(201,157,85,.1)]">
           <BrandLogo className="block h-auto w-full object-contain" width={156} height={57} priority alt="گروه صنعتی TBM" />
         </div>

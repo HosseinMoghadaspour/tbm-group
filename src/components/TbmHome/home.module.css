@@ -237,8 +237,12 @@
 .contactCardCopy>a:not(.cardButton),.contactAddress { display:flex; align-items:center; gap:7px; margin:4px 0; color:rgba(255,255,255,.83); font-size: 12px; line-height:1.7; text-decoration:none; overflow-wrap:anywhere; }
 .contactCardCopy>a svg,.contactAddress svg { flex:0 0 auto; color:var(--goldLight); }
 .contactAddress { align-items:flex-start; }
-.contactPhoto { position:relative; flex:0 0 33%; min-width:90px; overflow:hidden; border-radius:12px 0 0 12px; background:#24384a; }
-.contactPhotoImage { object-fit:cover; object-position:center; }
+.contactVisual { position:relative; flex:0 0 33%; min-width:90px; align-self:center; display:grid; place-items:center; min-height:200px; }
+.contactRing,.contactRingAlt { position:absolute; width:148px; max-width:100%; aspect-ratio:1; border:1px solid rgba(227,198,147,.44); border-radius:50%; box-shadow:0 0 28px rgba(227,198,147,.1); }
+.contactRingAlt { width:116px; border-color:rgba(42,186,197,.42); transform:rotateX(65deg) rotate(-28deg); }
+.contactIcon { position:relative; width:88px; height:88px; display:grid; place-items:center; border:1px solid rgba(227,198,147,.75); border-radius:26px; color:var(--goldLight); background:radial-gradient(circle at 40% 25%,rgba(227,198,147,.22),rgba(9,35,54,.95)); box-shadow:0 0 34px rgba(227,198,147,.18),inset 0 0 23px rgba(227,198,147,.1); }
+.contactVisual>i { position:absolute; width:6px; height:6px; border-radius:50%; background:var(--goldLight); box-shadow:0 0 14px rgba(240,213,158,.7); }
+.contactVisual>i:nth-of-type(1){inset-block-start:21%;inset-inline-end:18%}.contactVisual>i:nth-of-type(2){inset-block-end:22%;inset-inline-start:15%}.contactVisual>i:nth-of-type(3){inset-block-start:29%;inset-inline-start:17%}
 .assuranceBar { width:min(1280px,calc(100% - 52px)); margin:0 auto 35px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; gap:10px; padding:15px 10px; border-top:1px solid rgba(201,157,85,.2); border-bottom:1px solid rgba(201,157,85,.2); }
 .assuranceBar>div { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--goldLight); font-size: 12px; line-height:1.7; }
 .assuranceBar svg { flex:0 0 auto; color:var(--goldLight); }
@@ -427,7 +431,7 @@
   .actionCard { min-height:245px; padding:17px; }
   .cardCopy h2,.contactCardCopy h2 { font-size:16px; }
   .crmVisual,.aiVisual { flex-basis:36%; }
-  .contactPhoto { flex-basis:32%; }
+  .contactVisual { flex-basis:32%; }
   .assuranceBar { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:14px 5px; }
   .assuranceBar>div { justify-content:flex-start; font-size: 12px; }
 }
@@ -437,7 +441,7 @@
   .productImageWrap { height:125px; }
   .actionCard { gap:7px; padding:14px 11px; }
   .crmVisual,.aiVisual { min-width:80px; flex-basis:31%; }
-  .contactPhoto { min-width:76px; }
+  .contactVisual { min-width:76px; }
   .cardCopy p,.contactCardCopy p { font-size: 13px; }
 }
 
@@ -520,3 +524,39 @@
   pointer-events: none;
 }
 .primaryButton:hover::after { transform: translateX(110%); }
+
+/* ---------- 3D micro-interactions ---------- */
+.heroFeature {
+  transition: color .22s ease, transform .22s ease;
+}
+.productIcon {
+  transition: transform .3s ease, background .22s ease, border-color .22s ease;
+}
+.statsBrand {
+  transition: transform .35s ease;
+}
+.assuranceBar > div {
+  transition: color .22s ease, transform .25s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .heroFeature:hover {
+    color: #fff;
+    transform: translateY(-2px);
+  }
+  .productCard:hover .productIcon {
+    transform: translateY(-2px) rotateY(14deg) rotateX(-4deg);
+    border-color: rgba(240, 213, 158, .7);
+    background: rgba(201, 157, 85, .18);
+  }
+  .statsBrand:hover {
+    transform: perspective(600px) rotateY(-8deg) translateY(-2px);
+  }
+  .assuranceBar > div:hover {
+    color: #fff;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroFeature, .productIcon, .statsBrand, .assuranceBar > div { transition: none; }
+  .heroFeature:hover, .productIcon:hover, .statsBrand:hover, .assuranceBar > div:hover { transform: none; }
+}

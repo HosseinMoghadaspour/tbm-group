@@ -1,0 +1,348 @@
+/* Decorative CSS-only 3D depth scene (no JS, no images). */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bounded {
+  inset-block-end: auto;
+  height: 480px;
+}
+
+/* Perspective grid floor */
+.floor {
+  position: absolute;
+  inset-inline: -18%;
+  bottom: -46%;
+  height: 86%;
+  opacity: .5;
+  background-image:
+    linear-gradient(rgba(201, 157, 85, .16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 157, 85, .16) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(680px) rotateX(66deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 42%, #000 12%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 50% 42%, #000 12%, transparent 72%);
+}
+
+/* Soft glow pools (gradients instead of blur filters for paint performance) */
+.orbA,
+.orbB {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+}
+
+.orbA {
+  top: -170px;
+  inset-inline-end: -90px;
+  background: radial-gradient(circle, rgba(201, 157, 85, .22), transparent 66%);
+}
+
+.orbB {
+  bottom: -180px;
+  inset-inline-start: -110px;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(35, 182, 200, .16), transparent 66%);
+}
+
+/* Tilted orbit rings */
+.ringA,
+.ringB,
+.ringC {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.ringA {
+  top: -190px;
+  inset-inline-end: 4%;
+  width: 420px;
+  height: 420px;
+  border: 1px solid rgba(240, 213, 158, .2);
+  transform: rotateX(70deg) rotateZ(-12deg);
+}
+
+.ringB {
+  top: -112px;
+  inset-inline-end: 8%;
+  width: 270px;
+  height: 270px;
+  border: 1.5px solid transparent;
+  border-top-color: rgba(111, 215, 223, .28);
+  border-bottom-color: rgba(240, 213, 158, .24);
+  animation: depthSpin 28s linear infinite;
+}
+
+.ringC {
+  bottom: -62px;
+  inset-inline-start: 14%;
+  width: 190px;
+  height: 190px;
+  border: 1px dashed rgba(240, 213, 158, .16);
+  transform: rotateX(70deg) rotateZ(22deg);
+}
+
+.start .ringA,
+.start .ringB {
+  inset-inline-end: auto;
+  inset-inline-start: 4%;
+}
+
+.start .ringC {
+  inset-inline-start: auto;
+  inset-inline-end: 14%;
+}
+
+.start .orbA {
+  inset-inline-end: auto;
+  inset-inline-start: -90px;
+}
+
+.start .orbB {
+  inset-inline-start: auto;
+  inset-inline-end: -110px;
+}
+
+.both .ringB {
+  inset-inline-end: auto;
+  inset-inline-start: 7%;
+}
+
+.both .ringC {
+  inset-inline-start: auto;
+  inset-inline-end: 16%;
+}
+
+@keyframes depthSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Floating 3D glass tiles ---------- */
+.tileStack {
+  position: absolute;
+  top: 50%;
+  width: 194px;
+  height: 194px;
+  margin-top: -97px;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.stackEnd {
+  inset-inline-end: clamp(6px, 4.4vw, 64px);
+}
+
+.stackStart {
+  inset-inline-start: clamp(6px, 4.4vw, 64px);
+}
+
+.tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 9px;
+  overflow: hidden;
+  padding: 16px;
+  border: 1px solid rgba(240, 213, 158, .42);
+  border-radius: 17px;
+  background:
+    radial-gradient(circle at 12% 6%, rgba(201, 157, 85, .22), transparent 58%),
+    linear-gradient(150deg, rgba(20, 58, 88, .94), rgba(5, 22, 40, .97));
+  box-shadow:
+    0 26px 50px rgba(0, 0, 0, .4),
+    inset 0 1px 0 rgba(255, 255, 255, .13),
+    0 0 0 1px rgba(255, 255, 255, .03);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.tile::after {
+  content: '';
+  position: absolute;
+  inset-inline: 14px;
+  top: 0;
+  height: 2px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent, rgba(240, 213, 158, .85), transparent);
+}
+
+.tile b {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-bottom: auto;
+  border-radius: 13px;
+  background: radial-gradient(circle at 34% 28%, #fff0c7, #d7ad61 52%, #8d672c);
+  box-shadow: 0 0 26px rgba(201, 157, 85, .42), inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+
+.tile b::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 2px solid rgba(7, 24, 41, .55);
+  border-radius: 5px;
+  transform: rotate(45deg);
+}
+
+.tile i {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(111, 215, 223, .78), rgba(111, 215, 223, .14));
+}
+
+.tile i:nth-of-type(1) {
+  width: 82%;
+}
+
+.tile i:nth-of-type(2) {
+  width: 62%;
+}
+
+.tile i:nth-of-type(3) {
+  width: 40%;
+  background: linear-gradient(90deg, rgba(240, 213, 158, .82), rgba(240, 213, 158, .16));
+}
+
+.tileMain {
+  --tz: 0px;
+  inset: 0;
+  transform: rotateY(-18deg) rotateX(8deg) translateZ(var(--tz));
+  animation: tileFloat 7s ease-in-out infinite;
+}
+
+.tileBack {
+  --tz: -64px;
+  top: -22px;
+  inset-inline-end: -24px;
+  width: 132px;
+  height: 132px;
+  padding: 12px;
+  border-radius: 14px;
+  opacity: .66;
+  transform: rotateY(-18deg) rotateX(8deg) translateZ(var(--tz));
+  animation: tileBackFloat 8.5s ease-in-out infinite;
+}
+
+.tileBack i {
+  height: 5px;
+}
+
+.tileFront {
+  --tz: 72px;
+  bottom: -26px;
+  inset-inline-start: -28px;
+  width: 126px;
+  height: 126px;
+  padding: 12px;
+  border-radius: 14px;
+  border-color: rgba(111, 215, 223, .38);
+  transform: rotateY(-18deg) rotateX(8deg) translateZ(var(--tz));
+  animation: tileFrontFloat 7.6s ease-in-out infinite;
+}
+
+.tileFront i {
+  height: 5px;
+  background: linear-gradient(90deg, rgba(240, 213, 158, .8), rgba(240, 213, 158, .14));
+}
+
+.tileFront i:nth-of-type(2) {
+  width: 54%;
+  background: linear-gradient(90deg, rgba(111, 215, 223, .78), rgba(111, 215, 223, .14));
+}
+
+@keyframes tileFloat {
+  0%,
+  100% {
+    transform: rotateY(-18deg) rotateX(8deg) translateZ(var(--tz, 0px)) translateY(0);
+  }
+  50% {
+    transform: rotateY(-18deg) rotateX(8deg) translateZ(var(--tz, 0px)) translateY(-9px);
+  }
+}
+
+@keyframes tileBackFloat {
+  0%,
+  100% {
+    transform: rotateY(-18deg) rotateX(8deg) translateZ(var(--tz, 0px)) translateY(0);
+  }
+  50% {
+    transform: rotateY(-18deg) rotateX(8deg) translateZ(var(--tz, 0px)) translateY(7px);
+  }
+}
+
+@keyframes tileFrontFloat {
+  0%,
+  100% {
+    transform: rotateY(-18deg) rotateX(8deg) translateZ(var(--tz, 0px)) translateY(0);
+  }
+  50% {
+    transform: rotateY(-18deg) rotateX(8deg) translateZ(var(--tz, 0px)) translateY(-7px);
+  }
+}
+
+@media (max-width: 1279px) {
+  .tileStack {
+    display: none;
+  }
+}
+
+@media (max-width: 1120px) {
+  .ringA {
+    opacity: .7;
+  }
+}
+
+@media (max-width: 720px) {
+  .floor,
+  .ringC,
+  .orbB {
+    display: none;
+  }
+
+  .ringA {
+    top: -230px;
+    inset-inline-end: -120px;
+    width: 330px;
+    height: 330px;
+    opacity: .55;
+  }
+
+  .start .ringA {
+    inset-inline-start: -120px;
+    inset-inline-end: auto;
+  }
+
+  .both .ringA {
+    inset-inline-end: -120px;
+    inset-inline-start: auto;
+  }
+
+  .ringB {
+    display: none;
+  }
+
+  .orbA {
+    opacity: .55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringB,
+  .tileMain,
+  .tileBack,
+  .tileFront {
+    animation: none;
+  }
+}

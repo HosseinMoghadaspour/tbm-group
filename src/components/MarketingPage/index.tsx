@@ -17,6 +17,7 @@ import {
 import type { Locale } from '@/i18n/routing'
 import type { MarketingPageData, ProductData } from '@/data/marketing'
 import { BrandLogo } from '@/components/BrandLogo'
+import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import styles from './MarketingPage.module.css'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -122,6 +123,7 @@ export function MarketingPage({ locale, path, data }: { locale: Locale; path: st
       <section className={styles.hero} data-motion="reveal">
         <Image src={data.image} alt={data.title} fill priority sizes="100vw" quality={85} className={styles.heroImage} />
         <div className={styles.heroShade} />
+        <DepthDecor variant="both" side="end" className={styles.heroDecor} />
         <div className={styles.heroInner}>
           <div className={styles.heroBrand}>
             <span className={styles.heroBrandHalo} aria-hidden="true" />
@@ -295,8 +297,18 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
     <main className={styles.page} dir={rtl ? 'rtl' : 'ltr'}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
       <section className={styles.productHero} data-motion="reveal">
-        <div className={styles.productHeroImage}>
-          <Image src={product.image} alt={product.title} fill priority sizes="(max-width: 900px) 100vw, 50vw" quality={85} />
+        <DepthDecor variant="orbit" className={styles.productHeroDecor} />
+        <div className={styles.productHeroVisual} data-motion="depth">
+          <div className={`${styles.productHeroImage} visualMain`}>
+            <Image src={product.image} alt={product.title} fill priority sizes="(max-width: 900px) 100vw, 50vw" quality={85} />
+          </div>
+          <div className={`${styles.productHeroBadge} visualProduct`} data-depth="16">
+            <span aria-hidden="true"><ShieldCheck size={18} /></span>
+            <div>
+              <strong>{locale === 'en' ? 'Official warranty' : locale === 'ar' ? 'ضمان رسمي' : 'گارانتی رسمی'}</strong>
+              <small>{locale === 'en' ? 'Technical support by TBM' : locale === 'ar' ? 'دعم فني من TBM' : 'پشتیبانی فنی TBM'}</small>
+            </div>
+          </div>
         </div>
         <div className={styles.productHeroCopy}>
           <div className={styles.productHeroBrand}>
@@ -328,12 +340,14 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
           {product.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </section>
 
-        <div className={styles.productInfoGrid} data-motion="stagger">
+        <div className={styles.productInfoGrid} data-motion="stagger" data-motion-tilt="true">
           <section className={styles.infoPanel}>
+            <span className={styles.cardShine} data-shine aria-hidden="true" />
             <h2>{t.features}</h2>
             <ul>{product.features.map((feature) => <li key={feature}><CheckCircle2 size={17} />{feature}</li>)}</ul>
           </section>
           <section className={styles.infoPanel}>
+            <span className={styles.cardShine} data-shine aria-hidden="true" />
             <h2>{t.applicationsTitle}</h2>
             <ul>{product.applications.map((application) => <li key={application}><CheckCircle2 size={17} />{application}</li>)}</ul>
           </section>
