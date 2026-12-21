@@ -1,9 +1,36 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { CalendarClock, Check, Clock, Film, Loader2, Newspaper, RefreshCw, Sparkles, X } from 'lucide-react'
 
 type StudioKind = 'article' | 'video'
+type Destination =
+  | 'instagram-story'
+  | 'instagram-post'
+  | 'eitaa'
+  | 'telegram'
+  | 'telegram-story'
+  | 'bale'
+  | 'whatsapp'
+  | 'rubika'
+
+const DESTINATIONS: Array<{ id: Destination; label: string }> = [
+  { id: 'instagram-story', label: 'استوری اینستاگرام' },
+  { id: 'instagram-post', label: 'پست اینستاگرام' },
+  { id: 'eitaa', label: 'کانال‌های ایتا' },
+  { id: 'telegram', label: 'ربات تلگرام' },
+  { id: 'telegram-story', label: 'استوری تلگرام' },
+  { id: 'bale', label: 'استوری بله' },
+  { id: 'whatsapp', label: 'استوری واتساپ' },
+  { id: 'rubika', label: 'کانال روبیکا' },
+]
+const DESTINATION_IDS = DESTINATIONS.map((item) => item.id)
+
+const readDestinations = (value: unknown): Destination[] => {
+  if (!Array.isArray(value)) return [...DESTINATION_IDS]
+  return DESTINATION_IDS.filter((id) => (value as unknown[]).includes(id))
+}
 
 type StudioItem = {
   id: string
@@ -53,6 +80,7 @@ export default function AdminStudio() {
   const [loadError, setLoadError] = useState('')
   const [kind, setKind] = useState<StudioKind>('article')
   const [prompt, setPrompt] = useState('')
+  const [destinations, setDestinations] = useState<Destination[]>([...DESTINATION_IDS])
   const [scheduledAt, setScheduledAt] = useState('')
   const [busy, setBusy] = useState('')
   const [notice, setNotice] = useState('')
@@ -102,7 +130,16 @@ export default function AdminStudio() {
       return
     }
     try {
-      const json = await post({ action: 'generate', kind, prompt, locale: 'fa' }, 'generate')
+      const json = await post(
+        {
+          action: 'generate',
+          kind,
+          prompt,
+          locale: 'fa',
+          ...(kind === 'video' ? { destinations } : {}),
+        },
+        'generate',
+      )
       if (json.duplicate) {
         setNotice('این پرامپت قبلاً استفاده شده و همان خروجی در فهرست پایین هست؛ برای جلوگیری از تکرار، خروجی جدیدی ساخته نشد.')
       } else {
@@ -136,6 +173,29 @@ export default function AdminStudio() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'عملیات انجام نشد.')
     }
+  }
+
+  const saveTargets = async (item: StudioItem, next: Destination[]) => {
+    try {
+      await post({ action: 'targets', id: item.id, destinations: next }, 'targets-' + item.id)
+      setItems((current) =>
+        current.map((entry) =>
+          entry.id === item.id
+            ? { ...entry, data: { ...entry.data, destinations: next } }
+            : entry,
+        ),
+      )
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ذخیرهٔ مقصد انجام نشد.')
+    }
+  }
+
+  const toggleItemTarget = (item: StudioItem, target: Destination) => {
+    const currentTargets = readDestinations(item.data?.destinations)
+    const next = currentTargets.includes(target)
+      ? currentTargets.filter((entry) => entry !== target)
+      : [...currentTargets, target]
+    void saveTargets(item, next)
   }
 
   const reject = async (item: StudioItem) => {
@@ -197,9 +257,31 @@ export default function AdminStudio() {
               <img src={item.coverUrl} alt={item.title} />
             </div>
           ) : null}
+          {item.kind === 'video' ? (
+            <div className="tbm-studio__targets">
+              <span>این ویدیو برای کدام بخش‌ها ارسال شود؟</span>
+              <div className="tbm-studio__targetList">
+                {DESTINATIONS.map((destination) => {
+                  const checked = readDestinations(data.destinations).includes(destination.id)
+                  return (
+                    <label key={destination.id} className={checked ? 'is-checked' : ''}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        disabled={busy === 'targets-' + item.id || item.status === 'applied'}
+                        onChange={() => toggleItemTarget(item, destination.id)}
+                      />
+                      <span>{destination.label}</span>
+                    </label>
+                  )
+                })}
+              </div>
+            </div>
+          ) : null}
           {item.kind === 'video' && item.status === 'pending' ? (
             <p className="tbm-tool__muted">
-              این بخش متن، سناریو، کپشن و کاور ویدیو را می‌سازد. برای ساخت فایل تصویری ویدیو، اتصال سرویس تولید ویدیو لازم است.
+              این بخش متن، سناریو، کپشن و کاور ویدیو را می‌سازد. برای ساخت فایل تصویری ویدیو، اتصال سرویس تولید ویدیو لازم است. برای ارسال فایل ویدیو به مقصدهای تیک‌خورده، از{' '}
+              <Link href="/admin/video-studio">استودیوی ویدیو</Link> استفاده کنید.
             </p>
           ) : null}
           {item.status === 'scheduled' ? (
@@ -312,6 +394,33 @@ export default function AdminStudio() {
             }
           />
         </div>
+
+        {kind === 'video' ? (
+          <div className="tbm-studio__targets">
+            <span>این ویدیو برای کدام بخش‌ها ارسال شود؟</span>
+            <div className="tbm-studio__targetList">
+              {DESTINATIONS.map((destination) => {
+                const checked = destinations.includes(destination.id)
+                return (
+                  <label key={destination.id} className={checked ? 'is-checked' : ''}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() =>
+                        setDestinations((current) =>
+                          current.includes(destination.id)
+                            ? current.filter((entry) => entry !== destination.id)
+                            : [...current, destination.id],
+                        )
+                      }
+                    />
+                    <span>{destination.label}</span>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
+        ) : null}
 
         <div className="tbm-tool__row">
           <button

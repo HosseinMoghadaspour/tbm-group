@@ -13,11 +13,14 @@ import { AdminBar } from '@/components/AdminBar'
 import { AnalyticsInitializer } from '@/components/AnalyticsInitializer'
 import { ChatWidget } from '@/components/ChatWidget'
 import { ScrollMotion } from '@/components/ScrollMotion'
+import { SupportBand } from '@/components/SupportBand'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
 import { routing, rtlLocales, type Locale } from '@/i18n/routing'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
+import { contactContent } from '@/data/contact-content'
+import { getSupportPhones, supportTelephoneE164, telHref } from '@/data/support'
 import { socialLinks } from '@/lib/marketing/social'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -46,6 +49,19 @@ export default async function RootLayout({ children, params }: Args) {
   // engines see the same language as the hreflang declarations.
   const htmlLang = locale === 'fa' ? 'fa-IR' : locale
   const siteUrl = getServerSideURL()
+  const supportPhones = getSupportPhones('fa')
+  const e164 = supportTelephoneE164()
+  const callPoint = (
+    phone: string,
+    contactType: string,
+    availableLanguage: string[] = ['Persian', 'English', 'Arabic'],
+  ) => ({
+    '@type': 'ContactPoint',
+    telephone: telHref(phone).replace('tel:', ''),
+    contactType,
+    areaServed: 'IR',
+    availableLanguage,
+  })
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -58,30 +74,28 @@ export default async function RootLayout({ children, params }: Args) {
         url: siteUrl + '/',
         description: 'TBM Industrial Group, operating since Iranian year 1386 (2007/2008), designs and manufactures power electronics equipment and supplies voltage stabilizers, UPS systems and industrial electrical solutions.',
         foundingDate: '2007',
-        logo: siteUrl + '/tbm-group-logo.png',
+        logo: {
+          '@type': 'ImageObject',
+          url: siteUrl + '/tbm-group-logo.png',
+          width: 500,
+          height: 183,
+        },
         image: siteUrl + '/tbm-group-logo.png',
-        email: 'info@tbmgroup.ir',
-        telephone: ['+98-21-88700280', '+98-61-42329070'],
+        email: contactContent.fa.emailAddresses.main,
+        telephone: e164,
+        faxNumber: telHref(contactContent.fa.phoneNumbers.fax).replace('tel:', ''),
         geo: {
           '@type': 'GeoCoordinates',
           latitude: 32.375985,
           longitude: 48.392542,
         },
         contactPoint: [
-          {
-            '@type': 'ContactPoint',
-            telephone: '+98-21-88700280',
-            contactType: 'sales',
-            areaServed: 'IR',
-            availableLanguage: ['Persian', 'English', 'Arabic'],
-          },
-          {
-            '@type': 'ContactPoint',
-            telephone: '+98-61-42329070',
-            contactType: 'customer support',
-            areaServed: 'IR',
-            availableLanguage: ['Persian', 'English', 'Arabic'],
-          },
+          callPoint(supportPhones.tehran, 'sales'),
+          callPoint(supportPhones.salesPrimary, 'sales'),
+          callPoint(supportPhones.salesSecondary, 'sales'),
+          callPoint(supportPhones.dezful, 'customer support'),
+          callPoint(supportPhones.afterSales, 'technical support'),
+          callPoint(supportPhones.emergency, 'emergency', ['Persian']),
         ],
         address: {
           '@type': 'PostalAddress',
@@ -136,7 +150,7 @@ export default async function RootLayout({ children, params }: Args) {
         <link href="/llms.txt" rel="alternate" type="text/plain" title="Machine-readable site summary" />
         <meta name="theme-color" content="#0a1e32" />
       </head>
-      <body>
+      <body className="tbm-site-body">
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <AdminBar adminBarProps={{ preview: isEnabled }} />
@@ -146,6 +160,7 @@ export default async function RootLayout({ children, params }: Args) {
             />
             <Header />
             {children}
+            <SupportBand locale={locale as Locale} />
             <ScrollMotion />
             <Footer />
             <ChatWidget locale={locale as Locale} />

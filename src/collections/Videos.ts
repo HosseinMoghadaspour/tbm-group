@@ -171,9 +171,9 @@ export const Videos: CollectionConfig = {
           label: { fa: 'متن پست و کانال (Caption)', en: 'Instagram / channel caption', ar: 'نص المنشور والقناة' },
           admin: {
             description: {
-              fa: 'برای پست اینستاگرام و همهٔ کانال‌ها (روبیکا، بله، ایتا و واتساپ) استفاده می‌شود.',
-              en: 'Used for the Instagram post and all channels (Rubika, Bale, Eitaa and WhatsApp).',
-              ar: 'يُستخدم لمنشور إنستغرام ولجميع القنوات (روبيكا، بله، إيتا وواتساب).',
+              fa: 'برای پست اینستاگرام و همهٔ کانال‌ها (روبیکا، بله، ایتا، تلگرام، استوری تلگرام و واتساپ) استفاده می‌شود.',
+              en: 'Used for the Instagram post and all channels (Rubika, Bale, Eitaa, Telegram, Telegram story and WhatsApp).',
+              ar: 'يُستخدم لمنشور إنستغرام ولجميع القنوات (روبيكا، بله، إيتا وتلغرام وواتساب).',
             },
           },
         },
@@ -181,7 +181,92 @@ export const Videos: CollectionConfig = {
           name: 'postEnabled',
           type: 'checkbox',
           defaultValue: true,
-          label: { fa: 'این ویدیو برای پست اینستاگرام مجاز است', en: 'Allowed for Instagram post', ar: 'مسموح لمنشور إنستغرام' },
+          label: { fa: 'تیک: پست اینستاگرام', en: 'Tick: Instagram post', ar: 'تحديد: منشور إنستغرام' },
+          admin: {
+            description: {
+              fa: 'اگر تیک نخورد، این ویدیو در پست اینستاگرام ارسال نمی‌شود.',
+              en: 'When unchecked, this video is not sent as an Instagram post.',
+              ar: 'عند إلغاء التحديد لا يُرسل هذا الفيديو كمنشور إنستغرام.',
+            },
+          },
+        },
+        {
+          name: 'destinationEitaa',
+          type: 'checkbox',
+          defaultValue: true,
+          label: { fa: 'تیک: کانال‌های ایتا', en: 'Tick: Eitaa channels', ar: 'تحديد: قنوات إيتا' },
+          admin: {
+            description: {
+              fa: 'ارسال این ویدیو به کانال‌های ایتا (چند شناسه را با ویرگول جدا کنید).',
+              en: 'Send this video to the configured Eitaa channels (separate multiple ids with commas).',
+              ar: 'إرسال هذا الفيديو إلى قنوات إيتا المهيأة.',
+            },
+          },
+        },
+        {
+          name: 'destinationTelegram',
+          type: 'checkbox',
+          defaultValue: true,
+          label: { fa: 'تیک: ربات تلگرام', en: 'Tick: Telegram bot', ar: 'تحديد: بوت تلغرام' },
+          admin: {
+            description: {
+              fa: 'ارسال این ویدیو از طریق ربات تلگرام به کانال/چت مقصد.',
+              en: 'Send this video through the Telegram bot to the configured channel/chat.',
+              ar: 'إرسال هذا الفيديو عبر بوت تلغرام إلى القناة المهيأة.',
+            },
+          },
+        },
+        {
+          name: 'destinationTelegramStory',
+          type: 'checkbox',
+          defaultValue: true,
+          label: { fa: 'تیک: استوری تلگرام', en: 'Tick: Telegram story', ar: 'تحديد: قصة تلغرام' },
+          admin: {
+            description: {
+              fa: 'ارسال این ویدیو به‌عنوان استوری تلگرام با متد postStory (نیازمند TELEGRAM_BUSINESS_CONNECTION_ID و دسترسی can_manage_stories).',
+              en: 'Send this video as a Telegram story with postStory (requires TELEGRAM_BUSINESS_CONNECTION_ID and can_manage_stories).',
+              ar: 'إرسال هذا الفيديو كقصة تلغرام عبر postStory.',
+            },
+          },
+        },
+        {
+          name: 'destinationBale',
+          type: 'checkbox',
+          defaultValue: true,
+          label: { fa: 'تیک: استوری بله', en: 'Tick: Bale story', ar: 'تحديد: قصة بله' },
+          admin: {
+            description: {
+              fa: 'ارسال این ویدیو از طریق ربات بله به کانال مقصد.',
+              en: 'Send this video through the Bale bot to the configured channel.',
+              ar: 'إرسال هذا الفيديو عبر بوت بله إلى القناة المهيأة.',
+            },
+          },
+        },
+        {
+          name: 'destinationWhatsapp',
+          type: 'checkbox',
+          defaultValue: true,
+          label: { fa: 'تیک: استوری واتساپ', en: 'Tick: WhatsApp story', ar: 'تحديد: قصة واتساب' },
+          admin: {
+            description: {
+              fa: 'ارسال این ویدیو با WhatsApp Cloud API به شماره‌های تنظیم‌شده.',
+              en: 'Send this video through the WhatsApp Cloud API to the configured numbers.',
+              ar: 'إرسال هذا الفيديو عبر WhatsApp Cloud API إلى الأرقام المهيأة.',
+            },
+          },
+        },
+        {
+          name: 'destinationRubika',
+          type: 'checkbox',
+          defaultValue: true,
+          label: { fa: 'تیک: کانال روبیکا', en: 'Tick: Rubika channel', ar: 'تحديد: قناة روبيكا' },
+          admin: {
+            description: {
+              fa: 'ارسال این ویدیو به کانال روبیکا.',
+              en: 'Send this video to the configured Rubika channel.',
+              ar: 'إرسال هذا الفيديو إلى قناة روبيكا المهيأة.',
+            },
+          },
         },
         {
           name: 'postStatus',
@@ -227,7 +312,7 @@ export const Videos: CollectionConfig = {
           admin: {
             readOnly: true,
             description: {
-              fa: 'آخرین نتیجهٔ ارسال به روبیکا، بله، ایتا و واتساپ برای هر ویدیو ذخیره می‌شود.',
+              fa: 'آخرین نتیجهٔ ارسال به روبیکا، بله، ایتا، تلگرام، استوری تلگرام و واتساپ برای هر ویدیو ذخیره می‌شود.',
               en: 'Stores the latest delivery result per channel for this video.',
               ar: 'يحفظ آخر نتيجة إرسال لكل قناة لهذا الفيديو.',
             },
@@ -244,7 +329,14 @@ export const Videos: CollectionConfig = {
           name: 'storyEnabled',
           type: 'checkbox',
           defaultValue: true,
-          label: { fa: 'این ویدیو برای استوری اینستاگرام مجاز است', en: 'Allowed for Instagram story', ar: 'مسموح لقصة إنستغرام' },
+          label: { fa: 'تیک: استوری اینستاگرام', en: 'Tick: Instagram story', ar: 'تحديد: قصة إنستغرام' },
+          admin: {
+            description: {
+              fa: 'اگر تیک نخورد، این ویدیو در استوری اینستاگرام ارسال نمی‌شود.',
+              en: 'When unchecked, this video is not sent as an Instagram story.',
+              ar: 'عند إلغاء التحديد لا يُرسل هذا الفيديو كقصة إنستغرام.',
+            },
+          },
         },
         {
           name: 'instagramVideoUrl',

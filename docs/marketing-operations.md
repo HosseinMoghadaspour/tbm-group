@@ -131,11 +131,19 @@ and recipient addresses never reach the browser.
 - public pages: `/[locale]/videos` and `/[locale]/videos/[slug]` with `VideoObject`
   schema, sitemap entries and IndexNow submission;
 - publishing API: `POST /api/social/publish` (admins only) with
-  `target`: `instagram-story`, `instagram-post`, `rubika`, `bale`, `eitaa` or
-  `whatsapp` and one of `videoId` / `mediaId`;
+  `target`: `instagram-story`, `instagram-post`, `rubika`, `bale`, `eitaa`,
+  `telegram`, `telegram-story` or `whatsapp` and one of `videoId` / `mediaId`;
+- destination checkboxes: each video stores `storyEnabled`, `postEnabled` and
+  the channel targets `destinationEitaa`, `destinationTelegram`,
+  `destinationTelegramStory`, `destinationBale`, `destinationWhatsapp`,
+  `destinationRubika`. They are
+  saved from the video edit form or the Video Studio checkboxes through
+  `POST /api/social/targets`. The publish endpoint refuses any target whose
+  checkbox is off;
 - legacy endpoint: `POST /api/instagram/story` is kept for existing scripts;
 - studio: `/admin/video-studio` shows requirements, connection status, video
-  status and story/post/channel buttons per video;
+  status, destination checkboxes per video and one **Send to ticked
+  destinations** button;
 - images and media files: the Media edit view includes a **Publish to Instagram
   and channels** panel (caption, story/post and channel buttons).
 
@@ -170,6 +178,11 @@ BALE_BOT_TOKEN=
 BALE_CHANNEL_ID=
 EITAA_API_TOKEN=
 EITAA_CHANNEL_ID=
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHANNEL_ID=
+TELEGRAM_CHAT_ID=
+TELEGRAM_BUSINESS_CONNECTION_ID=
+TELEGRAM_STORY_ACTIVE_PERIOD=86400
 WHATSAPP_ACCESS_TOKEN=
 WHATSAPP_PHONE_NUMBER_ID=
 WHATSAPP_RECIPIENTS=
@@ -184,6 +197,17 @@ WHATSAPP_RECIPIENTS=
 - **Eitaa**: EitaaYar bot API (`https://eitaayar.ir/api/{token}/sendFile`).
   Add the EitaaYar bot (`@sender`) to the channel as admin and use the channel
   `chat_id` from the EitaaYar panel (or the channel username without `@`).
+  `EITAA_CHANNEL_ID` accepts a comma-separated list to post to several
+  channels at once.
+- **Telegram**: bot API (`sendPhoto` / `sendVideo`) via
+  `https://api.telegram.org`. Add the bot to the target channel/chat as admin
+  and set `TELEGRAM_CHANNEL_ID` (or `TELEGRAM_CHAT_ID`); comma-separated ids
+  are supported for multiple destinations.
+- **Telegram story**: bot API `postStory` with
+  `TELEGRAM_BUSINESS_CONNECTION_ID` (the bot needs the `can_manage_stories`
+  business right); `TELEGRAM_STORY_ACTIVE_PERIOD` is one of `21600`, `43200`,
+  `86400` (default) or `172800` seconds. Videos for Telegram stories should be
+  vertical, up to 60 seconds and 30 MB.
 - **WhatsApp**: Meta does not provide a public API for posting to WhatsApp
   Status or WhatsApp Channels. The integration therefore uses the official
   WhatsApp Business Cloud API to send the image/video message to the phone

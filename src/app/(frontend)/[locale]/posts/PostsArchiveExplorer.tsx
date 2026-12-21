@@ -6,9 +6,11 @@ import type { Category, Media, Post } from '@/payload-types'
 import type { Locale } from '@/i18n/routing'
 import {
   ArrowLeft, ArrowUpLeft, BookOpen, CalendarDays, FileText, Folder, FolderOpen,
-  GraduationCap, Headphones, Mail, Phone, PlayCircle, Search, ShieldCheck,
+  GraduationCap, Headphones, Mail, PlayCircle, Search, ShieldCheck,
   Sparkles, Video, Wrench, Zap,
 } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import styles from './posts.module.css'
 
 type ArchivePost = Pick<Post, 'id' | 'title' | 'slug' | 'categories' | 'meta' | 'heroImage' | 'publishedAt'>
@@ -58,7 +60,6 @@ const copy = {
     help: 'نیاز به راهنمایی بیشتر دارید؟',
     helpText: 'تیم متخصصان TBM آماده پاسخ‌گویی به پرسش‌های فنی و راهنمایی شماست.',
     contact: 'ارتباط با کارشناسان',
-    phone: '۰۲۱-۸۸۷۰۰۲۸۰',
     email: 'info@tbmgroup.ir',
     benefits: [
       ['محتوای تخصصی', 'مقالات فنی و کاربردی'],
@@ -107,7 +108,6 @@ const copy = {
     help: 'Need additional guidance?',
     helpText: 'TBM specialists are ready to answer technical questions and guide you.',
     contact: 'Contact our specialists',
-    phone: '+98 21 8870 0280',
     email: 'info@tbmgroup.ir',
     benefits: [
       ['Expert content', 'Technical and practical articles'],
@@ -156,7 +156,6 @@ const copy = {
     help: 'هل تحتاج إلى مزيد من الإرشاد؟',
     helpText: 'فريق TBM المتخصص مستعد للإجابة عن أسئلتك الفنية وإرشادك.',
     contact: 'تواصل مع المختصين',
-    phone: '+98 21 8870 0280',
     email: 'info@tbmgroup.ir',
     benefits: [
       ['محتوى متخصص', 'مقالات فنية وعملية'],
@@ -262,6 +261,16 @@ export function PostsArchiveExplorer({
         />
         <div className={styles.heroShade} />
         <div className={styles.archiveHeroInner}>
+          <div className={styles.heroBrand}>
+            <span className={styles.heroBrandHalo} aria-hidden="true" />
+            <BrandLogo
+              className={styles.heroBrandLogo}
+              width={148}
+              height={54}
+              priority
+              alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+            />
+          </div>
           <span className={styles.heroEyebrow}><Sparkles size={14} />{t.eyebrow}</span>
           <h1>{t.title}</h1>
           <p>{t.description}</p>
@@ -420,9 +429,16 @@ export function PostsArchiveExplorer({
             </ol>
           </section>
           <section className={styles.contactCard} data-motion="reveal">
+            <div className={styles.contactBrand}>
+              <BrandLogo width={124} height={45} alt="TBM Group" />
+            </div>
             <div className={styles.contactIcon}><Headphones size={24} /></div>
             <h2>{t.help}</h2><p>{t.helpText}</p>
-            <a href="tel:+982188700280"><Phone size={16} />{t.phone}</a>
+            <SupportPhoneList
+              locale={locale}
+              ids={['tehran', 'salesPrimary', 'afterSales']}
+              className={styles.contactPhones}
+            />
             <a href={'mailto:' + t.email}><Mail size={16} />{t.email}</a>
             <Link href="/contact" className={styles.contactButton}>{t.contact}<ArrowLeft size={16} /></Link>
           </section>

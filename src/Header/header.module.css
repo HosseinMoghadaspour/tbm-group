@@ -147,3 +147,212 @@
   .headerScrolled { background:rgba(7,20,35,.95); }
   .headerScrolled .headerInner { min-height:66px; }
 }
+
+/* ---------- Support call menu (all phone lines) ---------- */
+.callGroup {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+}
+.callGroup .headerCta {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-inline-end: 0;
+  padding-inline-end: 11px;
+}
+.callToggle {
+  width: 31px;
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(229, 192, 125, .65);
+  border-start-end-radius: 7px;
+  border-end-end-radius: 7px;
+  color: #f1d8a9;
+  background: rgba(10, 26, 43, .32);
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.callToggle:hover,
+.callToggle[aria-expanded='true'] {
+  color: #16253a;
+  background: #eacb91;
+}
+.callToggle svg {
+  transition: transform .22s ease;
+}
+.callToggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.callMenu {
+  position: absolute;
+  top: calc(100% + 11px);
+  inset-inline-end: 0;
+  z-index: 90;
+  width: min(356px, calc(100vw - 28px));
+  padding: 12px;
+  border: 1px solid rgba(229, 192, 125, .45);
+  border-radius: 16px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(201, 157, 85, .18), transparent 55%),
+    linear-gradient(160deg, #0e2b45, #071a2d);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(255, 255, 255, .07);
+  animation: callMenuIn .2s ease both;
+}
+@keyframes callMenuIn {
+  from { opacity: 0; transform: translateY(-6px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.callMenuHead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 2px 3px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  color: #f0d59e;
+}
+.callMenuHead strong {
+  display: block;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+.callMenuHead small {
+  display: block;
+  margin-top: 1px;
+  color: #9fb1c2;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.callMenuList {
+  display: grid;
+  gap: 5px;
+  padding: 9px 0;
+}
+.callMenuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 9px;
+  color: #fff;
+  background: rgba(255, 255, 255, .035);
+  text-decoration: none;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.callMenuItem:hover {
+  transform: translateY(-1px);
+  border-color: rgba(240, 213, 158, .55);
+  background: rgba(201, 157, 85, .13);
+}
+.callMenuItem > span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  text-align: start;
+}
+.callMenuItem small {
+  color: #f0d59e;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+.callMenuItem bdi {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.5;
+  letter-spacing: .02em;
+  unicode-bidi: isolate;
+}
+.callMenuItem svg {
+  flex: 0 0 auto;
+  color: #f0d59e;
+}
+.callMenuFooter {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 8px;
+  color: #14263a;
+  background: linear-gradient(130deg, #f1d8a9, #c99d55);
+  font-size: 11.5px;
+  font-weight: 850;
+  text-decoration: none;
+}
+
+/* Mobile navigation lists every support line as well. */
+.mobileSupport { display: none; }
+@media (max-width: 1200px) {
+  .callGroup { display: none; }
+  .mobileSupport {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+  }
+  .mobileSupportHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 7px;
+    margin: 0 0 8px;
+    color: #f0d59e;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  .mobileSupportHead small {
+    color: #9fb1c2;
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .mobilePhones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .mobilePhones a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 8px 9px;
+    border: 1px solid rgba(240, 213, 158, .22);
+    border-radius: 9px;
+    color: #fff;
+    background: rgba(255, 255, 255, .04);
+    text-decoration: none;
+  }
+  .mobilePhones a:hover {
+    border-color: rgba(240, 213, 158, .6);
+    background: rgba(201, 157, 85, .12);
+  }
+  .mobilePhones small {
+    color: #d5bd92;
+    font-size: 10px;
+    line-height: 1.55;
+  }
+  .mobilePhones bdi {
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 850;
+    letter-spacing: .02em;
+    line-height: 1.5;
+    unicode-bidi: isolate;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .callMenu { animation: none; }
+  .callToggle svg,
+  .callMenuItem { transition: none; }
+}

@@ -16,16 +16,18 @@ type MarketingConfig = {
 type Target = 'instagram-story' | 'instagram-post' | ChannelId
 
 const CHANNELS: Array<{ id: ChannelId; fa: string; en: string; ar: string }> = [
+  { id: 'eitaa', fa: 'کانال‌های ایتا', en: 'Eitaa channels', ar: 'قنوات إيتا' },
+  { id: 'telegram', fa: 'ربات تلگرام', en: 'Telegram bot', ar: 'بوت تلغرام' },
+  { id: 'telegram-story', fa: 'استوری تلگرام', en: 'Telegram story', ar: 'قصة تلغرام' },
+  { id: 'bale', fa: 'استوری بله', en: 'Bale story', ar: 'قصة بله' },
+  { id: 'whatsapp', fa: 'استوری واتساپ', en: 'WhatsApp story', ar: 'قصة واتساب' },
   { id: 'rubika', fa: 'کانال روبیکا', en: 'Rubika channel', ar: 'قناة روبيكا' },
-  { id: 'bale', fa: 'کانال بله', en: 'Bale channel', ar: 'قناة بله' },
-  { id: 'eitaa', fa: 'کانال ایتا', en: 'Eitaa channel', ar: 'قناة إيتا' },
-  { id: 'whatsapp', fa: 'واتساپ', en: 'WhatsApp', ar: 'واتساب' },
 ]
 
 const copy = {
   fa: {
     title: 'انتشار در اینستاگرام و کانال‌ها',
-    note: 'فایل باید ذخیره شده و از طریق آدرس عمومی HTTPS در دسترس باشد. برای واتساپ، به‌جای استوری/کانال، پیام به شماره‌های تنظیم‌شده در WhatsApp Cloud API ارسال می‌شود.',
+    note: 'فایل باید ذخیره شده و از طریق آدرس عمومی HTTPS در دسترس باشد. ایتا از طریق EitaaYar، تلگرام با ربات، استوری تلگرام با postStory (نیازمند اتصال Business)، بله از طریق ربات و واتساپ با WhatsApp Cloud API ارسال می‌شود؛ برای واتساپ، به‌جای استوری/کانال، پیام به شماره‌های تنظیم‌شده در WhatsApp Cloud API ارسال می‌شود.',
     caption: 'متن پست / کانال (Caption)',
     placeholder: 'متن کوتاه برای پست اینستاگرام و کانال‌ها…',
     story: 'استوری اینستاگرام',
@@ -37,7 +39,7 @@ const copy = {
   },
   en: {
     title: 'Publish to Instagram and channels',
-    note: 'Save the file first and make sure it is reachable over a public HTTPS URL. WhatsApp does not expose a Status/Channel posting API, so messages are sent to configured numbers through the WhatsApp Cloud API.',
+    note: 'Save the file first and make sure it is reachable over a public HTTPS URL. Eitaa uses EitaaYar, Telegram uses the bot API, Telegram story uses postStory (requires a Business connection), Bale uses its bot API and WhatsApp uses the WhatsApp Cloud API. WhatsApp does not expose an official Status/Channel posting API, so messages are sent to configured numbers through the WhatsApp Cloud API.',
     caption: 'Post / channel caption',
     placeholder: 'Short caption for Instagram and channels…',
     story: 'Instagram story',
@@ -49,7 +51,7 @@ const copy = {
   },
   ar: {
     title: 'النشر على إنستغرام والقنوات',
-    note: 'احفظ الملف أولاً وتأكد من إمكانية الوصول إليه عبر رابط HTTPS عام. لا يوفر واتساب واجهة للنشر في الحالة أو القناة، لذلك تُرسل الرسائل إلى الأرقام المهيأة عبر WhatsApp Cloud API.',
+    note: 'احفظ الملف أولاً وتأكد من إمكانية الوصول إليه عبر رابط HTTPS عام. تُستخدم EitaaYar لإيتا وواجهة البوت لتلغرام وpostStory لقصة تلغرام (يتطلب اتصال Business) وبله وWhatsApp Cloud API لواتساب. لا يوفر واتساب واجهة رسمية للنشر في الحالة أو القناة، لذلك تُرسل الرسائل إلى الأرقام المهيأة عبر WhatsApp Cloud API.',
     caption: 'نص المنشور / القناة',
     placeholder: 'نص قصير لمنشور إنستغرام والقنوات…',
     story: 'قصة إنستغرام',

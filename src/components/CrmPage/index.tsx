@@ -10,13 +10,14 @@ import {
   Headphones,
   Lock,
   Mail,
-  PhoneCall,
   Send,
   ShieldCheck,
   Users,
   Zap,
 } from 'lucide-react'
 
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { HeroPowerScene } from '@/components/TbmHome/HeroPowerScene'
 import { contactContent } from '@/data/contact-content'
 import type { Locale } from '@/i18n/routing'
@@ -540,9 +541,9 @@ export function CrmPage({ locale }: { locale: Locale }) {
   const [form, setForm] = useState<FormState>(emptyForm)
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [tracking, setTracking] = useState('')
-  const phone = contactContent.fa.phoneNumbers.tehran
-  const email = contactContent.fa.emailAddresses.main
-  const phoneHref = '+98' + phone.replace(/\D/g, '').replace(/^0/, '')
+  const contact = contactContent[locale] ?? contactContent.fa
+  const email = contact.emailAddresses.main
+  const logoAlt = locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'
 
   const update = <K extends keyof FormState>(field: K, value: FormState[K]) => {
     setForm((previous) => ({ ...previous, [field]: value }))
@@ -592,6 +593,10 @@ export function CrmPage({ locale }: { locale: Locale }) {
         <HeroPowerScene className={styles.heroScene} anchor={locale === 'en' ? 'right' : 'left'} />
         <div className={styles.heroOverlay} />
         <div className={styles.heroInner}>
+          <div className={styles.heroBrand}>
+            <span className={styles.heroBrandHalo} aria-hidden="true" />
+            <BrandLogo className={styles.heroBrandLogo} width={160} height={59} priority alt={logoAlt} />
+          </div>
           <p className={styles.eyebrow}>{t.eyebrow}</p>
           <h1>{t.title}</h1>
           <p>{t.subtitle}</p>
@@ -642,11 +647,18 @@ export function CrmPage({ locale }: { locale: Locale }) {
           <section className={styles.support}>
             <h3><Headphones size={16} />{t.supportTitle}</h3>
             <p>{t.supportText}</p>
-            <a href={'tel:' + phoneHref}><PhoneCall size={14} /><bdi>{phone}</bdi></a>
             <a href={'mailto:' + email}><Mail size={14} />{email}</a>
             <span><Clock size={14} />{t.supportHours}</span>
             <a className={styles.supportButton} href="#crm-form">{t.supportButton}</a>
           </section>
+          <div className={styles.supportPhones}>
+            <SupportPhoneList
+              locale={locale}
+              layout="list"
+              dense
+              ids={['tehran', 'salesPrimary', 'afterSales', 'emergency']}
+            />
+          </div>
         </aside>
 
         <div className={styles.formColumn}>

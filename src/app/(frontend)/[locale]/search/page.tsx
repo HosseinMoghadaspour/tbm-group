@@ -8,7 +8,9 @@ import { Search } from '@/search/Component'
 import type { Locale } from '@/i18n/routing'
 import styles from './search.module.css'
 import { Link } from '@/i18n/navigation'
-import { ArrowLeft, Search as SearchIcon } from 'lucide-react'
+import { ArrowLeft, Headphones, Search as SearchIcon } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import type { CardPostData } from '@/components/Card'
 import { productCatalog } from '@/data/marketing'
 import { getCMSProductCatalog } from '@/utilities/cmsContent'
@@ -125,6 +127,16 @@ export default async function SearchPage({ params, searchParams }: Args) {
       <PageClient />
       <section className={styles.searchHero}>
         <div className={styles.searchHeroInner}>
+          <div className={styles.heroBrand}>
+            <span className={styles.heroBrandHalo} aria-hidden="true" />
+            <BrandLogo
+              className={styles.heroBrandLogo}
+              width={146}
+              height={53}
+              priority
+              alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+            />
+          </div>
           <p>{t.eyebrow}</p>
           <h1>{t.title}</h1>
           <span>{t.intro}</span>
@@ -205,6 +217,18 @@ export default async function SearchPage({ params, searchParams }: Args) {
           </div>
         </section>
       )}
+
+      <section className={styles.searchSupport} aria-label={locale === 'en' ? 'TBM support lines' : locale === 'ar' ? 'خطوط دعم TBM' : 'خطوط پشتیبانی TBM'}>
+        <p>
+          <Headphones size={15} aria-hidden="true" />
+          {locale === 'en'
+            ? 'Prefer to ask directly? Call TBM specialists.'
+            : locale === 'ar'
+              ? 'هل تفضل السؤال مباشرة؟ اتصل بمتخصصي TBM.'
+              : 'ترجیح می‌دهید مستقیم بپرسید؟ با کارشناسان TBM تماس بگیرید.'}
+        </p>
+        <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+      </section>
     </main>
   )
 }

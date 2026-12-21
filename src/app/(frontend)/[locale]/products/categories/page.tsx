@@ -6,6 +6,8 @@ import config from '@payload-config'
 import {
   BatteryCharging,
   Building2,
+  Clock3,
+  Headphones,
   Layers,
   PlugZap,
   Sun,
@@ -14,9 +16,14 @@ import {
 
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
+import { supportHours } from '@/data/support'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { defaultProductCategories, type ProductGroup } from '@/data/productCategories'
+import { buildProductDialogData } from '@/data/productKnowledge'
+import { ProductDialogTrigger } from '@/components/ProductDialog/ProductDialogTrigger'
 
 import styles from './categories.module.css'
 
@@ -136,6 +143,16 @@ export default async function ProductCategoriesPage({ params }: Props) {
       </nav>
 
       <header className={styles.hero}>
+        <div className={styles.brand}>
+          <span className={styles.brandHalo} aria-hidden="true" />
+          <BrandLogo
+            className={styles.brandLogo}
+            width={142}
+            height={52}
+            priority
+            alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+          />
+        </div>
         <p className={styles.eyebrow}>
           {locale === 'en'
             ? 'TBM GROUP / PRODUCT CATEGORIES'
@@ -167,63 +184,94 @@ export default async function ProductCategoriesPage({ params }: Props) {
                 </header>
 
                 <div className={styles.categories}>
-                  {(group.categories ?? []).map((category, categoryIndex) => (
-                    <article className={styles.category} key={String(category.title) + categoryIndex}>
-                      <h3>{category.title}</h3>
-                      {category.description ? <p className={styles.categoryText}>{category.description}</p> : null}
+                  {(group.categories ?? []).map((category, categoryIndex) => {
+                    const dialogData = buildProductDialogData({
+                      id: `${group.title}-${category.title}-${categoryIndex}`,
+                      locale,
+                      title: category.title,
+                      groupTitle: group.title,
+                      groupIcon: group.icon,
+                      groupImage: group.image,
+                      description: category.description,
+                      capacities: category.capacities?.map((item) => item.value),
+                      series: category.series?.map((series) => ({
+                        title: series.title,
+                        items: (series.capacities ?? []).map((item) => item.value),
+                      })),
+                      table:
+                        category.table?.columns?.length && category.table?.rows?.length
+                          ? {
+                              headers: category.table.columns.map((column) => column.label),
+                              rows: category.table.rows.map((row) =>
+                                (row.cells ?? []).map((cell) => cell.value),
+                              ),
+                            }
+                          : undefined,
+                    })
 
-                      {category.series?.length ? (
-                        <div className={styles.seriesGrid}>
-                          {category.series.map((series, seriesIndex) => (
-                            <div className={styles.series} key={String(series.title) + seriesIndex}>
-                              <h4>{series.title}</h4>
-                              {series.capacities?.length ? (
-                                <ul className={styles.capacities}>
-                                  {series.capacities.map((item, itemIndex) => (
-                                    <li key={String(item.value) + itemIndex}>{item.value}</li>
-                                  ))}
-                                </ul>
-                              ) : null}
-                            </div>
-                          ))}
-                        </div>
-                      ) : null}
+                    return (
+                      <ProductDialogTrigger
+                        className={styles.category}
+                        data={dialogData}
+                        locale={locale}
+                        key={String(category.title) + categoryIndex}
+                      >
+                        <h3>{category.title}</h3>
+                        {category.description ? <p className={styles.categoryText}>{category.description}</p> : null}
 
-                      {!category.series?.length && category.capacities?.length ? (
-                        <>
-                          <p className={styles.sectionLabel}>{t.capacities}</p>
-                          <ul className={styles.capacities}>
-                            {category.capacities.map((item, itemIndex) => (
-                              <li key={String(item.value) + itemIndex}>{item.value}</li>
+                        {category.series?.length ? (
+                          <div className={styles.seriesGrid}>
+                            {category.series.map((series, seriesIndex) => (
+                              <div className={styles.series} key={String(series.title) + seriesIndex}>
+                                <h4>{series.title}</h4>
+                                {series.capacities?.length ? (
+                                  <ul className={styles.capacities}>
+                                    {series.capacities.map((item, itemIndex) => (
+                                      <li key={String(item.value) + itemIndex}>{item.value}</li>
+                                    ))}
+                                  </ul>
+                                ) : null}
+                              </div>
                             ))}
-                          </ul>
-                        </>
-                      ) : null}
+                          </div>
+                        ) : null}
 
-                      {category.table?.columns?.length && category.table?.rows?.length ? (
-                        <div className={styles.tableWrap}>
-                          <table>
-                            <thead>
-                              <tr>
-                                {category.table.columns.map((column, columnIndex) => (
-                                  <th key={String(column.label) + columnIndex}>{column.label}</th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {category.table.rows.map((row, rowIndex) => (
-                                <tr key={rowIndex}>
-                                  {(row.cells ?? []).map((cell, cellIndex) => (
-                                    <td key={cellIndex}>{cell.value}</td>
+                        {!category.series?.length && category.capacities?.length ? (
+                          <>
+                            <p className={styles.sectionLabel}>{t.capacities}</p>
+                            <ul className={styles.capacities}>
+                              {category.capacities.map((item, itemIndex) => (
+                                <li key={String(item.value) + itemIndex}>{item.value}</li>
+                              ))}
+                            </ul>
+                          </>
+                        ) : null}
+
+                        {category.table?.columns?.length && category.table?.rows?.length ? (
+                          <div className={styles.tableWrap}>
+                            <table>
+                              <thead>
+                                <tr>
+                                  {category.table.columns.map((column, columnIndex) => (
+                                    <th key={String(column.label) + columnIndex}>{column.label}</th>
                                   ))}
                                 </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      ) : null}
-                    </article>
-                  ))}
+                              </thead>
+                              <tbody>
+                                {category.table.rows.map((row, rowIndex) => (
+                                  <tr key={rowIndex}>
+                                    {(row.cells ?? []).map((cell, cellIndex) => (
+                                      <td key={cellIndex}>{cell.value}</td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        ) : null}
+                      </ProductDialogTrigger>
+                    )
+                  })}
                 </div>
               </section>
             )
@@ -232,6 +280,26 @@ export default async function ProductCategoriesPage({ params }: Props) {
       ) : (
         <p className={styles.empty}>{t.empty}</p>
       )}
+
+      <section className={styles.supportBox} aria-label={locale === 'en' ? 'TBM support lines' : locale === 'ar' ? 'خطوط دعم TBM' : 'خطوط پشتیبانی TBM'}>
+        <div className={styles.supportHead}>
+          <span className={styles.supportIcon} aria-hidden="true"><Headphones size={20} /></span>
+          <div>
+            <strong>
+              {locale === 'en'
+                ? 'Talk directly to a TBM specialist'
+                : locale === 'ar'
+                  ? 'تواصل مباشرة مع متخصص TBM'
+                  : 'تماس مستقیم با کارشناس TBM'}
+            </strong>
+            <small>
+              <Clock3 size={13} aria-hidden="true" />
+              {supportHours[locale] ?? supportHours.fa}
+            </small>
+          </div>
+        </div>
+        <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+      </section>
 
       <div className={styles.actions}>
         <Link href="/products">{t.products} ↗</Link>

@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   CircuitBoard,
   ClipboardCheck,
+  Clock3,
   Factory,
   Gauge,
   Headphones,
@@ -22,10 +23,15 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
+import { supportHours } from '@/data/support'
 import { marketingPages, type MarketingPageData } from '@/data/marketing'
 import type { ProductGroup } from '@/data/productCategories'
+import { buildProductDialogData } from '@/data/productKnowledge'
+import { ProductDialogTrigger } from '@/components/ProductDialog/ProductDialogTrigger'
 import { getServerSideURL } from '@/utilities/getURL'
 import { ServiceRequestForm } from './ServiceRequestForm'
 import styles from './ReferencePages.module.css'
@@ -49,6 +55,7 @@ type CatalogFamily = {
   id: string
   title: string
   icon: ComponentType<{ size?: number; strokeWidth?: number }>
+  groupIcon?: string
   image: string
   branches: CatalogNode[]
   tables?: CatalogTable[]
@@ -144,6 +151,24 @@ const catalogText = {
   },
 } satisfies Record<Locale, Record<string, string | string[][]>>
 
+const catalogSupportCopy = {
+  fa: {
+    title: 'برای انتخاب مدل و ظرفیت مناسب مشاوره بگیرید',
+    text: 'کارشناسان TBM برای مشاوره فنی، استعلام قیمت و تأیید ظرفیت در کنار شما هستند.',
+    cta: 'ثبت درخواست مشاوره',
+  },
+  en: {
+    title: 'Get advice on the right model and capacity',
+    text: 'TBM specialists help with technical consultation, quotations and capacity checks.',
+    cta: 'Submit a consultation request',
+  },
+  ar: {
+    title: 'احصلوا على استشارة لاختيار الطراز والسعة المناسبين',
+    text: 'متخصصو TBM جاهزون للاستشارة الفنية وعروض الأسعار وتأكيد السعة.',
+    cta: 'تسجيل طلب استشارة',
+  },
+} satisfies Record<Locale, { title: string; text: string; cta: string }>
+
 const capacitiesVA = ['1000VA', '2000VA', '3000VA', '6000VA', '8000VA', '10000VA', '12000VA']
 const capacitiesKVA = ['10kVA', '15kVA', '20kVA', '30kVA', '40kVA', '50kVA', '60kVA']
 
@@ -187,9 +212,19 @@ function Capacities({ items }: { items: string[] }) {
   )
 }
 
-function CatalogNodeView({ node, depth = 0 }: { node: CatalogNode; depth?: number }) {
-  return (
-    <div className={depth === 0 ? styles.branchNode : styles.nestedNode}>
+function CatalogNodeView({
+  node,
+  depth = 0,
+  locale,
+  family,
+}: {
+  node: CatalogNode
+  depth?: number
+  locale?: Locale
+  family?: CatalogFamily
+}) {
+  const content = (
+    <>
       <h3>{node.title}</h3>
       {node.note && <p className={styles.nodeNote}>{node.note}</p>}
       {node.headers && node.rows && (
@@ -207,11 +242,39 @@ function CatalogNodeView({ node, depth = 0 }: { node: CatalogNode; depth?: numbe
       {node.items && <Capacities items={node.items} />}
       {node.children && (
         <div className={styles.nestedGrid}>
-          {node.children.map((child) => <CatalogNodeView key={child.title} node={child} depth={depth + 1} />)}
+          {node.children.map((child) => (
+            <CatalogNodeView key={child.title} node={child} depth={depth + 1} />
+          ))}
         </div>
       )}
-    </div>
+    </>
   )
+
+  if (depth === 0 && locale && family) {
+    const dialogData = buildProductDialogData({
+      id: `${family.id}-${node.title}`,
+      locale,
+      title: node.title,
+      groupTitle: family.title,
+      groupIcon: family.groupIcon,
+      groupImage: family.image,
+      description: node.note,
+      capacities: node.items,
+      series: node.children
+        ?.filter((child) => child.items?.length)
+        .map((child) => ({ title: child.title, items: child.items ?? [] })),
+      table:
+        node.headers && node.rows ? { headers: node.headers, rows: node.rows } : undefined,
+    })
+
+    return (
+      <ProductDialogTrigger className={styles.branchNode} data={dialogData} locale={locale}>
+        {content}
+      </ProductDialogTrigger>
+    )
+  }
+
+  return <div className={depth === 0 ? styles.branchNode : styles.nestedNode}>{content}</div>
 }
 
 function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof catalogText.fa): CatalogFamily[] {
@@ -262,6 +325,7 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
       id: 'project',
       title: copy.project,
       icon: Factory,
+      groupIcon: 'project',
       image: marketingPages[locale].projects.image,
       branches: [
         { title: copy.subProjects, items: capacitiesKVA },
@@ -309,6 +373,7 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
       id: 'motor',
       title: copy.motor,
       icon: Power,
+      groupIcon: 'generator',
       image: marketingPages[locale].products.cards[6]?.image || data.image,
       branches: motorBrands.map((brand) => ({ title: brand.title, items: brand.items })),
     },
@@ -316,6 +381,7 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
       id: 'ups',
       title: copy.ups,
       icon: BatteryCharging,
+      groupIcon: 'ups',
       image: data.cards[4]?.image || data.image,
       branches: upsChildren,
     },
@@ -323,6 +389,7 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
       id: 'stabilizer',
       title: copy.stabilizer,
       icon: Gauge,
+      groupIcon: 'stabilizer',
       image: data.cards[0]?.image || data.image,
       branches: stabilizerChildren,
     },
@@ -397,6 +464,7 @@ function buildTaxonomyFamilies(
       id: 'managed-' + index,
       title: String(group.title || ''),
       icon: icons[iconKey] || Layers,
+      groupIcon: iconKey,
       image: group.image || images[iconKey] || data.image,
       branches,
       ...(tables.length ? { tables } : {}),
@@ -477,19 +545,30 @@ export function ProductCatalogPage({
   return (
     <main className={styles.catalogPage} dir={rtl ? 'rtl' : 'ltr'}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
-      <section className={styles.catalogIntro}>
+      <section className={styles.catalogIntro} data-motion="reveal">
+        <div className={styles.catalogBrand}>
+          <span className={styles.catalogBrandHalo} aria-hidden="true" />
+          <BrandLogo
+            className={styles.catalogBrandLogo}
+            width={164}
+            height={60}
+            priority
+            alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+          />
+        </div>
         <p className={styles.catalogEyebrow}>{copy.eyebrow}</p>
         <div className={styles.titleRule}><span /><h1>{title}</h1><span /></div>
         <p className={styles.catalogLead}>{intro}</p>
         <div className={styles.catalogHint}><ArrowDownLeft size={15} />{copy.hint}</div>
       </section>
 
-      <section className={styles.catalogTree} aria-label={title}>
+      <section className={styles.catalogTree} aria-label={title} data-motion="depth-stagger" data-motion-tilt="true">
         {families.map((family) => {
           const Icon = family.icon
           return (
             <article className={styles.family} key={family.id}>
               <div className={styles.familyCard}>
+                <span className={styles.cardShine} data-shine aria-hidden="true" />
                 <span className={styles.familyIcon}><Icon size={28} strokeWidth={1.6} /></span>
                 <h2>{family.title}</h2>
                 <div className={styles.familyImage}>
@@ -498,7 +577,9 @@ export function ProductCatalogPage({
               </div>
               <div className={styles.familyStem} />
               <div className={styles.branchGrid}>
-                {family.branches.map((node) => <CatalogNodeView key={node.title} node={node} />)}
+                {family.branches.map((node) => (
+                  <CatalogNodeView key={node.title} node={node} locale={locale} family={family} />
+                ))}
               </div>
             </article>
           )
@@ -542,6 +623,23 @@ export function ProductCatalogPage({
             </div>
           )
         })}
+      </section>
+
+      <section className={styles.catalogSupport} data-motion="reveal">
+        <div className={styles.catalogSupportHead}>
+          <span className={styles.catalogSupportIcon} aria-hidden="true"><Headphones size={22} /></span>
+          <div>
+            <h2>{catalogSupportCopy[locale].title}</h2>
+            <p>{catalogSupportCopy[locale].text}</p>
+          </div>
+        </div>
+        <div className={styles.catalogSupportActions}>
+          <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+          <Link href="/contact#contact-form" className={styles.catalogSupportLink}>
+            {catalogSupportCopy[locale].cta}
+            <ArrowUpLeft size={15} aria-hidden="true" />
+          </Link>
+        </div>
       </section>
 
     </main>
@@ -736,7 +834,20 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
       <section className={styles.servicesHero}>
         <Image src={marketingPages[locale].about.image} alt={copy.title} fill priority sizes="100vw" className={styles.servicesHeroImage} />
         <div className={styles.servicesHeroShade} />
+        <div className={styles.servicesHeroRings} aria-hidden="true">
+          <span /><span /><span />
+        </div>
         <div className={styles.servicesHeroInner}>
+          <div className={styles.servicesBrand}>
+            <span className={styles.servicesBrandHalo} aria-hidden="true" />
+            <BrandLogo
+              className={styles.servicesBrandLogo}
+              width={160}
+              height={59}
+              priority
+              alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+            />
+          </div>
           <p className={styles.servicesEyebrow}>{copy.eyebrow}</p>
           <h1>{displayTitle}</h1>
           <p>{displayIntro}</p>
@@ -762,6 +873,17 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
           </div>
           <p>{copy.requestIntro}</p>
           <ServiceRequestForm locale={locale} />
+          <div className={styles.asideSupport}>
+            <strong>
+              <PhoneCall size={15} aria-hidden="true" />
+              {locale === 'en' ? 'Call TBM specialists' : locale === 'ar' ? 'اتصل بمتخصصي TBM' : 'تماس مستقیم با کارشناسان TBM'}
+            </strong>
+            <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+            <span className={styles.asideHours}>
+              <Clock3 size={13} aria-hidden="true" />
+              {supportHours[locale] ?? supportHours.fa}
+            </span>
+          </div>
           <Link href="/warranty" className={styles.warrantyLink}>
             {locale === 'en' ? 'Warranty and after-sales' : locale === 'ar' ? 'الضمان وخدمات ما بعد البيع' : 'قوانین گارانتی و خدمات پس از فروش'}
             <ArrowLeft size={14} />
@@ -775,12 +897,13 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
               <h2>{copy.servicesTitle}</h2>
               <span />
             </div>
-            <div className={styles.serviceCards}>
+            <div className={styles.serviceCards} data-motion="depth-stagger" data-motion-tilt="true">
               {copy.serviceItems.map((item, index) => {
                 const Icon = serviceIcons[index]
                 const image = images[index] || data.image
                 return (
                   <article className={styles.serviceCard} key={item.title}>
+                    <span className={styles.cardShine} data-shine aria-hidden="true" />
                     <div className={styles.serviceCardTop}>
                       <Icon size={34} strokeWidth={1.55} />
                       <h3>{item.title}</h3>
@@ -857,9 +980,12 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
         </div>
       </div>
 
-      <section className={styles.servicesBottomCta}>
+      <section className={styles.servicesBottomCta} data-motion="reveal">
         <div><h2>{data.closingTitle}</h2><p>{data.closingText}</p></div>
-        <Link href="/contact#contact-form">{data.primaryCta}<ArrowUpLeft size={17} /></Link>
+        <div className={styles.servicesBottomActions}>
+          <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+          <Link href="/contact#contact-form">{data.primaryCta}<ArrowUpLeft size={17} /></Link>
+        </div>
       </section>
     </main>
   )

@@ -9,6 +9,7 @@ import {
   generateVideoItem,
   listStudioItems,
   rejectStudioItem,
+  updateStudioItemTargets,
 } from '@/lib/studio'
 
 export const runtime = 'nodejs'
@@ -52,8 +53,17 @@ export async function POST(req: NextRequest) {
       const locale = body.locale === 'en' || body.locale === 'ar' ? body.locale : 'fa'
       const result =
         kind === 'video'
-          ? await generateVideoItem(payload, { prompt, locale })
+          ? await generateVideoItem(payload, { prompt, locale, destinations: body.destinations })
           : await generateArticleItem(payload, { prompt, locale, userId: user.id })
+      return Response.json(result)
+    }
+
+    if (action === 'targets') {
+      if (!id) return Response.json({ error: 'شناسه لازم است.' }, { status: 400 })
+      const result = await updateStudioItemTargets(payload, {
+        id,
+        destinations: body.destinations,
+      })
       return Response.json(result)
     }
 

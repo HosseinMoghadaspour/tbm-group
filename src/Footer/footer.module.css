@@ -10,8 +10,8 @@
   width: min(1240px, 100%);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.2fr .7fr 1fr;
-  gap: 58px;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, .58fr) minmax(0, 1.4fr);
+  gap: 48px;
   padding-bottom: 48px;
 }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; }
@@ -73,4 +73,75 @@
   height:auto;
   object-fit:contain;
   filter:drop-shadow(0 5px 16px rgba(0,0,0,.2));
+  transition:transform .28s ease, filter .28s ease;
+}
+.brand:hover .brandLogo {
+  transform:translateY(-2px) scale(1.015);
+  filter:drop-shadow(0 8px 20px rgba(201,157,85,.28));
+}
+
+.hours {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:2px;
+  color:#cfb98f;
+  font-size:11.5px;
+  line-height:1.8;
+}
+.hours svg { flex:0 0 auto; color:#d3aa68; }
+.phoneList {
+  width:100%;
+  margin:0 0 4px;
+  padding:0;
+  list-style:none;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px 10px;
+}
+.phoneList li { min-width:0; }
+.footerContact .phoneList a {
+  align-items:flex-start;
+  gap:7px;
+  margin:0;
+  padding:8px 9px;
+  border:1px solid rgba(201,157,85,.22);
+  border-radius:9px;
+  background:rgba(255,255,255,.03);
+  transition:border-color .2s ease, background .2s ease;
+}
+.footerContact .phoneList a:hover {
+  border-color:rgba(239,211,157,.55);
+  background:rgba(201,157,85,.09);
+}
+.phoneList a > span { display:flex; flex-direction:column; gap:1px; min-width:0; }
+.phoneList small { color:#c7ae80; font-size:10px; line-height:1.65; }
+.phoneList bdi {
+  color:#fff;
+  font-size:12.5px;
+  font-weight:800;
+  line-height:1.6;
+  letter-spacing:.02em;
+  white-space:nowrap;
+  unicode-bidi:isolate;
+}
+
+@media (max-width: 1040px) {
+  .footerTop {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: 34px 26px;
+  }
+  .brandBlock { grid-column: 1 / -1; }
+  .phoneList { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .footerTop { grid-template-columns: 1fr; gap: 30px; }
+  .brandBlock, .footerContact { grid-column: auto; }
+  .phoneList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .phoneList { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brandLogo { transition: none; }
 }

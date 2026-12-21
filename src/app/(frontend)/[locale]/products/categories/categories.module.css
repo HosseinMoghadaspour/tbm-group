@@ -1,8 +1,33 @@
 .page {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 3.5rem 1.25rem 5rem;
+  padding: 7.5rem 1.25rem 5rem;
   color: #eaf2f6;
+}
+
+.brand {
+  position: relative;
+  width: 142px;
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.85rem 0.7rem;
+  border: 1px solid rgba(255, 246, 224, 0.9);
+  border-radius: 0.9rem;
+  background: linear-gradient(150deg, #fffaf0, #ead9bb 62%, #d4ba8c);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.36), 0 0 0 5px rgba(201, 157, 85, 0.1), inset 0 1px 0 #fff;
+  transform: perspective(850px) rotateX(4deg);
+}
+.brandHalo {
+  position: absolute;
+  inset: -7px;
+  border: 1px dashed rgba(240, 213, 158, 0.34);
+  border-radius: 1.1rem;
+  pointer-events: none;
+}
+.brandLogo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 .breadcrumb {
@@ -54,6 +79,7 @@
 }
 
 .group {
+  min-width: 0;
   padding: 1.15rem;
   border: 1px solid rgba(201, 157, 85, 0.32);
   border-radius: 1rem;
@@ -120,6 +146,7 @@
 }
 
 .category {
+  min-width: 0;
   padding: 0.85rem;
   border: 1px solid rgba(201, 157, 85, 0.2);
   border-radius: 0.8rem;
@@ -147,6 +174,7 @@
 }
 
 .series {
+  min-width: 0;
   padding: 0.6rem;
   border: 1px dashed rgba(201, 157, 85, 0.22);
   border-radius: 0.6rem;
@@ -188,6 +216,7 @@
 }
 
 .tableWrap {
+  max-width: 100%;
   margin-top: 0.6rem;
   overflow-x: auto;
 }
@@ -224,11 +253,64 @@
   text-align: center;
 }
 
+.supportBox {
+  margin-top: 2rem;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1rem;
+  border: 1px solid rgba(201, 157, 85, 0.45);
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 4% 50%, rgba(201, 157, 85, 0.14), transparent 17rem),
+    linear-gradient(115deg, #102d49, #071b30);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.2);
+}
+.supportHead {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.supportIcon {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(238, 211, 157, 0.36);
+  border-radius: 11px;
+  color: #efd39d;
+  background: rgba(201, 157, 85, 0.1);
+}
+.supportHead strong {
+  display: block;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 850;
+  line-height: 1.65;
+}
+.supportHead small {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  color: #d5bd92;
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+.supportHead small svg {
+  flex: 0 0 auto;
+  color: #efd39d;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem;
-  margin-top: 1.8rem;
+  margin-top: 0.9rem;
 }
 
 .actions a {
@@ -255,7 +337,16 @@
 
 @media (max-width: 560px) {
   .page {
-    padding-top: 2.5rem;
+    padding-top: 6.5rem;
+  }
+  .brand {
+    width: 128px;
+  }
+  .supportBox {
+    padding: 0.85rem;
+  }
+  .supportBox > div:last-child {
+    width: 100%;
   }
 
   .group {

@@ -42,3 +42,12 @@
  .productResultsGrid { grid-template-columns:1fr; }
  .productResultImage { height:190px; }
 }
+
+/* Brand plate & support strip */
+.heroBrand { position:relative; width:146px; margin:0 auto 16px; padding:9px 13px 11px; border:1px solid rgba(255,246,224,.9); border-radius:15px; background:linear-gradient(150deg,#fffaf0,#ead9bb 62%,#d4ba8c); box-shadow:0 16px 34px rgba(0,0,0,.36),0 0 0 5px rgba(201,157,85,.1),inset 0 1px 0 #fff; transform:perspective(850px) rotateX(4deg); }
+.heroBrandHalo { position:absolute; inset:-7px; border:1px dashed rgba(240,213,158,.34); border-radius:20px; pointer-events:none; }
+.heroBrandLogo { display:block; width:100%; height:auto; object-fit:contain; }
+.searchSupport { width:min(980px,calc(100% - 40px)); margin:0 auto 60px; padding:16px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px 14px; border:1px solid rgba(201,157,85,.28); border-radius:14px; background:radial-gradient(circle at 6% 50%,rgba(201,157,85,.13),transparent 18rem),linear-gradient(115deg,#102d49,#071b30); text-align:center; }
+.searchSupport > p { display:inline-flex; align-items:center; gap:7px; margin:0; color:#e6d3ad; font-size:12.5px; font-weight:750; line-height:1.8; }
+.searchSupport > p svg { flex:0 0 auto; color:#efd39d; }
+@media(max-width:640px){ .heroBrand{width:128px;margin-bottom:12px} .searchSupport{width:calc(100% - 34px);padding:14px;margin-bottom:40px} }

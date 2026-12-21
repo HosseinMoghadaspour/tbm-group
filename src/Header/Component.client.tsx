@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useLocale } from 'next-intl'
 import { Link, usePathname } from '@/i18n/navigation'
-import { Menu, PhoneCall, Search, X } from 'lucide-react'
+import { ArrowUpLeft, ChevronDown, Headphones, Menu, PhoneCall, Search, X } from 'lucide-react'
 import styles from './header.module.css'
 import type { Locale } from '@/i18n/routing'
 import logo from '@/../public/tbm-group-logo.png'
+import { getSupportChannels, getSupportPhones, supportHours, telHref } from '@/data/support'
 
 const fallbackNavigation = [
   { id: 'home', fa: 'صفحه اصلی', en: 'Home', ar: 'الرئيسية', href: '/' },
@@ -34,8 +35,10 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
   const locale = useLocale() as Locale
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [callMenuOpen, setCallMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement | null>(null)
+  const callGroupRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 28)
@@ -69,12 +72,56 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
       desktop.removeEventListener('change', onViewportChange)
     }
   }, [menuOpen])
+  // Close the phone menu with Escape or an outside click.
+  useEffect(() => {
+    if (!callMenuOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!callGroupRef.current?.contains(event.target as Node)) setCallMenuOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setCallMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [callMenuOpen])
+
   const labels = locale === 'en' ? 'en' : locale === 'ar' ? 'ar' : 'fa'
   const accessibility = locale === 'en'
     ? { open: 'Open navigation', close: 'Close navigation', main: 'Main navigation', language: 'Language', home: 'Home' }
     : locale === 'ar'
       ? { open: 'فتح القائمة', close: 'إغلاق القائمة', main: 'القائمة الرئيسية', language: 'اللغة', home: 'الرئيسية' }
       : { open: 'باز کردن منو', close: 'بستن منو', main: 'ناوبری اصلی', language: 'زبان', home: 'صفحه اصلی' }
+
+  const supportCopy = locale === 'en'
+    ? {
+        call: 'Call support',
+        allPhones: 'All support numbers',
+        chooseLine: 'Choose the right line',
+        hoursLabel: supportHours.en,
+        contactPage: 'Contact page & request form',
+      }
+    : locale === 'ar'
+      ? {
+          call: 'اتصل بالدعم',
+          allPhones: 'جميع أرقام الدعم',
+          chooseLine: 'اختر الخط المناسب',
+          hoursLabel: supportHours.ar,
+          contactPage: 'صفحة التواصل ونموذج الطلب',
+        }
+      : {
+          call: 'تماس با پشتیبانی',
+          allPhones: 'همه شماره‌های پشتیبانی',
+          chooseLine: 'شماره مناسب را انتخاب کنید',
+          hoursLabel: supportHours.fa,
+          contactPage: 'صفحه تماس و فرم درخواست',
+        }
+  const supportChannels = getSupportChannels(locale)
+  const supportPhones = getSupportPhones(locale)
+  const primaryCallHref = telHref(supportPhones.tehran)
   const navItems: NavigationItem[] = navigation?.length
     ? navigation
     : fallbackNavigation.map((item) => ({ id: item.id, href: item.href, label: item[labels] }))
@@ -128,16 +175,31 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
           ))}
           <a
             className={styles.mobileCall}
-            href="tel:+982188700280"
+            href={primaryCallHref}
             onClick={() => setMenuOpen(false)}
           >
             <PhoneCall size={16} />
-            {locale === 'en'
-              ? 'Call support'
-              : locale === 'ar'
-                ? 'اتصل بالدعم'
-                : 'تماس با پشتیبانی'}
+            {supportCopy.call}
           </a>
+          <div className={styles.mobileSupport}>
+            <p className={styles.mobileSupportHead}>
+              <Headphones size={14} aria-hidden="true" />
+              <span>{supportCopy.chooseLine}</span>
+              <small>{supportCopy.hoursLabel}</small>
+            </p>
+            <div className={styles.mobilePhones}>
+              {supportChannels.map((channel) => (
+                <a
+                  key={channel.id}
+                  href={channel.tel}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <small>{channel.title}</small>
+                  <bdi dir="ltr">{channel.display}</bdi>
+                </a>
+              ))}
+            </div>
+          </div>
         </nav>
 
         <div className={styles.headerTools}>
@@ -168,16 +230,63 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
           </div>
         </div>
 
-        <a className={styles.headerCta} href="tel:+982188700280">
-          <PhoneCall size={16} />
-          <span>
-            {locale === 'en'
-              ? 'Call support'
-              : locale === 'ar'
-                ? 'اتصل بالدعم'
-                : 'تماس با پشتیبانی'}
-          </span>
-        </a>
+        <div className={styles.callGroup} ref={callGroupRef}>
+          <a className={styles.headerCta} href={primaryCallHref}>
+            <PhoneCall size={16} />
+            <span>{supportCopy.call}</span>
+          </a>
+          <button
+            type="button"
+            className={styles.callToggle}
+            aria-label={supportCopy.allPhones}
+            aria-haspopup="dialog"
+            aria-expanded={callMenuOpen}
+            aria-controls="header-support-menu"
+            onClick={() => setCallMenuOpen((open) => !open)}
+          >
+            <ChevronDown size={15} aria-hidden="true" />
+          </button>
+          {callMenuOpen ? (
+            <div
+              id="header-support-menu"
+              className={styles.callMenu}
+              role="dialog"
+              aria-label={supportCopy.allPhones}
+            >
+              <div className={styles.callMenuHead}>
+                <Headphones size={17} aria-hidden="true" />
+                <div>
+                  <strong>{supportCopy.allPhones}</strong>
+                  <small>{supportCopy.hoursLabel}</small>
+                </div>
+              </div>
+              <div className={styles.callMenuList}>
+                {supportChannels.map((channel) => (
+                  <a
+                    className={styles.callMenuItem}
+                    href={channel.tel}
+                    key={channel.id}
+                    onClick={() => setCallMenuOpen(false)}
+                  >
+                    <span>
+                      <small>{channel.title}</small>
+                      <bdi dir="ltr">{channel.display}</bdi>
+                    </span>
+                    <PhoneCall size={14} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+              <Link
+                className={styles.callMenuFooter}
+                href="/contact"
+                onClick={() => setCallMenuOpen(false)}
+              >
+                {supportCopy.contactPage}
+                <ArrowUpLeft size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          ) : null}
+        </div>
       </div>
     </header>
   )

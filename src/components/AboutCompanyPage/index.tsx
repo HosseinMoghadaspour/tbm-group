@@ -6,6 +6,7 @@ import {
   BatteryCharging,
   Building2,
   CircuitBoard,
+  Clock3,
   Factory,
   Globe2,
   Handshake,
@@ -15,6 +16,9 @@ import {
   Sun,
   Zap,
 } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
+import { supportHours } from '@/data/support'
 import { Link } from '@/i18n/navigation'
 import { getServerSideURL } from '@/utilities/getURL'
 import { aboutContentFa as content } from '@/data/about-content-fa'
@@ -99,7 +103,9 @@ export function AboutCompanyPage() {
               <div><strong>۱۸+ سال</strong><small>تجربه تخصصی در صنعت برق و انرژی</small></div>
             </div>
             <div className={styles.heroVisualTag}>
-              <ShieldCheck size={16} />
+              <span className={styles.heroVisualTagLogo}>
+                <BrandLogo width={92} height={34} alt="گروه صنعتی TBM" priority />
+              </span>
               <span>توان مهندسی | فناوری پیشرفته</span>
             </div>
           </div>
@@ -223,7 +229,7 @@ export function AboutCompanyPage() {
         </div>
       </section>
 
-      <section className={styles.closing}>
+      <section className={styles.closing} data-motion="reveal">
         <div className={styles.closingIcon}><Headphones size={28} /></div>
         <div className={styles.closingCopy}>
           <p className={styles.sectionEyebrow}>همراه مطمئن پروژه شما</p>
@@ -234,6 +240,16 @@ export function AboutCompanyPage() {
           درخواست مشاوره
           <ArrowUpLeft size={17} />
         </Link>
+        <div className={styles.closingSupport}>
+          <p className={styles.closingHours}>
+            <Clock3 size={14} aria-hidden="true" />
+            {supportHours.fa}
+          </p>
+          <SupportPhoneList
+            locale="fa"
+            ids={['tehran', 'salesPrimary', 'afterSales', 'emergency']}
+          />
+        </div>
       </section>
     </main>
   )

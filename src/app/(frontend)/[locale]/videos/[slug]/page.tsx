@@ -6,6 +6,7 @@ import config from '@payload-config'
 
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -157,7 +158,7 @@ export default async function VideoPage({ params }: Props) {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-14 md:py-20" dir={rtl ? 'rtl' : 'ltr'}>
+    <main className="mx-auto min-h-screen max-w-6xl bg-[#061729] px-5 pb-20 pt-32 text-white md:pt-36" dir={rtl ? 'rtl' : 'ltr'}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
@@ -216,6 +217,9 @@ export default async function VideoPage({ params }: Props) {
             >
               {t.cta}
             </Link>
+            <div className="mt-4">
+              <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+            </div>
           </div>
         </aside>
       </div>

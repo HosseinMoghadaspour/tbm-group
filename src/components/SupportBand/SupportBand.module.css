@@ -1,0 +1,783 @@
+/* Global support band: shown above the footer on every public page. */
+.band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(34px, 4vw, 54px) 0 clamp(38px, 4.4vw, 62px);
+  border-top: 1px solid rgba(201, 157, 85, .22);
+  color: #fff;
+  background: linear-gradient(180deg, #051321 0%, #071b2f 46%, #0b1a2b 100%);
+}
+
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 16% 0%, rgba(201, 157, 85, .16), transparent 46%),
+    radial-gradient(ellipse at 90% 100%, rgba(35, 182, 200, .11), transparent 48%);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 2;
+  width: min(1280px, calc(100% - 52px));
+  margin: 0 auto;
+}
+
+.gridFloor {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -58%;
+  height: 115%;
+  opacity: .42;
+  background-image:
+    linear-gradient(rgba(201, 157, 85, .22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 157, 85, .22) 1px, transparent 1px);
+  background-size: 62px 62px;
+  transform: perspective(700px) rotateX(64deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 8%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 8%, #000 62%, transparent 100%);
+}
+
+.orbA,
+.orbB {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(10px);
+}
+
+.orbA {
+  top: -210px;
+  inset-inline-start: -130px;
+  width: 430px;
+  height: 430px;
+  background: radial-gradient(circle, rgba(201, 157, 85, .24), transparent 65%);
+}
+
+.orbB {
+  bottom: -170px;
+  inset-inline-end: -90px;
+  width: 390px;
+  height: 390px;
+  background: radial-gradient(circle, rgba(37, 176, 196, .2), transparent 66%);
+}
+
+.ringA,
+.ringB,
+.ringC {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ringA {
+  top: -200px;
+  inset-inline-end: 7%;
+  width: 390px;
+  height: 390px;
+  border: 1px solid rgba(240, 213, 158, .26);
+  transform: rotateX(68deg) rotateZ(-15deg);
+}
+
+.ringB {
+  top: -140px;
+  inset-inline-end: 12%;
+  width: 270px;
+  height: 270px;
+  border: 1.5px solid transparent;
+  border-top-color: rgba(64, 190, 204, .34);
+  border-bottom-color: rgba(240, 213, 158, .3);
+  animation: ringSpin 22s linear infinite;
+}
+
+.ringC {
+  bottom: -55px;
+  inset-inline-start: 24%;
+  width: 180px;
+  height: 180px;
+  border: 1px dashed rgba(240, 213, 158, .17);
+  transform: rotateX(70deg) rotateZ(22deg);
+}
+
+@keyframes ringSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.watermark {
+  position: absolute;
+  inset-inline-end: -30px;
+  bottom: -34px;
+  width: min(520px, 62vw);
+  opacity: .05;
+  transform: rotate(-8deg);
+}
+
+.watermark img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+/* ---------- Header row ---------- */
+.head {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 34px);
+  margin-bottom: 22px;
+}
+
+.brandPlate {
+  position: relative;
+  width: clamp(168px, 14.5vw, 204px);
+  display: grid;
+  place-items: center;
+  padding: 16px 18px 18px;
+  border: 1px solid rgba(255, 244, 219, .9);
+  border-radius: 20px;
+  background: linear-gradient(150deg, #fffaf0, #ecdcc0 58%, #d6bd91);
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, .4),
+    0 0 0 5px rgba(201, 157, 85, .1),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
+  transform: perspective(900px) rotateY(-8deg) rotateX(2deg);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.brandPlate:hover {
+  transform: perspective(900px) rotateY(0deg) rotateX(0deg) translateY(-3px);
+  box-shadow:
+    0 28px 52px rgba(0, 0, 0, .45),
+    0 0 0 5px rgba(201, 157, 85, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+
+.brandHalo {
+  position: absolute;
+  inset: -11px;
+  border: 1px dashed rgba(240, 213, 158, .32);
+  border-radius: 26px;
+  pointer-events: none;
+}
+
+.brandLogo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.brandBase {
+  position: absolute;
+  inset-inline: 16%;
+  bottom: -10px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .55), transparent 72%);
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+.headCopy {
+  min-width: 0;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  color: #f0d59e;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .05em;
+}
+
+.eyebrow svg {
+  flex: 0 0 auto;
+  color: #e8c37f;
+}
+
+.headCopy h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(23px, 2.6vw, 34px);
+  font-weight: 900;
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.headCopy > p:last-child {
+  max-width: 700px;
+  margin: 8px 0 0;
+  color: #b7c5d3;
+  font-size: 13px;
+  line-height: 2;
+}
+
+.headActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 208px;
+}
+
+.primaryCall {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  color: #132437;
+  background: linear-gradient(135deg, #f6e3b9, #c99d55);
+  box-shadow: 0 10px 24px rgba(201, 157, 85, .24), inset 0 1px 0 rgba(255, 255, 255, .55);
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.6;
+  text-decoration: none;
+  transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+}
+
+.primaryCall bdi {
+  font-weight: 950;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  unicode-bidi: isolate;
+}
+
+.primaryCall:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: 0 14px 30px rgba(201, 157, 85, .32), inset 0 1px 0 rgba(255, 255, 255, .55);
+}
+
+.requestLink {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border: 1px solid rgba(240, 213, 158, .4);
+  border-radius: 10px;
+  color: #f0d59e;
+  background: rgba(8, 29, 49, .62);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.6;
+  text-decoration: none;
+  transition: border-color .2s ease, background .2s ease, color .2s ease, transform .2s ease;
+}
+
+.requestLink:hover {
+  transform: translateY(-2px);
+  border-color: rgba(240, 213, 158, .8);
+  color: #fff;
+  background: rgba(201, 157, 85, .16);
+}
+
+/* ---------- Main grid ---------- */
+.body {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(246px, .72fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.phonesWrap {
+  position: relative;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(240, 213, 158, .2);
+  border-radius: 18px;
+  background: linear-gradient(150deg, rgba(13, 43, 68, .74), rgba(6, 23, 40, .88));
+  box-shadow: 0 22px 55px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+.phonesHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px 14px;
+  margin-bottom: 12px;
+}
+
+.phonesLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #f0d59e;
+  font-size: 12.5px;
+  font-weight: 850;
+}
+
+.hours {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #9fb1c2;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.phoneGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  perspective: 1500px;
+}
+
+.phoneCard {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 96px;
+  padding: 13px 14px;
+  border: 1px solid rgba(240, 213, 158, .2);
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(150deg, rgba(22, 61, 91, .72), rgba(7, 25, 44, .93));
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .05);
+  text-decoration: none;
+  transform-style: preserve-3d;
+  transition: border-color .22s ease, background .22s ease, box-shadow .22s ease;
+  will-change: transform;
+}
+
+.phoneCard:hover {
+  border-color: rgba(240, 213, 158, .68);
+  background: linear-gradient(150deg, rgba(29, 75, 108, .88), rgba(9, 30, 52, .97));
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .28);
+}
+
+.cardShine {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 50%), rgba(255, 255, 255, .38), rgba(255, 255, 255, .07) 32%, transparent 58%);
+  mix-blend-mode: screen;
+  transition: opacity .28s ease;
+}
+
+.phoneCard:hover .cardShine {
+  opacity: 1;
+}
+
+.phoneIcon {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(240, 213, 158, .42);
+  border-radius: 12px;
+  color: #f0d59e;
+  background: linear-gradient(145deg, rgba(201, 157, 85, .22), rgba(201, 157, 85, .05));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+.phoneCard:nth-child(6) .phoneIcon {
+  border-color: rgba(255, 150, 122, .42);
+  color: #ffd4c4;
+  background: linear-gradient(145deg, rgba(190, 82, 50, .22), rgba(190, 82, 50, .05));
+}
+
+.phoneCopy {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.phoneTitle {
+  color: #f0d59e;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.phoneNumber {
+  color: #fff;
+  font-size: clamp(16px, 1.65vw, 20px);
+  font-weight: 950;
+  line-height: 1.35;
+  letter-spacing: .03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  unicode-bidi: isolate;
+}
+
+.phoneDesc {
+  color: #9fb0c1;
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.callGlyph {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(240, 213, 158, .25);
+  border-radius: 50%;
+  color: #f0d59e;
+  background: rgba(201, 157, 85, .08);
+  transition: transform .22s ease, background .22s ease, color .22s ease;
+}
+
+.phoneCard:hover .callGlyph {
+  color: #122437;
+  background: #f0d59e;
+  transform: scale(1.06);
+}
+
+/* ---------- Trust side panel ---------- */
+.trustPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(240, 213, 158, .28);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 86% 0%, rgba(201, 157, 85, .16), transparent 55%),
+    linear-gradient(155deg, rgba(12, 38, 61, .93), rgba(6, 22, 38, .96));
+  box-shadow: 0 22px 55px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+.trustSeal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.trustSeal > div {
+  flex: 0 0 auto;
+}
+
+.trustKicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: #f0d59e;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.trustKicker svg {
+  flex: 0 0 auto;
+}
+
+.seal {
+  display: inline-flex;
+  width: max-content;
+  padding: 5px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .25);
+  line-height: 0;
+}
+
+.seal img {
+  display: block;
+  width: 60px;
+  height: auto;
+}
+
+.trustList {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trustList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #c8d5e1;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.trustList svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #f0d59e;
+}
+
+.contactRows {
+  display: grid;
+  gap: 7px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+}
+
+.contactRows a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e3ecf3;
+  font-size: 11.5px;
+  line-height: 1.6;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.contactRows a:hover {
+  color: #f0d59e;
+}
+
+.contactRows svg {
+  flex: 0 0 auto;
+  color: #f0d59e;
+}
+
+.contactRows span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 7px;
+  min-width: 0;
+}
+
+.contactRows small {
+  color: #93a6b8;
+  font-size: 10.5px;
+}
+
+.contactRows bdi {
+  color: #fff;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.address {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  color: #8fa2b4;
+  font-size: 11px;
+  line-height: 1.85;
+}
+
+.address svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: #f0d59e;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1080px) {
+  .head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .headActions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .headActions > * {
+    flex: 1 1 220px;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .trustPanel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 10px 18px;
+    align-items: start;
+  }
+
+  .trustSeal {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .contactRows {
+    padding-top: 0;
+    border-top: 0;
+    padding-inline-start: 16px;
+    border-inline-start: 1px solid rgba(255, 255, 255, .08);
+  }
+
+  .address {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .band {
+    padding: 30px 0 38px;
+  }
+
+  .inner {
+    width: calc(100% - 32px);
+  }
+
+  .head {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 15px;
+    text-align: center;
+  }
+
+  .brandPlate {
+    width: 162px;
+    padding: 13px 16px 15px;
+    transform: none;
+  }
+
+  .brandHalo {
+    inset: -8px;
+  }
+
+  .eyebrow {
+    justify-content: center;
+    font-size: 11px;
+  }
+
+  .headCopy > p:last-child {
+    font-size: 12.5px;
+  }
+
+  .headActions {
+    grid-column: auto;
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .headActions > * {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .phonesWrap {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .phoneGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .phoneCard {
+    min-height: 86px;
+    padding: 12px;
+  }
+
+  .phoneNumber {
+    font-size: 19px;
+  }
+
+  .trustPanel {
+    display: flex;
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .trustSeal {
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+  }
+
+  .contactRows {
+    padding-top: 11px;
+    padding-inline-start: 0;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    border-inline-start: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .brandPlate {
+    width: 148px;
+  }
+
+  .phoneIcon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+
+  .phoneNumber {
+    font-size: 17.5px;
+  }
+
+  .callGlyph {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringB {
+    animation: none;
+  }
+
+  .brandPlate,
+  .primaryCall,
+  .requestLink,
+  .phoneCard,
+  .cardShine,
+  .callGlyph {
+    transition: none;
+  }
+}

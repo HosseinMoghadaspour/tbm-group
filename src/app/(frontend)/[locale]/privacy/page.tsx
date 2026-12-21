@@ -1,4 +1,8 @@
 import type { Metadata } from 'next'
+import { Clock3, ShieldCheck } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
+import { supportHours } from '@/data/support'
 import type { Locale } from '@/i18n/routing'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -155,41 +159,67 @@ export default async function PrivacyPage({ params }: Props) {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-16 md:py-24" dir={rtl ? 'rtl' : 'ltr'}>
+    <main className="relative isolate min-h-screen overflow-hidden bg-[#061729] px-5 pb-20 pt-32 text-white md:pt-36" dir={rtl ? 'rtl' : 'ltr'}>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(201,157,85,.16),transparent_42%),radial-gradient(ellipse_at_100%_100%,rgba(35,182,200,.1),transparent_46%)]"
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
-      <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">
-        {locale === 'en' ? 'TBM GROUP / PRIVACY' : locale === 'ar' ? 'مجموعة TBM / الخصوصية' : 'گروه صنعتی TBM / حریم خصوصی'}
-      </p>
-      <h1 className="mb-5 text-3xl font-black leading-tight text-white md:text-4xl">{t.title}</h1>
-      <p className="mb-10 text-sm leading-8 text-white/70">{t.intro}</p>
+      <div className="mx-auto max-w-3xl">
+        <div className="relative mb-6 w-[152px] rounded-2xl border border-[#fff6e0]/90 bg-gradient-to-br from-[#fffaf0] via-[#ead9bb] to-[#d4ba8c] px-4 pb-3 pt-2.5 shadow-[0_18px_38px_rgba(0,0,0,.38),0_0_0_5px_rgba(201,157,85,.1)]">
+          <BrandLogo
+            className="block h-auto w-full object-contain"
+            width={150}
+            height={55}
+            priority
+            alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+          />
+        </div>
+        <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">
+          {locale === 'en' ? 'TBM GROUP / PRIVACY' : locale === 'ar' ? 'مجموعة TBM / الخصوصية' : 'گروه صنعتی TBM / حریم خصوصی'}
+        </p>
+        <h1 className="mb-5 text-3xl font-black leading-tight text-white md:text-4xl">{t.title}</h1>
+        <p className="mb-10 text-sm leading-8 text-white/70">{t.intro}</p>
 
-      <div className="space-y-8">
-        {t.sections.map((section, index) => (
-          <section key={section.title} id={index === 2 ? 'cookies' : undefined}>
-            <h2 className="mb-2 text-lg font-extrabold text-[#efd39d]">{section.title}</h2>
-            <p className="text-sm leading-8 text-white/70">{section.body}</p>
-          </section>
-        ))}
+        <div className="space-y-8">
+          {t.sections.map((section, index) => (
+            <section key={section.title} id={index === 2 ? 'cookies' : undefined}>
+              <h2 className="mb-2 text-lg font-extrabold text-[#efd39d]">{section.title}</h2>
+              <p className="text-sm leading-8 text-white/70">{section.body}</p>
+            </section>
+          ))}
+        </div>
+
+        <section className="mt-12 rounded-2xl border border-[#c99d55]/35 bg-[#081f33] p-5">
+          <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold text-[#efd39d]">
+            <ShieldCheck size={20} aria-hidden="true" />
+            {t.contactTitle}
+          </h2>
+          <p className="text-sm leading-8 text-white/70">
+            <a className="text-[#efd39d] underline" href="mailto:info@tbmgroup.ir">info@tbmgroup.ir</a>
+          </p>
+          <p className="mt-3 flex items-center gap-2 text-xs text-white/60">
+            <Clock3 size={14} aria-hidden="true" className="shrink-0 text-[#efd39d]" />
+            {supportHours[locale] ?? supportHours.fa}
+          </p>
+          <div className="mt-4">
+            <SupportPhoneList
+              locale={locale}
+              ids={['tehran', 'salesPrimary', 'afterSales', 'emergency']}
+            />
+          </div>
+          <p className="mt-4 text-xs text-white/45">
+            {locale === 'en'
+              ? 'TBM Industrial Group — Dezful, Khuzestan, Iran'
+              : locale === 'ar'
+                ? 'مجموعة TBM الصناعية — دزفول، خوزستان، إيران'
+                : 'گروه صنعتی TBM — دزفول، خوزستان، ایران'}
+          </p>
+        </section>
       </div>
-
-      <section className="mt-12 rounded-2xl border border-[#c99d55]/30 bg-[#081f33] p-5">
-        <h2 className="mb-2 text-lg font-extrabold text-[#efd39d]">{t.contactTitle}</h2>
-        <p className="text-sm leading-8 text-white/70">
-          <a className="text-[#efd39d] underline" href="mailto:info@tbmgroup.ir">info@tbmgroup.ir</a>
-          {' — '}
-          <a className="text-[#efd39d] underline" href="tel:+982188700280">+98 21 8870 0280</a>
-        </p>
-        <p className="mt-3 text-xs text-white/45">
-          {locale === 'en'
-            ? 'TBM Industrial Group — Dezful, Khuzestan, Iran'
-            : locale === 'ar'
-              ? 'مجموعة TBM الصناعية — دزفول، خوزستان، إيران'
-              : 'گروه صنعتی TBM — دزفول، خوزستان، ایران'}
-        </p>
-      </section>
     </main>
   )
 }

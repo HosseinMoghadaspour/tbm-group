@@ -3,9 +3,11 @@
 import { useMemo, useState } from 'react'
 import {
   ArrowLeft,
+  ArrowUpLeft,
   BadgeCheck,
   Building2,
   CheckCircle2,
+  Clock3,
   Download,
   FolderOpen,
   Headphones,
@@ -22,6 +24,9 @@ import {
 } from 'lucide-react'
 
 import { Link } from '@/i18n/navigation'
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
+import { supportHours } from '@/data/support'
 import { portfolioContent } from '@/data/portfolio'
 import type { Locale } from '@/i18n/routing'
 
@@ -186,6 +191,16 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
       <section className={styles.hero}>
         <div className={styles.heroGlow} aria-hidden="true" />
         <div className={styles.heroInner}>
+          <div className={styles.heroBrand}>
+            <span className={styles.heroBrandHalo} aria-hidden="true" />
+            <BrandLogo
+              className={styles.heroBrandLogo}
+              width={154}
+              height={56}
+              priority
+              alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+            />
+          </div>
           <p className={styles.eyebrow}>{c.eyebrow}</p>
           <h1>{c.title}</h1>
           <p>{c.subtitle}</p>
@@ -263,7 +278,7 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
                   <ArrowLeft size={13} />
                 </button>
               </div>
-              <div className={styles.projectRow}>
+              <div className={styles.projectRow} data-motion="depth-stagger">
                 {group.projects.map((project, index) => (
                   <article className={styles.projectCard} key={group.key + project.name + index}>
                     <div className={styles.projectImage}>
@@ -319,6 +334,39 @@ export function PortfolioPage({ locale }: { locale: Locale }) {
           </section>
         </div>
       </div>
+
+      <section className={styles.supportCta} data-motion="reveal">
+        <div className={styles.supportCopy}>
+          <span className={styles.supportIcon} aria-hidden="true"><Headphones size={23} /></span>
+          <div>
+            <h2>
+              {locale === 'en'
+                ? 'Discuss your project with TBM specialists'
+                : locale === 'ar'
+                  ? 'ناقش مشروعك مع متخصصي TBM'
+                  : 'پروژه خود را با کارشناسان TBM بررسی کنید'}
+            </h2>
+            <p>
+              {locale === 'en'
+                ? 'For technical review, equipment selection or a site visit, call the support line that fits your request.'
+                : locale === 'ar'
+                  ? 'للمراجعة الفنية أو اختيار المعدات أو زيارة الموقع، اتصل بخط الدعم المناسب لطلبك.'
+                  : 'برای بررسی فنی، انتخاب تجهیزات یا هماهنگی بازدید از محل، با خط پشتیبانی متناسب با درخواست خود تماس بگیرید.'}
+            </p>
+            <span className={styles.supportHours}>
+              <Clock3 size={13} aria-hidden="true" />
+              {supportHours[locale] ?? supportHours.fa}
+            </span>
+          </div>
+        </div>
+        <div className={styles.supportActions}>
+          <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+          <Link href="/contact#contact-form" className={styles.supportLink}>
+            {locale === 'en' ? 'Submit a request' : locale === 'ar' ? 'تسجيل طلب' : 'ثبت درخواست'}
+            <ArrowUpLeft size={15} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
 
       <section className={styles.bottomBar}>
         {c.features.map((feature, index) => {

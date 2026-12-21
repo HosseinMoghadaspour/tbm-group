@@ -18,23 +18,18 @@ import {
   storyEligibility,
   type InstagramTarget,
 } from '@/lib/marketing/instagram'
+import {
+  isPublishTarget,
+  targetEnabledForVideo,
+  type PublishTarget,
+} from '@/lib/marketing/targets'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
 
-const TARGETS = [
-  'instagram-story',
-  'instagram-post',
-  'rubika',
-  'bale',
-  'eitaa',
-  'whatsapp',
-] as const
+type Target = PublishTarget
 
-type Target = (typeof TARGETS)[number]
-
-const isTarget = (value: unknown): value is Target =>
-  typeof value === 'string' && (TARGETS as readonly string[]).includes(value)
+const isTarget = isPublishTarget
 
 const isChannel = (target: Target): target is ChannelId =>
   (CHANNEL_IDS as string[]).includes(target)
@@ -131,11 +126,19 @@ export async function POST(req: NextRequest) {
       video,
     }
 
-    if (target === 'instagram-story' && video.storyEnabled === false) {
-      return Response.json({ error: 'Story publishing is disabled for this video.' }, { status: 400 })
-    }
-    if (target === 'instagram-post' && video.postEnabled === false) {
-      return Response.json({ error: 'Post publishing is disabled for this video.' }, { status: 400 })
+    const videoTargetEnabled = targetEnabledForVideo(video, target)
+    if (!videoTargetEnabled) {
+      return Response.json(
+        {
+          error:
+            target === 'instagram-story'
+              ? 'Story publishing is disabled for this video.'
+              : target === 'instagram-post'
+                ? 'Post publishing is disabled for this video.'
+                : 'This destination is disabled for this video. Tick its checkbox first.',
+        },
+        { status: 400 },
+      )
     }
     if (target === 'instagram-story' && video.storyStatus === 'sent' && !force) {
       return Response.json(

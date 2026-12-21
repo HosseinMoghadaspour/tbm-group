@@ -81,7 +81,7 @@ export default async function PresentationDetailPage({ params }: Args) {
       : null
 
   return (
-    <main className="container min-h-screen bg-[#061729] py-14 text-[#f4f7fa] md:py-20">
+    <main className="container min-h-screen bg-[#061729] pb-20 pt-32 text-[#f4f7fa] md:pt-36">
       <article className="mx-auto max-w-4xl">
         <Link
           href={`/${locale}/presentations`}

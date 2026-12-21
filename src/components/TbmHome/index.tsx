@@ -24,8 +24,13 @@ import {
 } from 'lucide-react'
 import { InfiniteCardSlider } from '@/components/InfiniteCardSlider'
 import { OpenChatButton } from '@/components/OpenChatButton'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { HeroPowerScene } from './HeroPowerScene'
+import { HomeFaq } from './HomeFaq'
+import { TrustProcess } from './TrustProcess'
+import { homeFaq } from './home-trust-data'
 import { contactContent } from '@/data/contact-content'
+import { getSupportPhones, telHref, whatsappHref } from '@/data/support'
 import { clientLogos } from '@/data/clients'
 import { socialLinks } from '@/lib/marketing/social'
 import type { Locale } from '@/i18n/routing'
@@ -332,8 +337,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
   const eitaa = socialLinks.find((link) => link.label === 'Eitaa')
   const url = getServerSideURL()
   const homeUrl = url + '/' + locale
-  const digits = c.phoneNumbers.tehran.replace(/\D/g, '')
-  const phoneHref = digits.startsWith('0') ? '+98' + digits.slice(1) : digits
+  const primaryTel = telHref(getSupportPhones(locale, c).tehran)
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -357,6 +361,15 @@ export async function TbmHome({ locale }: { locale: Locale }) {
             item: homeUrl,
           },
         ],
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': homeUrl + '#faq',
+        mainEntity: (homeFaq[locale] ?? homeFaq.fa).map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
       },
     ],
   }
@@ -452,7 +465,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
       </section>
 
       <aside className={styles.quickDock}>
-        <a href="https://wa.me/989058630442" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+        <a href={whatsappHref(c)} target="_blank" rel="noreferrer" aria-label="WhatsApp">
           <span className={styles.whatsappMark}>◉</span>
         </a>
         {eitaa ? (
@@ -460,7 +473,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
             <Send size={19} />
           </a>
         ) : null}
-        <a href={'tel:' + phoneHref} aria-label={t.phone}>
+        <a href={primaryTel} aria-label={t.phone}>
           <PhoneCall size={19} />
         </a>
         <a href={'mailto:' + c.emailAddresses.main} aria-label={t.email}>
@@ -565,6 +578,8 @@ export async function TbmHome({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
+
+      <TrustProcess locale={locale} />
 
       <section className={styles.gallerySection}>
         <div className={styles.sectionHeading}>
@@ -733,10 +748,14 @@ export async function TbmHome({ locale }: { locale: Locale }) {
             </span>
             <h2>{t.contact}</h2>
             <p>{t.contactText}</p>
-            <a href={'tel:' + phoneHref}>
-              <PhoneCall size={16} />
-              <bdi>{c.phoneNumbers.tehran}</bdi>
-            </a>
+            <div className={styles.contactPhoneList}>
+              <SupportPhoneList
+                locale={locale}
+                layout="list"
+                dense
+                ids={['tehran', 'salesPrimary', 'afterSales']}
+              />
+            </div>
             <a href={'mailto:' + c.emailAddresses.main}>
               <Mail size={16} />
               {c.emailAddresses.main}
@@ -774,6 +793,8 @@ export async function TbmHome({ locale }: { locale: Locale }) {
           )
         })}
       </section>
+
+      <HomeFaq locale={locale} />
     </main>
   )
 }

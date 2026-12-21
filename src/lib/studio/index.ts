@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import sharp from 'sharp'
 
 import { CHAT_MODEL, getAnthropicClient, isAnthropicConfigured } from '@/lib/anthropic'
+import { PUBLISH_TARGETS, isPublishTarget } from '@/lib/marketing/targets'
 
 export const STUDIO_PREFIX = '[studio] '
 export type StudioKind = 'article' | 'video'
@@ -33,6 +34,12 @@ function extractJson(text: string): Record<string, unknown> {
 
 const asText = (value: unknown, max = 4000): string =>
   typeof value === 'string' ? value.trim().slice(0, max) : ''
+
+const normalizeDestinations = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return [...PUBLISH_TARGETS]
+  const selected = value.filter(isPublishTarget)
+  return Array.from(new Set(selected))
+}
 
 function normalizePrompt(value: string): string {
   return value.trim().replace(/\s+/g, ' ').toLowerCase()
@@ -406,7 +413,7 @@ Use 4 to 6 sections. Simple, practical language for customers.`
 
 export async function generateVideoItem(
   payload: Payload,
-  input: { prompt: string; locale: Locale },
+  input: { prompt: string; locale: Locale; destinations?: unknown },
 ) {
   const prompt = input.prompt.trim()
   const hash = promptHash('video', prompt)
@@ -463,6 +470,7 @@ Use 5 to 7 scenes with simple, friendly wording.`
     scenes,
     cta: asText(raw.cta, 600),
     coverId,
+    destinations: normalizeDestinations(input.destinations),
     published: false,
   }
 
@@ -542,6 +550,31 @@ export async function approveStudioItem(
     data: { status: 'applied', appliedAt: new Date().toISOString() } as never,
   })
   return { ok: true }
+}
+
+export async function updateStudioItemTargets(
+  payload: Payload,
+  input: { id: string; destinations: unknown },
+) {
+  const doc = (await payload.findByID({
+    collection: 'ai-generations',
+    id: input.id,
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as GenerationDoc
+  if (!doc) throw new StudioError('مورد موردنظر پیدا نشد.')
+  const generated = (doc.generated || {}) as Record<string, unknown>
+  if (generated.studioKind !== 'video') {
+    throw new StudioError('انتخاب مقصد فقط برای ویدیو مجاز است.')
+  }
+  const destinations = normalizeDestinations(input.destinations)
+  await payload.update({
+    collection: 'ai-generations',
+    id: doc.id,
+    overrideAccess: true,
+    data: { generated: { ...generated, destinations } } as never,
+  })
+  return { ok: true, destinations }
 }
 
 export async function rejectStudioItem(payload: Payload, id: string) {

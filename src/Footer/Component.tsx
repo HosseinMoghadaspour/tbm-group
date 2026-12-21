@@ -1,5 +1,4 @@
-import Image from 'next/image'
-import { Mail, MapPin, PhoneCall } from 'lucide-react'
+import { Clock3, Mail, MapPin, PhoneCall } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import styles from './footer.module.css'
 import { getLocale } from 'next-intl/server'
@@ -7,6 +6,8 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Locale } from '@/i18n/routing'
 import { contactContent } from '@/data/contact-content'
+import { getSupportChannels, getSupportEmails, supportHours } from '@/data/support'
+import { BrandLogo } from '@/components/BrandLogo'
 import { getCMSContactContent } from '@/utilities/cmsContent'
 import { socialLinks } from '@/lib/marketing/social'
 import { EnamadSeal } from '@/components/EnamadSeal'
@@ -89,10 +90,8 @@ export async function Footer() {
   const t = footerCopy[locale] ?? footerCopy.fa
   const cmsContact = await getCMSContactContent(locale)
   const contact = cmsContact ?? contactContent[locale] ?? contactContent.fa
-  const toTel = (value: string) => {
-    const digits = value.replace(/\D/g, '')
-    return digits.startsWith('0') ? '+98' + digits.slice(1) : '+' + digits
-  }
+  const channels = getSupportChannels(locale, contact)
+  const emails = getSupportEmails(locale, contact)
   let cmsDescription = ''
   let cmsAddress = ''
   let cmsTagline = ''
@@ -153,13 +152,7 @@ export async function Footer() {
       <div className={styles.footerTop}>
         <div className={styles.brandBlock}>
           <Link className={styles.brand} href="/" aria-label="TBM Group">
-            <Image
-              src="/tbm-group-logo.png"
-              alt="TBM Group"
-              width={190}
-              height={70}
-              className={styles.brandLogo}
-            />
+            <BrandLogo className={styles.brandLogo} width={190} height={70} alt="TBM Group" />
           </Link>
           <p>{description}</p>
           {socialLinks.length ? (
@@ -181,10 +174,24 @@ export async function Footer() {
         </div>
         <div className={styles.footerContact}>
           <h2>{t.ways}</h2>
-          <a href={'tel:' + toTel(contact.phoneNumbers.tehran)}><PhoneCall size={16} /><bdi>{contact.phoneNumbers.tehran}</bdi></a>
-          <a href={'tel:' + toTel(contact.phoneNumbers.dezful)}><PhoneCall size={16} /><bdi>{contact.phoneNumbers.dezful}</bdi></a>
-          <a href={'tel:' + toTel(contact.phoneNumbers.salesPrimary)}><PhoneCall size={16} /><bdi>{contact.phoneNumbers.salesPrimary}</bdi></a>
-          <a href={'mailto:' + contact.emailAddresses.main}><Mail size={16} />{contact.emailAddresses.main}</a>
+          <span className={styles.hours}>
+            <Clock3 size={14} aria-hidden="true" />
+            {supportHours[locale] ?? supportHours.fa}
+          </span>
+          <ul className={styles.phoneList}>
+            {channels.map((channel) => (
+              <li key={channel.id}>
+                <a href={channel.tel}>
+                  <PhoneCall size={14} aria-hidden="true" />
+                  <span>
+                    <small>{channel.title}</small>
+                    <bdi dir="ltr">{channel.display}</bdi>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href={'mailto:' + emails.main}><Mail size={16} /><bdi>{emails.main}</bdi></a>
           <p><MapPin size={16} />{address}</p>
           <div className={styles.enamad}>
             <h2>{t.enamad}</h2>

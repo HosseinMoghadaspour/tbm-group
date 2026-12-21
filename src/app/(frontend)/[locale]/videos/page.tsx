@@ -5,6 +5,7 @@ import config from '@payload-config'
 
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
+import { BrandLogo } from '@/components/BrandLogo'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -141,12 +142,22 @@ export default async function VideosPage({ params }: Props) {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-16 md:py-24" dir={rtl ? 'rtl' : 'ltr'}>
+    <main className="min-h-screen bg-[#061729] px-5 pb-20 pt-32 text-white md:pt-36" dir={rtl ? 'rtl' : 'ltr'}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
+      <div className="mx-auto max-w-6xl">
       <header className="mb-10 max-w-2xl">
+        <div className="relative mb-5 w-[146px] rounded-2xl border border-[#fff6e0]/90 bg-gradient-to-br from-[#fffaf0] via-[#ead9bb] to-[#d4ba8c] px-4 pb-3 pt-2.5 shadow-[0_18px_38px_rgba(0,0,0,.38),0_0_0_5px_rgba(201,157,85,.1)]">
+          <BrandLogo
+            className="block h-auto w-full object-contain"
+            width={146}
+            height={53}
+            priority
+            alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+          />
+        </div>
         <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">{t.eyebrow}</p>
         <h1 className="mb-4 text-3xl font-black leading-tight text-white md:text-4xl">{t.title}</h1>
         <p className="text-sm leading-8 text-white/70">{t.intro}</p>
@@ -215,6 +226,7 @@ export default async function VideosPage({ params }: Props) {
           </Link>
         </div>
       )}
+      </div>
     </main>
   )
 }

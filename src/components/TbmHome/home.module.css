@@ -232,7 +232,8 @@
 .aiVisual>i { position:absolute; width:6px; height:6px; border-radius:50%; background:var(--goldLight); box-shadow:0 0 14px rgba(240,213,158,.7); }
 .aiVisual>i:nth-of-type(1){inset-block-start:21%;inset-inline-end:20%}.aiVisual>i:nth-of-type(2){inset-block-end:23%;inset-inline-start:16%}.aiVisual>i:nth-of-type(3){inset-block-start:28%;inset-inline-start:18%}
 .contactCard { padding-inline-end:0; }
-.contactCardCopy { display:flex; flex-direction:column; align-items:flex-start; padding-inline-end:8px; }
+.contactCardCopy { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; padding-inline-end:8px; }
+.contactPhoneList { width:100%; margin:4px 0 6px; }
 .contactCardCopy>a:not(.cardButton),.contactAddress { display:flex; align-items:center; gap:7px; margin:4px 0; color:rgba(255,255,255,.83); font-size: 12px; line-height:1.7; text-decoration:none; overflow-wrap:anywhere; }
 .contactCardCopy>a svg,.contactAddress svg { flex:0 0 auto; color:var(--goldLight); }
 .contactAddress { align-items:flex-start; }

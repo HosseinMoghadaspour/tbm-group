@@ -16,9 +16,30 @@ import { useTranslation } from '@payloadcms/ui'
 
 type Locale = 'fa' | 'en' | 'ar'
 
-type ChannelId = 'rubika' | 'bale' | 'eitaa' | 'whatsapp'
+type ChannelId = 'rubika' | 'bale' | 'eitaa' | 'telegram' | 'telegram-story' | 'whatsapp'
 type Target = 'instagram-story' | 'instagram-post' | ChannelId
-const CHANNEL_IDS: ChannelId[] = ['rubika', 'bale', 'eitaa', 'whatsapp']
+const CHANNEL_IDS: ChannelId[] = ['rubika', 'bale', 'eitaa', 'telegram', 'telegram-story', 'whatsapp']
+const TARGETS: Target[] = [
+  'instagram-story',
+  'instagram-post',
+  'eitaa',
+  'telegram',
+  'telegram-story',
+  'bale',
+  'whatsapp',
+  'rubika',
+]
+
+const targetField = (target: Target): keyof VideoRow => {
+  if (target === 'instagram-story') return 'storyEnabled'
+  if (target === 'instagram-post') return 'postEnabled'
+  if (target === 'rubika') return 'destinationRubika'
+  if (target === 'bale') return 'destinationBale'
+  if (target === 'eitaa') return 'destinationEitaa'
+  if (target === 'telegram') return 'destinationTelegram'
+  if (target === 'telegram-story') return 'destinationTelegramStory'
+  return 'destinationWhatsapp'
+}
 
 type ChannelDelivery = {
   status?: string | null
@@ -44,6 +65,12 @@ type VideoRow = {
   postStatus?: string | null
   postError?: string | null
   postPublishedAt?: string | null
+  destinationEitaa?: boolean | null
+  destinationTelegram?: boolean | null
+  destinationTelegramStory?: boolean | null
+  destinationBale?: boolean | null
+  destinationWhatsapp?: boolean | null
+  destinationRubika?: boolean | null
   channelDeliveries?: Record<string, ChannelDelivery | null> | null
   _status?: string | null
   poster?: { url?: string | null; sizes?: { small?: { url?: string | null } } } | number | null
@@ -60,7 +87,7 @@ const copy = {
   fa: {
     eyebrow: 'TBM GROUP / VIDEO STUDIO',
     title: 'استودیوی ویدیو، اینستاگرام و کانال‌ها',
-    subtitle: 'ویدیوهای سایت را مدیریت کنید و آن‌ها را به‌عنوان استوری یا پست اینستاگرام و در کانال‌های روبیکا، بله، ایتا و واتساپ منتشر کنید.',
+    subtitle: 'ویدیوهای سایت را مدیریت کنید، مقصد هر ویدیو را تیک بزنید و آن را در استوری یا پست اینستاگرام و کانال‌های ایتا، ربات و استوری تلگرام، بله، واتساپ و روبیکا منتشر کنید.',
     add: 'افزودن ویدیو',
     manage: 'مدیریت ویدیوها',
     refresh: 'به‌روزرسانی',
@@ -88,6 +115,13 @@ const copy = {
     postDisable: 'پست غیرفعال',
     postSuccess: 'پست اینستاگرام با موفقیت منتشر شد.',
     channelTitle: 'ارسال به کانال‌ها:',
+    destinationsTitle: 'مقاصد ارسال (تیک بزنید):',
+    sendSelected: 'ارسال به مقاصد تیک‌خورده',
+    sendingSelected: 'در حال ارسال به مقاصد…',
+    selectDestination: 'حداقل یک مقصدِ فعال را تیک بزنید.',
+    targetSaveError: 'ذخیرهٔ انتخاب مقصد ممکن نشد.',
+    instagramStory: 'استوری اینستاگرام',
+    instagramPost: 'پست اینستاگرام',
     channelSuccess: 'در کانال با موفقیت منتشر شد.',
     channelNotConfigured: 'این کانال در تنظیمات محیطی فعال نشده است.',
     channelFailed: 'خطای کانال:',
@@ -102,16 +136,18 @@ const copy = {
     notVertical: 'نسبت تصویر برای استوری ۹:۱۶ نیست؛ ممکن است بریده شود.',
     confirmPublished: 'این ویدیو قبلاً استوری شده است.',
     publishSuccess: 'استوری با موفقیت منتشر شد.',
-    note: 'استوری و پست از طریق Instagram Graph API منتشر می‌شوند و به اکانت حرفه‌ای متصل به صفحهٔ فیسبوک با دسترسی instagram_content_publish نیاز دارند. واتساپ استوری/کانال API ندارد؛ پیام به شماره‌های تنظیم‌شده در WhatsApp Cloud API ارسال می‌شود.',
+    note: 'استوری و پست از طریق Instagram Graph API منتشر می‌شوند و به اکانت حرفه‌ای متصل به صفحهٔ فیسبوک با دسترسی instagram_content_publish نیاز دارند. ایتا از طریق EitaaYar، تلگرام با ربات، استوری تلگرام با متد postStory (نیازمند اتصال Business و دسترسی can_manage_stories)، بله از طریق ربات و واتساپ با WhatsApp Cloud API ارسال می‌شود؛ برای واتساپ استوری/کانال API رسمی وجود ندارد و پیام به شماره‌های تنظیم‌شده می‌رود. برای هر ویدیو فقط مقصدهایی که تیک خورده‌اند ارسال می‌شوند.',
     rubika: 'روبیکا',
     bale: 'بله',
     eitaa: 'ایتا',
+    telegram: 'تلگرام',
+    'telegram-story': 'استوری تلگرام',
     whatsapp: 'واتساپ',
   },
   en: {
     eyebrow: 'TBM GROUP / VIDEO STUDIO',
     title: 'Video studio, Instagram and channels',
-    subtitle: 'Manage website videos and publish them as Instagram stories or posts, and to Rubika, Bale, Eitaa and WhatsApp channels.',
+    subtitle: 'Manage website videos, tick each video destination, and publish them as Instagram stories or posts and to Eitaa, Telegram bot and story, Bale, WhatsApp and Rubika channels.',
     add: 'Add video',
     manage: 'Manage videos',
     refresh: 'Refresh',
@@ -139,6 +175,13 @@ const copy = {
     postDisable: 'Post disabled',
     postSuccess: 'Instagram post published successfully.',
     channelTitle: 'Send to channels:',
+    destinationsTitle: 'Destinations (tick to enable):',
+    sendSelected: 'Send to ticked destinations',
+    sendingSelected: 'Sending to destinations…',
+    selectDestination: 'Tick at least one enabled destination.',
+    targetSaveError: 'Could not save the destination selection.',
+    instagramStory: 'Instagram story',
+    instagramPost: 'Instagram post',
     channelSuccess: 'Published to the channel successfully.',
     channelNotConfigured: 'This channel is not configured in the environment.',
     channelFailed: 'Channel error:',
@@ -153,16 +196,18 @@ const copy = {
     notVertical: 'The aspect ratio is not 9:16; the story may be cropped.',
     confirmPublished: 'This video was already published as a story.',
     publishSuccess: 'Story published successfully.',
-    note: 'Stories and posts are published through the Instagram Graph API and require a professional account linked to a Facebook Page with instagram_content_publish permission. WhatsApp has no Status/Channel posting API; messages go to configured numbers through the WhatsApp Cloud API.',
+    note: 'Stories and posts are published through the Instagram Graph API and require a professional account linked to a Facebook Page with instagram_content_publish permission. Eitaa uses EitaaYar, Telegram uses the bot API, Telegram story uses postStory (requires a Business connection and can_manage_stories right), Bale uses its bot API and WhatsApp uses the WhatsApp Cloud API; WhatsApp has no official Status/Channel posting API, so messages go to configured numbers. Only ticked destinations are sent for each video.',
     rubika: 'Rubika',
     bale: 'Bale',
     eitaa: 'Eitaa',
+    telegram: 'Telegram',
+    'telegram-story': 'Telegram story',
     whatsapp: 'WhatsApp',
   },
   ar: {
     eyebrow: 'TBM GROUP / VIDEO STUDIO',
     title: 'استوديو الفيديو وإنستغرام والقنوات',
-    subtitle: 'أدِر فيديوهات الموقع وانشرها كقصص أو منشورات إنستغرام وعلى قنوات روبيكا وبله وإيتا وواتساب.',
+    subtitle: 'أدِر فيديوهات الموقع وحدد وجهة كل فيديو وانشره كقصة أو منشور إنستغرام وعلى قنوات إيتا وبوت وقصة تلغرام وبله وواتساب وروبيكا.',
     add: 'إضافة فيديو',
     manage: 'إدارة الفيديوهات',
     refresh: 'تحديث',
@@ -190,6 +235,13 @@ const copy = {
     postDisable: 'المنشور معطل',
     postSuccess: 'تم نشر منشور إنستغرام بنجاح.',
     channelTitle: 'الإرسال إلى القنوات:',
+    destinationsTitle: 'وجهات الإرسال (حدد ما تريد):',
+    sendSelected: 'إرسال إلى الوجهات المحددة',
+    sendingSelected: 'جارٍ الإرسال إلى الوجهات…',
+    selectDestination: 'حدد وجهة واحدة مفعّلة على الأقل.',
+    targetSaveError: 'تعذر حفظ اختيار الوجهة.',
+    instagramStory: 'قصة إنستغرام',
+    instagramPost: 'منشور إنستغرام',
     channelSuccess: 'تم النشر في القناة بنجاح.',
     channelNotConfigured: 'هذه القناة غير مهيأة في إعدادات البيئة.',
     channelFailed: 'خطأ القناة:',
@@ -204,10 +256,12 @@ const copy = {
     notVertical: 'النسبة ليست 9:16؛ قد تُقتطع القصة.',
     confirmPublished: 'نُشر هذا الفيديو كقصة سابقاً.',
     publishSuccess: 'تم نشر القصة بنجاح.',
-    note: 'تُنشر القصص والمنشورات عبر Instagram Graph API وتتطلب حساباً احترافياً مرتبطاً بصفحة فيسبوك مع صلاحية instagram_content_publish. لا يوفر واتساب واجهة للنشر في الحالة أو القناة؛ تُرسل الرسائل إلى الأرقام المهيأة عبر WhatsApp Cloud API.',
+    note: 'تُنشر القصص والمنشورات عبر Instagram Graph API وتتطلب حساباً احترافياً مرتبطاً بصفحة فيسبوك مع صلاحية instagram_content_publish. تُستخدم EitaaYar لإيتا وواجهة البوت لتلغرام وpostStory لقصة تلغرام (يتطلب اتصال Business وصلاحية can_manage_stories) وبله وWhatsApp Cloud API لواتساب؛ لا يوفر واتساب واجهة رسمية للنشر في الحالة أو القناة، لذلك تُرسل الرسائل إلى الأرقام المهيأة. يُرسل لكل فيديو فقط إلى الوجهات المحددة.',
     rubika: 'روبيكا',
     bale: 'بله',
     eitaa: 'إيتا',
+    telegram: 'تلغرام',
+    'telegram-story': 'قصة تلغرام',
     whatsapp: 'واتساب',
   },
 } as const
@@ -227,6 +281,7 @@ export default function VideoStudio() {
   const [videos, setVideos] = useState<VideoRow[]>([])
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [busyKey, setBusyKey] = useState<string | null>(null)
+  const [savingTarget, setSavingTarget] = useState<string | null>(null)
   const [messages, setMessages] = useState<Record<string, { kind: 'ok' | 'error'; text: string }>>({})
 
   const load = useCallback(async () => {
@@ -256,42 +311,89 @@ export default function VideoStudio() {
     void load()
   }, [load])
 
-  const publish = async (video: VideoRow, target: Target) => {
+  const successText = (target: Target) =>
+    target === 'instagram-post'
+      ? t.postSuccess
+      : target === 'instagram-story'
+        ? t.publishSuccess
+        : t.channelSuccess
+
+  const toggleTarget = async (video: VideoRow, target: Target, enabled: boolean) => {
     const key = String(video.id)
-    setBusyKey(key + ':' + target)
+    const field = targetField(target)
+    setSavingTarget(key + ':' + target)
     try {
-      const response = await fetch('/api/social/publish', {
+      const response = await fetch('/api/social/targets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ videoId: video.id, target }),
+        body: JSON.stringify({ videoId: video.id, target, enabled }),
       })
-      const result = (await response.json().catch(() => ({}))) as {
-        published?: boolean
-        error?: string
-      }
-      if (!response.ok || !result.published) {
-        setMessages((current) => ({
-          ...current,
-          [key]: { kind: 'error', text: result.error || t.error },
-        }))
-      } else {
-        setMessages((current) => ({
-          ...current,
-          [key]: {
-            kind: 'ok',
-            text:
-              target === 'instagram-post'
-                ? t.postSuccess
-                : target === 'instagram-story'
-                  ? t.publishSuccess
-                  : t.channelSuccess,
-          },
-        }))
-        await load()
-      }
+      if (!response.ok) throw new Error('target')
+      setVideos((current) =>
+        current.map((item) => (String(item.id) === key ? { ...item, [field]: enabled } : item)),
+      )
+      setMessages((current) => {
+        const next = { ...current }
+        delete next[key]
+        return next
+      })
     } catch {
-      setMessages((current) => ({ ...current, [key]: { kind: 'error', text: t.error } }))
+      setMessages((current) => ({
+        ...current,
+        [key]: { kind: 'error', text: t.targetSaveError },
+      }))
+    } finally {
+      setSavingTarget(null)
+    }
+  }
+
+  const publishSelected = async (video: VideoRow) => {
+    const key = String(video.id)
+    const selected = TARGETS.filter(
+      (target) => video[targetField(target)] !== false && canSend(video, target),
+    )
+
+    if (selected.length === 0) {
+      setMessages((current) => ({
+        ...current,
+        [key]: { kind: 'error', text: t.selectDestination },
+      }))
+      return
+    }
+
+    setBusyKey(key + ':selected')
+    const results: string[] = []
+    let allOk = true
+    try {
+      for (const target of selected) {
+        try {
+          const response = await fetch('/api/social/publish', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ videoId: video.id, target }),
+          })
+          const result = (await response.json().catch(() => ({}))) as {
+            published?: boolean
+            error?: string
+          }
+          if (!response.ok || !result.published) {
+            allOk = false
+            results.push(targetLabel(target) + ': ' + (result.error || t.error))
+          } else {
+            results.push(targetLabel(target) + ': ' + successText(target))
+          }
+        } catch {
+          allOk = false
+          results.push(targetLabel(target) + ': ' + t.error)
+        }
+      }
+      setMessages((current) => ({
+        ...current,
+        [key]: { kind: allOk ? 'ok' : 'error', text: results.join(' | ') },
+      }))
+      await load()
     } finally {
       setBusyKey(null)
     }
@@ -301,6 +403,32 @@ export default function VideoStudio() {
   const instagramReady = Boolean(config?.instagram)
   const channelReady = (id: ChannelId) => Boolean(config?.channels?.[id])
   const channelLabel = (id: ChannelId) => t[id]
+  const targetLabel = (target: Target) =>
+    target === 'instagram-story'
+      ? t.instagramStory
+      : target === 'instagram-post'
+        ? t.instagramPost
+        : channelLabel(target)
+  const canSend = (video: VideoRow, target: Target) => {
+    if (video._status !== 'published') return false
+    if (target === 'instagram-story') {
+      return (
+        instagramReady &&
+        video.storyEnabled !== false &&
+        video.storyStatus !== 'sent' &&
+        Number(video.duration || 0) <= 60
+      )
+    }
+    if (target === 'instagram-post') {
+      return (
+        instagramReady &&
+        video.postEnabled !== false &&
+        video.postStatus !== 'sent' &&
+        Number(video.duration || 0) <= 900
+      )
+    }
+    return channelReady(target)
+  }
 
   return (
     <main className="tbm-video-studio" dir={rtl ? 'rtl' : 'ltr'}>
@@ -394,10 +522,9 @@ export default function VideoStudio() {
               const sent = video.storyStatus === 'sent'
               const postSent = video.postStatus === 'sent'
               const busy = busyKey !== null
-              const storyDisabled =
-                busy || !instagramReady || !video.storyEnabled || draft || tooLong || sent
-              const postDisabled =
-                busy || !instagramReady || video.postEnabled === false || draft || postTooLong || postSent
+              const sendableSelected = TARGETS.some(
+                (target) => video[targetField(target)] !== false && canSend(video, target),
+              )
               const message = messages[key]
               const failedChannels = Object.entries(video.channelDeliveries || {}).filter(
                 ([, delivery]) => delivery?.status === 'failed',
@@ -433,28 +560,53 @@ export default function VideoStudio() {
                     {video.instagramCaption ? (
                       <small className="tbm-video-row__caption">{video.instagramCaption}</small>
                     ) : null}
-                    <div className="tbm-video-row__channels">
-                      <span>{t.channelTitle}</span>
-                      {CHANNEL_IDS.map((id) => {
-                        const delivery = video.channelDeliveries?.[id]
-                        const configured = channelReady(id)
-                        const target = key + ':' + id
-                        return (
-                          <button
-                            key={id}
-                            type="button"
-                            disabled={busy || draft || !configured}
-                            title={!configured ? t.channelNotConfigured : undefined}
-                            onClick={() => void publish(video, id)}
-                          >
-                            {busyKey === target
-                              ? t.publishing
-                              : delivery?.status === 'sent'
-                                ? channelLabel(id) + ' ✓'
-                                : channelLabel(id)}
-                          </button>
-                        )
-                      })}
+                    <div className="tbm-video-row__targets">
+                      <span>{t.destinationsTitle}</span>
+                      <div className="tbm-video-row__targetList">
+                        {TARGETS.map((target) => {
+                          const checked = video[targetField(target)] !== false
+                          const isChannel = target !== 'instagram-story' && target !== 'instagram-post'
+                          const delivery = isChannel
+                            ? video.channelDeliveries?.[target as ChannelId]
+                            : null
+                          const done =
+                            target === 'instagram-story'
+                              ? sent
+                              : target === 'instagram-post'
+                                ? postSent
+                                : delivery?.status === 'sent'
+                          const ready =
+                            target === 'instagram-story' || target === 'instagram-post'
+                              ? instagramReady
+                              : channelReady(target as ChannelId)
+                          return (
+                            <label
+                              key={target}
+                              className={checked ? 'is-checked' : ''}
+                              title={
+                                !ready
+                                  ? target === 'instagram-story' || target === 'instagram-post'
+                                    ? t.instagramNotConfigured
+                                    : t.channelNotConfigured
+                                  : undefined
+                              }
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                disabled={busy || savingTarget === key + ':' + target}
+                                onChange={(event) =>
+                                  void toggleTarget(video, target, event.target.checked)
+                                }
+                              />
+                              <span>
+                                {targetLabel(target)}
+                                {done ? ' ✓' : ''}
+                              </span>
+                            </label>
+                          )
+                        })}
+                      </div>
                     </div>
                     {failedChannels.length > 0 ? (
                       <small className="tbm-video-row__warn">
@@ -477,33 +629,18 @@ export default function VideoStudio() {
                     <Link href={'/admin/collections/videos/' + video.id}>{t.edit}</Link>
                     <button
                       type="button"
-                      disabled={storyDisabled}
-                      onClick={() => void publish(video, 'instagram-story')}
-                      title={!instagramReady ? t.instagramNotConfigured : undefined}
+                      disabled={busy || savingTarget !== null || draft || !sendableSelected}
+                      onClick={() => void publishSelected(video)}
+                      title={
+                        !sendableSelected
+                          ? draft
+                            ? t.draft
+                            : t.selectDestination
+                          : undefined
+                      }
                     >
                       <Send size={13} />
-                      {busyKey === key + ':instagram-story'
-                        ? t.publishing
-                        : sent
-                          ? t.sent
-                          : !video.storyEnabled
-                            ? t.disable
-                            : t.publish}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={postDisabled}
-                      onClick={() => void publish(video, 'instagram-post')}
-                      title={!instagramReady ? t.instagramNotConfigured : undefined}
-                    >
-                      <Send size={13} />
-                      {busyKey === key + ':instagram-post'
-                        ? t.publishing
-                        : postSent
-                          ? t.postSentLabel
-                          : video.postEnabled === false
-                            ? t.postDisable
-                            : t.postPublish}
+                      {busyKey === key + ':selected' ? t.sendingSelected : t.sendSelected}
                     </button>
                   </div>
                 </article>

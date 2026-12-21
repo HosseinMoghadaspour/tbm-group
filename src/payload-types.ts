@@ -1151,10 +1151,37 @@ export interface Video {
    */
   aiTool?: string | null;
   /**
-   * Used for the Instagram post and all channels (Rubika, Bale, Eitaa and WhatsApp).
+   * Used for the Instagram post and all channels (Rubika, Bale, Eitaa, Telegram, Telegram story and WhatsApp).
    */
   instagramCaption?: string | null;
+  /**
+   * When unchecked, this video is not sent as an Instagram post.
+   */
   postEnabled?: boolean | null;
+  /**
+   * Send this video to the configured Eitaa channels (separate multiple ids with commas).
+   */
+  destinationEitaa?: boolean | null;
+  /**
+   * Send this video through the Telegram bot to the configured channel/chat.
+   */
+  destinationTelegram?: boolean | null;
+  /**
+   * Send this video as a Telegram story with postStory (requires TELEGRAM_BUSINESS_CONNECTION_ID and can_manage_stories).
+   */
+  destinationTelegramStory?: boolean | null;
+  /**
+   * Send this video through the Bale bot to the configured channel.
+   */
+  destinationBale?: boolean | null;
+  /**
+   * Send this video through the WhatsApp Cloud API to the configured numbers.
+   */
+  destinationWhatsapp?: boolean | null;
+  /**
+   * Send this video to the configured Rubika channel.
+   */
+  destinationRubika?: boolean | null;
   postStatus?: ('idle' | 'publishing' | 'sent' | 'failed') | null;
   postMediaId?: string | null;
   postPublishedAt?: string | null;
@@ -1172,6 +1199,9 @@ export interface Video {
     | number
     | boolean
     | null;
+  /**
+   * When unchecked, this video is not sent as an Instagram story.
+   */
   storyEnabled?: boolean | null;
   /**
    * Use a public HTTPS URL when the file lives on another CDN; otherwise the media file URL is used.
@@ -2401,6 +2431,12 @@ export interface VideosSelect<T extends boolean = true> {
   aiTool?: T;
   instagramCaption?: T;
   postEnabled?: T;
+  destinationEitaa?: T;
+  destinationTelegram?: T;
+  destinationTelegramStory?: T;
+  destinationBale?: T;
+  destinationWhatsapp?: T;
+  destinationRubika?: T;
   postStatus?: T;
   postMediaId?: T;
   postPublishedAt?: T;

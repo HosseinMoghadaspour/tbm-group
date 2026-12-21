@@ -1,5 +1,7 @@
 import { Link } from '@/i18n/navigation'
-import { Home, Search, ShieldAlert } from 'lucide-react'
+import { Headphones, Home, Search, ShieldAlert } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import type { Locale } from '@/i18n/routing'
 
 const copy = {
@@ -40,6 +42,9 @@ export default function NotFound() {
     <main className="relative isolate flex min-h-[72vh] items-center overflow-hidden bg-[#081a2c] px-5 py-32 text-white">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_20%,rgba(201,157,85,.18),transparent_30rem),linear-gradient(125deg,#07182a,#17344f)]" />
       <div className="mx-auto w-full max-w-3xl text-center">
+        <div className="relative mx-auto mb-7 w-[156px] rounded-2xl border border-[#fff6e0]/90 bg-gradient-to-br from-[#fffaf0] via-[#ead9bb] to-[#d4ba8c] px-4 pb-3 pt-2.5 shadow-[0_18px_38px_rgba(0,0,0,.38),0_0_0_5px_rgba(201,157,85,.1)]">
+          <BrandLogo className="block h-auto w-full object-contain" width={156} height={57} priority alt="گروه صنعتی TBM" />
+        </div>
         <div className="mx-auto mb-7 grid h-16 w-16 place-items-center rounded-2xl border border-[#eed19a]/35 bg-[#eed19a]/10 text-[#eed19a]">
           <ShieldAlert size={29} />
         </div>
@@ -56,6 +61,15 @@ export default function NotFound() {
           <Link href="/search" className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-white/20 px-5 text-xs font-extrabold text-white hover:bg-white/5">
             <Search size={15} />{t.search}
           </Link>
+        </div>
+        <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-[#c99d55]/30 bg-[#081f33]/80 p-5">
+          <p className="mb-3 flex items-center justify-center gap-2 text-xs font-bold text-[#eed19a]">
+            <Headphones size={15} aria-hidden="true" />
+            برای پیدا کردن محصول یا دریافت راهنمایی با کارشناسان TBM تماس بگیرید
+          </p>
+          <div className="flex justify-center">
+            <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+          </div>
         </div>
       </div>
     </main>

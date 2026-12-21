@@ -17,6 +17,7 @@ import * as migration_20261213_131916_website_content_admin from './20261213_131
 import * as migration_20261214_055125_didar_integration from './20261214_055125_didar_integration';
 import * as migration_20261216_135604_social_publishing from './20261216_135604_social_publishing';
 import * as migration_20261217_091000_private_content_assets_blob from './20261217_091000_private_content_assets_blob';
+import * as migration_20261220_120000_social_destination_targets from './20261220_120000_social_destination_targets';
 
 export const migrations = [
   {
@@ -113,5 +114,10 @@ export const migrations = [
     up: migration_20261217_091000_private_content_assets_blob.up,
     down: migration_20261217_091000_private_content_assets_blob.down,
     name: '20261217_091000_private_content_assets_blob',
+  },
+  {
+    up: migration_20261220_120000_social_destination_targets.up,
+    down: migration_20261220_120000_social_destination_targets.down,
+    name: '20261220_120000_social_destination_targets',
   },
 ];

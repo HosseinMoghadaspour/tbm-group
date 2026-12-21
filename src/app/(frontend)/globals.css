@@ -245,6 +245,13 @@
   body {
     @apply bg-background text-foreground min-h-[100vh] flex flex-col;
   }
+
+  /* Public site pages are designed on a deep navy canvas regardless of the
+     visitor's OS color-scheme preference. Admin routes use their own layout. */
+  body.tbm-site-body {
+    background: #061729;
+    color: #f4f7fa;
+  }
 }
 
 html {

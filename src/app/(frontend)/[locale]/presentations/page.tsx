@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 
 import configPromise from '@payload-config'
+import { BrandLogo } from '@/components/BrandLogo'
 import type { Locale } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
@@ -114,12 +115,21 @@ export default async function PresentationsPage({ params }: Args) {
   }
 
   return (
-    <main className="container min-h-screen bg-[#061729] py-14 text-[#f4f7fa] md:py-20">
+    <main className="min-h-screen bg-[#061729] px-5 pb-20 pt-32 text-[#f4f7fa] md:pt-36">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
       />
       <div className="mx-auto max-w-6xl">
+        <div className="relative mb-5 w-[146px] rounded-2xl border border-[#fff6e0]/90 bg-gradient-to-br from-[#fffaf0] via-[#ead9bb] to-[#d4ba8c] px-4 pb-3 pt-2.5 shadow-[0_18px_38px_rgba(0,0,0,.38),0_0_0_5px_rgba(201,157,85,.1)]">
+          <BrandLogo
+            className="block h-auto w-full object-contain"
+            width={146}
+            height={53}
+            priority
+            alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+          />
+        </div>
         <p className="text-xs font-black tracking-[0.25em] text-[#efd39d]">{t.eyebrow}</p>
         <h1 className="mt-3 text-3xl font-black text-[#f4f7fa] md:text-5xl">{t.title}</h1>
         <p className="mt-4 max-w-2xl text-sm leading-8 text-[#aebdcb] md:text-base">

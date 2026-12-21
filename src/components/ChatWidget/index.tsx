@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 
 import type { Locale } from '@/i18n/routing'
+import { getSupportPhones, telHref } from '@/data/support'
 import type { AdvisorIntent, RecommendationCandidate } from '@/lib/advisor/types'
 import { getAttribution } from '@/lib/marketing/attribution'
 import { trackEvent } from '@/lib/marketing/analytics'
@@ -613,7 +614,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
             <div className={styles.headerActions}>
               <a
                 className={styles.callSupport}
-                href="tel:+982188700280"
+                href={telHref(getSupportPhones(locale).tehran)}
                 aria-label={t.callNow}
                 title={t.callNow}
               >

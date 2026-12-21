@@ -5,6 +5,11 @@ import {
   postEligibility,
 } from '@/lib/marketing/instagram'
 import { channelConfigured, channelsConfigured } from '@/lib/marketing/channels'
+import {
+  TARGET_FIELD_BY_TARGET,
+  isPublishTarget,
+  targetEnabledForVideo,
+} from '@/lib/marketing/targets'
 
 const originalEnv = { ...process.env }
 
@@ -70,6 +75,11 @@ describe('channel configuration', () => {
     delete process.env.BALE_CHANNEL_ID
     delete process.env.EITAA_API_TOKEN
     delete process.env.EITAA_CHANNEL_ID
+    delete process.env.TELEGRAM_BOT_TOKEN
+    delete process.env.TELEGRAM_CHANNEL_ID
+    delete process.env.TELEGRAM_CHAT_ID
+    delete process.env.TELEGRAM_BUSINESS_CONNECTION_ID
+    delete process.env.TELEGRAM_STORY_BUSINESS_CONNECTION_ID
     delete process.env.WHATSAPP_ACCESS_TOKEN
     delete process.env.WHATSAPP_PHONE_NUMBER_ID
     delete process.env.WHATSAPP_RECIPIENTS
@@ -78,6 +88,8 @@ describe('channel configuration', () => {
       rubika: false,
       bale: false,
       eitaa: false,
+      telegram: false,
+      'telegram-story': false,
       whatsapp: false,
     })
 
@@ -86,7 +98,10 @@ describe('channel configuration', () => {
     process.env.BALE_BOT_TOKEN = 'token'
     process.env.BALE_CHANNEL_ID = '@channel'
     process.env.EITAA_API_TOKEN = 'token'
-    process.env.EITAA_CHANNEL_ID = 'channel'
+    process.env.EITAA_CHANNEL_ID = 'channel1, channel2'
+    process.env.TELEGRAM_BOT_TOKEN = 'token'
+    process.env.TELEGRAM_CHANNEL_ID = '@channel'
+    process.env.TELEGRAM_BUSINESS_CONNECTION_ID = 'business-connection'
     process.env.WHATSAPP_ACCESS_TOKEN = 'token'
     process.env.WHATSAPP_PHONE_NUMBER_ID = '123'
     process.env.WHATSAPP_RECIPIENTS = '989120000000, 989130000000'
@@ -94,9 +109,39 @@ describe('channel configuration', () => {
     expect(channelConfigured('rubika')).toBe(true)
     expect(channelConfigured('bale')).toBe(true)
     expect(channelConfigured('eitaa')).toBe(true)
+    expect(channelConfigured('telegram')).toBe(true)
+    expect(channelConfigured('telegram-story')).toBe(true)
     expect(channelConfigured('whatsapp')).toBe(true)
+
+    delete process.env.TELEGRAM_CHANNEL_ID
+    process.env.TELEGRAM_CHAT_ID = '-100123'
+    expect(channelConfigured('telegram')).toBe(true)
+
+    process.env.TELEGRAM_CHAT_ID = ' '
+    expect(channelConfigured('telegram')).toBe(false)
+
+    process.env.TELEGRAM_BUSINESS_CONNECTION_ID = ' '
+    expect(channelConfigured('telegram-story')).toBe(false)
 
     process.env.WHATSAPP_RECIPIENTS = ' '
     expect(channelConfigured('whatsapp')).toBe(false)
+  })
+})
+
+describe('per-video destination checkboxes', () => {
+  it('recognises Telegram as a publishing target', () => {
+    expect(isPublishTarget('telegram')).toBe(true)
+    expect(isPublishTarget('telegram-story')).toBe(true)
+    expect(isPublishTarget('unknown')).toBe(false)
+    expect(TARGET_FIELD_BY_TARGET['telegram-story']).toBe('destinationTelegramStory')
+  })
+
+  it('treats missing checkboxes as enabled and unchecked boxes as disabled', () => {
+    expect(targetEnabledForVideo({}, 'telegram')).toBe(true)
+    expect(targetEnabledForVideo({ destinationTelegram: true }, 'telegram')).toBe(true)
+    expect(targetEnabledForVideo({ destinationTelegram: false }, 'telegram')).toBe(false)
+    expect(targetEnabledForVideo({ destinationEitaa: false }, 'eitaa')).toBe(false)
+    expect(targetEnabledForVideo({ storyEnabled: false }, 'instagram-story')).toBe(false)
+    expect(TARGET_FIELD_BY_TARGET.whatsapp).toBe('destinationWhatsapp')
   })
 })

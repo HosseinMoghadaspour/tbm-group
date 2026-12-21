@@ -15,25 +15,105 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
 import type { Locale } from '@/i18n/routing'
 import { ContactRequestForm } from './ContactRequestForm'
 import styles from './contact.module.css'
 
 import { contactContent, type ContactCopy } from '@/data/contact-content'
+import {
+  getSupportChannels,
+  supportHours,
+  telHref,
+} from '@/data/support'
 import { getServerSideURL } from '@/utilities/getURL'
 
 const mapUrl = 'https://www.google.com/maps/search/?api=1&query=32.375985%2C48.392542'
 
+const extraCopy = {
+  fa: {
+    logoAlt: 'گروه صنعتی TBM',
+    brandChip: 'پشتیبانی و مشاوره تخصصی',
+    callSales: 'تماس با فروش',
+    callAfterSales: 'خدمات پس از فروش',
+    hoursLabel: 'ساعات پاسخ‌گویی کارشناسان',
+    phonesIdLabel: 'شماره‌های تماس و راه‌های ارتباطی',
+    labels: {
+      tehran: 'دفتر تهران',
+      dezful: 'دفتر مرکزی و کارخانه (دزفول)',
+      salesPrimary: 'همراه فروش ۱',
+      salesSecondary: 'همراه فروش ۲',
+      afterSalesNote: 'گارانتی، تأمین قطعات و تعمیرات تخصصی',
+      emergencyNote: 'برای قطعی برق و شرایط فوری',
+      emailMain: 'عمومی',
+      emailSales: 'فروش',
+      emailManager: 'مدیر فروش',
+      sidebarSales: 'واحد فروش و مشاوره خرید',
+      sidebarAfterSales: 'خدمات پس از فروش و تعمیرات',
+    },
+  },
+  en: {
+    logoAlt: 'TBM Industrial Group',
+    brandChip: 'Specialist support & advice',
+    callSales: 'Call sales',
+    callAfterSales: 'After-sales service',
+    hoursLabel: 'Specialist response hours',
+    phonesIdLabel: 'Phone numbers and contact channels',
+    labels: {
+      tehran: 'Tehran office',
+      dezful: 'Head office & factory (Dezful)',
+      salesPrimary: 'Sales mobile 1',
+      salesSecondary: 'Sales mobile 2',
+      afterSalesNote: 'Warranty, spare parts and specialist repairs',
+      emergencyNote: 'For power outages and urgent situations',
+      emailMain: 'General',
+      emailSales: 'Sales',
+      emailManager: 'Sales manager',
+      sidebarSales: 'Sales and purchase advice',
+      sidebarAfterSales: 'After-sales service and repairs',
+    },
+  },
+  ar: {
+    logoAlt: 'مجموعة TBM الصناعية',
+    brandChip: 'دعم واستشارة متخصصة',
+    callSales: 'اتصل بالمبيعات',
+    callAfterSales: 'خدمات ما بعد البيع',
+    hoursLabel: 'ساعات استجابة المتخصصين',
+    phonesIdLabel: 'أرقام الهاتف وقنوات التواصل',
+    labels: {
+      tehran: 'مكتب طهران',
+      dezful: 'المكتب الرئيسي والمصنع (دزفول)',
+      salesPrimary: 'جوال المبيعات 1',
+      salesSecondary: 'جوال المبيعات 2',
+      afterSalesNote: 'الضمان وتوفير القطع والإصلاحات المتخصصة',
+      emergencyNote: 'لانقطاع الكهرباء والحالات العاجلة',
+      emailMain: 'عام',
+      emailSales: 'المبيعات',
+      emailManager: 'مدير المبيعات',
+      sidebarSales: 'المبيعات واستشارة الشراء',
+      sidebarAfterSales: 'خدمات ما بعد البيع والإصلاح',
+    },
+  },
+} satisfies Record<Locale, {
+  logoAlt: string
+  brandChip: string
+  callSales: string
+  callAfterSales: string
+  hoursLabel: string
+  phonesIdLabel: string
+  labels: Record<string, string>
+}>
+
 export function ContactPage({ locale, content }: { locale: Locale; content?: ContactCopy | null }) {
   const t = content ?? contactContent[locale] ?? contactContent.fa
+  const x = extraCopy[locale] ?? extraCopy.fa
+  const labels = x.labels
   const rtl = locale !== 'en'
   const baseUrl = getServerSideURL()
   const pageUrl = baseUrl + '/' + locale + '/contact'
   const { emailAddresses, phoneNumbers } = t
-  const tel = (number: string) => {
-    const digits = number.replace(/\D/g, '')
-    return digits.startsWith('0') ? '+98' + digits.slice(1) : '+' + digits
-  }
+  const tel = telHref
+  const channels = getSupportChannels(locale, t)
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -45,16 +125,10 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
         alternateName: ['TBM Industrial Group', 'TBM Group'],
         url: baseUrl + '/',
         email: emailAddresses.main,
-        telephone: [...new Set([
-          phoneNumbers.tehran,
-          phoneNumbers.dezful,
-          phoneNumbers.salesPrimary,
-          phoneNumbers.salesSecondary,
-          phoneNumbers.afterSales,
-          phoneNumbers.emergency,
-        ].filter(Boolean).map(tel))],
-        faxNumber: phoneNumbers.fax ? tel(phoneNumbers.fax) : undefined,
+        telephone: [...new Set(channels.map((channel) => channel.tel.replace('tel:', '')))],
+        faxNumber: phoneNumbers.fax ? tel(phoneNumbers.fax).replace('tel:', '') : undefined,
         image: baseUrl + '/tbm-group-logo.png',
+        logo: baseUrl + '/tbm-group-logo.png',
         address: {
           '@type': 'PostalAddress',
           streetAddress: 'خیابان امام سجاد، نبش شهید مؤمن، پلاک ۷۷/۷۹',
@@ -69,20 +143,23 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
         },
         hasMap: mapUrl,
         areaServed: { '@type': 'Country', name: 'Iran' },
+        openingHoursSpecification: [
+          {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+            opens: '08:00',
+            closes: '17:00',
+          },
+        ],
         contactPoint: [
-          {
+          ...channels.map((channel) => ({
             '@type': 'ContactPoint',
-            contactType: 'sales',
-            telephone: tel(phoneNumbers.tehran),
-            email: emailAddresses.sales,
-            availableLanguage: ['Persian', 'English', 'Arabic'],
-          },
-          {
-            '@type': 'ContactPoint',
-            contactType: 'customer support',
-            telephone: tel(phoneNumbers.afterSales),
-            availableLanguage: ['Persian'],
-          },
+            telephone: channel.tel.replace('tel:', ''),
+            contactType: channel.id === 'afterSales' ? 'technical support' : channel.id === 'emergency' ? 'emergency' : channel.id === 'dezful' ? 'customer support' : 'sales',
+            email: channel.id === 'afterSales' ? emailAddresses.main : emailAddresses.sales,
+            areaServed: 'IR',
+            availableLanguage: channel.id === 'emergency' ? ['Persian'] : ['Persian', 'English', 'Arabic'],
+          })),
         ],
       },
       {
@@ -133,6 +210,15 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
         <div className={styles.heroShade} />
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
+            <div className={styles.mobileBrand}>
+              <BrandLogo
+                className={styles.mobileBrandLogo}
+                width={148}
+                height={54}
+                priority
+                alt={x.logoAlt}
+              />
+            </div>
             <div className={styles.breadcrumb}>
               <a href={'/' + locale}>{t.home}</a>
               <ArrowLeft size={13} />
@@ -141,11 +227,37 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
             <p className={styles.heroEyebrow}>{t.eyebrow}</p>
             <h1 id="contact-title">{t.title}</h1>
             <p>{t.intro}</p>
+            <div className={styles.heroActions}>
+              <a className={styles.heroCall} href={tel(phoneNumbers.salesPrimary)}>
+                <Phone size={16} aria-hidden="true" />
+                <span>
+                  {x.callSales} <bdi dir="ltr">{phoneNumbers.salesPrimary}</bdi>
+                </span>
+              </a>
+              <a className={styles.heroCallAlt} href={tel(phoneNumbers.afterSales)}>
+                <Wrench size={15} aria-hidden="true" />
+                <span>
+                  {x.callAfterSales} <bdi dir="ltr">{phoneNumbers.afterSales}</bdi>
+                </span>
+              </a>
+            </div>
           </div>
-          <div className={styles.heroMark} aria-hidden="true">
-            <span className={styles.markSquare} />
-            <strong>TBM</strong>
-            <small>{locale === 'en' ? 'INDUSTRIAL GROUP' : locale === 'ar' ? 'مجموعة صناعية' : 'گروه صنعتی'}</small>
+          <div className={styles.heroMark}>
+            <span className={styles.heroOrbitA} aria-hidden="true" />
+            <span className={styles.heroOrbitB} aria-hidden="true" />
+            <div className={styles.heroLogoPlate}>
+              <BrandLogo
+                className={styles.heroLogo}
+                width={196}
+                height={72}
+                priority
+                alt={x.logoAlt}
+              />
+            </div>
+            <span className={styles.heroMarkTag}>
+              <Headphones size={13} aria-hidden="true" />
+              {x.brandChip}
+            </span>
           </div>
         </div>
         <div className={styles.benefitBar}>
@@ -161,52 +273,85 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
         </div>
       </section>
 
-      <section className={styles.contactWays} aria-labelledby="ways-title">
+      <section className={styles.contactWays} id="phones" aria-labelledby="ways-title">
         <div className={styles.sectionTitle}>
           <span />
           <div><p>{t.waysEyebrow}</p><h2 id="ways-title">{t.waysTitle}</h2></div>
           <span />
         </div>
+        <p className={styles.waysHours}>
+          <Clock3 size={14} aria-hidden="true" />
+          {x.hoursLabel}: {supportHours[locale] ?? supportHours.fa}
+        </p>
 
-        <div className={styles.contactGrid}>
+        <div className={styles.contactGrid} data-motion="depth-stagger" data-motion-tilt="true">
           <article className={styles.contactCard}>
+            <span className={styles.cardShine} data-shine aria-hidden="true" />
             <span className={styles.cardIcon}><Mail size={23} /></span>
             <h3>{t.email}</h3>
-            <a dir="ltr" href={'mailto:' + emailAddresses.main}>{emailAddresses.main}</a>
-            <a dir="ltr" href={'mailto:' + emailAddresses.sales}>{emailAddresses.sales}</a>
-            <a dir="ltr" href={'mailto:' + emailAddresses.manager}>{emailAddresses.manager}</a>
+            <div className={styles.lineItem}>
+              <small>{labels.emailMain}</small>
+              <a dir="ltr" href={'mailto:' + emailAddresses.main}>{emailAddresses.main}</a>
+            </div>
+            <div className={styles.lineItem}>
+              <small>{labels.emailSales}</small>
+              <a dir="ltr" href={'mailto:' + emailAddresses.sales}>{emailAddresses.sales}</a>
+            </div>
+            <div className={styles.lineItem}>
+              <small>{labels.emailManager}</small>
+              <a dir="ltr" href={'mailto:' + emailAddresses.manager}>{emailAddresses.manager}</a>
+            </div>
           </article>
 
           <article className={styles.contactCard}>
+            <span className={styles.cardShine} data-shine aria-hidden="true" />
             <span className={styles.cardIcon}><Phone size={23} /></span>
             <h3>{t.phone}</h3>
-            <a dir="ltr" href={'tel:' + tel(phoneNumbers.tehran)}>{phoneNumbers.tehran}</a>
-            <a dir="ltr" href={'tel:' + tel(phoneNumbers.dezful)}>{phoneNumbers.dezful}</a>
+            <div className={styles.lineItem}>
+              <small>{labels.tehran}</small>
+              <a dir="ltr" href={tel(phoneNumbers.tehran)}>{phoneNumbers.tehran}</a>
+            </div>
+            <div className={styles.lineItem}>
+              <small>{labels.dezful}</small>
+              <a dir="ltr" href={tel(phoneNumbers.dezful)}>{phoneNumbers.dezful}</a>
+            </div>
           </article>
 
           <article className={styles.contactCard}>
+            <span className={styles.cardShine} data-shine aria-hidden="true" />
             <span className={styles.cardIcon}><Printer size={23} /></span>
             <h3>{t.fax}</h3>
             <span className={styles.contactNumber} dir="ltr">{phoneNumbers.fax}</span>
           </article>
 
           <article className={styles.contactCard}>
+            <span className={styles.cardShine} data-shine aria-hidden="true" />
             <span className={styles.cardIcon}><Building2 size={23} /></span>
             <h3>{t.sellers}</h3>
-            <a dir="ltr" href={'tel:' + tel(phoneNumbers.salesPrimary)}>{phoneNumbers.salesPrimary}</a>
-            <a dir="ltr" href={'tel:' + tel(phoneNumbers.salesSecondary)}>{phoneNumbers.salesSecondary}</a>
+            <div className={styles.lineItem}>
+              <small>{labels.salesPrimary}</small>
+              <a dir="ltr" href={tel(phoneNumbers.salesPrimary)}>{phoneNumbers.salesPrimary}</a>
+            </div>
+            <div className={styles.lineItem}>
+              <small>{labels.salesSecondary}</small>
+              <a dir="ltr" href={tel(phoneNumbers.salesSecondary)}>{phoneNumbers.salesSecondary}</a>
+            </div>
           </article>
 
           <article className={styles.contactCard}>
+            <span className={styles.cardShine} data-shine aria-hidden="true" />
             <span className={styles.cardIcon}><Wrench size={23} /></span>
             <h3>{t.afterSales}</h3>
-            <a dir="ltr" href={'tel:' + tel(phoneNumbers.afterSales)}>{phoneNumbers.afterSales}</a>
+            <a dir="ltr" href={tel(phoneNumbers.afterSales)}>{phoneNumbers.afterSales}</a>
+            <p className={styles.cardHint}>{labels.afterSalesNote}</p>
           </article>
 
           <article className={styles.contactCard}>
+            <span className={styles.cardShine} data-shine aria-hidden="true" />
             <span className={styles.cardIcon}><Siren size={23} /></span>
             <h3>{t.emergency}</h3>
-            <a dir="ltr" href={'tel:' + tel(phoneNumbers.emergency)}>{phoneNumbers.emergency}</a>
+            <a dir="ltr" href={tel(phoneNumbers.emergency)}>{phoneNumbers.emergency}</a>
+            <p className={styles.cardHint}>{labels.emergencyNote}</p>
           </article>
         </div>
         <p className={styles.contactNote}>
@@ -256,9 +401,22 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
               </div>
             )
           })}
-          <a className={styles.sidebarPhone} href={'tel:' + tel(phoneNumbers.tehran)}>
-            <Phone size={17} /><bdi>{phoneNumbers.tehran}</bdi>
-          </a>
+          <div className={styles.sidebarPhones}>
+            <a className={styles.sidebarPhone} href={tel(phoneNumbers.salesPrimary)}>
+              <Phone size={16} aria-hidden="true" />
+              <span>
+                <small>{labels.sidebarSales}</small>
+                <bdi dir="ltr">{phoneNumbers.salesPrimary}</bdi>
+              </span>
+            </a>
+            <a className={styles.sidebarPhoneAlt} href={tel(phoneNumbers.afterSales)}>
+              <Wrench size={15} aria-hidden="true" />
+              <span>
+                <small>{labels.sidebarAfterSales}</small>
+                <bdi dir="ltr">{phoneNumbers.afterSales}</bdi>
+              </span>
+            </a>
+          </div>
         </aside>
 
         <div className={styles.requestMain}>
@@ -300,7 +458,15 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
 
       <section className={styles.ctaStrip}>
         <div><h2>{t.ctaTitle}</h2><p>{t.ctaText}</p></div>
-        <a href="#contact-form">{t.ctaLabel}<ArrowUpLeft size={17} /></a>
+        <div className={styles.ctaActions}>
+          <a className={styles.ctaCall} href={tel(phoneNumbers.tehran)}>
+            <Phone size={16} aria-hidden="true" />
+            <span>
+              {x.callSales} <bdi dir="ltr">{phoneNumbers.tehran}</bdi>
+            </span>
+          </a>
+          <a href="#contact-form">{t.ctaLabel}<ArrowUpLeft size={17} /></a>
+        </div>
       </section>
     </main>
   )

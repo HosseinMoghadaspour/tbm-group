@@ -48,6 +48,26 @@
   margin: 0 auto;
 }
 
+.heroBrand {
+  position: relative;
+  width: 156px;
+  margin-bottom: 15px;
+  padding: 10px 14px 12px;
+  border: 1px solid rgba(255, 246, 224, .9);
+  border-radius: 16px;
+  background: linear-gradient(150deg, #fffaf0, #ead9bb 62%, #d4ba8c);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .38), 0 0 0 5px rgba(201, 157, 85, .1), inset 0 1px 0 #fff;
+  transform: perspective(850px) rotateX(4deg);
+}
+.heroBrandHalo {
+  position: absolute;
+  inset: -8px;
+  border: 1px dashed rgba(240, 213, 158, .36);
+  border-radius: 21px;
+  pointer-events: none;
+}
+.heroBrandLogo { display: block; width: 100%; height: auto; object-fit: contain; }
+
 .eyebrow {
   margin: 0 0 8px;
   color: var(--gold-light);
@@ -259,6 +279,10 @@
   color: var(--muted);
   font-size: 11px;
   text-decoration: none;
+}
+
+.supportPhones {
+  margin-top: 9px;
 }
 
 .supportButton {

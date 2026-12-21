@@ -11,15 +11,17 @@ import {
   Lock,
   Mail,
   MapPinned,
-  PhoneCall,
   Search,
   ShieldCheck,
   Users,
   Wrench,
 } from 'lucide-react'
 
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { HeroPowerScene } from '@/components/TbmHome/HeroPowerScene'
 import { contactContent } from '@/data/contact-content'
+import { supportHours } from '@/data/support'
 import { warrantyContent } from '@/data/warranty-content'
 import type { Locale } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -48,12 +50,12 @@ function Panel({ id, icon: Icon, title, children }: PanelProps) {
   )
 }
 
-const phone = contactContent.fa.phoneNumbers.tehran
-const email = contactContent.fa.emailAddresses.main
-const phoneHref = '+98' + phone.replace(/\D/g, '').replace(/^0/, '')
-
 export function WarrantyPage({ locale }: { locale: Locale }) {
   const c = warrantyContent[locale] ?? warrantyContent.fa
+  const contact = contactContent[locale] ?? contactContent.fa
+  const email = contact.emailAddresses.main
+  const logoAlt =
+    locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'
   const dir = locale === 'en' ? 'ltr' : 'rtl'
   const heroIcons = [ShieldCheck, Headphones, Clock, Lock]
   const bottomIcons = [ShieldCheck, Clock, Headphones, MapPinned, Users]
@@ -97,6 +99,10 @@ export function WarrantyPage({ locale }: { locale: Locale }) {
         <HeroPowerScene className={styles.heroScene} anchor={locale === 'en' ? 'right' : 'left'} />
         <div className={styles.heroOverlay} />
         <div className={styles.heroInner}>
+          <div className={styles.heroBrand}>
+            <span className={styles.heroBrandHalo} aria-hidden="true" />
+            <BrandLogo className={styles.heroBrandLogo} width={156} height={58} priority alt={logoAlt} />
+          </div>
           <p className={styles.eyebrow}>{c.eyebrow}</p>
           <h1>{c.title}</h1>
           <p className={styles.heroLead}>{c.lead}</p>
@@ -159,8 +165,12 @@ export function WarrantyPage({ locale }: { locale: Locale }) {
               <li key={step}><b>{index + 1}</b><span>{step}</span></li>
             ))}
           </ol>
+          <SupportPhoneList
+            locale={locale}
+            ids={['afterSales', 'tehran', 'emergency']}
+            className={styles.panelPhones}
+          />
           <div className={styles.contactMini}>
-            <a href={'tel:' + phoneHref}><PhoneCall size={14} /><bdi>{phone}</bdi></a>
             <a href={'mailto:' + email}><Mail size={14} />{email}</a>
           </div>
           <a className={styles.panelButton} href="#warranty-request">{c.complaintsButton}</a>
@@ -200,6 +210,17 @@ export function WarrantyPage({ locale }: { locale: Locale }) {
       <section className={styles.closingNote}>
         <HeartHandshake size={22} />
         <p>{c.closing}</p>
+      </section>
+
+      <section className={styles.closingSupport} aria-label={locale === 'en' ? 'TBM support lines' : locale === 'ar' ? 'خطوط دعم TBM' : 'خطوط پشتیبانی TBM'}>
+        <span className={styles.closingHours}>
+          <Clock size={14} aria-hidden="true" />
+          {supportHours[locale] ?? supportHours.fa}
+        </span>
+        <SupportPhoneList
+          locale={locale}
+          ids={['tehran', 'salesPrimary', 'afterSales', 'emergency']}
+        />
       </section>
     </main>
   )

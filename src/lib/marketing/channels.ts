@@ -1,8 +1,31 @@
 import { checkPublicMediaUrl } from './instagram'
 
-export type ChannelId = 'whatsapp' | 'rubika' | 'bale' | 'eitaa'
+export type ChannelId =
+  | 'whatsapp'
+  | 'rubika'
+  | 'bale'
+  | 'eitaa'
+  | 'telegram'
+  | 'telegram-story'
 
-export const CHANNEL_IDS: ChannelId[] = ['rubika', 'bale', 'eitaa', 'whatsapp']
+export const CHANNEL_IDS: ChannelId[] = [
+  'rubika',
+  'bale',
+  'eitaa',
+  'telegram',
+  'telegram-story',
+  'whatsapp',
+]
+
+export const isChannelId = (value: unknown): value is ChannelId =>
+  typeof value === 'string' && (CHANNEL_IDS as string[]).includes(value)
+
+/** Comma-separated chat/channel ids allow sending a single video to several destinations. */
+const splitIds = (value: string): string[] =>
+  value
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
 
 export type ChannelMediaKind = 'video' | 'image'
 
@@ -25,6 +48,21 @@ export const channelEnv = {
   rubika: () => ({ token: env('RUBIKA_BOT_TOKEN'), chatId: env('RUBIKA_CHANNEL_ID') }),
   bale: () => ({ token: env('BALE_BOT_TOKEN'), chatId: env('BALE_CHANNEL_ID') }),
   eitaa: () => ({ token: env('EITAA_API_TOKEN'), chatId: env('EITAA_CHANNEL_ID') }),
+  telegram: () => ({
+    token: env('TELEGRAM_BOT_TOKEN'),
+    chatId: env('TELEGRAM_CHANNEL_ID') || env('TELEGRAM_CHAT_ID'),
+  }),
+  'telegram-story': () => {
+    const rawPeriod = Number(env('TELEGRAM_STORY_ACTIVE_PERIOD') || 86400)
+    const activePeriod = [21600, 43200, 86400, 172800].includes(rawPeriod) ? rawPeriod : 86400
+    return {
+      token: env('TELEGRAM_BOT_TOKEN'),
+      businessConnectionId:
+        env('TELEGRAM_BUSINESS_CONNECTION_ID') ||
+        env('TELEGRAM_STORY_BUSINESS_CONNECTION_ID'),
+      activePeriod,
+    }
+  },
   whatsapp: () => ({
     token: env('WHATSAPP_ACCESS_TOKEN'),
     phoneNumberId: env('WHATSAPP_PHONE_NUMBER_ID'),
@@ -48,6 +86,14 @@ export function channelConfigured(id: ChannelId): boolean {
     const { token, chatId } = channelEnv.eitaa()
     return Boolean(token && chatId)
   }
+  if (id === 'telegram') {
+    const { token, chatId } = channelEnv.telegram()
+    return Boolean(token && chatId)
+  }
+  if (id === 'telegram-story') {
+    const { token, businessConnectionId } = channelEnv['telegram-story']()
+    return Boolean(token && businessConnectionId)
+  }
   const { token, phoneNumberId, recipients } = channelEnv.whatsapp()
   return Boolean(token && phoneNumberId && recipients.length > 0)
 }
@@ -57,6 +103,8 @@ export function channelsConfigured(): Record<ChannelId, boolean> {
     rubika: channelConfigured('rubika'),
     bale: channelConfigured('bale'),
     eitaa: channelConfigured('eitaa'),
+    telegram: channelConfigured('telegram'),
+    'telegram-story': channelConfigured('telegram-story'),
     whatsapp: channelConfigured('whatsapp'),
   }
 }
@@ -238,33 +286,91 @@ async function publishBale(media: ChannelMedia): Promise<ChannelPublishResult> {
 
 async function publishEitaa(media: ChannelMedia): Promise<ChannelPublishResult> {
   const { token, chatId } = channelEnv.eitaa()
-  if (!token || !chatId) return { published: false, reason: 'Eitaa is not configured.' }
+  const chatIds = splitIds(chatId)
+  if (!token || chatIds.length === 0) return { published: false, reason: 'Eitaa is not configured.' }
 
   try {
     const file = await downloadMedia(media)
-    const form = new FormData()
-    form.append('chat_id', chatId)
-    if (media.caption) form.append('caption', media.caption.slice(0, 1024))
-    form.append('file', file.blob, file.filename)
+    const messageIds: string[] = []
+    const errors: string[] = []
 
-    const response = await fetch('https://eitaayar.ir/api/' + encodeURIComponent(token) + '/sendFile', {
-      method: 'POST',
-      body: form,
-      signal: AbortSignal.timeout(60000),
-    })
-    const body = await jsonSafe(response)
-    const failed =
-      !response.ok ||
-      body.ok === false ||
-      Boolean(body.error) ||
-      String(body.status || '').toLowerCase() === 'error' ||
-      String(body.status || '').toLowerCase() === 'failed'
-    if (failed) {
-      return { published: false, reason: pickError(body, 'Eitaa rejected the post.') }
+    for (const recipient of chatIds) {
+      const form = new FormData()
+      form.append('chat_id', recipient)
+      if (media.caption) form.append('caption', media.caption.slice(0, 1024))
+      form.append('file', file.blob, file.filename)
+
+      const response = await fetch('https://eitaayar.ir/api/' + encodeURIComponent(token) + '/sendFile', {
+        method: 'POST',
+        body: form,
+        signal: AbortSignal.timeout(60000),
+      })
+      const body = await jsonSafe(response)
+      const failed =
+        !response.ok ||
+        body.ok === false ||
+        Boolean(body.error) ||
+        String(body.status || '').toLowerCase() === 'error' ||
+        String(body.status || '').toLowerCase() === 'failed'
+      if (failed) {
+        const reason = pickError(body, 'Eitaa rejected the post.')
+        errors.push(chatIds.length > 1 ? recipient + ': ' + reason : reason)
+        continue
+      }
+      const id = pickMessageId(body)
+      if (id) messageIds.push(id)
     }
-    return { published: true, messageId: pickMessageId(body) }
+
+    if (errors.length > 0) {
+      return { published: false, reason: errors.join('; ').slice(0, 500) }
+    }
+    return { published: true, messageId: messageIds.join(',') || undefined }
   } catch (error) {
     return { published: false, reason: error instanceof Error ? error.message : 'Eitaa request failed.' }
+  }
+}
+
+async function publishTelegram(media: ChannelMedia): Promise<ChannelPublishResult> {
+  const { token, chatId } = channelEnv.telegram()
+  const chatIds = splitIds(chatId)
+  if (!token || chatIds.length === 0) return { published: false, reason: 'Telegram is not configured.' }
+
+  try {
+    const file = await downloadMedia(media)
+    const method = media.kind === 'image' ? 'sendPhoto' : 'sendVideo'
+    const messageIds: string[] = []
+    const errors: string[] = []
+
+    for (const recipient of chatIds) {
+      const form = new FormData()
+      form.append('chat_id', recipient)
+      if (media.caption) form.append('caption', media.caption.slice(0, 1024))
+      form.append(media.kind === 'image' ? 'photo' : 'video', file.blob, file.filename)
+      if (media.kind === 'video') {
+        form.append('supports_streaming', 'true')
+        if (media.duration) form.append('duration', String(Math.round(media.duration)))
+      }
+
+      const response = await fetch(
+        'https://api.telegram.org/bot' + encodeURIComponent(token) + '/' + method,
+        { method: 'POST', body: form, signal: AbortSignal.timeout(60000) },
+      )
+      const body = await jsonSafe(response)
+      if (!response.ok || body.ok !== true) {
+        const reason = pickError(body, 'Telegram rejected the post.')
+        errors.push(chatIds.length > 1 ? recipient + ': ' + reason : reason)
+        continue
+      }
+      const id = pickMessageId((body.result as Record<string, unknown> | undefined) || body)
+      if (id) messageIds.push(id)
+    }
+
+    if (errors.length > 0) {
+      return { published: false, reason: errors.join('; ').slice(0, 500) }
+    }
+    return { published: true, messageId: messageIds.join(',') || undefined }
+  } catch (error) {
+    return { published: false, reason: error instanceof Error ? error.message : 'Telegram request failed.' }
   }
 }
 
@@ -389,9 +495,61 @@ async function publishWhatsApp(media: ChannelMedia): Promise<ChannelPublishResul
   return { published: true, messageId: messageIds.join(',') || undefined }
 }
 
+async function publishTelegramStory(media: ChannelMedia): Promise<ChannelPublishResult> {
+  const { token, businessConnectionId, activePeriod } = channelEnv['telegram-story']()
+  if (!token || !businessConnectionId) {
+    return { published: false, reason: 'Telegram story is not configured.' }
+  }
+
+  try {
+    const file = await downloadMedia(media)
+    const form = new FormData()
+    form.append('business_connection_id', businessConnectionId)
+    form.append(
+      'content',
+      JSON.stringify(
+        media.kind === 'image'
+          ? { type: 'photo', photo: 'attach://story_media' }
+          : {
+              type: 'video',
+              video: 'attach://story_media',
+              ...(media.duration
+                ? { duration: Math.min(60, Math.max(0, Number(media.duration))) }
+                : {}),
+            },
+      ),
+    )
+    form.append('active_period', String(activePeriod))
+    if (media.caption) form.append('caption', media.caption.slice(0, 2048))
+    form.append('story_media', file.blob, file.filename)
+
+    const response = await fetch(
+      'https://api.telegram.org/bot' + encodeURIComponent(token) + '/postStory',
+      { method: 'POST', body: form, signal: AbortSignal.timeout(60000) },
+    )
+    const body = await jsonSafe(response)
+    if (!response.ok || body.ok !== true) {
+      return { published: false, reason: pickError(body, 'Telegram rejected the story.') }
+    }
+    const result = body.result as Record<string, unknown> | undefined
+    const id = result?.id
+    return {
+      published: true,
+      messageId: id === undefined || id === null ? pickMessageId(result || body) : String(id),
+    }
+  } catch (error) {
+    return {
+      published: false,
+      reason: error instanceof Error ? error.message : 'Telegram story request failed.',
+    }
+  }
+}
+
 export async function publishToChannel(id: ChannelId, media: ChannelMedia): Promise<ChannelPublishResult> {
   if (id === 'rubika') return publishRubika(media)
   if (id === 'bale') return publishBale(media)
   if (id === 'eitaa') return publishEitaa(media)
+  if (id === 'telegram') return publishTelegram(media)
+  if (id === 'telegram-story') return publishTelegramStory(media)
   return publishWhatsApp(media)
 }

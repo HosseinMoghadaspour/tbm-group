@@ -1,6 +1,9 @@
-import { ArrowLeft, ArrowUpLeft, Headphones, ShieldCheck, Zap } from 'lucide-react'
+import { ArrowLeft, ArrowUpLeft, Clock3, Headphones, PhoneCall, ShieldCheck, Zap } from 'lucide-react'
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { Link } from '@/i18n/navigation'
 import type { Locale } from '@/i18n/routing'
+import { getSupportPhones, supportHours, telHref } from '@/data/support'
 import { getServerSideURL } from '@/utilities/getURL'
 import styles from './faq.module.css'
 import { FAQExplorer } from './FAQExplorer.client'
@@ -11,6 +14,9 @@ export function FAQPage({ locale, content }: { locale: Locale; content?: FaqPage
   const base = getServerSideURL()
   const canonical = base + '/' + locale + '/faq'
   const items = t.groups.flatMap((group) => group.items)
+  const supportPhones = getSupportPhones(locale)
+  const logoAlt =
+    locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -51,7 +57,24 @@ export function FAQPage({ locale, content }: { locale: Locale; content?: FaqPage
       />
 
       <section className={styles.hero} data-motion="reveal">
+        <div className={styles.heroScene} aria-hidden="true">
+          <span className={styles.heroRingA} />
+          <span className={styles.heroRingB} />
+          <span className={styles.heroRingC} />
+          <span className={styles.heroOrbA} />
+          <span className={styles.heroOrbB} />
+        </div>
         <div className={styles.heroInner}>
+          <div className={styles.heroBrand}>
+            <span className={styles.heroBrandHalo} aria-hidden="true" />
+            <BrandLogo
+              className={styles.heroBrandLogo}
+              width={172}
+              height={63}
+              priority
+              alt={logoAlt}
+            />
+          </div>
           <nav className={styles.breadcrumb} aria-label="Breadcrumb">
             <Link href="/">{t.home}</Link>
             <ArrowLeft size={13} />
@@ -76,6 +99,16 @@ export function FAQPage({ locale, content }: { locale: Locale; content?: FaqPage
           <p className={styles.noteEyebrow}>{locale === 'en' ? 'Technical consultation' : locale === 'ar' ? 'استشارة فنية' : 'مشاوره تخصصی'}</p>
           <h2>{t.cta}</h2>
           <p>{technicalNote}</p>
+          <div className={styles.noteSupport}>
+            <span className={styles.noteHours}>
+              <Clock3 size={13} aria-hidden="true" />
+              {supportHours[locale] ?? supportHours.fa}
+            </span>
+            <SupportPhoneList
+              locale={locale}
+              ids={['tehran', 'salesPrimary', 'afterSales']}
+            />
+          </div>
         </div>
       </section>
 
@@ -84,10 +117,16 @@ export function FAQPage({ locale, content }: { locale: Locale; content?: FaqPage
           <h2>{locale === 'en' ? 'Need a solution for your project?' : locale === 'ar' ? 'هل تحتاج إلى حل لمشروعك؟' : 'برای پروژه خود به راهکار فنی نیاز دارید؟'}</h2>
           <p>{locale === 'en' ? 'Share your requirements with the TBM technical team.' : locale === 'ar' ? 'شارك متطلباتك مع الفريق الفني في TBM.' : 'مشخصات مصرف‌کننده و شرایط برق محل را با کارشناسان گروه صنعتی TBM در میان بگذارید.'}</p>
         </div>
-        <Link href="/contact#contact-form">
-          {t.contact}
-          <ArrowUpLeft size={17} />
-        </Link>
+        <div className={styles.ctaActions}>
+          <a className={styles.ctaCall} href={telHref(supportPhones.tehran)}>
+            <PhoneCall size={15} aria-hidden="true" />
+            <bdi dir="ltr">{supportPhones.tehran}</bdi>
+          </a>
+          <Link href="/contact#contact-form">
+            {t.contact}
+            <ArrowUpLeft size={17} />
+          </Link>
+        </div>
       </section>
     </main>
   )

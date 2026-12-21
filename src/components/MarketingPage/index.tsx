@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import type { Locale } from '@/i18n/routing'
 import type { MarketingPageData, ProductData } from '@/data/marketing'
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import styles from './MarketingPage.module.css'
 import { getServerSideURL } from '@/utilities/getURL'
 
@@ -121,6 +123,16 @@ export function MarketingPage({ locale, path, data }: { locale: Locale; path: st
         <Image src={data.image} alt={data.title} fill priority sizes="100vw" quality={85} className={styles.heroImage} />
         <div className={styles.heroShade} />
         <div className={styles.heroInner}>
+          <div className={styles.heroBrand}>
+            <span className={styles.heroBrandHalo} aria-hidden="true" />
+            <BrandLogo
+              className={styles.heroBrandLogo}
+              width={154}
+              height={56}
+              priority
+              alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+            />
+          </div>
           <nav className={styles.breadcrumb} aria-label="Breadcrumb">
             <Link href="/">{t.home}</Link>
             <ArrowLeft size={13} />
@@ -208,7 +220,10 @@ export function MarketingPage({ locale, path, data }: { locale: Locale; path: st
       <section className={styles.ctaSection} data-motion="reveal">
         <div className={styles.ctaIcon}><CheckCircle2 size={28} /></div>
         <div><h2>{data.closingTitle}</h2><p>{data.closingText}</p></div>
-        <Link href="/contact#contact-form">{t.request}<ArrowUpLeft size={17} /></Link>
+        <div className={styles.ctaActions}>
+          <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+          <Link href="/contact#contact-form">{t.request}<ArrowUpLeft size={17} /></Link>
+        </div>
       </section>
     </main>
   )
@@ -284,6 +299,16 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
           <Image src={product.image} alt={product.title} fill priority sizes="(max-width: 900px) 100vw, 50vw" quality={85} />
         </div>
         <div className={styles.productHeroCopy}>
+          <div className={styles.productHeroBrand}>
+            <span className={styles.heroBrandHalo} aria-hidden="true" />
+            <BrandLogo
+              className={styles.heroBrandLogo}
+              width={146}
+              height={53}
+              priority
+              alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+            />
+          </div>
           <nav className={styles.breadcrumb} aria-label="Breadcrumb">
             <Link href="/">{t.home}</Link><ArrowLeft size={13} />
             <Link href="/products">{t.products}</Link><ArrowLeft size={13} />
@@ -329,10 +354,13 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
         </section>
       </div>
 
-      <section className={styles.ctaSection}>
+      <section className={styles.ctaSection} data-motion="reveal">
         <div className={styles.ctaIcon}><Headphones size={28} /></div>
         <div><h2>{t.contactTitle}</h2><p>{t.contactBody}</p></div>
-        <Link href={'/contact?product=' + encodeURIComponent(product.slug) + '#contact-form'}>{t.request}<ArrowUpLeft size={17} /></Link>
+        <div className={styles.ctaActions}>
+          <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+          <Link href={'/contact?product=' + encodeURIComponent(product.slug) + '#contact-form'}>{t.request}<ArrowUpLeft size={17} /></Link>
+        </div>
       </section>
     </main>
   )

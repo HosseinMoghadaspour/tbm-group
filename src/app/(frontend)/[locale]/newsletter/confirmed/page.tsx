@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+import { BrandLogo } from '@/components/BrandLogo'
+import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import type { Locale } from '@/i18n/routing'
 
 type Props = {
@@ -98,23 +100,44 @@ export default async function NewsletterConfirmedPage({ params, searchParams }: 
   const rtl = locale !== 'en'
 
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-2xl flex-col justify-center px-5 py-20" dir={rtl ? 'rtl' : 'ltr'}>
-      <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">{t.eyebrow}</p>
-      <h1 className="mb-4 text-3xl font-black leading-tight text-white md:text-4xl">{content.title}</h1>
-      <p className="mb-8 text-sm leading-8 text-white/70">{content.text}</p>
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href={'/' + locale}
-          className="rounded-lg border border-[#c99d55]/40 px-4 py-2 text-xs font-bold text-[#efd39d] no-underline"
-        >
-          {t.home}
-        </Link>
-        <Link
-          href={'/' + locale + '/products'}
-          className="rounded-lg bg-[#c99d55] px-4 py-2 text-xs font-bold text-[#061729] no-underline"
-        >
-          {t.products}
-        </Link>
+    <main className="min-h-screen bg-[#061729] px-5 pb-20 pt-32 text-white md:pt-36" dir={rtl ? 'rtl' : 'ltr'}>
+      <div className="mx-auto max-w-2xl">
+        <div className="relative mb-6 w-[146px] rounded-2xl border border-[#fff6e0]/90 bg-gradient-to-br from-[#fffaf0] via-[#ead9bb] to-[#d4ba8c] px-4 pb-3 pt-2.5 shadow-[0_18px_38px_rgba(0,0,0,.38),0_0_0_5px_rgba(201,157,85,.1)]">
+          <BrandLogo
+            className="block h-auto w-full object-contain"
+            width={146}
+            height={53}
+            priority
+            alt={locale === 'en' ? 'TBM Industrial Group' : locale === 'ar' ? 'مجموعة TBM الصناعية' : 'گروه صنعتی TBM'}
+          />
+        </div>
+        <p className="mb-3 text-xs font-black tracking-[0.18em] text-[#c99d55]">{t.eyebrow}</p>
+        <h1 className="mb-4 text-3xl font-black leading-tight text-white md:text-4xl">{content.title}</h1>
+        <p className="mb-8 text-sm leading-8 text-white/70">{content.text}</p>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href={'/' + locale}
+            className="rounded-lg border border-[#c99d55]/40 px-4 py-2 text-xs font-bold text-[#efd39d] no-underline"
+          >
+            {t.home}
+          </Link>
+          <Link
+            href={'/' + locale + '/products'}
+            className="rounded-lg bg-[#c99d55] px-4 py-2 text-xs font-bold text-[#061729] no-underline"
+          >
+            {t.products}
+          </Link>
+        </div>
+        <div className="mt-10 rounded-2xl border border-[#c99d55]/30 bg-[#081f33] p-4">
+          <p className="mb-3 text-xs font-extrabold text-[#efd39d]">
+            {locale === 'en'
+              ? 'Need help from TBM support?'
+              : locale === 'ar'
+                ? 'هل تحتاج إلى مساعدة من دعم TBM؟'
+                : 'نیاز به راهنمایی پشتیبانی TBM دارید؟'}
+          </p>
+          <SupportPhoneList locale={locale} ids={['tehran', 'salesPrimary', 'afterSales']} />
+        </div>
       </div>
     </main>
   )
