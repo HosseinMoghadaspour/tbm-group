@@ -29,6 +29,8 @@ import { OpenChatButton } from '@/components/OpenChatButton'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { HeroPowerScene } from './HeroPowerScene'
 import { HomeFaq } from './HomeFaq'
+import { PowerDemo } from './PowerDemo'
+import { SolutionFinder } from './SolutionFinder'
 import { TrustProcess } from './TrustProcess'
 import { homeFaq } from './home-trust-data'
 import { contactContent } from '@/data/contact-content'
@@ -538,6 +540,8 @@ export async function TbmHome({ locale }: { locale: Locale }) {
         </div>
       </section>
 
+      <SolutionFinder locale={locale} />
+
       <section className={styles.statsSection} data-motion="scroll-3d">
         <div className={styles.statsBrand}>
           <Image src="/tbm-group-logo.png" alt="TBM Group" width={104} height={55} />
@@ -549,6 +553,8 @@ export async function TbmHome({ locale }: { locale: Locale }) {
           </div>
         ))}
       </section>
+
+      <PowerDemo locale={locale} />
 
       <section className={styles.clientsSection} aria-labelledby="clients-title">
         <div className={styles.sectionHeading}>
