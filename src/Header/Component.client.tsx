@@ -8,6 +8,7 @@ import { ArrowUpLeft, ChevronDown, Headphones, Menu, PhoneCall, Search, X } from
 import styles from './header.module.css'
 import type { Locale } from '@/i18n/routing'
 import logo from '@/../public/tbm-group-logo.png'
+import { useSupportContact } from '@/components/SupportBand/SupportContactProvider'
 import { getSupportChannels, getSupportPhones, supportHours, telHref } from '@/data/support'
 
 const fallbackNavigation = [
@@ -32,6 +33,7 @@ const languageLabels: Record<Locale, string> = { fa: 'فا', en: 'EN', ar: 'عر
 type NavigationItem = { id: string; label: string; href: string }
 
 export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) => {
+  const supportContact = useSupportContact()
   const locale = useLocale() as Locale
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -119,8 +121,8 @@ export const HeaderClient = ({ navigation }: { navigation?: NavigationItem[] }) 
           hoursLabel: supportHours.fa,
           contactPage: 'صفحه تماس و فرم درخواست',
         }
-  const supportChannels = getSupportChannels(locale)
-  const supportPhones = getSupportPhones(locale)
+  const supportChannels = getSupportChannels(locale, supportContact)
+  const supportPhones = getSupportPhones(locale, supportContact)
   const primaryCallHref = telHref(supportPhones.tehran)
   const navItems: NavigationItem[] = navigation?.length
     ? navigation

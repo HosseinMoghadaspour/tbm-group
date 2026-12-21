@@ -1,5 +1,6 @@
 'use client'
 
+import { useSupportContact } from '@/components/SupportBand/SupportContactProvider'
 import Image from 'next/image'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
@@ -373,6 +374,7 @@ const copy: Record<Locale, ChatCopy> = {
 const emptyLead: LeadFields = { name: '', phone: '', email: '', company: '', city: '' }
 
 export function ChatWidget({ locale }: { locale: Locale }) {
+  const supportContact = useSupportContact()
   const t = copy[locale] ?? copy.fa
   const isRtl = locale !== 'en'
   const [open, setOpen] = useState(false)
@@ -614,7 +616,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
             <div className={styles.headerActions}>
               <a
                 className={styles.callSupport}
-                href={telHref(getSupportPhones(locale).tehran)}
+                href={telHref(getSupportPhones(locale, supportContact).tehran)}
                 aria-label={t.callNow}
                 title={t.callNow}
               >

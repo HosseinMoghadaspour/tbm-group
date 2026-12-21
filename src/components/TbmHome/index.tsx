@@ -1,3 +1,4 @@
+import { getCMSContactContent } from '@/utilities/cmsContent'
 import Image from 'next/image'
 import {
   ArrowLeft,
@@ -333,7 +334,7 @@ const li = (locale: Locale) => (locale === 'en' ? 1 : locale === 'ar' ? 2 : 0)
 
 export async function TbmHome({ locale }: { locale: Locale }) {
   const t = copy[locale] ?? copy.fa
-  const c = contactContent[locale] ?? contactContent.fa
+  const c = (await getCMSContactContent(locale)) ?? contactContent[locale] ?? contactContent.fa
   const eitaa = socialLinks.find((link) => link.label === 'Eitaa')
   const url = getServerSideURL()
   const homeUrl = url + '/' + locale

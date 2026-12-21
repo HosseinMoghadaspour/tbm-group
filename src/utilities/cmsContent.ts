@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Locale } from '@/i18n/routing'
@@ -286,7 +287,7 @@ export async function getCMSFaqContent(locale: Locale) {
   }
 }
 
-export async function getCMSContactContent(locale: Locale): Promise<ContactCopy | null> {
+export const getCMSContactContent = cache(async (locale: Locale): Promise<ContactCopy | null> => {
   const page = await getCMSPage('contact', locale)
   if (!page) return null
   const c = asRecord(page.content)
@@ -352,4 +353,4 @@ export async function getCMSContactContent(locale: Locale): Promise<ContactCopy 
       emergency: asText(details.phoneEmergency, defaults.phoneNumbers.emergency),
     },
   }
-}
+})

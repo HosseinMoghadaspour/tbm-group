@@ -1,3 +1,6 @@
+import { getCMSContactContent } from '@/utilities/cmsContent'
+import { SupportContactProvider } from '@/components/SupportBand/SupportContactProvider'
+import { StickyCall } from '@/components/StickyCall'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { cn } from '@/utilities/ui'
@@ -49,8 +52,10 @@ export default async function RootLayout({ children, params }: Args) {
   // engines see the same language as the hreflang declarations.
   const htmlLang = locale === 'fa' ? 'fa-IR' : locale
   const siteUrl = getServerSideURL()
-  const supportPhones = getSupportPhones('fa')
-  const e164 = supportTelephoneE164()
+  const cmsContact = await getCMSContactContent(locale as Locale)
+  const contact = cmsContact ?? contactContent[locale as Locale] ?? contactContent.fa
+  const supportPhones = getSupportPhones(locale as Locale, contact)
+  const e164 = supportTelephoneE164(contact)
   const callPoint = (
     phone: string,
     contactType: string,
@@ -83,7 +88,7 @@ export default async function RootLayout({ children, params }: Args) {
         image: siteUrl + '/tbm-group-logo.png',
         email: contactContent.fa.emailAddresses.main,
         telephone: e164,
-        faxNumber: telHref(contactContent.fa.phoneNumbers.fax).replace('tel:', ''),
+        faxNumber: telHref(contact.phoneNumbers.fax || contactContent.fa.phoneNumbers.fax).replace('tel:', ''),
         geo: {
           '@type': 'GeoCoordinates',
           latitude: 32.375985,
@@ -147,6 +152,7 @@ export default async function RootLayout({ children, params }: Args) {
           </>
         ) : null}
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
         <link href="/llms.txt" rel="alternate" type="text/plain" title="Machine-readable site summary" />
         <meta name="theme-color" content="#0a1e32" />
       </head>
@@ -158,13 +164,16 @@ export default async function RootLayout({ children, params }: Args) {
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
             />
+            <SupportContactProvider contact={cmsContact}>
             <Header />
             {children}
             <SupportBand locale={locale as Locale} />
             <ScrollMotion />
             <Footer />
             <ChatWidget locale={locale as Locale} />
+            <StickyCall locale={locale as Locale} />
             <AnalyticsInitializer />
+            </SupportContactProvider>
           </Providers>
         </NextIntlClientProvider>
       </body>

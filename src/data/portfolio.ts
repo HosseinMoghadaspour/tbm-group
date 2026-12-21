@@ -137,7 +137,7 @@ const fa: PortfolioContent = {
   features: [
     { title: 'راهکارهای سفارشی', text: 'مطابق نیاز پروژه شما' },
     { title: 'خدمات پس از فروش', text: 'گارانتی و سرویس دوره‌ای' },
-    { title: 'پشتیبانی ۲۴/۷', text: 'پاسخگویی سریع و دائمی' },
+    { title: 'پشتیبانی فنی', text: 'شنبه تا پنجشنبه، ۸ تا ۱۷' },
     { title: 'کیفیت و استاندارد', text: 'استفاده از برندهای معتبر' },
     { title: 'تیم مهندسی مجرب', text: 'مشاوره و اجرای تخصصی' },
   ],
@@ -241,7 +241,7 @@ const en: PortfolioContent = {
   features: [
     { title: 'Custom solutions', text: 'Tailored to your project' },
     { title: 'After-sales service', text: 'Warranty and periodic service' },
-    { title: '24/7 support', text: 'Fast and continuous response' },
+    { title: 'Technical support', text: 'Saturday–Thursday, 08:00–17:00' },
     { title: 'Quality and standards', text: 'Trusted brands' },
     { title: 'Experienced engineering team', text: 'Specialized consulting and execution' },
   ],
@@ -345,7 +345,7 @@ const ar: PortfolioContent = {
   features: [
     { title: 'حلول مخصصة', text: 'وفق احتياج مشروعك' },
     { title: 'خدمات ما بعد البيع', text: 'ضمان وصيانة دورية' },
-    { title: 'دعم 24/7', text: 'استجابة سريعة ومستمرة' },
+    { title: 'الدعم الفني', text: 'السبت–الخميس، 8:00–17:00' },
     { title: 'الجودة والمعايير', text: 'علامات تجارية موثوقة' },
     { title: 'فريق هندسي ذو خبرة', text: 'استشارة وتنفيذ متخصص' },
   ],

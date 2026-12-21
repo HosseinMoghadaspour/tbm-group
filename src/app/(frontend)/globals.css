@@ -331,3 +331,8 @@ html[data-theme='light'] {
     scroll-behavior: auto;
   }
 }
+
+/* Keep the sticky call bar from covering the end of the page. */
+@media (max-width: 1200px) {
+  .tbm-site-body { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}

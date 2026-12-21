@@ -1,3 +1,4 @@
+import { getCMSContactContent } from '@/utilities/cmsContent'
 import {
   ArrowUpLeft,
   BadgeCheck,
@@ -121,11 +122,11 @@ const copy = {
   phoneAria: string
 }>
 
-export function SupportBand({ locale }: { locale: Locale }) {
+export async function SupportBand({ locale }: { locale: Locale }) {
   const t = copy[locale] ?? copy.fa
-  const contact = contactContent[locale] ?? contactContent.fa
-  const phones = getSupportPhones(locale)
-  const channels = getSupportChannels(locale)
+  const contact = (await getCMSContactContent(locale)) ?? contactContent[locale] ?? contactContent.fa
+  const phones = getSupportPhones(locale, contact)
+  const channels = getSupportChannels(locale, contact)
   const primarySalesHref = telHref(phones.salesPrimary)
   const whatsapp = whatsappHref(contact) || socialLinks.find((link) => link.label === 'WhatsApp')?.href
   const eitaa = socialLinks.find((link) => link.label === 'Eitaa')?.href
@@ -264,7 +265,7 @@ export function SupportBand({ locale }: { locale: Locale }) {
                   <Send size={15} aria-hidden="true" />
                   <span>
                     <small>{t.eitaa}</small>
-                    <bdi>{contact.phoneNumbers.salesPrimary}</bdi>
+                    <bdi>{phones.salesPrimary}</bdi>
                   </span>
                 </a>
               ) : null}

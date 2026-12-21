@@ -1,3 +1,4 @@
+import { getCMSContactContent } from '@/utilities/cmsContent'
 import {
   ArrowUpLeft,
   ClipboardCheck,
@@ -46,10 +47,10 @@ const sealCopy = {
   },
 } satisfies Record<Locale, Record<string, string>>
 
-export function TrustProcess({ locale }: { locale: Locale }) {
+export async function TrustProcess({ locale }: { locale: Locale }) {
   const t = homeTrustCopy[locale] ?? homeTrustCopy.fa
   const l = sealCopy[locale] ?? sealCopy.fa
-  const phones = getSupportPhones(locale)
+  const phones = getSupportPhones(locale, await getCMSContactContent(locale))
   const digitLocale = locale === 'fa' ? 'fa-IR' : locale === 'ar' ? 'ar' : 'en-US'
   const format = (value: number) =>
     new Intl.NumberFormat(digitLocale, { minimumIntegerDigits: 2 }).format(value)
