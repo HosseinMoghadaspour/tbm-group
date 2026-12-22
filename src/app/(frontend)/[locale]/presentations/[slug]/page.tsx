@@ -2,13 +2,12 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { FileDown } from 'lucide-react'
-import { getPayload } from 'payload'
 
-import configPromise from '@payload-config'
 import { DepthDecor } from '@/components/DepthDecor'
 import type { Locale } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { getPresentationBySlug } from '@/utilities/archiveContent'
 
 export const revalidate = 600
 
@@ -49,19 +48,7 @@ const copy = {
 } satisfies Record<Locale, Record<string, string>>
 
 async function queryPresentation(slug: string, locale: Locale) {
-  const payload = await getPayload({ config: configPromise })
-  const result = await payload.find({
-    collection: 'presentations',
-    depth: 1,
-    limit: 1,
-    locale,
-    overrideAccess: false,
-    pagination: false,
-    where: {
-      and: [{ slug: { equals: slug } }, { locale: { equals: locale } }],
-    },
-  })
-  return (result.docs?.[0] as unknown as PresentationDetail | undefined) || null
+  return (await getPresentationBySlug(slug, locale)) as unknown as PresentationDetail | null
 }
 
 export default async function PresentationDetailPage({ params }: Args) {

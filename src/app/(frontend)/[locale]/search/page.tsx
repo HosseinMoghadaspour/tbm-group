@@ -14,6 +14,7 @@ import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import type { CardPostData } from '@/components/Card'
 import { productCatalog } from '@/data/marketing'
+import { getDefaultPosts } from '@/data/defaultPosts'
 import { getCMSProductCatalog } from '@/utilities/cmsContent'
 
 type Args = {
@@ -74,32 +75,63 @@ export default async function SearchPage({ params, searchParams }: Args) {
   const { q } = await searchParams
   const query = (q ?? '').trim().slice(0, 100)
   const t = copy[locale] ?? copy.fa
-  const payload = await getPayload({ config: configPromise })
+  let results: { docs: unknown[] } = { docs: [] }
+  if (query) {
+    try {
+      const payload = await getPayload({ config: configPromise })
+      results = await payload.find({
+        collection: 'search',
+        depth: 1,
+        limit: 12,
+        locale,
+        select: { title: true, slug: true, categories: true, meta: true },
+        pagination: false,
+        where: {
+          or: [
+            { title: { like: query } },
+            { 'meta.description': { like: query } },
+            { 'meta.title': { like: query } },
+            { slug: { like: query } },
+          ],
+        },
+      })
+    } catch {
+      results = { docs: [] }
+    }
+  }
 
-  const [results, cmsProducts] = await Promise.all([
-    query
-      ? payload.find({
-          collection: 'search',
-          depth: 1,
-          limit: 12,
-          locale,
-          select: { title: true, slug: true, categories: true, meta: true },
-          pagination: false,
-          where: {
-            or: [
-              { title: { like: query } },
-              { 'meta.description': { like: query } },
-              { 'meta.title': { like: query } },
-              { slug: { like: query } },
-            ],
-          },
-        })
-      : Promise.resolve({ docs: [] }),
-    query ? getCMSProductCatalog(locale) : Promise.resolve([]),
-  ])
+  const cmsProducts = query ? await getCMSProductCatalog(locale) : []
 
-  const articles = (results.docs ?? []) as CardPostData[]
+  const dbArticles = (results.docs ?? []) as CardPostData[]
   const terms = normalize(query).split(' ').filter(Boolean)
+  const defaultArticles: CardPostData[] = terms.length
+    ? getDefaultPosts(locale)
+        .filter((post) => {
+          const haystack = normalize(
+            [
+              post.title,
+              post.meta?.description,
+              ...(post.categories || []).map((category) =>
+                category && typeof category === 'object' ? category.title : '',
+              ),
+            ]
+              .filter(Boolean)
+              .join(' '),
+          )
+          return terms.every((term) => haystack.includes(term))
+        })
+        .map((post) => ({
+          slug: post.slug,
+          categories: post.categories,
+          meta: post.meta,
+          title: post.title,
+        }))
+    : []
+  const dbArticleSlugs = new Set(dbArticles.map((article) => article.slug))
+  const articles: CardPostData[] = [
+    ...dbArticles,
+    ...defaultArticles.filter((article) => !dbArticleSlugs.has(article.slug)),
+  ]
   const productsBySlug = new Map(
     (productCatalog[locale] ?? []).map((product) => [product.slug, product] as const),
   )

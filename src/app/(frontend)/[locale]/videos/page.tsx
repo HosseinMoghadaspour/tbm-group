@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
+import { getArchiveVideos } from '@/utilities/archiveContent'
 import { BrandLogo } from '@/components/BrandLogo'
 import { DepthDecor } from '@/components/DepthDecor'
 import { withBrand } from '@/utilities/seoTitle'
@@ -88,18 +87,7 @@ export default async function VideosPage({ params }: Props) {
   const t = copy[locale] ?? copy.fa
   const rtl = locale !== 'en'
 
-  const payload = await getPayload({ config })
-  const result = await payload.find({
-    collection: 'videos',
-    where: { _status: { equals: 'published' } },
-    locale,
-    depth: 1,
-    limit: 24,
-    sort: '-publishedAt',
-    overrideAccess: false,
-  })
-
-  const videos = result.docs
+  const videos = await getArchiveVideos(locale)
   const base = getServerSideURL()
   const canonical = base + '/' + locale + '/videos'
   const schema = {

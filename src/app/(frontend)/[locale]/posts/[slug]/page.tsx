@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { defaultPostSlugs } from '@/data/defaultPosts'
+import { getArchivePostBySlug } from '@/utilities/archiveContent'
 import { draftMode } from 'next/headers'
 import { cache } from 'react'
 import RichText from '@/components/RichText'
@@ -28,17 +28,26 @@ const extractText = (value: unknown): string => {
 }
 
 export async function generateStaticParams() {
-  const payload = await getPayload({ config: configPromise })
-  const posts = await payload.find({
-    collection: 'posts',
-    draft: false,
-    limit: 1000,
-    overrideAccess: false,
-    pagination: false,
-    select: { slug: true },
-  })
-  const slugs = posts.docs.map(({ slug }) => slug)
-  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
+  const slugs = new Set<string>(defaultPostSlugs)
+  try {
+    const { getPayload } = await import('payload')
+    const { default: config } = await import('@payload-config')
+    const payload = await getPayload({ config })
+    const posts = await payload.find({
+      collection: 'posts',
+      draft: false,
+      limit: 1000,
+      overrideAccess: false,
+      pagination: false,
+      select: { slug: true },
+    })
+    posts.docs.forEach(({ slug }) => {
+      if (slug) slugs.add(slug)
+    })
+  } catch {
+    // Bundled default articles are still generated when the CMS is unavailable.
+  }
+  return routing.locales.flatMap((locale) => [...slugs].map((slug) => ({ locale, slug })))
 }
 
 type Args = { params: Promise<{ locale: Locale; slug?: string }> }
@@ -48,7 +57,7 @@ export default async function PostPage({ params }: Args) {
   const { locale, slug = '' } = await params
   const decodedSlug = decodeURIComponent(slug)
   const url = '/' + locale + '/posts/' + decodedSlug
-  const post = await queryPostBySlug({ slug: decodedSlug, locale })
+  const post = await queryPostBySlug({ slug: decodedSlug, locale, draft })
 
   if (!post) return <PayloadRedirects url={url} />
 
@@ -176,7 +185,7 @@ export default async function PostPage({ params }: Args) {
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { locale, slug = '' } = await params
   const decodedSlug = decodeURIComponent(slug)
-  const post = await queryPostBySlug({ slug: decodedSlug, locale })
+  const post = await queryPostBySlug({ slug: decodedSlug, locale, draft: false })
   if (!post) return { title: 'Article | TBM Group', robots: { index: false, follow: true } }
 
   return generateMeta({
@@ -186,18 +195,6 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   })
 }
 
-const queryPostBySlug = cache(async ({ slug, locale }: { slug: string; locale: Locale }) => {
-  const { isEnabled: draft } = await draftMode()
-  const payload = await getPayload({ config: configPromise })
-  const result = await payload.find({
-    collection: 'posts',
-    draft,
-    limit: 1,
-    locale,
-    depth: 2,
-    overrideAccess: draft,
-    pagination: false,
-    where: { slug: { equals: slug } },
-  })
-  return (result.docs?.[0] as PostType | undefined) || null
+const queryPostBySlug = cache(async ({ slug, locale, draft }: { slug: string; locale: Locale; draft: boolean }) => {
+  return (await getArchivePostBySlug(slug, locale, draft)) as PostType | null
 })

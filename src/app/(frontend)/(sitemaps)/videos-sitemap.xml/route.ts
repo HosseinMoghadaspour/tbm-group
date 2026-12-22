@@ -1,12 +1,9 @@
 import { getServerSideSitemap } from 'next-sitemap'
-import { getPayload } from 'payload'
-
-import config from '@payload-config'
 import { routing } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
+import { getAllVideoSitemapEntries } from '@/utilities/archiveContent'
 
 export async function GET() {
-  const payload = await getPayload({ config })
   const siteUrl = getServerSideURL()
   const altRefs = (route: string) => [
     { href: siteUrl + '/fa' + route, hreflang: 'fa-IR' },
@@ -15,19 +12,7 @@ export async function GET() {
     { href: siteUrl + '/fa' + route, hreflang: 'x-default' },
   ]
 
-  const results = await payload.find({
-    collection: 'videos',
-    overrideAccess: false,
-    draft: false,
-    depth: 0,
-    limit: 1000,
-    pagination: false,
-    sort: '-updatedAt',
-    where: { _status: { equals: 'published' } },
-    select: { slug: true, updatedAt: true },
-  })
-
-  const entries = results.docs
+  const entries = (await getAllVideoSitemapEntries())
     .filter((video) => Boolean(video?.slug))
     .flatMap((video) =>
       routing.locales.map((locale) => ({

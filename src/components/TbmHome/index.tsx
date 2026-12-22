@@ -28,6 +28,7 @@ import { InfiniteCardSlider } from '@/components/InfiniteCardSlider'
 import { OpenChatButton } from '@/components/OpenChatButton'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { HeroPowerScene } from './HeroPowerScene'
+import { HomeKnowledge } from './HomeKnowledge'
 import { HomeFaq } from './HomeFaq'
 import { PowerDemo } from './PowerDemo'
 import { SolutionFinder } from './SolutionFinder'
@@ -619,6 +620,8 @@ export async function TbmHome({ locale }: { locale: Locale }) {
           </Link>
         </div>
       </section>
+
+      <HomeKnowledge locale={locale} />
 
       <section className={styles.actionCards} data-motion="scroll-3d" data-motion-tilt="true">
         <article className={styles.actionCard}>

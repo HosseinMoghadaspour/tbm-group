@@ -8,6 +8,8 @@ type PageArgs = {
   params: Promise<{ locale: Locale }>
 }
 
+export const revalidate = 600
+
 const seoByLocale: Record<Locale, { title: string; description: string; keywords: string[] }> = {
   fa: {
     title: 'گروه صنعتی TBM | تولید استابلایزر، UPS و تجهیزات برق صنعتی',

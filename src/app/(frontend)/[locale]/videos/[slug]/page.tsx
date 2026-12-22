@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 
 import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
@@ -10,6 +8,7 @@ import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
+import { getArchiveVideoBySlug, getArchiveVideos } from '@/utilities/archiveContent'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
 
@@ -54,18 +53,7 @@ const formatDuration = (seconds: number): string => {
   return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0')
 }
 
-const findVideo = async (slug: string, locale: Locale) => {
-  const payload = await getPayload({ config })
-  const result = await payload.find({
-    collection: 'videos',
-    where: { slug: { equals: slug }, _status: { equals: 'published' } },
-    locale,
-    depth: 1,
-    limit: 1,
-    overrideAccess: false,
-  })
-  return result.docs[0] ?? null
-}
+const findVideo = async (slug: string, locale: Locale) => getArchiveVideoBySlug(slug, locale)
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
@@ -119,16 +107,10 @@ export default async function VideoPage({ params }: Props) {
   const title = String(video.title || '')
   const ratio = (video.aspectRatio || '16:9').replace(':', '/')
 
-  const payload = await getPayload({ config })
-  const related = await payload.find({
-    collection: 'videos',
-    where: { _status: { equals: 'published' }, id: { not_equals: video.id } },
-    locale,
-    depth: 1,
-    limit: 3,
-    sort: '-publishedAt',
-    overrideAccess: false,
-  })
+  const archiveVideos = await getArchiveVideos(locale)
+  const related = {
+    docs: archiveVideos.filter((item) => item.id !== video.id).slice(0, 3),
+  }
 
   const schema = {
     '@context': 'https://schema.org',

@@ -1,13 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { getPayload } from 'payload'
 
-import configPromise from '@payload-config'
 import { BrandLogo } from '@/components/BrandLogo'
 import { DepthDecor } from '@/components/DepthDecor'
 import type { Locale } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { getPresentationsCatalog } from '@/utilities/archiveContent'
 
 export const revalidate = 600
 
@@ -60,18 +59,7 @@ const copy = {
 
 export default async function PresentationsPage({ params }: Args) {
   const { locale } = await params
-  const payload = await getPayload({ config: configPromise })
-  const result = await payload.find({
-    collection: 'presentations',
-    depth: 1,
-    limit: 60,
-    sort: '-publishedAt',
-    locale,
-    overrideAccess: false,
-    where: { locale: { equals: locale } },
-  })
-
-  const presentations = result.docs as unknown as PresentationCard[]
+  const presentations = (await getPresentationsCatalog(locale)) as unknown as PresentationCard[]
   const t = copy[locale]
   const base = getServerSideURL()
   const canonical = base + '/' + locale + '/presentations'

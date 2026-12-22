@@ -1,12 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getServerSideURL } from '@/utilities/getURL'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
 import PageClient from '../../page.client'
 import { PostsArchiveExplorer } from '../../PostsArchiveExplorer'
-import type { Category, Media, Post } from '@/payload-types'
-import { routing, type Locale } from '@/i18n/routing'
+import type { Locale } from '@/i18n/routing'
+import { getPostsArchiveData } from '@/utilities/archiveContent'
 
 export const revalidate = 600
 
@@ -15,10 +13,6 @@ type Args = {
   params: Promise<{ locale: Locale; pageNumber: string }>
   searchParams?: Promise<SearchParams>
 }
-
-type ArchivePost = Pick<Post, 'id' | 'title' | 'slug' | 'categories' | 'meta' | 'heroImage' | 'publishedAt'>
-type ArchiveCategory = Pick<Category, 'id' | 'title' | 'slug'>
-type ArchiveVideo = Pick<Media, 'id' | 'alt' | 'url' | 'mimeType' | 'filename' | 'thumbnailURL'>
 
 const copy = {
   fa: {
@@ -46,82 +40,8 @@ export default async function PostsPageNumber({ params, searchParams }: Args) {
   const query = typeof queryValue === 'string' ? queryValue.trim().slice(0, 100) : ''
   const categorySlug = typeof categoryValue === 'string' ? categoryValue.trim().slice(0, 80) : ''
 
-  const payload = await getPayload({ config: configPromise })
-  const categoriesResult = await payload.find({
-    collection: 'categories',
-    depth: 0,
-    limit: 30,
-    sort: 'title',
-    pagination: false,
-    locale,
-    overrideAccess: false,
-    select: { title: true, slug: true },
-  })
-  const categories = categoriesResult.docs as ArchiveCategory[]
-  const selectedCategory = categories.find((category) => category.slug === categorySlug)
-
-  const conditions: Record<string, unknown>[] = []
-  if (query) {
-    conditions.push({
-      or: [
-        { title: { like: query } },
-        { 'meta.description': { like: query } },
-      ],
-    })
-  }
-  if (selectedCategory) {
-    conditions.push({ categories: { equals: selectedCategory.id } })
-  }
-  const where = conditions.length === 1 ? conditions[0] : conditions.length > 1 ? { and: conditions } : undefined
-
-  const [postsResult, directoryResult, mediaResult] = await Promise.all([
-    payload.find({
-      collection: 'posts',
-      depth: 1,
-      limit: 9,
-      page,
-      sort: '-publishedAt',
-      locale,
-      overrideAccess: false,
-      ...(where ? { where: where as never } : {}),
-      select: { title: true, slug: true, categories: true, meta: true, heroImage: true, publishedAt: true },
-    }),
-    payload.find({
-      collection: 'posts',
-      depth: 1,
-      limit: 100,
-      page: 1,
-      sort: '-publishedAt',
-      locale,
-      overrideAccess: false,
-      select: { title: true, slug: true, categories: true, meta: true, heroImage: true, publishedAt: true },
-    }),
-    payload.find({
-      collection: 'media',
-      depth: 0,
-      limit: 40,
-      page: 1,
-      sort: '-createdAt',
-      overrideAccess: false,
-      where: { mimeType: { like: 'video' } },
-      select: { alt: true, url: true, mimeType: true, filename: true, thumbnailURL: true },
-    }),
-  ])
-
-  if (page > postsResult.totalPages || postsResult.totalPages < 2) notFound()
-
-  const posts = postsResult.docs as unknown as ArchivePost[]
-  const directoryPosts = directoryResult.docs as unknown as ArchivePost[]
-  const videos = mediaResult.docs
-    .filter((item) => Boolean(item.mimeType?.startsWith('video/')))
-    .map((item) => ({
-      id: item.id,
-      alt: item.alt,
-      url: item.url,
-      mimeType: item.mimeType,
-      filename: item.filename,
-      thumbnailURL: item.thumbnailURL,
-    })) as ArchiveVideo[]
+  const data = await getPostsArchiveData({ locale, query, categorySlug, page })
+  if (page > data.totalPages) notFound()
 
   const baseUrl = getServerSideURL()
   const pageUrl = baseUrl + '/' + locale + '/posts/page/' + pageNumber
@@ -139,8 +59,8 @@ export default async function PostsPageNumber({ params, searchParams }: Args) {
         isPartOf: { '@id': baseUrl + '/#website' },
         mainEntity: {
           '@type': 'ItemList',
-          numberOfItems: postsResult.docs.length,
-          itemListElement: postsResult.docs.map((post, index) => ({
+          numberOfItems: data.posts.length,
+          itemListElement: data.posts.map((post, index) => ({
             '@type': 'ListItem',
             position: (page - 1) * 9 + index + 1,
             item: {
@@ -170,16 +90,16 @@ export default async function PostsPageNumber({ params, searchParams }: Args) {
       />
       <PageClient />
       <PostsArchiveExplorer
-        categories={categories}
-        posts={posts}
-        directoryPosts={directoryPosts}
-        videos={videos}
+        categories={data.categories}
+        posts={data.posts}
+        directoryPosts={data.directoryPosts}
+        videos={data.videos}
         locale={locale}
         query={query}
-        categorySlug={selectedCategory?.slug || ''}
-        page={page}
-        totalPages={postsResult.totalPages}
-        totalDocs={postsResult.totalDocs}
+        categorySlug={data.categorySlug}
+        page={data.page}
+        totalPages={data.totalPages}
+        totalDocs={data.totalDocs}
       />
     </>
   )
@@ -196,13 +116,4 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     alternates: { canonical },
     robots: { index: true, follow: true },
   }
-}
-
-export async function generateStaticParams() {
-  const payload = await getPayload({ config: configPromise })
-  const { totalDocs } = await payload.count({ collection: 'posts', overrideAccess: false })
-  const totalPages = Math.ceil(totalDocs / 9)
-  const pageNumbers: string[] = []
-  for (let page = 2; page <= totalPages; page++) pageNumbers.push(String(page))
-  return routing.locales.flatMap((locale) => pageNumbers.map((pageNumber) => ({ locale, pageNumber })))
 }
