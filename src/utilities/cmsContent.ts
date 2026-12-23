@@ -1,12 +1,13 @@
 import { cache } from 'react'
-import { getPayload } from 'payload'
+import { getPayload, type Payload } from 'payload'
 import config from '@payload-config'
-import { routing, type Locale } from '@/i18n/routing'
-import { productCatalog, type MarketingPageData, type ProductData } from '@/data/marketing'
+import type { Locale } from '@/i18n/routing'
+import type { MarketingPageData, ProductData } from '@/data/marketing'
 import type { HomeCopy } from '@/data/home-content'
 import { contactContent, type ContactCopy } from '@/data/contact-content'
 import { normalizeOfficialStartYearValue } from '@/utilities/normalizeOfficialStartYear'
 import type { FaqGroup } from '@/data/faq-content'
+import { getPublishedPageLocales, getPublishedProductLocales } from './publishedLocales'
 
 type RecordValue = Record<string, unknown>
 type SitePageDoc = { slug: string; pageType?: string; content?: RecordValue }
@@ -233,15 +234,22 @@ export async function getCMSProduct(slug: string, locale: Locale): Promise<Produ
 }
 
 export async function getAvailableProductLocales(slug: string): Promise<Locale[]> {
-  const cmsCatalogs = await Promise.all(
-    routing.locales.map(async (locale) => [locale, await getCMSProductCatalog(locale)] as const),
-  )
-  return routing.locales.filter((locale) => {
-    const fallbackExists = (productCatalog[locale] ?? []).some((product) => product.slug === slug)
-    if (fallbackExists) return true
-    const cmsCatalog = cmsCatalogs.find(([code]) => code === locale)?.[1] ?? []
-    return cmsCatalog.some((product) => product.slug === slug)
-  })
+  let payload: Payload | null = null
+  try {
+    payload = await getPayload({ config })
+  } catch {
+    // Bundled products remain available even when the CMS is unreachable.
+  }
+  return getPublishedProductLocales(payload, slug)
+}
+
+export async function getAvailableBlockPageLocales(slug: string): Promise<Locale[]> {
+  try {
+    const payload = await getPayload({ config })
+    return await getPublishedPageLocales(payload, slug)
+  } catch {
+    return []
+  }
 }
 
 export async function getPublishedBlockPagesForLocale(

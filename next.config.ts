@@ -45,6 +45,13 @@ const nextConfig: NextConfig = {
           protocol: url.protocol.replace(':', '') as 'http' | 'https',
         }
       }),
+      // Payload stores public media in Vercel Blob; media.url is an absolute
+      // *.public.blob.vercel-storage.com URL and must be allowed for next/image.
+      {
+        protocol: 'https',
+        hostname: '**.public.blob.vercel-storage.com',
+        pathname: '/**',
+      },
     ],
   },
   webpack: (webpackConfig) => {

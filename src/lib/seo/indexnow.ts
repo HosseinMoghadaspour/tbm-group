@@ -1,3 +1,5 @@
+import { routing, type Locale } from '@/i18n/routing'
+
 type IndexNowResult =
   | { submitted: true; status: number }
   | { submitted: false; reason: string }
@@ -7,8 +9,25 @@ const MAX_URLS = 10_000
 const siteBase = () =>
   (process.env.NEXT_PUBLIC_SERVER_URL || 'https://tbmgroup.ir').replace(/\/+$/, '')
 
-export const localeUrls = (path: string): string[] =>
-  ['fa', 'en', 'ar'].map((locale) => siteBase() + '/' + locale + path)
+const normalizeIndexPath = (path = ''): string => {
+  const trimmed = String(path || '').trim()
+  if (!trimmed || trimmed === '/') return ''
+  const withLeadingSlash = trimmed.startsWith('/') ? trimmed : '/' + trimmed
+  return withLeadingSlash.replace(/\/+$/, '')
+}
+
+/**
+ * Builds absolute URLs only for the locales where the changed document is
+ * actually published. Passing the published locales prevents IndexNow from
+ * receiving fallback or untranslated URLs that would return 404.
+ */
+export const localeUrls = (path: string, locales: Iterable<Locale>): string[] => {
+  const allowed = new Set(locales)
+  const normalizedPath = normalizeIndexPath(path)
+  return routing.locales
+    .filter((locale) => allowed.has(locale))
+    .map((locale) => siteBase() + '/' + locale + normalizedPath)
+}
 
 /**
  * Submits published URLs to IndexNow (Bing, Yandex, Seznam and other

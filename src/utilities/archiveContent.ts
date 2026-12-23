@@ -5,6 +5,11 @@ import { routing, type Locale } from '@/i18n/routing'
 import { getDefaultCategories, getDefaultPosts, getDefaultPostBySlug, defaultPostSlugs, defaultCategorySlugs } from '@/data/defaultPosts'
 import { getDefaultVideos, getDefaultVideoBySlug, defaultVideoSlugs } from '@/data/defaultVideos'
 import { getDefaultPresentations, getDefaultPresentationBySlug, defaultPresentationSlugs, type DefaultPresentationDoc } from '@/data/defaultPresentations'
+import {
+  getPublishedPostLocales,
+  getPublishedPresentationLocales,
+  getPublishedVideoLocales,
+} from './publishedLocales'
 
 export type ArchivePost = Pick<Post, 'id' | 'title' | 'slug' | 'categories' | 'meta' | 'heroImage' | 'publishedAt'> & {
   createdAt?: string | null
@@ -191,6 +196,8 @@ async function loadArchiveBase(locale: Locale) {
   return { payload, categories, mergedPosts }
 }
 
+export const POSTS_PER_PAGE = 9
+
 export async function getPostsArchiveData(args: {
   locale: Locale
   query: string
@@ -199,7 +206,7 @@ export async function getPostsArchiveData(args: {
   perPage?: number
 }): Promise<PostsArchiveData> {
   const { locale, query, categorySlug, page } = args
-  const perPage = args.perPage ?? 9
+  const perPage = args.perPage ?? POSTS_PER_PAGE
   const { payload, categories, mergedPosts } = await loadArchiveBase(locale)
 
   const selectedCategory = categories.find((category) => category.slug === categorySlug)
@@ -262,6 +269,22 @@ export async function getPostsArchiveData(args: {
   }
 }
 
+/**
+ * Lists locales whose unfiltered article archive actually has the requested
+ * page. Paginated hreflang alternates must only point to pages that exist.
+ */
+export async function getAvailablePostsPageLocales(page: number): Promise<Locale[]> {
+  if (!Number.isInteger(page) || page < 1) return []
+  const available = await Promise.all(
+    routing.locales.map(async (locale) => {
+      const { mergedPosts } = await loadArchiveBase(locale)
+      const totalPages = Math.max(1, Math.ceil(mergedPosts.length / POSTS_PER_PAGE))
+      return page <= totalPages
+    }),
+  )
+  return routing.locales.filter((_, index) => available[index])
+}
+
 export async function getArchivePostBySlug(
   slug: string,
   locale: Locale,
@@ -310,38 +333,13 @@ export async function getArchivePostBySlug(
 export async function getAvailablePostLocales(slug: string): Promise<Locale[]> {
   if (defaultPostSlugs.includes(slug)) return [...routing.locales]
 
-  const available = new Set<Locale>()
   try {
     const payload = await getPayload({ config })
-    await Promise.all(
-      routing.locales.map(async (locale) => {
-        const result = await payload.find({
-          collection: 'posts',
-          draft: false,
-          locale,
-          fallbackLocale: false,
-          limit: 1,
-          depth: 0,
-          overrideAccess: false,
-          pagination: false,
-          where: {
-            and: [
-              { slug: { equals: slug } },
-              { _status: { equals: 'published' } },
-            ],
-          },
-          select: { title: true, content: true },
-        })
-        const doc = result.docs?.[0]
-        if (doc && typeof doc.title === 'string' && doc.title.trim() && doc.content) {
-          available.add(locale)
-        }
-      }),
-    )
+    return await getPublishedPostLocales(payload, slug)
   } catch {
     // Database unavailable: no CMS translation can be advertised.
+    return []
   }
-  return routing.locales.filter((locale) => available.has(locale))
 }
 
 export async function getArchiveVideos(locale: Locale): Promise<ArchiveVideoDoc[]> {
@@ -415,39 +413,13 @@ export async function getArchiveVideoBySlug(slug: string, locale: Locale): Promi
 export async function getAvailableVideoLocales(slug: string): Promise<Locale[]> {
   if (defaultVideoSlugs.includes(slug)) return [...routing.locales]
 
-  const available = new Set<Locale>()
   try {
     const payload = await getPayload({ config })
-    await Promise.all(
-      routing.locales.map(async (locale) => {
-        const result = await payload.find({
-          collection: 'videos',
-          draft: false,
-          locale,
-          fallbackLocale: false,
-          limit: 1,
-          depth: 0,
-          overrideAccess: false,
-          pagination: false,
-          where: {
-            and: [
-              { slug: { equals: slug } },
-              { _status: { equals: 'published' } },
-              { locale: { equals: locale } },
-            ],
-          },
-          select: { title: true, video: true },
-        })
-        const doc = result.docs?.[0]
-        if (doc && typeof doc.title === 'string' && doc.title.trim() && doc.video) {
-          available.add(locale)
-        }
-      }),
-    )
+    return await getPublishedVideoLocales(payload, slug)
   } catch {
     // Database unavailable: no CMS translation can be advertised.
+    return []
   }
-  return routing.locales.filter((locale) => available.has(locale))
 }
 
 export async function getPresentationsCatalog(locale: Locale): Promise<ArchivePresentation[]> {
@@ -513,38 +485,13 @@ export async function getPresentationBySlug(
 export async function getAvailablePresentationLocales(slug: string): Promise<Locale[]> {
   if (defaultPresentationSlugs.includes(slug)) return [...routing.locales]
 
-  const available = new Set<Locale>()
   try {
     const payload = await getPayload({ config })
-    await Promise.all(
-      routing.locales.map(async (locale) => {
-        const result = await payload.find({
-          collection: 'presentations',
-          draft: false,
-          locale,
-          fallbackLocale: false,
-          limit: 1,
-          depth: 0,
-          overrideAccess: false,
-          pagination: false,
-          where: {
-            and: [
-              { slug: { equals: slug } },
-              { locale: { equals: locale } },
-            ],
-          },
-          select: { title: true },
-        })
-        const doc = result.docs?.[0]
-        if (doc && typeof doc.title === 'string' && doc.title.trim()) {
-          available.add(locale)
-        }
-      }),
-    )
+    return await getPublishedPresentationLocales(payload, slug)
   } catch {
     // Database unavailable: no CMS translation can be advertised.
+    return []
   }
-  return routing.locales.filter((locale) => available.has(locale))
 }
 
 export async function getAllPostSitemapEntries(): Promise<LocalizedSitemapEntry[]> {

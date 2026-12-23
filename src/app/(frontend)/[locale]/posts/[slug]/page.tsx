@@ -1,12 +1,17 @@
 import type { Metadata } from 'next'
 import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
-import { defaultPostSlugs, editorialProfileByLocale } from '@/data/defaultPosts'
+import { defaultPostSlugs } from '@/data/defaultPosts'
 import {
   getArchivePostBySlug,
   getAvailablePostLocales,
 } from '@/utilities/archiveContent'
 import { schemaLanguage } from '@/utilities/seo'
+import {
+  buildReviewedBySchema,
+  formatEditorialDate,
+  resolveEditorialProfile,
+} from '@/utilities/editorial'
 import { draftMode } from 'next/headers'
 import { cache } from 'react'
 import RichText from '@/components/RichText'
@@ -110,14 +115,12 @@ export default async function PostPage({ params }: Args) {
       : undefined
   const socialImage = heroImage || new URL('/og/tbm-og.png', getServerSideURL()).toString()
   const authorName = post.populatedAuthors?.find((author) => Boolean(author.name))?.name
-  const editorial = {
-    ...editorialProfileByLocale[locale],
-    ...(post.editorial || {}),
-  }
-  const reviewerName = editorial.reviewerName || editorialProfileByLocale[locale].reviewerName
-  const reviewerRole = editorial.reviewerRole || editorialProfileByLocale[locale].reviewerRole
-  const reviewerNote = editorial.reviewNote || editorialProfileByLocale[locale].reviewNote
-  const reviewedAt = editorial.reviewedAt || post.updatedAt || post.publishedAt
+  const editorial = resolveEditorialProfile(locale, post.editorial)
+  const reviewerName = editorial.reviewerName
+  const reviewerRole = editorial.reviewerRole
+  const reviewerNote = editorial.reviewNote
+  const reviewedAtLabel = formatEditorialDate(editorial.reviewedAt, locale)
+  const reviewedBy = buildReviewedBySchema({ locale, reviewerName, reviewerRole })
   const canonical = getServerSideURL() + url
   const articleBody = extractText(post.content)
     .replace(/\s+/g, ' ')
@@ -147,7 +150,7 @@ export default async function PostPage({ params }: Args) {
         image: [socialImage],
         datePublished: post.publishedAt || post.createdAt,
         dateModified: post.updatedAt,
-        dateReviewed: reviewedAt || undefined,
+        ...(editorial.reviewedAt ? { dateReviewed: editorial.reviewedAt } : {}),
         inLanguage: schemaLanguage(locale),
         articleBody: articleBody.slice(0, 20000),
         mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
@@ -161,11 +164,7 @@ export default async function PostPage({ params }: Args) {
           ...(editorial.authorBio ? { description: editorial.authorBio } : {}),
           worksFor: { '@id': getServerSideURL() + '/#business' },
         },
-        reviewedBy: {
-          '@type': 'Organization',
-          name: reviewerName,
-          ...(reviewerRole ? { description: reviewerRole } : {}),
-        },
+        ...(reviewedBy ? { reviewedBy } : {}),
         publisher: { '@id': getServerSideURL() + '/#business' },
         articleSection: post.categories?.flatMap((category) =>
           typeof category === 'object' && category !== null ? [category.title] : [],
@@ -224,15 +223,9 @@ export default async function PostPage({ params }: Args) {
                 {reviewerRole ? (
                   <span className="mt-0.5 block text-xs text-[#aebdcb]">{reviewerRole}</span>
                 ) : null}
-                {reviewedAt ? (
+                {reviewedAtLabel ? (
                   <span className="mt-1 block text-[11px] text-[#8ea3b7]">
-                    {editorialCopy[locale].reviewedAt}:{' '}
-                    {new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : locale, {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                      timeZone: 'Asia/Tehran',
-                    }).format(new Date(reviewedAt))}
+                    {editorialCopy[locale].reviewedAt}: {reviewedAtLabel}
                   </span>
                 ) : null}
                 <p className="mt-2 text-xs leading-6 text-[#9fb1c2]">{reviewerNote}</p>

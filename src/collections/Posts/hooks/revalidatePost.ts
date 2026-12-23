@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Post } from '../../../payload-types'
 import { localeUrls, submitIndexNow } from '@/lib/seo/indexnow'
+import { getPublishedPostLocales } from '@/utilities/publishedLocales'
 
 const locales = ['fa', 'en', 'ar'] as const
 
@@ -21,10 +22,12 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
-    if (doc._status === 'published') {
+    if (doc._status === 'published' && doc.slug) {
       payload.logger.info(`Revalidating post at path: /posts/${doc.slug}`)
       revalidatePostPaths(doc.slug)
-      void submitIndexNow(localeUrls('/posts/' + doc.slug)).catch(() => {})
+      void getPublishedPostLocales(payload, doc.slug)
+        .then((locales) => submitIndexNow(localeUrls('/posts/' + doc.slug, locales)))
+        .catch(() => {})
     }
 
     // If the post was previously published, we need to revalidate the old path

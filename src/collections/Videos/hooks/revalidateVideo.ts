@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache'
 
 import type { Video } from '../../../payload-types'
 import { localeUrls, submitIndexNow } from '@/lib/seo/indexnow'
+import { getPublishedVideoLocales } from '@/utilities/publishedLocales'
 
 const locales = ['fa', 'en', 'ar'] as const
 
@@ -20,10 +21,12 @@ export const revalidateVideo: CollectionAfterChangeHook<Video> = ({
 }) => {
   if (context.disableRevalidate) return doc
 
-  if (doc._status === 'published') {
+  if (doc._status === 'published' && doc.slug) {
     payload.logger.info(`Revalidating video at path: /videos/${doc.slug}`)
     revalidateVideoPaths(doc.slug)
-    void submitIndexNow(localeUrls('/videos/' + doc.slug)).catch(() => {})
+    void getPublishedVideoLocales(payload, doc.slug)
+      .then((locales) => submitIndexNow(localeUrls('/videos/' + doc.slug, locales)))
+      .catch(() => {})
   }
 
   if (previousDoc?._status === 'published' && doc._status !== 'published') {

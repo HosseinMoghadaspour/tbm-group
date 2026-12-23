@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Page } from '../../../payload-types'
 import { localeUrls, submitIndexNow } from '@/lib/seo/indexnow'
+import { getPublishedPageLocales } from '@/utilities/publishedLocales'
 
 export const revalidatePage: CollectionAfterChangeHook<Page> = ({
   doc,
@@ -11,16 +12,19 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
   req: { payload, context },
 }) => {
   if (!context.disableRevalidate) {
-    if (doc._status === 'published') {
-      const path = doc.slug === 'home' ? '/' : `/${doc.slug}`
+    if (doc._status === 'published' && doc.slug) {
+      const slug = doc.slug
+      const path = slug === 'home' ? '/' : `/${slug}`
 
       payload.logger.info(`Revalidating page at path: ${path}`)
 
       revalidatePath(path)
       revalidateTag('pages-sitemap', 'max')
-      void submitIndexNow(
-        localeUrls(doc.slug === 'home' ? '' : '/' + doc.slug),
-      ).catch(() => {})
+      void getPublishedPageLocales(payload, slug)
+        .then((locales) =>
+          submitIndexNow(localeUrls(slug === 'home' ? '' : '/' + slug, locales)),
+        )
+        .catch(() => {})
     }
 
     // If the page was previously published, we need to revalidate the old path

@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { websiteGroup } from './adminGroups'
 import { localeUrls, submitIndexNow } from '@/lib/seo/indexnow'
+import { getPublishedProductLocales } from '@/utilities/publishedLocales'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -263,12 +264,17 @@ export const Products: CollectionConfig = {
   ],
   hooks: {
     afterChange: [
-      async ({ doc }) => {
+      async ({ doc, req: { payload } }) => {
         for (const locale of ['fa', 'en', 'ar']) {
           revalidatePath('/' + locale + '/products')
           revalidatePath('/' + locale + '/products/' + doc.slug)
         }
-        void submitIndexNow(localeUrls('/products/' + doc.slug)).catch(() => {})
+        if (doc.slug && doc.isActive !== false) {
+          const slug = doc.slug
+          void getPublishedProductLocales(payload, slug)
+            .then((locales) => submitIndexNow(localeUrls('/products/' + slug, locales)))
+            .catch(() => {})
+        }
       },
     ],
     afterDelete: [

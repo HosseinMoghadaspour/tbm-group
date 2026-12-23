@@ -5,6 +5,7 @@ import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
 import { websiteGroup } from './adminGroups'
 import { localeUrls, submitIndexNow } from '@/lib/seo/indexnow'
+import { getPublishedPresentationLocales } from '@/utilities/publishedLocales'
 
 const locales = ['fa', 'en', 'ar'] as const
 
@@ -142,10 +143,13 @@ export const Presentations: CollectionConfig = {
   ],
   hooks: {
     afterChange: [
-      ({ doc }) => {
+      ({ doc, req: { payload } }) => {
         revalidatePresentation(doc?.slug)
         if (doc?.slug) {
-          void submitIndexNow(localeUrls('/presentations/' + doc.slug)).catch(() => {})
+          const slug = doc.slug
+          void getPublishedPresentationLocales(payload, slug)
+            .then((locales) => submitIndexNow(localeUrls('/presentations/' + slug, locales)))
+            .catch(() => {})
         }
         return doc
       },

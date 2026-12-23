@@ -15,7 +15,10 @@ import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { getServerSideURL } from '@/utilities/getURL'
-import { getPublishedBlockPagesForLocale } from '@/utilities/cmsContent'
+import {
+  getAvailableBlockPageLocales,
+  getPublishedBlockPagesForLocale,
+} from '@/utilities/cmsContent'
 import { localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
 
 export async function generateStaticParams() {
@@ -126,15 +129,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
       alternates: { canonical: localizedUrl(locale, decodedSlug === 'home' ? '' : '/' + decodedSlug) },
     }
   }
-  const availableLocales = (
-    await Promise.all(
-      routing.locales.map(async (code) => {
-        if (code === locale) return code
-        const pages = await getPublishedBlockPagesForLocale(code)
-        return pages.some((item) => item.slug === decodedSlug) ? code : null
-      }),
-    )
-  ).filter((code): code is Locale => Boolean(code))
+  const availableLocales = await getAvailableBlockPageLocales(decodedSlug)
 
   return generateMeta({ doc: page, locale, pathname, availableLocales })
 }

@@ -4,9 +4,9 @@ import { getServerSideURL } from '@/utilities/getURL'
 import PageClient from '../../page.client'
 import { PostsArchiveExplorer } from '../../PostsArchiveExplorer'
 import type { Locale } from '@/i18n/routing'
-import { getPostsArchiveData } from '@/utilities/archiveContent'
+import { getAvailablePostsPageLocales, getPostsArchiveData } from '@/utilities/archiveContent'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { buildAlternates, localizedUrl } from '@/utilities/seo'
+import { buildAlternates, localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
 
 export const revalidate = 600
 
@@ -31,11 +31,14 @@ const copy = {
   },
 } satisfies Record<Locale, { title: string; description: string }>
 
+const PAGE_NUMBER_PATTERN = /^[1-9]\d*$/
+
 export default async function PostsPageNumber({ params, searchParams }: Args) {
   const { locale, pageNumber } = await params
   const rawSearch: SearchParams = searchParams ? await searchParams : {}
+  if (!PAGE_NUMBER_PATTERN.test(pageNumber)) notFound()
   const page = Number(pageNumber)
-  if (!Number.isInteger(page) || page < 2) notFound()
+  if (!Number.isSafeInteger(page) || page < 2) notFound()
 
   const queryValue = Array.isArray(rawSearch.q) ? rawSearch.q[0] : rawSearch.q
   const categoryValue = Array.isArray(rawSearch.category) ? rawSearch.category[0] : rawSearch.category
@@ -109,17 +112,30 @@ export default async function PostsPageNumber({ params, searchParams }: Args) {
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { locale, pageNumber } = await params
-  const canonical = localizedUrl(locale, '/posts/page/' + pageNumber)
   const t = copy[locale]
+  if (!PAGE_NUMBER_PATTERN.test(pageNumber)) {
+    return { title: t.title, robots: NOINDEX_ROBOTS }
+  }
+  const page = Number(pageNumber)
+  if (!Number.isSafeInteger(page) || page < 2) {
+    return { title: t.title, robots: NOINDEX_ROBOTS }
+  }
 
+  const availableLocales = await getAvailablePostsPageLocales(page)
+  if (!availableLocales.includes(locale)) {
+    return { title: t.title + ' – ' + page, robots: NOINDEX_ROBOTS }
+  }
+
+  const path = '/posts/page/' + page
+  const canonical = localizedUrl(locale, path)
   return {
-    title: t.title + ' – ' + pageNumber,
+    title: t.title + ' – ' + page,
     description: t.description,
-    alternates: buildAlternates({ locale, path: '/posts/page/' + pageNumber }),
+    alternates: buildAlternates({ locale, path, availableLocales }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
-      title: t.title + ' – ' + pageNumber,
+      title: t.title + ' – ' + page,
       description: t.description,
       url: canonical,
     }),

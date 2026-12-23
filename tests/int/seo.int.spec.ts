@@ -8,6 +8,13 @@ import {
   hreflangFor,
   localizedPath,
 } from '@/utilities/seo'
+import { editorialProfileByLocale } from '@/data/defaultPosts'
+import {
+  buildReviewedBySchema,
+  formatEditorialDate,
+  resolveEditorialProfile,
+} from '@/utilities/editorial'
+import { localeUrls } from '@/lib/seo/indexnow'
 import { contactContent } from '@/data/contact-content'
 import { buildAiTxt, buildLlmsFullTxt, buildLlmsTxt, buildRobotsTxt } from '@/utilities/aeoFiles'
 
@@ -48,6 +55,96 @@ describe('multilingual SEO helpers', () => {
     expect(localizedPath('en', 'products/')).toBe('/en/products')
     expect(hreflangFor('fa')).toBe('fa-IR')
     expect(hreflangFor('ar')).toBe('ar')
+  })
+
+  it('only advertises paginated hreflang for locales where that page exists', () => {
+    const alternates = buildAlternates({
+      locale: 'en',
+      path: '/posts/page/2',
+      availableLocales: ['en', 'ar'],
+    })
+
+    expect(alternates.canonical.endsWith('/en/posts/page/2')).toBe(true)
+    expect(Object.keys(alternates.languages).sort()).toEqual(['ar', 'en', 'x-default'])
+    expect(alternates.languages['x-default'].endsWith('/en/posts/page/2')).toBe(true)
+    expect(alternates.languages['fa-IR']).toBeUndefined()
+  })
+})
+
+describe('article editorial metadata', () => {
+  it('never invents a review date and preserves non-empty editorial fallbacks', () => {
+    const editorial = resolveEditorialProfile('fa', {
+      authorName: '   ',
+      reviewerName: null,
+      reviewedAt: null,
+    })
+
+    expect(editorial.authorName).toBe(editorialProfileByLocale.fa.authorName)
+    expect(editorial.reviewerName).toBe(editorialProfileByLocale.fa.reviewerName)
+    expect(editorial.reviewedAt).toBeUndefined()
+    expect(formatEditorialDate(editorial.reviewedAt, 'fa')).toBeUndefined()
+    expect(resolveEditorialProfile('en', { reviewedAt: '2026-12-20' }).reviewedAt).toBe(
+      '2026-12-20T00:00:00.000Z',
+    )
+    expect(resolveEditorialProfile('en', { reviewedAt: 'not-a-date' }).reviewedAt).toBeUndefined()
+  })
+
+  it('models team reviewers as the business-affiliated Organization and individuals as Person', () => {
+    const originalURL = process.env.NEXT_PUBLIC_SERVER_URL
+    process.env.NEXT_PUBLIC_SERVER_URL = 'https://tbmgroup.ir'
+    try {
+      expect(
+        buildReviewedBySchema({
+          locale: 'en',
+          reviewerName: 'TBM Technical Review Desk',
+          reviewerRole: 'Technical review',
+        }),
+      ).toEqual({
+        '@type': 'Organization',
+        name: 'TBM Technical Review Desk',
+        url: 'https://tbmgroup.ir/en/about',
+        description: 'Technical review',
+        parentOrganization: { '@id': 'https://tbmgroup.ir/#business' },
+      })
+
+      expect(
+        buildReviewedBySchema({
+          locale: 'fa',
+          reviewerName: 'مهندس علی رضایی',
+          reviewerRole: 'کارشناس ارشد',
+        }),
+      ).toEqual({
+        '@type': 'Person',
+        name: 'مهندس علی رضایی',
+        jobTitle: 'کارشناس ارشد',
+        worksFor: { '@id': 'https://tbmgroup.ir/#business' },
+      })
+    } finally {
+      if (originalURL === undefined) Reflect.deleteProperty(process.env, 'NEXT_PUBLIC_SERVER_URL')
+      else process.env.NEXT_PUBLIC_SERVER_URL = originalURL
+    }
+  })
+})
+
+describe('IndexNow localized URL submissions', () => {
+  it('submits only locales where the document is actually published', () => {
+    const originalURL = process.env.NEXT_PUBLIC_SERVER_URL
+    process.env.NEXT_PUBLIC_SERVER_URL = 'https://example.com/'
+    try {
+      expect(localeUrls('/posts/guide', ['fa'])).toEqual(['https://example.com/fa/posts/guide'])
+      expect(localeUrls('/videos/demo', ['ar', 'en'])).toEqual([
+        'https://example.com/en/videos/demo',
+        'https://example.com/ar/videos/demo',
+      ])
+      expect(localeUrls('', ['fa', 'ar'])).toEqual([
+        'https://example.com/fa',
+        'https://example.com/ar',
+      ])
+      expect(localeUrls('/posts/guide', [])).toEqual([])
+    } finally {
+      if (originalURL === undefined) Reflect.deleteProperty(process.env, 'NEXT_PUBLIC_SERVER_URL')
+      else process.env.NEXT_PUBLIC_SERVER_URL = originalURL
+    }
   })
 })
 
