@@ -4,6 +4,7 @@ import { authenticated } from '../access/authenticated'
 import { authenticatedOrPublished } from '../access/authenticatedOrPublished'
 import { websiteGroup } from './adminGroups'
 import { revalidateVideo, revalidateVideoDelete } from './Videos/hooks/revalidateVideo'
+import { jalaliDateField } from '@/fields/jalaliDateField'
 
 export const Videos: CollectionConfig = {
   slug: 'videos',
@@ -14,7 +15,7 @@ export const Videos: CollectionConfig = {
   admin: {
     group: websiteGroup,
     useAsTitle: 'title',
-    defaultColumns: ['title', 'status', 'duration', 'storyStatus', 'publishedAt', 'updatedAt'],
+    defaultColumns: ['title', 'status', 'duration', 'storyStatus', 'publishedAt'],
     components: {
       edit: {
         beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],
@@ -127,12 +128,12 @@ export const Videos: CollectionConfig = {
       label: { fa: 'ویدیوی شاخص', en: 'Featured video', ar: 'فيديو مميز' },
       admin: { position: 'sidebar' },
     },
-    {
+    jalaliDateField({
       name: 'publishedAt',
       type: 'date',
       label: { fa: 'تاریخ انتشار', en: 'Publish date', ar: 'تاريخ النشر' },
       admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
-    },
+    }),
     {
       type: 'collapsible',
       label: { fa: 'تولید با هوش مصنوعی', en: 'AI generation', ar: 'توليد بالذكاء الاصطناعي' },
@@ -287,18 +288,18 @@ export const Videos: CollectionConfig = {
           label: { fa: 'شناسه پست اینستاگرام', en: 'Instagram post media ID', ar: 'معرف منشور إنستغرام' },
           admin: { readOnly: true },
         },
-        {
+        jalaliDateField({
           name: 'postPublishedAt',
           type: 'date',
           label: { fa: 'زمان انتشار پست', en: 'Post published at', ar: 'وقت نشر المنشور' },
           admin: { readOnly: true },
-        },
-        {
+        }),
+        jalaliDateField({
           name: 'postLastAttemptAt',
           type: 'date',
           label: { fa: 'آخرین تلاش پست', en: 'Post last attempt', ar: 'آخر محاولة للمنشور' },
           admin: { readOnly: true },
-        },
+        }),
         {
           name: 'postError',
           type: 'textarea',
@@ -370,18 +371,18 @@ export const Videos: CollectionConfig = {
           label: { fa: 'شناسه رسانه اینستاگرام', en: 'Instagram media ID', ar: 'معرف وسائط إنستغرام' },
           admin: { readOnly: true },
         },
-        {
+        jalaliDateField({
           name: 'storyPublishedAt',
           type: 'date',
           label: { fa: 'زمان انتشار استوری', en: 'Story published at', ar: 'وقت نشر القصة' },
           admin: { readOnly: true },
-        },
-        {
+        }),
+        jalaliDateField({
           name: 'storyLastAttemptAt',
           type: 'date',
           label: { fa: 'آخرین تلاش', en: 'Last attempt', ar: 'آخر محاولة' },
           admin: { readOnly: true },
-        },
+        }),
         {
           name: 'storyError',
           type: 'textarea',

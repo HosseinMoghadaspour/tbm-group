@@ -6,6 +6,7 @@ import { authenticated } from '../access/authenticated'
 import { websiteGroup } from './adminGroups'
 import { localeUrls, submitIndexNow } from '@/lib/seo/indexnow'
 import { getPublishedPresentationLocales } from '@/utilities/publishedLocales'
+import { jalaliDateField } from '@/fields/jalaliDateField'
 
 const locales = ['fa', 'en', 'ar'] as const
 
@@ -29,7 +30,7 @@ export const Presentations: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: websiteGroup,
-    defaultColumns: ['title', 'locale', 'publishedAt', 'updatedAt'],
+    defaultColumns: ['title', 'locale', 'publishedAt'],
     components: {
       edit: {
         beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],
@@ -126,7 +127,7 @@ export const Presentations: CollectionConfig = {
       label: { fa: 'مقاله مرتبط', en: 'Related article', ar: 'المقال المرتبط' },
       admin: { position: 'sidebar' },
     },
-    {
+    jalaliDateField({
       name: 'publishedAt',
       type: 'date',
       label: { fa: 'زمان انتشار', en: 'Published at', ar: 'وقت النشر' },
@@ -139,7 +140,7 @@ export const Presentations: CollectionConfig = {
           ar: 'إذا ترك فارغاً، يُستخدم تاريخ آخر حفظ للترتيب.',
         },
       },
-    },
+    }),
   ],
   hooks: {
     afterChange: [

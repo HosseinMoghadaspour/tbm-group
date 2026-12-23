@@ -14,7 +14,9 @@ import {
 } from 'lucide-react'
 import { useTranslation } from '@payloadcms/ui'
 
+import { AdminJalaliDateTimeInput } from '@/components/AdminJalaliDateTimeInput'
 import { AI_TARGETS, isAiTargetKey } from '@/lib/ai/targets'
+import { formatJalaliDate } from '@/utilities/jalali'
 
 type Locale = 'fa' | 'en' | 'ar'
 
@@ -139,22 +141,7 @@ const copy = {
   },
 } as const
 
-const pad = (value: number) => String(value).padStart(2, '0')
-
-const defaultSchedule = () => {
-  const date = new Date(Date.now() + 60 * 60 * 1000)
-  return (
-    date.getFullYear() +
-    '-' +
-    pad(date.getMonth() + 1) +
-    '-' +
-    pad(date.getDate()) +
-    'T' +
-    pad(date.getHours()) +
-    ':' +
-    pad(date.getMinutes())
-  )
-}
+const defaultSchedule = () => new Date(Date.now() + 60 * 60 * 1000).toISOString()
 
 const statusLabel = (status: string | null | undefined, t: Record<string, string>) => {
   switch (status) {
@@ -341,7 +328,7 @@ export default function AIQueue() {
                       {spec ? spec.label[locale] || spec.label.fa : generation.target}
                       {generation.locale ? ' · ' + generation.locale : ''}
                       {generation.createdAt
-                        ? ' · ' + new Date(generation.createdAt).toLocaleString(locale === 'fa' ? 'fa-IR' : locale)
+                        ? ' · ' + formatJalaliDate(generation.createdAt, { includeTime: true })
                         : ''}
                     </small>
                   </div>
@@ -373,7 +360,7 @@ export default function AIQueue() {
                 {generation.scheduledAt ? (
                   <p className="tbm-ai-card__when">
                     <CalendarClock size={13} />
-                    {t.scheduledFor}: {new Date(generation.scheduledAt).toLocaleString()}
+                    {t.scheduledFor}: {formatJalaliDate(generation.scheduledAt, { includeTime: true })}
                   </p>
                 ) : null}
 
@@ -404,11 +391,11 @@ export default function AIQueue() {
                       <CheckCircle2 size={13} />{t.publishNow}
                     </button>
                     <div className="tbm-ai-card__schedule">
-                      <input
-                        type="datetime-local"
+                      <AdminJalaliDateTimeInput
+                        ariaLabel={t.scheduledFor}
                         value={dates[key] ?? defaultSchedule()}
-                        onChange={(event) =>
-                          setDates((current) => ({ ...current, [key]: event.target.value }))
+                        onChange={(iso) =>
+                          setDates((current) => ({ ...current, [key]: iso }))
                         }
                       />
                       <button
@@ -421,7 +408,7 @@ export default function AIQueue() {
                             mark(key, { kind: 'error', text: t.scheduleError })
                             return
                           }
-                          void run(generation, 'schedule', date.toISOString())
+                          void run(generation, 'schedule', value)
                         }}
                       >
                         <CalendarClock size={13} />{t.schedule}

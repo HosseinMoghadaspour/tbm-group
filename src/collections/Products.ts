@@ -14,7 +14,7 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: 'slug',
     group: websiteGroup,
-    defaultColumns: ['slug', 'isActive', 'sortOrder', 'updatedAt'],
+    defaultColumns: ['slug', 'isActive', 'sortOrder'],
     components: {
       edit: {
         beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],

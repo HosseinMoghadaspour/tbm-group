@@ -15,7 +15,7 @@ export const AnalyticsEvents: CollectionConfig = {
   admin: {
     group: settingsGroup,
     useAsTitle: 'event',
-    defaultColumns: ['event', 'path', 'locale', 'deviceType', 'createdAt'],
+    defaultColumns: ['event', 'path', 'locale', 'deviceType'],
     description: {
       fa: 'رویدادهای ناشناس بازاریابی (بازدید صفحه، کلیک، ارسال فرم و…). این داده‌ها برای سنجش کانال‌ها و قیف تبدیل استفاده می‌شوند و شامل اطلاعات شخصی نیستند.',
       en: 'Anonymous marketing events (page views, clicks, form submissions). Used to measure channels and the conversion funnel; no personal data.',

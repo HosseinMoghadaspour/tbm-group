@@ -350,7 +350,7 @@ export const SitePages: CollectionConfig = {
   admin: {
     useAsTitle: 'slug',
     group: websiteGroup,
-    defaultColumns: ['slug', 'pageType', 'updatedAt'],
+    defaultColumns: ['slug', 'pageType'],
     components: {
       edit: {
         beforeDocumentControls: ['@/components/AIGenerate#AIGenerateButton'],

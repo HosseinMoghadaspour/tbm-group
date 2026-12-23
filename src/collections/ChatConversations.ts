@@ -11,7 +11,7 @@ export const ChatConversations: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'sessionId',
-    defaultColumns: ['sessionId', 'locale', 'humanEscalation', 'updatedAt'],
+    defaultColumns: ['sessionId', 'locale', 'humanEscalation'],
     group: salesGroup,
     description: {
       fa: 'گفتگوهای ثبت‌شده از دستیار هوشمند؛ فقط برای بررسی تیم فروش و پشتیبانی. این گفتگوها در سایت نمایش داده نمی‌شوند.',

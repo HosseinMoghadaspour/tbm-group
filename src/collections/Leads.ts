@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '../access/authenticated'
 import { salesGroup } from './adminGroups'
+import { jalaliDateField } from '@/fields/jalaliDateField'
 
 const leadStatusOptions = [
   { label: { fa: 'جدید', en: 'New', ar: 'جديد' }, value: 'new' },
@@ -35,7 +36,7 @@ export const Leads: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'phone', 'leadScore', 'status', 'assignedTo', 'nextFollowUpAt', 'createdAt'],
+    defaultColumns: ['name', 'phone', 'leadScore', 'status', 'assignedTo', 'nextFollowUpAt'],
     group: salesGroup,
     description: {
       fa: 'درخواست‌های مشتریان و قیف پیگیری فروش. وضعیت، امتیاز و پیگیری بعدی را به‌روز نگه دارید.',
@@ -419,7 +420,7 @@ export const Leads: CollectionConfig = {
         },
       },
     },
-    {
+    jalaliDateField({
       name: 'nextFollowUpAt',
       type: 'date',
       label: { fa: 'پیگیری بعدی', en: 'Next follow-up', ar: 'المتابعة التالية' },
@@ -432,8 +433,8 @@ export const Leads: CollectionConfig = {
         },
         date: { pickerAppearance: 'dayAndTime' },
       },
-    },
-    {
+    }),
+    jalaliDateField({
       name: 'closedAt',
       type: 'date',
       label: { fa: 'زمان ثبت نتیجه', en: 'Outcome recorded at', ar: 'وقت تسجيل النتيجة' },
@@ -446,8 +447,8 @@ export const Leads: CollectionConfig = {
         },
         date: { pickerAppearance: 'dayAndTime' },
       },
-    },
-    {
+    }),
+    jalaliDateField({
       name: 'contactConsentAt',
       type: 'date',
       label: { fa: 'زمان رضایت تماس', en: 'Contact consent captured at', ar: 'وقت الحصول على الموافقة' },
@@ -460,7 +461,7 @@ export const Leads: CollectionConfig = {
           ar: 'متى وافق العميل على التواصل.',
         },
       },
-    },
+    }),
     {
       type: 'collapsible',
       label: {
@@ -489,12 +490,12 @@ export const Leads: CollectionConfig = {
           label: { fa: 'آخرین تماس تلفنچی', en: 'Last Telefonchi call', ar: 'آخر مكالمة تلفنچي' },
           admin: { readOnly: true },
         },
-        {
+        jalaliDateField({
           name: 'telefonchiLastCallAt',
           type: 'date',
           label: { fa: 'زمان آخرین تماس', en: 'Last call at', ar: 'وقت آخر مكالمة' },
           admin: { readOnly: true },
-        },
+        }),
         {
           name: 'telefonchiLastCallStatus',
           type: 'text',
@@ -557,12 +558,12 @@ export const Leads: CollectionConfig = {
           ],
           admin: { readOnly: true },
         },
-        {
+        jalaliDateField({
           name: 'didarSyncedAt',
           type: 'date',
           label: { fa: 'زمان آخرین ثبت', en: 'Last Didar sync', ar: 'آخر مزامنة مع دیدار' },
           admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
-        },
+        }),
         {
           name: 'didarLastAction',
           type: 'text',

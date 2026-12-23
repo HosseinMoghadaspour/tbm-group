@@ -27,6 +27,7 @@ import {
 } from '@payloadcms/plugin-seo/fields'
 import { websiteGroup } from '../adminGroups'
 import { adminSlugField } from '@/fields/adminSlugField'
+import { jalaliDateField } from '@/fields/jalaliDateField'
 
 export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
@@ -54,7 +55,7 @@ export const Posts: CollectionConfig<'posts'> = {
     },
   },
   admin: {
-    defaultColumns: ['title', 'categories', '_status', 'updatedAt'],
+    defaultColumns: ['title', 'categories', '_status', 'publishedAt'],
     group: websiteGroup,
     components: {
       edit: {
@@ -277,15 +278,15 @@ export const Posts: CollectionConfig<'posts'> = {
           type: 'textarea',
           label: { fa: 'یادداشت بازبینی فنی', en: 'Technical review note', ar: 'ملاحظة المراجعة الفنية' },
         },
-        {
+        jalaliDateField({
           name: 'reviewedAt',
           type: 'date',
           label: { fa: 'تاریخ بازبینی فنی', en: 'Reviewed at', ar: 'تاريخ المراجعة' },
           admin: { date: { pickerAppearance: 'dayOnly' } },
-        },
+        }),
       ],
     },
-    {
+    jalaliDateField({
       name: 'publishedAt',
       type: 'date',
       label: { fa: 'زمان انتشار', en: 'Published at', ar: 'وقت النشر' },
@@ -310,7 +311,7 @@ export const Posts: CollectionConfig<'posts'> = {
           },
         ],
       },
-    },
+    }),
     {
       name: 'authors',
       type: 'relationship',

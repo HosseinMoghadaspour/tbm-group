@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/access/authenticated'
 import { salesGroup } from './adminGroups'
+import { jalaliDateField } from '@/fields/jalaliDateField'
 
 /**
  * Call records synced from Telefonchi (CDR or click-to-call). The provider stays
@@ -109,18 +110,18 @@ export const PhoneCalls: CollectionConfig = {
       type: 'number',
       label: { fa: 'زمان مکالمه (ثانیه)', en: 'Talk seconds', ar: 'ثواني المحادثة' },
     },
-    {
+    jalaliDateField({
       name: 'startedAt',
       type: 'date',
       label: { fa: 'شروع تماس', en: 'Started at', ar: 'بداية المكالمة' },
       admin: { date: { pickerAppearance: 'dayAndTime' } },
-    },
-    {
+    }),
+    jalaliDateField({
       name: 'endedAt',
       type: 'date',
       label: { fa: 'پایان تماس', en: 'Ended at', ar: 'نهاية المكالمة' },
       admin: { date: { pickerAppearance: 'dayAndTime' } },
-    },
+    }),
     {
       name: 'recordingFileId',
       type: 'text',

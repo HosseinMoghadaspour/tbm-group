@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CheckCircle2, Handshake, Loader2, RefreshCw, Send, Users } from 'lucide-react'
 
+import { formatJalaliDate } from '@/utilities/jalali'
+
 type LeadRow = {
   id: string | number
   name?: string | null
@@ -26,12 +28,8 @@ type LeadRow = {
 }
 
 const formatDate = (value?: string | null) => {
-  if (!value) return '—'
-  try {
-    return new Date(value).toLocaleString('fa-IR', { dateStyle: 'medium', timeStyle: 'short' })
-  } catch {
-    return value
-  }
+  if (!value) return '-'
+  return formatJalaliDate(value, { includeTime: true }) || value
 }
 
 const requestTypes: Record<string, string> = {

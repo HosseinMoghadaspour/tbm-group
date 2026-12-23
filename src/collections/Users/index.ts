@@ -17,7 +17,7 @@ export const Users: CollectionConfig = {
     update: authenticated,
   },
   admin: {
-    defaultColumns: ['name', 'email', 'updatedAt'],
+    defaultColumns: ['name', 'email'],
     useAsTitle: 'name',
     group: settingsGroup,
     description: {

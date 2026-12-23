@@ -2,6 +2,7 @@ import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { publishPrivateContentAsset } from '@/lib/content-automation/publish-assets'
 import { aiGroup } from './adminGroups'
+import { jalaliDateField } from '@/fields/jalaliDateField'
 
 const retryFailedRun: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req }) => {
   if (operation !== 'update' || !doc.retryNow || previousDoc?.retryNow) return doc
@@ -293,7 +294,7 @@ export const ContentAutomationRuns: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: aiGroup,
-    defaultColumns: ['title', 'status', 'contentType', 'generatedPost', 'createdAt'],
+    defaultColumns: ['title', 'status', 'contentType', 'generatedPost', 'generatedAt'],
     listSearchableFields: ['title', 'topic'],
     description: {
       fa: 'خروجی هوش مصنوعی شامل مقاله، تصویر شاخص و اسلایدها. ابتدا مقاله پیش‌نویس و فایل‌ها را بررسی کنید، سپس وضعیت را روی «تأیید مدیر» بگذارید تا محتوا منتشر شود.',
@@ -445,12 +446,12 @@ export const ContentAutomationRuns: CollectionConfig = {
               ],
               admin: { readOnly: true },
             },
-            {
+            jalaliDateField({
               name: 'scheduledFor',
               type: 'date',
               label: { fa: 'زمان برنامه‌ریزی‌شده', en: 'Scheduled for', ar: 'موعد التنفيذ' },
               admin: { readOnly: true },
-            },
+            }),
           ],
         },
       ],
@@ -536,12 +537,12 @@ export const ContentAutomationRuns: CollectionConfig = {
       label: { fa: 'مدل تولیدکننده', en: 'Generation model', ar: 'نموذج الإنشاء' },
       admin: { readOnly: true, position: 'sidebar' },
     },
-    {
+    jalaliDateField({
       name: 'generatedAt',
       type: 'date',
       label: { fa: 'زمان تولید', en: 'Generated at', ar: 'وقت الإنشاء' },
       admin: { readOnly: true, position: 'sidebar' },
-    },
+    }),
     {
       name: 'approvedBy',
       type: 'relationship',
@@ -549,18 +550,18 @@ export const ContentAutomationRuns: CollectionConfig = {
       label: { fa: 'تأییدکننده', en: 'Approved by', ar: 'تمت الموافقة بواسطة' },
       admin: { readOnly: true, position: 'sidebar' },
     },
-    {
+    jalaliDateField({
       name: 'approvedAt',
       type: 'date',
       label: { fa: 'زمان تأیید', en: 'Approved at', ar: 'وقت الموافقة' },
       admin: { readOnly: true, position: 'sidebar' },
-    },
-    {
+    }),
+    jalaliDateField({
       name: 'publishedAt',
       type: 'date',
       label: { fa: 'زمان انتشار', en: 'Published at', ar: 'وقت النشر' },
       admin: { readOnly: true, position: 'sidebar' },
-    },
+    }),
   ],
   hooks: {
     afterChange: [retryFailedRun, publishApprovedContent],

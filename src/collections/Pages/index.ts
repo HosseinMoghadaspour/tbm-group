@@ -21,6 +21,7 @@ import {
   OverviewField,
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
+import { jalaliDateField } from '@/fields/jalaliDateField'
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
@@ -42,7 +43,7 @@ export const Pages: CollectionConfig<'pages'> = {
     slug: true,
   },
   admin: {
-    defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
+    defaultColumns: ['title', 'slug', '_status', 'publishedAt'],
     group: websiteGroup,
     components: {
       edit: {
@@ -149,7 +150,7 @@ export const Pages: CollectionConfig<'pages'> = {
         },
       ],
     },
-    {
+    jalaliDateField({
       name: 'publishedAt',
       type: 'date',
       label: { fa: 'زمان انتشار', en: 'Published at', ar: 'وقت النشر' },
@@ -162,7 +163,7 @@ export const Pages: CollectionConfig<'pages'> = {
           ar: 'يُملأ تلقائياً عند نشر الصفحة.',
         },
       },
-    },
+    }),
     adminSlugField({
       labelFa: 'نشانی صفحه (slug)',
       labelEn: 'Page URL slug',

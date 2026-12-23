@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { CalendarClock, Check, Clock, Film, Loader2, Newspaper, RefreshCw, Sparkles, X } from 'lucide-react'
 
+import { AdminJalaliDateTimeInput } from '@/components/AdminJalaliDateTimeInput'
+import { formatJalaliDate } from '@/utilities/jalali'
+
 type StudioKind = 'article' | 'video'
 type Destination =
   | 'instagram-story'
@@ -59,12 +62,8 @@ const statusLabels: Record<string, string> = {
 }
 
 const formatDate = (value?: string | null) => {
-  if (!value) return '—'
-  try {
-    return new Date(value).toLocaleString('fa-IR', { dateStyle: 'medium', timeStyle: 'short' })
-  } catch {
-    return value
-  }
+  if (!value) return '-'
+  return formatJalaliDate(value, { includeTime: true }) || value
 }
 
 const statusClass = (status: string) => {
@@ -158,7 +157,7 @@ export default function AdminStudio() {
         {
           action: 'approve',
           id: item.id,
-          ...(schedule ? { scheduledAt: new Date(schedule).toISOString() } : {}),
+          ...(schedule ? { scheduledAt: schedule } : {}),
         },
         'approve-' + item.id,
       )
@@ -324,11 +323,10 @@ export default function AdminStudio() {
                 {item.kind === 'article' ? 'انتشار فوری' : 'تایید'}
               </button>
             )}
-            <input
-              type="datetime-local"
-              aria-label="زمان انتشار"
-              value={localSchedule}
-              onChange={(event) => setScheduledAt(event.target.value)}
+            <AdminJalaliDateTimeInput
+              ariaLabel="زمان انتشار"
+              value={localSchedule || ''}
+              onChange={setScheduledAt}
             />
             <button
               type="button"

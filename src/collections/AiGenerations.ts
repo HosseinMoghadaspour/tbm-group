@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { aiGroup } from './adminGroups'
 import { AI_TARGETS } from '@/lib/ai/targets'
+import { jalaliDateField } from '@/fields/jalaliDateField'
 
 const targetOptions = Object.values(AI_TARGETS).map((target) => ({
   label: target.label,
@@ -22,7 +23,7 @@ export const AiGenerations: CollectionConfig = {
   admin: {
     group: aiGroup,
     useAsTitle: 'targetLabel',
-    defaultColumns: ['target', 'targetLabel', 'status', 'scheduledAt', 'createdAt'],
+    defaultColumns: ['target', 'targetLabel', 'status', 'scheduledAt', 'appliedAt'],
     description: {
       fa: 'محتوای تولیدشده با هوش مصنوعی که منتظر بازبینی و زمان‌بندی انتشار توسط ادمین است. هیچ موردی بدون تأیید ادمین منتشر نمی‌شود.',
       en: 'AI-generated content awaiting admin review and publishing schedule. Nothing is published without admin approval.',
@@ -102,7 +103,7 @@ export const AiGenerations: CollectionConfig = {
       ],
       label: { fa: 'وضعیت', en: 'Status', ar: 'الحالة' },
     },
-    {
+    jalaliDateField({
       name: 'scheduledAt',
       type: 'date',
       label: { fa: 'زمان انتشار', en: 'Publish at', ar: 'وقت النشر' },
@@ -111,13 +112,13 @@ export const AiGenerations: CollectionConfig = {
         en: 'At this time the content is applied and published automatically.',
         ar: 'في هذا الوقت يُطبّق المحتوى ويُنشر تلقائياً.',
       } },
-    },
-    {
+    }),
+    jalaliDateField({
       name: 'appliedAt',
       type: 'date',
       label: { fa: 'زمان اعمال', en: 'Applied at', ar: 'وقت التطبيق' },
       admin: { readOnly: true },
-    },
+    }),
     {
       name: 'model',
       type: 'text',

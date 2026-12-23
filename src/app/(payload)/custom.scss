@@ -3168,3 +3168,110 @@ select:focus {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Jalali (Shamsi) admin date fields ---------- */
+.admin-jalali-date__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-jalali-date__input,
+.admin-jalali-date__time {
+  direction: ltr;
+  text-align: center;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 4px;
+  background: var(--theme-elevation-0);
+  color: var(--theme-text);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  outline: none;
+}
+
+.admin-jalali-date__input {
+  width: 140px;
+}
+
+.admin-jalali-date__time {
+  width: 84px;
+}
+
+.admin-jalali-date__input:focus,
+.admin-jalali-date__time:focus {
+  border-color: var(--theme-elevation-500);
+}
+
+.admin-jalali-date__input:disabled,
+.admin-jalali-date__time:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.admin-jalali-date--has-error .admin-jalali-date__input,
+.admin-jalali-date--has-error .admin-jalali-date__time {
+  border-color: var(--theme-error-500, #e06666);
+}
+
+.admin-jalali-date__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--theme-elevation-600);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.admin-jalali-date__clear:hover {
+  border-color: #c99d55;
+  color: #efd39d;
+}
+
+.admin-jalali-date__hint {
+  display: block;
+  margin-top: 5px;
+  color: var(--theme-elevation-500);
+  font-size: 11px;
+}
+
+.admin-jalali-date__error {
+  display: block;
+  margin: 4px 0 0;
+  color: var(--theme-error-500, #e06666);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.admin-jalali-datetime-input {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  direction: ltr;
+}
+
+.tbm-tool .admin-jalali-datetime-input .admin-jalali-date__input,
+.tbm-tool .admin-jalali-datetime-input .admin-jalali-date__time {
+  width: auto;
+  min-width: 0;
+  height: 34px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+.tbm-tool .admin-jalali-datetime-input .admin-jalali-date__input {
+  width: 122px;
+}
+
+.tbm-tool .admin-jalali-datetime-input .admin-jalali-date__time {
+  width: 72px;
+}

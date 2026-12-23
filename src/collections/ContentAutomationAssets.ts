@@ -18,7 +18,7 @@ export const ContentAutomationAssets: CollectionConfig = {
   admin: {
     useAsTitle: 'alt',
     group: aiGroup,
-    defaultColumns: ['alt', 'filename', 'mimeType', 'assetType', 'createdAt'],
+    defaultColumns: ['alt', 'filename', 'mimeType', 'assetType'],
     hidden: true,
     description: {
       fa: 'فایل‌های خام تولیدشده توسط هوش مصنوعی در Blob خصوصی نگهداری می‌شوند و تا زمان تأیید قابل دسترسی عمومی نیستند.',

@@ -2,6 +2,7 @@ import type { CollectionConfig, PayloadRequest } from 'payload'
 import { authenticated } from '@/access/authenticated'
 import { aiGroup } from './adminGroups'
 import { calculateNextContentRun } from '@/lib/content-automation/schedule'
+import { jalaliDateField } from '@/fields/jalaliDateField'
 
 type PlanDocument = {
   id: number
@@ -337,7 +338,7 @@ export const ContentAutomationPlans: CollectionConfig = {
         {
           label: { fa: 'وضعیت و اجرا', en: 'Status and runs', ar: 'الحالة والتنفيذ' },
           fields: [
-            {
+            jalaliDateField({
               name: 'nextRunAt',
               type: 'date',
               label: { fa: 'اجرای بعدی', en: 'Next run', ar: 'التنفيذ التالي' },
@@ -350,13 +351,13 @@ export const ContentAutomationPlans: CollectionConfig = {
                   ar: 'يُحسب تلقائياً من الجدولة.',
                 },
               },
-            },
-            {
+            }),
+            jalaliDateField({
               name: 'lastRunAt',
               type: 'date',
               label: { fa: 'آخرین اجرا', en: 'Last run', ar: 'آخر تنفيذ' },
               admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
-            },
+            }),
             {
               name: 'lastRunStatus',
               type: 'text',

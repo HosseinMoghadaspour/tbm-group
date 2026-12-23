@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Loader2, PhoneCall, PhoneIncoming, PhoneMissed, PhoneOutgoing, RefreshCw } from 'lucide-react'
 
+import { formatJalaliDate } from '@/utilities/jalali'
+
 type CallLead = { id?: string | number; name?: string | null; phone?: string | null; status?: string | null }
 
 type CallRow = {
@@ -24,12 +26,8 @@ type CallRow = {
 const label = (value?: string | null) => (value ? String(value) : '—')
 
 const formatDate = (value?: string | null) => {
-  if (!value) return '—'
-  try {
-    return new Date(value).toLocaleString('fa-IR', { dateStyle: 'medium', timeStyle: 'short' })
-  } catch {
-    return value
-  }
+  if (!value) return '-'
+  return formatJalaliDate(value, { includeTime: true }) || value
 }
 
 const formatDuration = (seconds?: number | null) => {

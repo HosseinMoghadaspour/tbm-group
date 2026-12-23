@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/access/authenticated'
 import { settingsGroup } from './adminGroups'
+import { jalaliDateField } from '@/fields/jalaliDateField'
 
 /**
  * Newsletter subscribers with double opt-in. Records are created and changed
@@ -17,7 +18,7 @@ export const Subscribers: CollectionConfig = {
   admin: {
     group: settingsGroup,
     useAsTitle: 'email',
-    defaultColumns: ['email', 'status', 'locale', 'createdAt'],
+    defaultColumns: ['email', 'status', 'locale', 'consentAt'],
     description: {
       fa: 'اعضای خبرنامه با تأیید دوعاملی. فقط ایمیل‌هایی که لینک تأیید را باز کرده‌اند «فعال» هستند.',
       en: 'Newsletter subscribers with double opt-in. Only emails that opened the confirmation link are active.',
@@ -69,24 +70,24 @@ export const Subscribers: CollectionConfig = {
       defaultValue: 'website_footer',
       label: { fa: 'منبع عضویت', en: 'Signup source', ar: 'مصدر الاشتراك' },
     },
-    {
+    jalaliDateField({
       name: 'consentAt',
       type: 'date',
       label: { fa: 'زمان رضایت', en: 'Consent time', ar: 'وقت الموافقة' },
       admin: { readOnly: true },
-    },
-    {
+    }),
+    jalaliDateField({
       name: 'confirmedAt',
       type: 'date',
       label: { fa: 'زمان تأیید', en: 'Confirmed time', ar: 'وقت التأكيد' },
       admin: { readOnly: true },
-    },
-    {
+    }),
+    jalaliDateField({
       name: 'unsubscribedAt',
       type: 'date',
       label: { fa: 'زمان لغو', en: 'Unsubscribed time', ar: 'وقت الإلغاء' },
       admin: { readOnly: true },
-    },
+    }),
     {
       name: 'confirmTokenHash',
       type: 'text',
@@ -94,12 +95,12 @@ export const Subscribers: CollectionConfig = {
       hidden: true,
       admin: { readOnly: true },
     },
-    {
+    jalaliDateField({
       name: 'tokenExpiresAt',
       type: 'date',
       hidden: true,
       admin: { readOnly: true },
-    },
+    }),
     {
       type: 'collapsible',
       label: { fa: 'انتساب بازاریابی', en: 'Marketing attribution', ar: 'إسناد التسويق' },

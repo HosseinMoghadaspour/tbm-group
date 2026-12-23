@@ -20,7 +20,7 @@ export const Categories: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: websiteGroup,
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', 'slug'],
     listSearchableFields: ['title', 'slug'],
     description: {
       fa: 'دسته‌بندی مقالات و راهنماها. دسته‌ها را کوتاه و روشن نگه دارید تا خواندن سایت ساده بماند.',

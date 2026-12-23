@@ -25,7 +25,7 @@ export const Media: CollectionConfig = {
   admin: {
     group: websiteGroup,
     useAsTitle: 'filename',
-    defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'updatedAt'],
+    defaultColumns: ['filename', 'alt', 'mimeType', 'filesize'],
     listSearchableFields: ['filename', 'alt'],
     components: {
       edit: {
