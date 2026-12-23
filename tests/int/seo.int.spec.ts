@@ -9,6 +9,7 @@ import {
   localizedPath,
 } from '@/utilities/seo'
 import { contactContent } from '@/data/contact-content'
+import { buildAiTxt, buildLlmsFullTxt, buildLlmsTxt, buildRobotsTxt } from '@/utilities/aeoFiles'
 
 describe('multilingual SEO helpers', () => {
   it('builds canonical and hreflang only for valid translations', () => {
@@ -93,5 +94,27 @@ describe('unified business schema', () => {
     })
     expect(schema.geo).toMatchObject({ latitude: 32.375985, longitude: 48.392542 })
     expect(Array.isArray(schema.contactPoint)).toBe(true)
+  })
+})
+
+describe('crawler and answer-engine text endpoints', () => {
+  it('builds robots.txt with OAI-SearchBot and origin-aware sitemaps', () => {
+    const robots = buildRobotsTxt('https://example.com/')
+    expect(robots).toContain('User-agent: OAI-SearchBot')
+    expect(robots).toContain('Sitemap: https://example.com/sitemap.xml')
+    expect(robots).toContain('Sitemap: https://example.com/pages-sitemap.xml')
+    expect(robots).not.toContain('https://tbmgroup.ir/sitemap')
+  })
+
+  it('rewrites llms.txt, llms-full.txt and ai.txt links to the active origin', () => {
+    const llms = buildLlmsTxt('https://example.com')
+    expect(llms).toContain('https://example.com/fa/products/ups')
+    expect(llms).not.toContain('https://tbmgroup.ir/')
+    expect(buildAiTxt('https://example.com')).toContain(
+      'SITEMAP: https://example.com/sitemap.xml',
+    )
+    expect(buildLlmsFullTxt('https://example.com')).toContain(
+      'https://example.com/fa/services',
+    )
   })
 })
