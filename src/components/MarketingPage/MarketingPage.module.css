@@ -449,3 +449,149 @@
     transform: none;
   }
 }
+
+/* ---------- Product detail visual polish ---------- */
+.productHero {
+  background:
+    radial-gradient(circle at 82% 20%, rgba(201, 157, 85, 0.17), transparent 36%),
+    radial-gradient(circle at 8% 84%, rgba(40, 176, 190, 0.13), transparent 42%),
+    #0a1e32;
+}
+
+.productHero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 78px 78px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000, transparent 78%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000, transparent 78%);
+}
+
+.productCategoryPill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border: 1px solid rgba(238, 209, 154, 0.35);
+  border-radius: 999px;
+  color: #f0d59e;
+  background: rgba(201, 157, 85, 0.12);
+  letter-spacing: 0;
+}
+
+.productHeroImage img {
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.productHeroVisual:hover .productHeroImage img {
+  transform: scale(1.04);
+}
+
+.productHeroBadge {
+  backdrop-filter: blur(10px);
+}
+
+.productHeroTrust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.productHeroTrust span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid rgba(240, 213, 158, 0.24);
+  border-radius: 999px;
+  color: #d9e2ea;
+  background: rgba(4, 18, 32, 0.35);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+  backdrop-filter: blur(8px);
+}
+
+.productHeroTrust svg {
+  flex: 0 0 auto;
+  color: #f0d59e;
+}
+
+.infoPanel {
+  border-top-color: rgba(240, 213, 158, 0.42);
+}
+
+.infoPanel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(240, 213, 158, 0.55), transparent);
+  pointer-events: none;
+}
+
+.infoPanel h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.infoPanelIcon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(201, 157, 85, 0.38);
+  border-radius: 9px;
+  color: #f0d59e;
+  background: rgba(201, 157, 85, 0.12);
+}
+
+.infoPanel li svg {
+  box-sizing: content-box;
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin-top: 4px;
+  padding: 2px;
+  border: 1px solid rgba(201, 157, 85, 0.25);
+  border-radius: 50%;
+  color: #f0d59e;
+  background: rgba(201, 157, 85, 0.14);
+}
+
+.faqItem[open] {
+  border-color: rgba(240, 213, 158, 0.5);
+  background: linear-gradient(160deg, #0a2740, #081f33);
+}
+
+.ctaSection {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(3, 16, 29, 0.24);
+}
+
+.ctaSection::before {
+  content: '';
+  position: absolute;
+  inset-inline-end: -70px;
+  top: -140px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 157, 85, 0.2), transparent 68%);
+  pointer-events: none;
+}
+
+.ctaSection > * {
+  position: relative;
+  z-index: 1;
+}

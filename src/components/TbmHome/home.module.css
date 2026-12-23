@@ -560,3 +560,229 @@
   .heroFeature, .productIcon, .statsBrand, .assuranceBar > div { transition: none; }
   .heroFeature:hover, .productIcon:hover, .statsBrand:hover, .assuranceBar > div:hover { transform: none; }
 }
+
+/* ---------- Hero trust ribbon ---------- */
+.trustRibbon {
+  width: min(1280px, calc(100% - 52px));
+  margin: 22px auto 0;
+}
+
+.trustRibbonInner {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid rgba(201, 157, 85, 0.24);
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(201, 157, 85, 0.14), transparent 40%),
+    linear-gradient(105deg, rgba(12, 33, 54, 0.94), rgba(15, 40, 62, 0.86));
+  box-shadow: 0 14px 32px rgba(2, 14, 26, 0.22);
+}
+
+.trustRibbonItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.trustRibbonItem:first-child {
+  border-inline-start: 0;
+}
+
+.trustRibbonIcon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(201, 157, 85, 0.38);
+  border-radius: 11px;
+  color: var(--goldLight);
+  background: rgba(201, 157, 85, 0.11);
+}
+
+.trustRibbonCopy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.trustRibbonCopy strong {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 850;
+  line-height: 1.65;
+}
+
+.trustRibbonCopy small {
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 960px) {
+  .trustRibbonInner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .trustRibbonItem:nth-child(odd) {
+    border-inline-start: 0;
+  }
+
+  .trustRibbonItem:nth-child(n + 3) {
+    border-block-start: 1px solid rgba(255, 255, 255, 0.07);
+    padding-block-start: 11px;
+  }
+}
+
+@media (max-width: 760px) {
+  .trustRibbon {
+    width: calc(100% - 30px);
+    margin-top: 14px;
+  }
+
+  .trustRibbonInner {
+    padding: 9px;
+    gap: 4px;
+  }
+
+  .trustRibbonItem {
+    gap: 8px;
+    padding: 7px 6px;
+  }
+
+  .trustRibbonIcon {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .trustRibbonCopy strong {
+    font-size: 11px;
+  }
+
+  .trustRibbonCopy small {
+    font-size: 10px;
+  }
+}
+
+/* ---------- Visual polish pass ---------- */
+.sectionHeading h2::after {
+  content: '';
+  display: block;
+  width: 58px;
+  height: 2px;
+  margin: 11px auto 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, var(--gold), rgba(95, 211, 214, 0.75), transparent);
+}
+
+.productImageWrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 44%, rgba(4, 17, 30, 0.58));
+  opacity: 0.75;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.productCard:hover .productImageWrap::after {
+  opacity: 1;
+}
+
+.productLink svg {
+  transition: transform 0.25s ease;
+}
+
+.productCard:hover .productLink svg {
+  transform: translateX(-4px);
+}
+
+.productCard {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.productCard:hover {
+  box-shadow: 0 20px 42px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(240, 213, 158, 0.08);
+}
+
+.trustRibbonInner {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.trustRibbonInner:hover {
+  border-color: rgba(240, 213, 158, 0.5);
+  box-shadow: 0 18px 38px rgba(2, 14, 26, 0.3), 0 0 22px rgba(201, 157, 85, 0.08);
+}
+
+.trustRibbonItem:hover .trustRibbonIcon {
+  border-color: rgba(240, 213, 158, 0.7);
+  background: rgba(201, 157, 85, 0.18);
+}
+
+.trustRibbonIcon {
+  transition: border-color 0.22s ease, background 0.22s ease;
+}
+
+.actionCard {
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.actionCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(240, 213, 158, 0.55);
+  box-shadow: 0 20px 44px rgba(3, 16, 29, 0.34);
+}
+
+.cardButton {
+  position: relative;
+  overflow: hidden;
+}
+
+.cardButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.34) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+
+.cardButton:hover::after {
+  transform: translateX(130%);
+}
+
+.statsSection {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.statsSection:hover {
+  border-color: rgba(240, 213, 158, 0.5);
+  box-shadow: 0 20px 42px rgba(8, 27, 44, 0.24);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .productImageWrap::after,
+  .productLink svg,
+  .trustRibbonInner,
+  .trustRibbonIcon,
+  .actionCard,
+  .cardButton::after,
+  .statsSection {
+    transition: none;
+  }
+  .productCard:hover .productLink svg,
+  .productCard:hover,
+  .actionCard:hover {
+    transform: none;
+  }
+  .cardButton:hover::after {
+    transform: none;
+  }
+}

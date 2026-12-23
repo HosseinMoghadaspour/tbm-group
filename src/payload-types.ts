@@ -3360,6 +3360,10 @@ export interface ContentAiSetting {
    */
   enabled?: boolean | null;
   /**
+   * Choose whether chat, content generation and image analysis use Claude (Anthropic) or ChatGPT (OpenAI). Both keys may stay configured; if the selected provider key is missing, the app falls back to the other configured provider. The AI_PROVIDER environment variable sets the default.
+   */
+  aiProvider?: ('auto' | 'anthropic' | 'openai') | null;
+  /**
    * Facts the AI is allowed to repeat, for example official product families, capacities, offices and approved claims. One fact per line.
    */
   approvedFacts?: string | null;
@@ -3656,6 +3660,7 @@ export interface ProductCategoriesSelect<T extends boolean = true> {
  */
 export interface ContentAiSettingsSelect<T extends boolean = true> {
   enabled?: T;
+  aiProvider?: T;
   approvedFacts?: T;
   defaultReferenceNotes?: T;
   alertWebhookUrl?: T;

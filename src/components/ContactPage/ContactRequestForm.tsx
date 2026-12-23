@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { AlertCircle, CheckCircle2, Paperclip, Send } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Clock3, Lock, Paperclip, Send, ShieldCheck } from 'lucide-react'
 import type { Locale } from '@/i18n/routing'
 import { getAttribution } from '@/lib/marketing/attribution'
 import { trackEvent } from '@/lib/marketing/analytics'
@@ -53,6 +53,11 @@ const labels = {
     error: 'لطفاً اتصال اینترنت را بررسی کنید و دوباره تلاش کنید یا با شماره‌های تماس درج‌شده ارتباط بگیرید.',
     privacy: 'اطلاعات تماس شما فقط برای پیگیری همین درخواست استفاده می‌شود.',
     consent: 'با ثبت این فرم، با ذخیره اطلاعات و پیگیری درخواست توسط کارشناسان TBM موافقم.',
+    trust: [
+      'اطلاعات شما فقط برای پیگیری همین درخواست استفاده می‌شود.',
+      'پاسخ‌گویی در ساعات کاری: شنبه تا پنجشنبه، ۸ تا ۱۷',
+      'از شماره تماس شما برای تبلیغات استفاده نمی‌شود.',
+    ],
     attachmentTitle: 'نیاز به ارسال فایل یا مستندات دارید؟',
     attachmentText: 'فایل‌های فنی، تصاویر یا مستندات را با ذکر نام و شماره تماس به ایمیل رسمی ما ارسال کنید.',
     emailAddress: 'info@tbmgroup.ir',
@@ -78,6 +83,11 @@ const labels = {
     error: 'Please check your connection and try again, or contact us using the phone numbers shown on this page.',
     privacy: 'Your contact details are used only to follow up on this request.',
     consent: 'I agree to TBM storing my details and following up on this request.',
+    trust: [
+      'Your details are used only to follow up on this request.',
+      'Response during working hours: Saturday–Thursday, 08:00–17:00',
+      'Your phone number is not used for advertising.',
+    ],
     attachmentTitle: 'Need to send files or documents?',
     attachmentText: 'Email technical files, images or documents to our official address and include your name and phone number.',
     emailAddress: 'info@tbmgroup.ir',
@@ -103,6 +113,11 @@ const labels = {
     error: 'يرجى التحقق من الاتصال والمحاولة مرة أخرى أو التواصل معنا عبر أرقام الهاتف في هذه الصفحة.',
     privacy: 'تُستخدم بيانات الاتصال الخاصة بك لمتابعة هذا الطلب فقط.',
     consent: 'أوافق على حفظ بياناتي ومتابعة الطلب من قبل خبراء TBM.',
+    trust: [
+      'تُستخدم بياناتكم فقط لمتابعة هذا الطلب.',
+      'الاستجابة خلال ساعات العمل: السبت إلى الخميس، 8:00–17:00',
+      'لا نستخدم رقم هاتفكم للإعلانات.',
+    ],
     attachmentTitle: 'هل تحتاج إلى إرسال ملفات أو مستندات؟',
     attachmentText: 'أرسل الملفات الفنية أو الصور أو المستندات إلى بريدنا الرسمي مع ذكر اسمك ورقم هاتفك.',
     emailAddress: 'info@tbmgroup.ir',
@@ -286,6 +301,18 @@ export function ContactRequestForm({ locale }: { locale: Locale }) {
                 <a href="mailto:info@tbmgroup.ir?subject=TBM%20Contact%20Request">info@tbmgroup.ir</a>
               </div>
             </div>
+
+            <ul className={styles.trustRow}>
+              {(t.trust as string[]).map((item, index) => {
+                const Icon = [ShieldCheck, Clock3, Lock][index] ?? ShieldCheck
+                return (
+                  <li key={item}>
+                    <Icon size={14} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                )
+              })}
+            </ul>
 
             <div className={styles.formBottom}>
               <label className={styles.consentRow}>

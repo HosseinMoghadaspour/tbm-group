@@ -1014,6 +1014,33 @@
   direction: ltr;
 }
 
+.trustRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  list-style: none;
+  border: 1px solid rgba(201, 159, 78, .28);
+  border-radius: 8px;
+  background: rgba(201, 159, 78, .055);
+  color: #bdc9d4;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.trustRow li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.trustRow svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--ref-gold-light);
+}
+
 .consentRow {
   display: flex;
   align-items: flex-start;
@@ -1769,5 +1796,98 @@
   .processStep,
   .processIcon {
     transition: none;
+  }
+}
+
+/* ---------- Catalog and services visual polish ---------- */
+.catalogIntro {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(201, 157, 85, 0.14), transparent 46%),
+    radial-gradient(circle at 85% 80%, rgba(35, 170, 186, 0.1), transparent 42%);
+  border-radius: 0 0 28px 28px;
+}
+
+.familyImage img {
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.family:hover .familyImage img {
+  transform: scale(1.06);
+}
+
+.branchNode,
+.nestedNode {
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease,
+    background 0.22s ease;
+}
+
+.branchNode:hover,
+.nestedNode:hover {
+  transform: translateY(-2px);
+  border-color: rgba(240, 213, 158, 0.95);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22), 0 0 14px rgba(201, 159, 78, 0.1);
+}
+
+.catalogBenefits {
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.catalogBenefits:hover {
+  border-color: rgba(240, 213, 158, 0.95);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.24);
+}
+
+.benefit {
+  transition: background 0.22s ease;
+}
+
+.benefit:hover {
+  background: rgba(201, 159, 78, 0.07);
+}
+
+.serviceCardVisual img {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.serviceCard:hover .serviceCardVisual img {
+  transform: scale(1.07);
+}
+
+.catalogSupport {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.catalogSupport:hover {
+  border-color: rgba(240, 213, 158, 0.78);
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.26);
+}
+
+.trustItem svg {
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.trustItem:hover svg {
+  transform: translateY(-2px) scale(1.06);
+  color: #fff2d2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .familyImage img,
+  .branchNode,
+  .nestedNode,
+  .catalogBenefits,
+  .benefit,
+  .serviceCardVisual img,
+  .catalogSupport,
+  .trustItem svg {
+    transition: none;
+  }
+  .family:hover .familyImage img,
+  .branchNode:hover,
+  .nestedNode:hover,
+  .serviceCard:hover .serviceCardVisual img,
+  .trustItem:hover svg {
+    transform: none;
   }
 }

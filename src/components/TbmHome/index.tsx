@@ -10,6 +10,7 @@ import {
   Building2,
   CheckCircle2,
   CircuitBoard,
+  Clock3,
   Factory,
   Gauge,
   Gem,
@@ -27,13 +28,14 @@ import {
 import { InfiniteCardSlider } from '@/components/InfiniteCardSlider'
 import { OpenChatButton } from '@/components/OpenChatButton'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
+import { CustomerCommitments } from './CustomerCommitments'
 import { HeroPowerScene } from './HeroPowerScene'
 import { HomeKnowledge } from './HomeKnowledge'
 import { HomeFaq } from './HomeFaq'
 import { PowerDemo } from './PowerDemo'
 import { SolutionFinder } from './SolutionFinder'
 import { TrustProcess } from './TrustProcess'
-import { homeFaq } from './home-trust-data'
+import { homeFaq, homeTrustRibbon } from './home-trust-data'
 import { contactContent } from '@/data/contact-content'
 import { getSupportPhones, telHref, whatsappHref } from '@/data/support'
 import { clientLogos } from '@/data/clients'
@@ -338,6 +340,8 @@ const li = (locale: Locale) => (locale === 'en' ? 1 : locale === 'ar' ? 2 : 0)
 
 export async function TbmHome({ locale }: { locale: Locale }) {
   const t = copy[locale] ?? copy.fa
+  const trustRibbon = homeTrustRibbon[locale] ?? homeTrustRibbon.fa
+  const ribbonIcons = [Award, ShieldCheck, Wrench, Clock3]
   const c = (await getCMSContactContent(locale)) ?? contactContent[locale] ?? contactContent.fa
   const eitaa = socialLinks.find((link) => link.label === 'Eitaa')
   const url = getServerSideURL()
@@ -470,6 +474,25 @@ export async function TbmHome({ locale }: { locale: Locale }) {
         </div>
       </section>
 
+      <section className={styles.trustRibbon} aria-label={trustRibbon.label}>
+        <div className={styles.trustRibbonInner}>
+          {trustRibbon.items.map((item, index) => {
+            const Icon = ribbonIcons[index] ?? ShieldCheck
+            return (
+              <div className={styles.trustRibbonItem} key={item.title}>
+                <span className={styles.trustRibbonIcon} aria-hidden="true">
+                  <Icon size={18} />
+                </span>
+                <span className={styles.trustRibbonCopy}>
+                  <strong>{item.title}</strong>
+                  <small>{item.hint}</small>
+                </span>
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
       <aside className={styles.quickDock}>
         <a href={whatsappHref(c)} target="_blank" rel="noreferrer" aria-label="WhatsApp">
           <span className={styles.whatsappMark}>◉</span>
@@ -588,6 +611,8 @@ export async function TbmHome({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
+
+      <CustomerCommitments locale={locale} />
 
       <TrustProcess locale={locale} />
 

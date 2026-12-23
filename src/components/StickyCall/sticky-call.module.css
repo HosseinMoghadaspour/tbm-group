@@ -7,16 +7,19 @@
     inset-inline-start: 14px;
     inset-block-end: calc(14px + env(safe-area-inset-bottom, 0px));
     display: flex;
+    align-items: center;
     gap: 6px;
     padding: 6px;
     border: 1px solid rgba(201, 157, 85, 0.35);
     border-radius: 999px;
-    background: rgba(10, 28, 46, 0.92);
+    background: rgba(10, 28, 46, 0.94);
     backdrop-filter: blur(12px);
+    box-shadow: 0 12px 30px rgba(2, 13, 25, 0.32);
   }
 
   .call,
-  .whatsapp {
+  .whatsapp,
+  .chat {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -24,13 +27,33 @@
     min-height: 42px;
     border-radius: 999px;
     color: #fff;
+    font: inherit;
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
+    cursor: pointer;
   }
 
   .call { padding: 0 14px; background: #9a6f2e; }
   .whatsapp { width: 42px; background: #167c4a; }
+  .chat {
+    padding: 0 14px;
+    border: 1px solid rgba(125, 220, 230, 0.35);
+    background: linear-gradient(135deg, #1f6878, #12495c);
+  }
+}
+
+@media (max-width: 520px) {
+  .call span,
+  .chat span {
+    display: none;
+  }
+
+  .call,
+  .chat {
+    width: 42px;
+    padding: 0;
+  }
 }
 
 @media print {

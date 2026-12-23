@@ -256,6 +256,8 @@
 
 html {
   opacity: 0;
+  scroll-padding-top: 88px;
+  scrollbar-color: rgba(201, 157, 85, 0.55) #071a2c;
 }
 
 html[data-theme='dark'],

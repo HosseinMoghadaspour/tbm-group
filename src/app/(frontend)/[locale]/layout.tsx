@@ -1,6 +1,7 @@
 import { getCMSContactContent } from '@/utilities/cmsContent'
 import { SupportContactProvider } from '@/components/SupportBand/SupportContactProvider'
 import { StickyCall } from '@/components/StickyCall'
+import { BackToTop } from '@/components/BackToTop'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { cn } from '@/utilities/ui'
@@ -172,6 +173,7 @@ export default async function RootLayout({ children, params }: Args) {
             <Footer />
             <ChatWidget locale={locale as Locale} />
             <StickyCall locale={locale as Locale} />
+            <BackToTop locale={locale as Locale} />
             <AnalyticsInitializer />
             </SupportContactProvider>
           </Providers>

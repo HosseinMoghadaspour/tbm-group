@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { AlertCircle, CheckCircle2, CloudUpload, Send } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Clock3, CloudUpload, Lock, Send, ShieldCheck } from 'lucide-react'
 import type { Locale } from '@/i18n/routing'
 import styles from './ReferencePages.module.css'
 
@@ -55,6 +55,11 @@ const formCopy = {
     errorText: 'لطفاً اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.',
     another: 'ثبت درخواست جدید',
     emailAddress: 'info@tbmgroup.ir',
+    trust: [
+      'اطلاعات شما فقط برای پیگیری همین درخواست استفاده می‌شود.',
+      'پاسخ‌گویی در ساعات کاری: شنبه تا پنجشنبه، ۸ تا ۱۷',
+      'از شماره تماس شما برای تبلیغات استفاده نمی‌شود.',
+    ],
   },
   en: {
     group: 'Service group',
@@ -92,6 +97,11 @@ const formCopy = {
     errorText: 'Please check your connection and try again.',
     another: 'Submit another request',
     emailAddress: 'info@tbmgroup.ir',
+    trust: [
+      'Your details are used only to follow up on this request.',
+      'Response during working hours: Saturday–Thursday, 08:00–17:00',
+      'Your phone number is not used for advertising.',
+    ],
   },
   ar: {
     group: 'مجموعة الخدمات',
@@ -129,6 +139,11 @@ const formCopy = {
     errorText: 'يرجى التحقق من الاتصال والمحاولة مرة أخرى.',
     another: 'إرسال طلب آخر',
     emailAddress: 'info@tbmgroup.ir',
+    trust: [
+      'تُستخدم بياناتكم فقط لمتابعة هذا الطلب.',
+      'الاستجابة خلال ساعات العمل: السبت إلى الخميس، 8:00–17:00',
+      'لا نستخدم رقم هاتفكم للإعلانات.',
+    ],
   },
 } satisfies Record<Locale, Record<string, string | string[]>>
 
@@ -317,6 +332,18 @@ export function ServiceRequestForm({ locale }: { locale: Locale }) {
           <a href="mailto:info@tbmgroup.ir?subject=TBM%20Service%20Request">{t.emailAddress}</a>
         </div>
       </div>
+
+      <ul className={styles.trustRow}>
+        {(t.trust as string[]).map((item, index) => {
+          const Icon = [ShieldCheck, Clock3, Lock][index] ?? ShieldCheck
+          return (
+            <li key={item}>
+              <Icon size={14} aria-hidden="true" />
+              <span>{item}</span>
+            </li>
+          )
+        })}
+      </ul>
 
       <label className={styles.consentRow}>
         <input type="checkbox" name="consent" required />

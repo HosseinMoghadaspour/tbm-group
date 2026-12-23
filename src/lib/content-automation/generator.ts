@@ -1,7 +1,12 @@
 import { createHash } from 'node:crypto'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
-import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
+import {
+  AI_NOT_CONFIGURED_MESSAGE,
+  generateStructured,
+  resolveAiSelection,
+  type AiProviderId,
+} from '@/lib/ai/provider'
 import { sendContentAutomationAlert } from './alerts'
 import { createPresentation, type PresentationLocale, type PresentationSlide } from './presentation'
 import { savePrivateContentAsset } from './publish-assets'
@@ -356,13 +361,11 @@ function normalizeArticle(article: LocalizedArticle | undefined, locale: Locale)
   return normalized
 }
 
-async function generateEditorialPackage(plan: ContentPlan, context: Record<string, unknown>) {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    throw new Error('ANTHROPIC_API_KEY is not configured.')
-  }
-
+async function generateEditorialPackage(
+  plan: ContentPlan,
+  context: Record<string, unknown>,
+): Promise<{ result: EditorialPackage; model: string; provider: AiProviderId }> {
   const requiredLocales: Locale[] = plan.localeMode === 'fa' ? ['fa'] : localeOrder
-  const model = process.env.CONTENT_AI_MODEL?.trim() || CHAT_MODEL
   const toolName = 'submit_tbm_editorial_package'
   const configuredMaxTokens = Number(process.env.CONTENT_AI_MAX_TOKENS || 0)
   const maxTokens =
@@ -370,9 +373,9 @@ async function generateEditorialPackage(plan: ContentPlan, context: Record<strin
       ? Math.min(configuredMaxTokens, 32000)
       : 16000
 
-  const response = await getAnthropicClient().messages.create({
-    model,
-    max_tokens: maxTokens,
+  const { input, model, provider } = await generateStructured({
+    maxTokens,
+    task: 'content',
     system: [
       'You are the editorial AI for TBM Industrial Group, an industrial power-electronics company.',
       'Produce accurate, original, practical educational content for a professional B2B audience.',
@@ -393,37 +396,24 @@ async function generateEditorialPackage(plan: ContentPlan, context: Record<strin
       'The coverPrompt must be in English, describe a realistic premium industrial technical editorial photograph in a dark navy and restrained gold visual identity, wide 16:9 composition, no logos, no text, no watermark, no fake labels, no invented specifications.',
       'Return the result only through the required structured tool.',
     ].join('\n'),
-    tools: [
-      {
-        name: toolName,
-        description: 'Return a localized TBM educational article package and matching presentation outline.',
-        input_schema: getToolSchema(requiredLocales) as never,
-      },
-    ],
-    tool_choice: { type: 'tool', name: toolName },
-    messages: [
-      {
-        role: 'user',
-        content: [
-          'Create content from this editorial plan. Required locales: ' + requiredLocales.join(', ') + '.',
-          'Content type: ' + (plan.contentType || 'article_with_slides') + '.',
-          'Topic: ' + plan.topic,
-          'Editorial brief: ' + plan.editorialBrief,
-          'Administrator-approved reference notes: ' + (plan.referenceNotes || 'No additional reference notes supplied.'),
-          'Reference context from the existing public TBM CMS: ' + JSON.stringify(context).slice(0, 24000),
-          'For each requested locale create 4–8 useful article sections, 0–6 FAQs and 5–12 matching slides.',
-          'For slides_only plans, the slide outline is the deliverable; the article text is only a basis for slide accuracy.',
-        ].join('\n\n'),
-      },
-    ],
+    tool: {
+      name: toolName,
+      description: 'Return a localized TBM educational article package and matching presentation outline.',
+      schema: getToolSchema(requiredLocales) as unknown as Record<string, unknown>,
+    },
+    prompt: [
+      'Create content from this editorial plan. Required locales: ' + requiredLocales.join(', ') + '.',
+      'Content type: ' + (plan.contentType || 'article_with_slides') + '.',
+      'Topic: ' + plan.topic,
+      'Editorial brief: ' + plan.editorialBrief,
+      'Administrator-approved reference notes: ' + (plan.referenceNotes || 'No additional reference notes supplied.'),
+      'Reference context from the existing public TBM CMS: ' + JSON.stringify(context).slice(0, 24000),
+      'For each requested locale create 4–8 useful article sections, 0–6 FAQs and 5–12 matching slides.',
+      'For slides_only plans, the slide outline is the deliverable; the article text is only a basis for slide accuracy.',
+    ].join('\n\n'),
   })
 
-  const toolUse = response.content.find((block) => block.type === 'tool_use')
-  if (!toolUse || toolUse.type !== 'tool_use') {
-    throw new Error('The AI did not return a structured editorial package.')
-  }
-
-  const raw = toolUse.input as EditorialPackage
+  const raw = input as unknown as EditorialPackage
   const result: EditorialPackage = {
     coverPrompt: trimText(raw.coverPrompt, 4000),
   }
@@ -431,7 +421,7 @@ async function generateEditorialPackage(plan: ContentPlan, context: Record<strin
     result[locale] = normalizeArticle(raw[locale], locale)
   }
 
-  return { result, model }
+  return { result, model, provider }
 }
 
 async function loadApprovedContext(payload: Payload, plan: ContentPlan) {
@@ -695,21 +685,25 @@ export async function generateContentRun(payload: Payload, runId: number) {
     referenceNotes: approvedReferenceNotes || plan.referenceNotes,
   }
 
-  await payload.update({
-    collection: 'content-automation-runs',
-    id: runId,
-    overrideAccess: true,
-    data: {
-      status: 'generating',
-      errorMessage: null,
-      aiProvider: 'Anthropic',
-      aiModel: process.env.CONTENT_AI_MODEL?.trim() || CHAT_MODEL,
-    } as never,
-  })
-
   try {
+    const aiSelection = await resolveAiSelection('content')
+    if (!aiSelection) throw new Error(AI_NOT_CONFIGURED_MESSAGE)
+    const providerName = (provider: AiProviderId) => (provider === 'openai' ? 'OpenAI' : 'Anthropic')
+
+    await payload.update({
+      collection: 'content-automation-runs',
+      id: runId,
+      overrideAccess: true,
+      data: {
+        status: 'generating',
+        errorMessage: null,
+        aiProvider: providerName(aiSelection.provider),
+        aiModel: aiSelection.model,
+      } as never,
+    })
+
     const context = await loadApprovedContext(payload, planForGeneration)
-    const { result, model } = await generateEditorialPackage(planForGeneration, context)
+    const { result, model, provider } = await generateEditorialPackage(planForGeneration, context)
     const requiredLocales: Locale[] = plan.localeMode === 'fa' ? ['fa'] : localeOrder
     const articles: Partial<Record<Locale, LocalizedArticle>> = {}
     for (const locale of requiredLocales) {
@@ -838,7 +832,9 @@ export async function generateContentRun(payload: Payload, runId: number) {
         slidesByLocale,
         coverPrompt: shouldGenerateCover ? result.coverPrompt : null,
         imageStatus,
-        aiProvider: imageGenerated ? 'Anthropic + OpenAI Images' : 'Anthropic',
+        aiProvider: imageGenerated
+          ? providerName(provider) + ' + OpenAI Images'
+          : providerName(provider),
         aiModel: model + (imageGenerated ? ' / ' + imageModel : ''),
         generatedAt: new Date().toISOString(),
         reviewNotes: reviewNotes.join('\n'),

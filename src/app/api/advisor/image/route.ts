@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server'
-import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
+import { analyzeImage } from '@/lib/ai/provider'
 import { routing, type Locale } from '@/i18n/routing'
 import { consumeAdvisorRateLimit, getAdvisorRequestKey } from '@/lib/advisor/rate-limit'
 
@@ -82,9 +82,11 @@ export async function POST(req: NextRequest) {
 
     const base64 = bytes.toString('base64')
 
-    const response = await getAnthropicClient().messages.create({
-      model: CHAT_MODEL,
-      max_tokens: 1000,
+    const { text: analysis } = await analyzeImage({
+      maxTokens: 1000,
+      task: 'chat',
+      mediaType: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
+      base64,
       system: [
         'You are an engineering image-reading assistant for TBM Smart Power Advisor.',
         'Inspect only what is visibly readable in the supplied image: electrical meter, breaker, device nameplate, UPS, stabilizer, generator, inverter, panel display or fault code.',
@@ -95,35 +97,14 @@ export async function POST(req: NextRequest) {
         'Ask the visitor to confirm extracted values before using them for engineering selection.',
         'Reply in the requested language: ' + locale + '.',
       ].join('\n'),
-      messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'image',
-              source: {
-                type: 'base64',
-                media_type: file.type as 'image/jpeg' | 'image/png' | 'image/webp',
-                data: base64,
-              },
-            },
-            {
-              type: 'text',
-              text: 'Read the visible technical details from this image for my product-selection request. Separate readable facts from uncertain or unreadable information.',
-            },
-          ],
-        },
-      ],
+      prompt:
+        'Read the visible technical details from this image for my product-selection request. Separate readable facts from uncertain or unreadable information.',
     })
 
-    const analysis = response.content
-      .filter((block) => block.type === 'text')
-      .map((block) => block.text)
-      .join('\n')
-      .trim()
+    const cleanAnalysis = analysis.trim()
 
     return Response.json({
-      analysis: analysis || (locale === 'fa'
+      analysis: cleanAnalysis || (locale === 'fa'
         ? 'اطلاعات فنی خوانایی از تصویر استخراج نشد.'
         : locale === 'ar'
           ? 'لم يتم استخراج معلومات فنية واضحة من الصورة.'

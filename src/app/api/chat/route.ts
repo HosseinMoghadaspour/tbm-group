@@ -2,12 +2,8 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
-import {
-  getAnthropicClient,
-  CHAT_MODEL,
-  SUPPORT_SYSTEM_PROMPT,
-  isAnthropicConfigured,
-} from '@/lib/anthropic'
+import { SUPPORT_SYSTEM_PROMPT } from '@/lib/anthropic'
+import { resolveAiSelection, streamAiChat } from '@/lib/ai/provider'
 import { routing, type Locale } from '@/i18n/routing'
 import { enqueueSummarizeChat } from '@/queues/queue'
 import { buildFallbackReply } from '@/lib/advisor/fallback'
@@ -274,7 +270,8 @@ export async function POST(req: NextRequest) {
   if (!messages) return new Response('Invalid chat messages', { status: 400 })
 
   const existing = await findConversation(sessionId)
-  const aiAvailable = isAnthropicConfigured() && Date.now() >= aiCooldownUntil
+  const aiSelection = Date.now() >= aiCooldownUntil ? await resolveAiSelection('chat') : null
+  const aiAvailable = Boolean(aiSelection)
 
   // Extract a structured profile after the conversation has enough context.
   // Extraction is a separate tool call so technical facts are not guessed from
@@ -386,18 +383,15 @@ export async function POST(req: NextRequest) {
 
   let stream
   try {
-    stream = getAnthropicClient().messages.stream(
-      {
-        model: CHAT_MODEL,
-        max_tokens: 1400,
-        system,
-        messages: messages.map((message) => ({
-          role: message.role,
-          content: message.content,
-        })),
-      },
-      { timeout: 20_000, maxRetries: 0 },
-    )
+    stream = await streamAiChat({
+      system,
+      messages: messages.map((message) => ({
+        role: message.role,
+        content: message.content,
+      })),
+      maxTokens: 1400,
+      selection: aiSelection,
+    })
   } catch (error) {
     console.error('[advisor] Could not start assistant response; using local fallback:', error)
     aiCooldownUntil = Date.now() + AI_FAILURE_COOLDOWN_MS

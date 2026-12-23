@@ -49,6 +49,7 @@ type Copy = {
   supportHours: string
   supportButton: string
   consent: string
+  trust: string[]
   submit: string
   submitting: string
   successTitle: string
@@ -180,6 +181,11 @@ const copy: Record<Locale, Copy> = {
     supportHours: 'شنبه تا پنجشنبه، ۸ تا ۱۷',
     supportButton: 'ارسال درخواست',
     consent: 'با ثبت این فرم، با ذخیره اطلاعات و پیگیری درخواست توسط کارشناسان TBM موافقم.',
+    trust: [
+      'اطلاعات شما فقط برای پیگیری همین درخواست استفاده می‌شود.',
+      'پاسخ‌گویی در ساعات کاری: شنبه تا پنجشنبه، ۸ تا ۱۷',
+      'از شماره تماس شما برای تبلیغات استفاده نمی‌شود.',
+    ],
     submit: 'ثبت نهایی درخواست',
     submitting: 'در حال ثبت...',
     successTitle: 'درخواست شما با موفقیت ثبت شد.',
@@ -315,6 +321,11 @@ const copy: Record<Locale, Copy> = {
     supportHours: 'Saturday–Thursday, 08:00–17:00',
     supportButton: 'Send request',
     consent: 'I agree to store my details and process this request by TBM specialists.',
+    trust: [
+      'Your details are used only to follow up on this request.',
+      'Response during working hours: Saturday–Thursday, 08:00–17:00',
+      'Your phone number is not used for advertising.',
+    ],
     submit: 'Submit request',
     submitting: 'Submitting...',
     successTitle: 'Your request has been submitted successfully.',
@@ -450,6 +461,11 @@ const copy: Record<Locale, Copy> = {
     supportHours: 'السبت–الخميس، 8:00–17:00',
     supportButton: 'إرسال الطلب',
     consent: 'أوافق على حفظ بياناتي ومعالجة الطلب من قبل خبراء TBM.',
+    trust: [
+      'تُستخدم بياناتكم فقط لمتابعة هذا الطلب.',
+      'الاستجابة خلال ساعات العمل: السبت إلى الخميس، 8:00–17:00',
+      'لا نستخدم رقم هاتفكم للإعلانات.',
+    ],
     submit: 'تسجيل الطلب النهائي',
     submitting: 'جارٍ التسجيل...',
     successTitle: 'تم تسجيل طلبك بنجاح.',
@@ -759,6 +775,17 @@ export function CrmPage({ locale }: { locale: Locale }) {
                     </label>
                   ))}
                 </div>
+                <ul className={styles.trustRow}>
+                  {t.trust.map((item, index) => {
+                    const Icon = [ShieldCheck, Clock, Lock][index] ?? ShieldCheck
+                    return (
+                      <li key={item}>
+                        <Icon size={14} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    )
+                  })}
+                </ul>
                 <label className={styles.consent}>
                   <input type="checkbox" required checked={form.consent} onChange={(e) => update('consent', e.target.checked)} />
                   <span>{t.consent}</span>

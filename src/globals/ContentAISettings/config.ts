@@ -46,6 +46,37 @@ export const ContentAISettings: GlobalConfig = {
       },
     },
     {
+      name: 'aiProvider',
+      type: 'select',
+      defaultValue: 'auto',
+      options: [
+        {
+          label: { fa: 'خودکار (اولویت Claude در صورت فعال بودن)', en: 'Auto (Claude first when configured)', ar: 'تلقائي (Claude أولاً عند التهيئة)' },
+          value: 'auto',
+        },
+        {
+          label: { fa: 'Claude (Anthropic)', en: 'Claude (Anthropic)', ar: 'Claude (Anthropic)' },
+          value: 'anthropic',
+        },
+        {
+          label: { fa: 'ChatGPT (OpenAI)', en: 'ChatGPT (OpenAI)', ar: 'ChatGPT (OpenAI)' },
+          value: 'openai',
+        },
+      ],
+      label: {
+        fa: 'سرویس هوش مصنوعی فعال',
+        en: 'Active AI provider',
+        ar: 'مزود الذكاء الاصطناعي النشط',
+      },
+      admin: {
+        description: {
+          fa: 'انتخاب کنید تولید محتوا، چت پشتیبانی و تحلیل تصویر با Claude (Anthropic) انجام شود یا ChatGPT (OpenAI). کلید هر دو سرویس را می‌توانید هم‌زمان در تنظیمات محیطی نگه دارید؛ اگر کلید سرویس انتخابی تنظیم نشده باشد، به سرویس دیگرِ فعال برمی‌گردد. متغیر محیطی AI_PROVIDER مقدار پیش‌فرض است.',
+          en: 'Choose whether chat, content generation and image analysis use Claude (Anthropic) or ChatGPT (OpenAI). Both keys may stay configured; if the selected provider key is missing, the app falls back to the other configured provider. The AI_PROVIDER environment variable sets the default.',
+          ar: 'اختروا ما إذا كانت المحادثة وتوليد المحتوى وتحليل الصور تستخدم Claude (Anthropic) أو ChatGPT (OpenAI). يمكن إبقاء المفتاحين مهيأين؛ وإذا غاب مفتاح المزود المختار يعود التطبيق إلى المزود الآخر المهيأ. المتغير AI_PROVIDER يحدد الافتراضي.',
+        },
+      },
+    },
+    {
       name: 'approvedFacts',
       type: 'textarea',
       label: {

@@ -1,0 +1,51 @@
+.button {
+  position: fixed;
+  z-index: 60;
+  inset-inline-end: clamp(14px, 2.2vw, 28px);
+  inset-block-end: calc(92px + env(safe-area-inset-bottom, 0px));
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(240, 213, 158, 0.45);
+  border-radius: 50%;
+  color: #f0d59e;
+  background: rgba(10, 28, 46, 0.88);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 24px rgba(2, 13, 25, 0.32);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px) scale(0.94);
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease,
+    background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.button:hover {
+  color: #12263a;
+  background: linear-gradient(135deg, #f4dfb3, #c39348);
+  border-color: rgba(240, 213, 158, 0.9);
+  transform: translateY(-2px) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media print {
+  .button {
+    display: none;
+  }
+}

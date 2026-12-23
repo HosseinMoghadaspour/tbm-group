@@ -577,6 +577,33 @@
   line-height: 1.7;
 }
 
+.trustRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 16px;
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  list-style: none;
+  border: 1px solid rgba(201, 157, 85, .22);
+  border-radius: 8px;
+  background: rgba(201, 157, 85, .05);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.trustRow li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.trustRow svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--gold-light);
+}
+
 .consent input {
   margin-top: 2px;
   accent-color: #c99d55;

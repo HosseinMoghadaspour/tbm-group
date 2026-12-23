@@ -6,11 +6,14 @@ import { usePathname } from 'next/navigation'
 import { Logout, useNav } from '@payloadcms/ui'
 import { NavHamburger, NavWrapper } from '@payloadcms/next/client'
 import {
+  BarChart3,
+  Bot,
   Handshake,
   LayoutDashboard,
   MessageSquareText,
   PhoneCall,
   Sparkles,
+  Video,
 } from 'lucide-react'
 
 import AdminLanguageSwitcher from '@/components/AdminLanguageSwitcher'
@@ -20,6 +23,9 @@ import './index.scss'
 const links = [
   { href: '/admin', label: 'خانه', icon: LayoutDashboard, exact: true },
   { href: '/admin/content-studio', label: 'استودیو محتوا', icon: Sparkles },
+  { href: '/admin/ai-queue', label: 'صف هوش مصنوعی', icon: Bot },
+  { href: '/admin/video-studio', label: 'استودیوی ویدیو', icon: Video },
+  { href: '/admin/marketing-tools', label: 'ابزارهای بازاریابی', icon: BarChart3 },
   { href: '/admin/chat-settings', label: 'مدیریت چت', icon: MessageSquareText },
   { href: '/admin/telefonchi', label: 'تلفنچی', icon: PhoneCall },
   { href: '/admin/didar', label: 'دیدار CRM', icon: Handshake },

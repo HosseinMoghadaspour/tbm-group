@@ -3,7 +3,7 @@ import type { Endpoint } from 'payload'
 import { socialLinks } from '@/lib/marketing/social'
 import { channelsConfigured } from '@/lib/marketing/channels'
 import { instagramConfigured } from '@/lib/marketing/instagram'
-import { isAnthropicConfigured } from '@/lib/anthropic'
+import { getConfiguredAiProviders, resolveAiSelection } from '@/lib/ai/provider'
 import { didarConfigured, didarDealConfigured } from '@/lib/integrations/didar'
 import {
   telefonchiConfigured,
@@ -22,6 +22,9 @@ export const marketingConfigEndpoint: Endpoint = {
       return Response.json({ error: 'Authentication required.' }, { status: 401 })
     }
 
+    const selection = await resolveAiSelection('content')
+    const aiProviders = getConfiguredAiProviders()
+
     return Response.json(
       {
         serverUrl: (process.env.NEXT_PUBLIC_SERVER_URL || 'https://tbmgroup.ir').replace(
@@ -35,8 +38,10 @@ export const marketingConfigEndpoint: Endpoint = {
         indexNow: Boolean(process.env.INDEXNOW_KEY?.trim()),
         instagram: instagramConfigured(),
         channels: channelsConfigured(),
-        ai: isAnthropicConfigured(),
-        aiModel: process.env.CONTENT_AI_MODEL?.trim() || process.env.CHAT_MODEL?.trim() || '',
+        ai: Boolean(selection),
+        aiProvider: selection?.provider ?? null,
+        aiProviders,
+        aiModel: selection?.model ?? '',
         telefonchi: telefonchiConfigured(),
         telefonchiLeadWebhook: telefonchiLeadWebhookConfigured(),
         telefonchiWebhook: Boolean(process.env.TELEFONCHI_WEBHOOK_SECRET?.trim()),

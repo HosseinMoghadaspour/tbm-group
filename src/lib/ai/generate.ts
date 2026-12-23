@@ -1,7 +1,7 @@
 import { getPayload, type Payload } from 'payload'
 import config from '@payload-config'
 
-import { CHAT_MODEL, getAnthropicClient, isAnthropicConfigured } from '@/lib/anthropic'
+import { generateText, resolveAiSelection } from '@/lib/ai/provider'
 import {
   AI_TARGETS,
   AiValidationError,
@@ -117,9 +117,10 @@ export async function generateSection(input: {
     throw new AiValidationError('Unknown section for AI generation.')
   }
 
-  if (!isAnthropicConfigured()) {
+  const selection = await resolveAiSelection('content')
+  if (!selection) {
     throw new AiNotConfiguredError(
-      'ANTHROPIC_API_KEY is not configured. Add it to the server environment before using AI generation.',
+      'No AI provider is configured. Add ANTHROPIC_API_KEY or OPENAI_API_KEY to the server environment before using AI generation.',
     )
   }
 
@@ -143,19 +144,12 @@ ${input.instructions?.trim() ? `Editorial instructions from the admin:\n${input.
 
 If a field needs facts that are not present, stay general rather than inventing them.`
 
-  const client = getAnthropicClient()
-  const model = process.env.CONTENT_AI_MODEL?.trim() || CHAT_MODEL
-  const response = await client.messages.create({
-    model,
-    max_tokens: 4096,
+  const { text, model } = await generateText({
     system: SYSTEM_PROMPT,
-    messages: [{ role: 'user', content: userPrompt }],
+    prompt: userPrompt,
+    maxTokens: 4096,
+    task: 'content',
   })
-
-  const text = response.content
-    .filter((block) => block.type === 'text')
-    .map((block) => block.text)
-    .join('\n')
 
   const validated = validateGeneratedFields(spec, parseJson(text))
   const targetLabel =

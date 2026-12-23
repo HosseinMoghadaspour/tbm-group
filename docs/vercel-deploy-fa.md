@@ -181,4 +181,5 @@ pnpm storage:migrate --apply
 
 - هیچ کلید واقعی را در GitHub یا فایل‌های پروژه قرار ندهید.
 - کلیدها را فقط در Environment Variables ورسل یا `.env` سرور بگذارید.
-- `NEXT_PUBLIC_*` برای مرورگر قابل مشاهده است؛ کلید API دیدار/Resend/Anthropic را هرگز با `NEXT_PUBLIC_` ذخیره نکنید.
+- `NEXT_PUBLIC_*` برای مرورگر قابل مشاهده است؛ کلید API دیدار/Resend/Anthropic/OpenAI را هرگز با `NEXT_PUBLIC_` ذخیره نکنید.
+- برای هوش مصنوعی می‌توانید کلید Claude (`ANTHROPIC_API_KEY`) یا ChatGPT (`OPENAI_API_KEY`) یا هر دو را تنظیم کنید و سرویس فعال را از بخش «مدیریت چت» در پنل مدیریت یا با `AI_PROVIDER` انتخاب کنید.

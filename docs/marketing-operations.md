@@ -284,11 +284,27 @@ which is enabled in `jobs.autoRun`.
 Environment:
 
 ```env
+# Claude (Anthropic)
 ANTHROPIC_API_KEY=
+ANTHROPIC_BASE_URL=
+CHAT_MODEL=claude-sonnet-5
 CONTENT_AI_MODEL=claude-sonnet-5
+
+# ChatGPT (OpenAI)
+OPENAI_API_KEY=
+OPENAI_BASE_URL=
+OPENAI_MODEL=gpt-4o
+OPENAI_CHAT_MODEL=
+OPENAI_CONTENT_MODEL=
+
+# auto | anthropic | openai (the admin selection in Chat management overrides this)
+AI_PROVIDER=auto
 ```
 
-Generation is disabled (HTTP 503) when the key is missing. The model may only
+Generation is disabled (HTTP 503) when no provider key is configured. Choose
+Claude or ChatGPT in the admin **Chat management** page (stored in Content AI
+Settings) or with `AI_PROVIDER`. If the selected provider key is missing, the
+app falls back to the other configured provider. The model may only
 return whitelisted editorial fields; unknown keys, prices, specs and structural
 data are rejected server-side.
 

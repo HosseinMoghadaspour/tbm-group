@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 
-import { CHAT_MODEL, getAnthropicClient, isAnthropicConfigured } from '@/lib/anthropic'
+import { generateText, isAiConfigured } from '@/lib/ai/provider'
 import { PUBLISH_TARGETS, isPublishTarget } from '@/lib/marketing/targets'
 
 export const STUDIO_PREFIX = '[studio] '
@@ -180,18 +180,20 @@ async function saveMediaFromBuffer(payload: Payload, buffer: Buffer, filename: s
   }
 }
 
-async function askAnthropic(system: string, prompt: string): Promise<Record<string, unknown>> {
-  if (!isAnthropicConfigured()) throw new StudioError('کلید ANTHROPIC_API_KEY تنظیم نشده است.')
-  const response = await getAnthropicClient().messages.create({
-    model: CHAT_MODEL,
-    max_tokens: 4500,
+async function askAi(
+  system: string,
+  prompt: string,
+): Promise<{ raw: Record<string, unknown>; model: string }> {
+  if (!(await isAiConfigured('chat'))) {
+    throw new StudioError('کلید هوش مصنوعی (Anthropic یا OpenAI) تنظیم نشده است.')
+  }
+  const { text, model } = await generateText({
     system,
-    messages: [{ role: 'user', content: prompt }],
+    prompt,
+    maxTokens: 4500,
+    task: 'chat',
   })
-  const text = response.content
-    .map((part) => ('text' in part && typeof part.text === 'string' ? part.text : ''))
-    .join('\n')
-  return extractJson(text)
+  return { raw: extractJson(text), model }
 }
 
 type GenerationDoc = {
@@ -325,7 +327,7 @@ Return exactly this JSON shape:
 }
 Use 4 to 6 sections. Simple, practical language for customers.`
 
-  const raw = await askAnthropic(STUDIO_SYSTEM_PROMPT, userPrompt)
+  const { raw, model: usedModel } = await askAi(STUDIO_SYSTEM_PROMPT, userPrompt)
   const title = asText(raw.title, 160) || prompt.slice(0, 80)
   const slugBase = slugify(asText(raw.slug, 90) || title)
   const sections = Array.isArray(raw.sections)
@@ -403,7 +405,7 @@ Use 4 to 6 sections. Simple, practical language for customers.`
       instructions: prompt,
       generated,
       status: 'pending',
-      model: CHAT_MODEL,
+      model: usedModel,
     } as never,
   })
 
@@ -439,7 +441,7 @@ Return exactly this JSON shape:
 }
 Use 5 to 7 scenes with simple, friendly wording.`
 
-  const raw = await askAnthropic(STUDIO_SYSTEM_PROMPT, userPrompt)
+  const { raw, model: usedModel } = await askAi(STUDIO_SYSTEM_PROMPT, userPrompt)
   const title = asText(raw.title, 160) || prompt.slice(0, 80)
   const scenes = Array.isArray(raw.scenes)
     ? (raw.scenes as Record<string, unknown>[]).map((scene) => ({
@@ -484,7 +486,7 @@ Use 5 to 7 scenes with simple, friendly wording.`
       instructions: prompt,
       generated,
       status: 'pending',
-      model: CHAT_MODEL,
+      model: usedModel,
     } as never,
   })
 

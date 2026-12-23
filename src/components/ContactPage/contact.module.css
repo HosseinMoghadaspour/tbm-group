@@ -334,6 +334,22 @@
 .formBottom { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .formBottom p { margin: 0; color: #8798a9; font-size: 13px; line-height: 1.8; }
 .consentRow { display: flex; align-items: flex-start; gap: 8px; color: #b9c9d4; font-size: 12px; line-height: 1.8; cursor: pointer; }
+.trustRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  border: 1px solid rgba(201, 157, 85, .2);
+  border-radius: 8px;
+  background: rgba(201, 157, 85, .045);
+  color: #b9c9d4;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.trustRow li { display: flex; align-items: flex-start; gap: 6px; }
+.trustRow svg { flex: 0 0 auto; margin-top: 2px; color: #f0d8ad; }
 .consentRow input { margin-top: 4px; width: 16px; height: 16px; accent-color: #c99d55; }
 .formBottom small { color: #e3b56a; font-size: 12px; }
 .formBottom button, .formFeedback button {

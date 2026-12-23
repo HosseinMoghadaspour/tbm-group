@@ -78,6 +78,22 @@ export function ProductDialogTrigger({
   const dir = locale === 'en' ? 'ltr' : 'rtl'
 
   const close = useCallback(() => setOpen(false), [])
+  const closeDialog = useCallback(
+    (event?: { stopPropagation: () => void; preventDefault?: () => void }) => {
+      event?.stopPropagation()
+      event?.preventDefault?.()
+      const dialog = dialogRef.current
+      if (dialog?.open) {
+        try {
+          dialog.close()
+        } catch {
+          // The dialog may already be detached during teardown.
+        }
+      }
+      setOpen(false)
+    },
+    [],
+  )
 
   useEffect(() => {
     if (!open) return
@@ -94,24 +110,26 @@ export function ProductDialogTrigger({
   }, [open])
 
   return (
-    <div
-      className={className ? `${className} ${styles.trigger}` : styles.trigger}
-      onClick={() => setOpen(true)}
-    >
-      {children}
-      <button
-        type="button"
-        className={styles.hintButton}
-        aria-haspopup="dialog"
-        onClick={(event) => {
-          event.stopPropagation()
-          setOpen(true)
-        }}
+    <>
+      <div
+        className={className ? `${className} ${styles.trigger}` : styles.trigger}
+        onClick={() => setOpen(true)}
       >
-        <Eye size={14} aria-hidden="true" />
-        <span>{t.open}</span>
-        <ArrowUpLeft size={13} aria-hidden="true" />
-      </button>
+        {children}
+        <button
+          type="button"
+          className={styles.hintButton}
+          aria-haspopup="dialog"
+          onClick={(event) => {
+            event.stopPropagation()
+            setOpen(true)
+          }}
+        >
+          <Eye size={14} aria-hidden="true" />
+          <span>{t.open}</span>
+          <ArrowUpLeft size={13} aria-hidden="true" />
+        </button>
+      </div>
 
       {open
         ? createPortal(
@@ -121,20 +139,16 @@ export function ProductDialogTrigger({
               dir={dir}
               aria-labelledby={titleId}
               onClose={close}
+              onCancel={(event) => closeDialog(event)}
               onClick={(event) => {
-                // The portal still bubbles React events through the trigger
-                // wrapper, which would immediately reopen the dialog.
                 event.stopPropagation()
-                if (event.target === dialogRef.current) close()
+                if (event.target === dialogRef.current) closeDialog(event)
               }}
             >
               <button
                 type="button"
                 className={styles.closeButton}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  close()
-                }}
+                onClick={(event) => closeDialog(event)}
                 aria-label={t.close}
               >
                 <X size={18} aria-hidden="true" />
@@ -268,6 +282,6 @@ export function ProductDialogTrigger({
             document.body,
           )
         : null}
-    </div>
+    </>
   )
 }

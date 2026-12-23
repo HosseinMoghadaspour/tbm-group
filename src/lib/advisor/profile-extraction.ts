@@ -1,4 +1,4 @@
-import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
+import { generateStructured } from '@/lib/ai/provider'
 import type { AdvisorProfile, AdvisorLocale } from './types'
 import { assessEngineeringReadiness, calculateApparentPowerVA } from './engineering'
 
@@ -357,32 +357,27 @@ export async function extractAdvisorProfile(
       .map((message) => (message.role === 'user' ? 'Visitor: ' : 'Assistant: ') + message.content.slice(0, 5000))
       .join('\n')
 
-    const response = await getAnthropicClient().messages.create({
-      model: CHAT_MODEL,
-      max_tokens: 1400,
-      tools: [tool as never],
-      tool_choice: { type: 'tool', name: 'save_advisor_profile' },
-      messages: [
-        {
-          role: 'user',
-          content: [
-            'Extract the current visitor profile from this conversation.',
-            'Only capture facts explicitly stated or explicitly confirmed by the visitor.',
-            'Do not infer watts, power factor, voltage range, phase, stock, price or compatibility.',
-            'Set confirmedByCustomer=true only if the visitor explicitly confirmed the assistant summary of their needs.',
-            'If there are heavy motor loads, hospitals, medical equipment, data centres, large solar projects, synchronization, large generators, complex three-phase UPS, urgent safety issues, contradictory data or insufficient engineering evidence, add an engineerReviewReasons entry.',
-            'The conversation language is ' + locale + '.',
-            '',
-            transcript,
-          ].join('\n'),
-        },
-      ],
+    const { input } = await generateStructured({
+      maxTokens: 1400,
+      task: 'chat',
+      tool: {
+        name: tool.name,
+        description: tool.description,
+        schema: tool.input_schema as unknown as Record<string, unknown>,
+      },
+      prompt: [
+        'Extract the current visitor profile from this conversation.',
+        'Only capture facts explicitly stated or explicitly confirmed by the visitor.',
+        'Do not infer watts, power factor, voltage range, phase, stock, price or compatibility.',
+        'Set confirmedByCustomer=true only if the visitor explicitly confirmed the assistant summary of their needs.',
+        'If there are heavy motor loads, hospitals, medical equipment, data centres, large solar projects, synchronization, large generators, complex three-phase UPS, urgent safety issues, contradictory data or insufficient engineering evidence, add an engineerReviewReasons entry.',
+        'The conversation language is ' + locale + '.',
+        '',
+        transcript,
+      ].join('\n'),
     })
 
-    const extracted = response.content.find((block) => block.type === 'tool_use')
-    if (!extracted || extracted.type !== 'tool_use') return null
-
-    const profile = sanitizeProfile(extracted.input)
+    const profile = sanitizeProfile(input)
     const assessment = assessEngineeringReadiness(profile)
 
     profile.missingInformation = [...new Set([...profile.missingInformation, ...assessment.missingInformation])]

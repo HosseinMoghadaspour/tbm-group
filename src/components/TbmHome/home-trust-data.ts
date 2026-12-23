@@ -265,3 +265,121 @@ export const homeFaq: Record<Locale, { q: string; a: string }[]> = {
     },
   ],
 }
+
+export type HomeTrustRibbonCopy = {
+  label: string
+  items: { title: string; hint: string }[]
+}
+
+export const homeTrustRibbon: Record<Locale, HomeTrustRibbonCopy> = {
+  fa: {
+    label: 'شاخص‌های اعتماد گروه صنعتی TBM',
+    items: [
+      { title: 'بیش از ۱۸ سال تجربه', hint: 'فعال در الکترونیک قدرت از سال ۱۳۸۶' },
+      { title: 'گارانتی رسمی ۱ تا ۲ سال', hint: 'بسته به مدل محصول' },
+      { title: 'تا ۵ سال خدمات پس از فروش', hint: 'قطعات، تعمیر و پشتیبانی' },
+      { title: 'پاسخ‌گویی در ساعات کاری', hint: 'شنبه تا پنجشنبه، ۸ تا ۱۷' },
+    ],
+  },
+  en: {
+    label: 'TBM Industrial Group trust highlights',
+    items: [
+      { title: '18+ years of experience', hint: 'Power electronics since 2007' },
+      { title: 'Official 1–2 year warranty', hint: 'Depending on the product model' },
+      { title: 'Up to 5 years after-sales', hint: 'Spare parts, repair and support' },
+      { title: 'Response during working hours', hint: 'Saturday–Thursday, 08:00–17:00' },
+    ],
+  },
+  ar: {
+    label: 'مؤشرات الثقة لدى مجموعة TBM الصناعية',
+    items: [
+      { title: 'أكثر من 18 عاماً من الخبرة', hint: 'إلكترونيات القدرة منذ عام 2007' },
+      { title: 'ضمان رسمي من سنة إلى سنتين', hint: 'حسب طراز المنتج' },
+      { title: 'حتى 5 سنوات خدمات ما بعد البيع', hint: 'قطع الغيار والإصلاح والدعم' },
+      { title: 'الاستجابة خلال ساعات العمل', hint: 'السبت إلى الخميس، 8:00–17:00' },
+    ],
+  },
+}
+
+export type HomeCommitmentsCopy = {
+  eyebrow: string
+  title: string
+  intro: string
+  items: { title: string; text: string; tag: string }[]
+  cta: string
+}
+
+export const homeCommitments: Record<Locale, HomeCommitmentsCopy> = {
+  fa: {
+    eyebrow: 'تعهد ما به مشتریان',
+    title: 'اعتماد شما، نتیجهٔ همکاری شفاف است',
+    intro:
+      'آنچه مشتریان در همکاری با TBM تجربه می‌کنند: مشاورهٔ فنی پیش از خرید، شرایط روشن گارانتی و پشتیبانی واقعی پس از نصب.',
+    items: [
+      {
+        title: 'مشاورهٔ فنی پیش از خرید',
+        text: 'قبل از انتخاب محصول، شرایط برق محل و نیاز واقعی شما بررسی می‌شود تا گزینهٔ مناسب پیشنهاد شود، نه صرفاً یک فروش سریع.',
+        tag: 'کارشناسان فنی TBM',
+      },
+      {
+        title: 'گارانتی شفاف و خدمات پس از فروش',
+        text: 'شرایط گارانتی و خدمات پس از فروش از ابتدا روشن است؛ ۱ تا ۲ سال گارانتی بسته به محصول و تا ۵ سال خدمات پس از فروش اعلام‌شده.',
+        tag: 'تعهدنامه گارانتی TBM',
+      },
+      {
+        title: 'همراهی از نصب تا بهره‌برداری',
+        text: 'از هماهنگی نصب، راه‌اندازی و آموزش تا تأمین قطعات و پشتیبانی، کارشناسان TBM در کنار شما هستند.',
+        tag: 'پشتیبانی و خدمات پس از فروش',
+      },
+    ],
+    cta: 'ثبت درخواست مشاوره',
+  },
+  en: {
+    eyebrow: 'OUR COMMITMENT TO CUSTOMERS',
+    title: 'Your trust is built on transparent cooperation',
+    intro:
+      'What customers experience with TBM: technical advice before purchase, clear warranty terms and real support after installation.',
+    items: [
+      {
+        title: 'Technical advice before purchase',
+        text: 'Before choosing a product, we review your site power conditions and actual need so the right option is recommended — not just a quick sale.',
+        tag: 'TBM technical specialists',
+      },
+      {
+        title: 'Clear warranty and after-sales service',
+        text: 'Warranty and service terms are clear from the start: 1–2 years warranty depending on the product and up to 5 years of published after-sales service.',
+        tag: 'TBM warranty commitment',
+      },
+      {
+        title: 'Support from installation to operation',
+        text: 'From installation coordination, commissioning and training to spare parts and support, TBM specialists stay by your side.',
+        tag: 'Support & after-sales service',
+      },
+    ],
+    cta: 'Request a consultation',
+  },
+  ar: {
+    eyebrow: 'تعهدنا للعملاء',
+    title: 'ثقتكم نتيجة تعاون شفاف',
+    intro:
+      'ما يختبره العملاء في التعامل مع TBM: استشارة فنية قبل الشراء وشروط ضمان واضحة ودعم حقيقي بعد التركيب.',
+    items: [
+      {
+        title: 'استشارة فنية قبل الشراء',
+        text: 'قبل اختيار المنتج نراجع ظروف الكهرباء في موقعكم والاحتياج الفعلي لاقتراح الخيار المناسب، وليس مجرد بيع سريع.',
+        tag: 'متخصصو TBM الفنيون',
+      },
+      {
+        title: 'ضمان واضح وخدمات ما بعد البيع',
+        text: 'شروط الضمان والخدمة واضحة من البداية: ضمان من سنة إلى سنتين حسب المنتج وحتى 5 سنوات من خدمات ما بعد البيع المعلنة.',
+        tag: 'التزام الضمان في TBM',
+      },
+      {
+        title: 'مرافقة من التركيب إلى التشغيل',
+        text: 'من تنسيق التركيب والتشغيل والتدريب إلى توفير قطع الغيار والدعم، يبقى متخصصو TBM إلى جانبكم.',
+        tag: 'الدعم وخدمات ما بعد البيع',
+      },
+    ],
+    cta: 'تسجيل طلب استشارة',
+  },
+}

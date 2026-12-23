@@ -4,7 +4,7 @@ import { Worker, type Job } from 'bullmq'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
-import { getAnthropicClient, CHAT_MODEL } from '@/lib/anthropic'
+import { generateText, isAiConfigured } from '@/lib/ai/provider'
 import { redisConnection } from './connection'
 import { notifyTBMSalesTeam } from '@/lib/advisor/notifications'
 import { sendLeadAutoReply, sendLeadSalesNotification } from '@/lib/marketing/email'
@@ -116,21 +116,16 @@ async function handleSummarizeChat(data: SummarizeChatData) {
     .map((m) => `${m.role === 'user' ? 'Visitor' : 'Assistant'}: ${m.content}`)
     .join('\n')
 
-  const response = await getAnthropicClient().messages.create({
-    model: CHAT_MODEL,
-    max_tokens: 200,
-    messages: [
-      {
-        role: 'user',
-        content: `Summarize this support chat in 2-3 short sentences for a sales team, and note whether the visitor shows real buying intent. Reply in English regardless of the transcript's language.\n\nTranscript:\n${transcript}`,
-      },
-    ],
-  })
+  if (!(await isAiConfigured('chat'))) {
+    console.warn(`[queue] No AI provider configured; skipping summary for conversation ${data.conversationId}.`)
+    return
+  }
 
-  const summary = response.content
-    .filter((block) => block.type === 'text')
-    .map((block) => block.text)
-    .join('\n')
+  const { text: summary } = await generateText({
+    prompt: `Summarize this support chat in 2-3 short sentences for a sales team, and note whether the visitor shows real buying intent. Reply in English regardless of the transcript's language.\n\nTranscript:\n${transcript}`,
+    maxTokens: 200,
+    task: 'chat',
+  })
 
   await payload.update({
     collection: 'chat-conversations',

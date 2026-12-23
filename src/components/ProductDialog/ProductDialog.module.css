@@ -82,7 +82,8 @@
 
 .closeButton {
   position: absolute;
-  z-index: 10;
+  z-index: 20;
+  pointer-events: auto;
   inset-block-start: 12px;
   inset-inline-end: 12px;
   width: 36px;

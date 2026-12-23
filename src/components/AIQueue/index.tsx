@@ -33,7 +33,12 @@ type Generation = {
   createdAt?: string | null
 }
 
-type Config = { ai?: boolean; aiModel?: string }
+type Config = {
+  ai?: boolean
+  aiProvider?: 'anthropic' | 'openai' | null
+  aiProviders?: { anthropic?: boolean; openai?: boolean }
+  aiModel?: string
+}
 
 const copy = {
   fa: {
@@ -42,8 +47,9 @@ const copy = {
     subtitle: 'پیش‌نویس‌های AI را بازبینی کنید و فقط در زمانی که می‌خواهید منتشر کنید.',
     addHint: 'برای تولید، وارد ویرایش هر بخش شوید و دکمهٔ «تولید با هوش مصنوعی» را بزنید.',
     refresh: 'به‌روزرسانی',
-    notConfigured: 'کلید ANTHROPIC_API_KEY تنظیم نشده است؛ تولید محتوا غیرفعال است.',
+    notConfigured: 'هیچ کلید هوش مصنوعی (Anthropic یا OpenAI) تنظیم نشده است؛ تولید محتوا غیرفعال است.',
     configuredModel: 'مدل',
+    missing: 'تنظیم نشده',
     empty: 'هنوز پیش‌نویس AI ساخته نشده است.',
     loading: 'در حال دریافت صف…',
     unavailable: 'دریافت صف ممکن نشد.',
@@ -73,8 +79,9 @@ const copy = {
     subtitle: 'Review AI drafts and publish them only when you choose.',
     addHint: 'To generate, open any section editor and click “Generate with AI”.',
     refresh: 'Refresh',
-    notConfigured: 'ANTHROPIC_API_KEY is not configured; generation is disabled.',
+    notConfigured: 'No AI key (Anthropic or OpenAI) is configured; generation is disabled.',
     configuredModel: 'Model',
+    missing: 'Not configured',
     empty: 'No AI drafts yet.',
     loading: 'Loading queue…',
     unavailable: 'Could not load the queue.',
@@ -104,8 +111,9 @@ const copy = {
     subtitle: 'راجعوا مسودات AI وانشروها فقط في الوقت الذي تختارونه.',
     addHint: 'للتوليد، افتحوا محرر أي قسم واضغطوا «توليد بالذكاء الاصطناعي».',
     refresh: 'تحديث',
-    notConfigured: 'مفتاح ANTHROPIC_API_KEY غير مهيأ؛ التوليد معطل.',
+    notConfigured: 'لا يوجد مفتاح ذكاء اصطناعي (Anthropic أو OpenAI) مهيأ؛ التوليد معطل.',
     configuredModel: 'النموذج',
+    missing: 'غير مهيأ',
     empty: 'لا توجد مسودات AI بعد.',
     loading: 'جارٍ تحميل الصف…',
     unavailable: 'تعذر تحميل الصف.',
@@ -249,7 +257,16 @@ export default function AIQueue() {
     }
   }
 
-  const modelLabel = useMemo(() => config?.aiModel || '—', [config])
+  const modelLabel = useMemo(() => {
+    if (!config?.aiModel) return '—'
+    const providerLabel =
+      config.aiProvider === 'openai'
+        ? 'ChatGPT (OpenAI)'
+        : config.aiProvider === 'anthropic'
+          ? 'Claude (Anthropic)'
+          : ''
+    return providerLabel ? providerLabel + ' · ' + config.aiModel : config.aiModel
+  }, [config])
 
   return (
     <main className="tbm-ai-queue" dir={rtl ? 'rtl' : 'ltr'}>
@@ -266,10 +283,15 @@ export default function AIQueue() {
 
       <section className="tbm-marketing-tools__panel">
         <div className="tbm-status-grid">
-          <div className={config?.ai ? 'tbm-status is-on' : 'tbm-status'}>
-            {config?.ai ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
-            <span>ANTHROPIC_API_KEY</span>
-            <b>{config?.ai ? '✓' : t.notConfigured}</b>
+          <div className={config?.aiProviders?.anthropic ? 'tbm-status is-on' : 'tbm-status'}>
+            {config?.aiProviders?.anthropic ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
+            <span>Claude (Anthropic)</span>
+            <b>{config?.aiProviders?.anthropic ? '✓' : t.missing}</b>
+          </div>
+          <div className={config?.aiProviders?.openai ? 'tbm-status is-on' : 'tbm-status'}>
+            {config?.aiProviders?.openai ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
+            <span>ChatGPT (OpenAI)</span>
+            <b>{config?.aiProviders?.openai ? '✓' : t.missing}</b>
           </div>
           <div className="tbm-status is-on">
             <Sparkles size={15} />

@@ -326,10 +326,24 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
             <Link href="/products">{t.products}</Link><ArrowLeft size={13} />
             <span>{product.title}</span>
           </nav>
-          <p className={styles.eyebrow}>{product.category}</p>
+          <p className={`${styles.eyebrow} ${styles.productCategoryPill}`}>{product.category}</p>
           <h1>{product.title}</h1>
           <p className={styles.heroIntro}>{product.excerpt}</p>
           <Link href={'/contact?product=' + encodeURIComponent(product.slug) + '#contact-form'} className={styles.primaryButton}>{t.request}<ArrowUpLeft size={17} /></Link>
+          <div className={styles.productHeroTrust}>
+            <span>
+              <ShieldCheck size={15} aria-hidden="true" />
+              {locale === 'en' ? 'Official 1–2 year warranty' : locale === 'ar' ? 'ضمان رسمي من سنة إلى سنتين' : 'گارانتی رسمی ۱ تا ۲ سال'}
+            </span>
+            <span>
+              <Headphones size={15} aria-hidden="true" />
+              {locale === 'en' ? 'Technical consultation' : locale === 'ar' ? 'استشارة فنية' : 'مشاوره فنی تخصصی'}
+            </span>
+            <span>
+              <Wrench size={15} aria-hidden="true" />
+              {locale === 'en' ? 'Installation support' : locale === 'ar' ? 'دعم التركيب والتشغيل' : 'هماهنگی نصب و راه‌اندازی'}
+            </span>
+          </div>
         </div>
       </section>
 
@@ -343,12 +357,12 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
         <div className={styles.productInfoGrid} data-motion="stagger" data-motion-tilt="true">
           <section className={styles.infoPanel}>
             <span className={styles.cardShine} data-shine aria-hidden="true" />
-            <h2>{t.features}</h2>
+            <h2><span className={styles.infoPanelIcon}><CheckCircle2 size={17} /></span>{t.features}</h2>
             <ul>{product.features.map((feature) => <li key={feature}><CheckCircle2 size={17} />{feature}</li>)}</ul>
           </section>
           <section className={styles.infoPanel}>
             <span className={styles.cardShine} data-shine aria-hidden="true" />
-            <h2>{t.applicationsTitle}</h2>
+            <h2><span className={styles.infoPanelIcon}><Factory size={17} /></span>{t.applicationsTitle}</h2>
             <ul>{product.applications.map((application) => <li key={application}><CheckCircle2 size={17} />{application}</li>)}</ul>
           </section>
         </div>

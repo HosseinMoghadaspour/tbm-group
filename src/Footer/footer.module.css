@@ -145,3 +145,76 @@
 @media (prefers-reduced-motion: reduce) {
   .brandLogo { transition: none; }
 }
+
+/* ---------- Footer visual polish ---------- */
+.footer {
+  position: relative;
+  border-top: 1px solid rgba(201, 157, 85, 0.14);
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(201, 157, 85, 0.78),
+    rgba(95, 211, 214, 0.45),
+    transparent
+  );
+  opacity: 0.85;
+}
+
+.socialRow a {
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.socialRow a:hover {
+  transform: translateY(-2px);
+  background: rgba(201, 157, 85, 0.12);
+}
+
+.footerNav a {
+  border-inline-start: 2px solid transparent;
+  padding-inline-start: 0;
+  transition: color 0.2s ease, padding-inline-start 0.2s ease, border-color 0.2s ease;
+}
+
+.footerNav a:hover {
+  padding-inline-start: 8px;
+  border-inline-start-color: #c99d55;
+}
+
+.footerContact .phoneList a {
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.footerContact .phoneList a:hover {
+  transform: translateY(-1px);
+}
+
+.enamadSeal {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.enamadSeal:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .socialRow a,
+  .footerNav a,
+  .footerContact .phoneList a,
+  .enamadSeal {
+    transition: none;
+  }
+  .socialRow a:hover,
+  .footerContact .phoneList a:hover,
+  .enamadSeal:hover {
+    transform: none;
+  }
+}
