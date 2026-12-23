@@ -18,9 +18,9 @@ export const ContentAISettings: GlobalConfig = {
   admin: {
     group: aiGroup,
     description: {
-      fa: 'حقایق تأییدشده و قواعد کلی که همه برنامه‌های تولید محتوا از آن استفاده می‌کنند. رمز عبور یا اطلاعات خصوصی مشتری را اینجا ذخیره نکنید.',
-      en: 'Approved facts and global guardrails used by every AI content plan. Do not store credentials or private customer data.',
-      ar: 'الحقائق المعتمدة والضوابط العامة لكل خطط المحتوى. لا تخزّن بيانات اعتماد أو بيانات عملاء خاصة.',
+      fa: 'حقایق تأییدشده و قواعد کلی که همه برنامه‌های تولید محتوا از آن استفاده می‌کنند. کلیدهای API را فقط از صفحه «مدیریت چت و هوش مصنوعی» وارد کنید؛ آن‌جا به‌صورت رمزنگاری‌شده ذخیره می‌شوند. رمز عبور یا اطلاعات خصوصی مشتری را اینجا ذخیره نکنید.',
+      en: 'Approved facts and global guardrails used by every AI content plan. Enter API keys only on the Chat & AI management page, where they are stored encrypted. Do not store customer passwords or private customer data.',
+      ar: 'الحقائق المعتمدة والضوابط العامة لكل خطط المحتوى. أدخل مفاتيح API فقط من صفحة إدارة المحادثة والذكاء الاصطناعي حيث تُحفظ مشفرة. لا تخزّن كلمات المرور أو بيانات العملاء الخاصة.',
     },
   },
   access: {
@@ -70,9 +70,52 @@ export const ContentAISettings: GlobalConfig = {
       },
       admin: {
         description: {
-          fa: 'انتخاب کنید تولید محتوا، چت پشتیبانی و تحلیل تصویر با Claude (Anthropic) انجام شود یا ChatGPT (OpenAI). کلید هر دو سرویس را می‌توانید هم‌زمان در تنظیمات محیطی نگه دارید؛ اگر کلید سرویس انتخابی تنظیم نشده باشد، به سرویس دیگرِ فعال برمی‌گردد. متغیر محیطی AI_PROVIDER مقدار پیش‌فرض است.',
-          en: 'Choose whether chat, content generation and image analysis use Claude (Anthropic) or ChatGPT (OpenAI). Both keys may stay configured; if the selected provider key is missing, the app falls back to the other configured provider. The AI_PROVIDER environment variable sets the default.',
+          fa: 'انتخاب کنید تولید محتوا، چت پشتیبانی و تحلیل تصویر با Claude (Anthropic) انجام شود یا ChatGPT (OpenAI). کلید هر دو سرویس را می‌توانید هم‌زمان در صفحه مدیریت چت یا تنظیمات محیطی نگه دارید؛ اگر کلید سرویس انتخابی تنظیم نشده باشد، به سرویس دیگرِ فعال برمی‌گردد. متغیر محیطی AI_PROVIDER مقدار پیش‌فرض است.',
+          en: 'Choose whether chat, content generation and image analysis use Claude (Anthropic) or ChatGPT (OpenAI). Both keys may stay configured in the admin panel or environment; if the selected provider key is missing, the app falls back to the other configured provider. The AI_PROVIDER environment variable sets the default.',
           ar: 'اختروا ما إذا كانت المحادثة وتوليد المحتوى وتحليل الصور تستخدم Claude (Anthropic) أو ChatGPT (OpenAI). يمكن إبقاء المفتاحين مهيأين؛ وإذا غاب مفتاح المزود المختار يعود التطبيق إلى المزود الآخر المهيأ. المتغير AI_PROVIDER يحدد الافتراضي.',
+        },
+      },
+    },
+    {
+      name: 'anthropicApiKey',
+      type: 'text',
+      label: {
+        fa: 'کلید API آنتروپیک (Claude)',
+        en: 'Anthropic (Claude) API key',
+        ar: 'مفتاح API لـ Anthropic (Claude)',
+      },
+      access: {
+        // Keys are managed through the encrypted admin-chat-settings route.
+        read: () => false,
+        update: () => false,
+      },
+      admin: {
+        hidden: true,
+        description: {
+          fa: 'کلید به‌صورت رمزنگاری‌شده ذخیره می‌شود و فقط در سرور برای درخواست‌های هوش مصنوعی استفاده می‌شود.',
+          en: 'Stored encrypted and used only server-side for AI requests.',
+          ar: 'يُحفظ مشفراً ويُستخدم على الخادم فقط لطلبات الذكاء الاصطناعي.',
+        },
+      },
+    },
+    {
+      name: 'openaiApiKey',
+      type: 'text',
+      label: {
+        fa: 'کلید API اوپن‌ای‌آی (ChatGPT)',
+        en: 'OpenAI (ChatGPT) API key',
+        ar: 'مفتاح API لـ OpenAI (ChatGPT)',
+      },
+      access: {
+        read: () => false,
+        update: () => false,
+      },
+      admin: {
+        hidden: true,
+        description: {
+          fa: 'کلید به‌صورت رمزنگاری‌شده ذخیره می‌شود و برای چت، تولید محتوا و ساخت تصویر استفاده می‌شود.',
+          en: 'Stored encrypted and used for chat, content generation and image generation.',
+          ar: 'يُحفظ مشفراً ويُستخدم للمحادثة وتوليد المحتوى والصور.',
         },
       },
     },

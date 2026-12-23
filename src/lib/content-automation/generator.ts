@@ -8,6 +8,7 @@ import {
   type AiProviderId,
 } from '@/lib/ai/provider'
 import { sendContentAutomationAlert } from './alerts'
+import { getEffectiveOpenAiKey, getOpenAiBaseUrl } from '@/lib/ai/credentials'
 import { createPresentation, type PresentationLocale, type PresentationSlide } from './presentation'
 import { savePrivateContentAsset } from './publish-assets'
 
@@ -511,12 +512,12 @@ export function buildCoverImageRequest(prompt: string) {
 }
 
 async function generateCoverImage(prompt: string, runId: number) {
-  const apiKey = process.env.OPENAI_API_KEY?.trim()
-  if (!apiKey || /^(YOUR_|ci-only|placeholder)/i.test(apiKey)) {
+  const apiKey = await getEffectiveOpenAiKey()
+  if (!apiKey) {
     return { status: 'missing_configuration' as const, buffer: null }
   }
 
-  const response = await fetch('https://api.openai.com/v1/images/generations', {
+  const response = await fetch(getOpenAiBaseUrl() + '/images/generations', {
     method: 'POST',
     headers: {
       Authorization: 'Bearer ' + apiKey,
@@ -809,7 +810,7 @@ export async function generateContentRun(payload: Payload, runId: number) {
 
     const reviewNotes: string[] = []
     if (imageStatus === 'missing_configuration') {
-      reviewNotes.push('Image API key is not configured. Upload a cover image manually or configure OPENAI_API_KEY before approving.')
+      reviewNotes.push('Image API key is not configured. Upload a cover image manually or add an OpenAI key in the admin panel or OPENAI_API_KEY before approving.')
     } else if (imageStatus === 'failed') {
       reviewNotes.push('Cover image generation did not complete. Review the error and attach a suitable image before approval.')
       if (imageError) reviewNotes.push(imageError.slice(0, 1000))

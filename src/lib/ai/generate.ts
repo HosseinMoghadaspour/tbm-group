@@ -120,7 +120,7 @@ export async function generateSection(input: {
   const selection = await resolveAiSelection('content')
   if (!selection) {
     throw new AiNotConfiguredError(
-      'No AI provider is configured. Add ANTHROPIC_API_KEY or OPENAI_API_KEY to the server environment before using AI generation.',
+      'No AI provider is configured. Add a key in Admin → Chat & AI or set ANTHROPIC_API_KEY / OPENAI_API_KEY in the server environment.',
     )
   }
 

@@ -23,7 +23,7 @@ export const marketingConfigEndpoint: Endpoint = {
     }
 
     const selection = await resolveAiSelection('content')
-    const aiProviders = getConfiguredAiProviders()
+    const aiProviders = await getConfiguredAiProviders()
 
     return Response.json(
       {

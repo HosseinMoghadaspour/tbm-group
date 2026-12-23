@@ -3371,7 +3371,7 @@ export interface ProductCategory {
   createdAt?: string | null;
 }
 /**
- * Approved facts and global guardrails used by every AI content plan. Do not store credentials or private customer data.
+ * Approved facts and global guardrails used by every AI content plan. Enter API keys only on the Chat & AI management page, where they are stored encrypted. Do not store customer passwords or private customer data.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "content-ai-settings".
@@ -3383,9 +3383,17 @@ export interface ContentAiSetting {
    */
   enabled?: boolean | null;
   /**
-   * Choose whether chat, content generation and image analysis use Claude (Anthropic) or ChatGPT (OpenAI). Both keys may stay configured; if the selected provider key is missing, the app falls back to the other configured provider. The AI_PROVIDER environment variable sets the default.
+   * Choose whether chat, content generation and image analysis use Claude (Anthropic) or ChatGPT (OpenAI). Both keys may stay configured in the admin panel or environment; if the selected provider key is missing, the app falls back to the other configured provider. The AI_PROVIDER environment variable sets the default.
    */
   aiProvider?: ('auto' | 'anthropic' | 'openai') | null;
+  /**
+   * Stored encrypted and used only server-side for AI requests.
+   */
+  anthropicApiKey?: string | null;
+  /**
+   * Stored encrypted and used for chat, content generation and image generation.
+   */
+  openaiApiKey?: string | null;
   /**
    * Facts the AI is allowed to repeat, for example official product families, capacities, offices and approved claims. One fact per line.
    */
@@ -3684,6 +3692,8 @@ export interface ProductCategoriesSelect<T extends boolean = true> {
 export interface ContentAiSettingsSelect<T extends boolean = true> {
   enabled?: T;
   aiProvider?: T;
+  anthropicApiKey?: T;
+  openaiApiKey?: T;
   approvedFacts?: T;
   defaultReferenceNotes?: T;
   alertWebhookUrl?: T;

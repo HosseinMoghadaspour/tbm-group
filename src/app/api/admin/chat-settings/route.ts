@@ -10,6 +10,7 @@ import {
   resolveAiSelection,
   type AiProviderPreference,
 } from '@/lib/ai/provider'
+import { encryptSecret, getStoredAiCredentials, isRealAiKey } from '@/lib/ai/credentials'
 
 export const runtime = 'nodejs'
 
@@ -41,9 +42,12 @@ export async function GET(req: NextRequest) {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: req.headers })
   if (!user) return Response.json({ error: 'Authentication required.' }, { status: 401 })
-  const settings = await readSettings()
-  const selection = await resolveAiSelection('chat')
-  const configured = getConfiguredAiProviders()
+  const [settings, selection, configured, stored] = await Promise.all([
+    readSettings(),
+    resolveAiSelection('chat'),
+    getConfiguredAiProviders(),
+    getStoredAiCredentials(),
+  ])
   return Response.json(
     {
       ...settings,
@@ -51,6 +55,10 @@ export async function GET(req: NextRequest) {
       activeProvider: selection?.provider ?? null,
       activeModel: selection?.model ?? null,
       configuredProviders: configured,
+      storedProviders: {
+        anthropic: stored.storedAnthropicKey,
+        openai: stored.storedOpenaiKey,
+      },
       defaultPreference: getEnvAiProviderPreference(),
     },
     { headers: { 'Cache-Control': 'private, no-store' } },
@@ -78,17 +86,49 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: 'سرویس هوش مصنوعی انتخاب‌شده معتبر نیست.' }, { status: 400 })
   }
 
+  const readApiKey = (value: unknown): { value?: string; error?: string } => {
+    if (value === undefined || value === null) return {}
+    if (typeof value !== 'string') return { error: 'کلید API معتبر نیست.' }
+    const key = value.trim()
+    if (!key) return {}
+    if (key.length < 8 || key.length > 500 || /\s/.test(key) || !isRealAiKey(key)) {
+      return { error: 'کلید API معتبر نیست. کلید را بدون فاصله و به‌صورت کامل وارد کنید.' }
+    }
+    return { value: key }
+  }
+
+  const anthropicKey = readApiKey(body.anthropicApiKey)
+  const openaiKey = readApiKey(body.openaiApiKey)
+  if (anthropicKey.error || openaiKey.error) {
+    return Response.json(
+      { error: anthropicKey.error || openaiKey.error },
+      { status: 400 },
+    )
+  }
+
   try {
     const current = await readSettings()
+    const data: Record<string, unknown> = {
+      aiProvider: requestedProvider ?? current.aiProvider,
+      approvedFacts: companyInfo,
+      defaultReferenceNotes: chatInstructions,
+    }
+    if (body.clearAnthropicApiKey === true) {
+      data.anthropicApiKey = null
+    } else if (anthropicKey.value) {
+      data.anthropicApiKey = encryptSecret(anthropicKey.value)
+    }
+    if (body.clearOpenaiApiKey === true) {
+      data.openaiApiKey = null
+    } else if (openaiKey.value) {
+      data.openaiApiKey = encryptSecret(openaiKey.value)
+    }
+
     await payload.updateGlobal({
       slug: 'content-ai-settings',
       depth: 0,
       overrideAccess: true,
-      data: {
-        aiProvider: requestedProvider ?? current.aiProvider,
-        approvedFacts: companyInfo,
-        defaultReferenceNotes: chatInstructions,
-      } as never,
+      data: data as never,
     })
     clearAiProviderCache()
     return Response.json({ ok: true })

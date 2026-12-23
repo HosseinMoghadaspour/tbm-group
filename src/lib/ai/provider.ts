@@ -1,4 +1,10 @@
 import { getAnthropicClient, isAnthropicConfigured } from '@/lib/anthropic'
+import {
+  clearAiCredentialsCache,
+  getOpenAiBaseUrl,
+  getStoredAiCredentials,
+  isRealAiKey,
+} from '@/lib/ai/credentials'
 
 export type AiProviderId = 'anthropic' | 'openai'
 export type AiProviderPreference = AiProviderId | 'auto'
@@ -14,21 +20,18 @@ export type AiSelection = {
 
 export type AiChatMessage = { role: 'user' | 'assistant'; content: string }
 
-const PLACEHOLDER_KEY = /^(YOUR_|ci-only|placeholder)/i
-
-const isRealKey = (value: string | undefined): boolean => {
-  const key = value?.trim()
-  return Boolean(key && !PLACEHOLDER_KEY.test(key))
-}
-
-export const isOpenAiConfigured = (): boolean => isRealKey(process.env.OPENAI_API_KEY)
+export const isOpenAiConfigured = (): boolean =>
+  isRealAiKey(process.env.OPENAI_API_KEY?.trim())
 
 export { isAnthropicConfigured }
 
-export const getConfiguredAiProviders = (): Record<AiProviderId, boolean> => ({
-  anthropic: isAnthropicConfigured(),
-  openai: isOpenAiConfigured(),
-})
+export const getConfiguredAiProviders = async (): Promise<Record<AiProviderId, boolean>> => {
+  const stored = await getStoredAiCredentials()
+  return {
+    anthropic: stored.storedAnthropicKey || isAnthropicConfigured(),
+    openai: stored.storedOpenaiKey || isOpenAiConfigured(),
+  }
+}
 
 export const parseAiProviderPreference = (value: unknown): AiProviderPreference | null => {
   if (typeof value !== 'string') return null
@@ -61,54 +64,18 @@ export const getModelForProvider = (provider: AiProviderId, task: AiTask = 'chat
   return task === 'content' ? models.openaiContent : models.openaiChat
 }
 
-type StoredProviderPreferenceCache = {
-  value: AiProviderPreference | null
-  at: number
-  promise?: Promise<AiProviderPreference | null>
-}
-
-let storedProviderPreferenceCache: StoredProviderPreferenceCache | undefined
-const STORED_PREFERENCE_TTL_MS = 10_000
-
 export const clearAiProviderCache = (): void => {
-  storedProviderPreferenceCache = undefined
+  clearAiCredentialsCache()
 }
 
 async function readStoredAiProviderPreference(): Promise<AiProviderPreference | null> {
-  // Unit/integration tests run without a database; never block them on a
-  // Postgres lookup just to resolve the admin-selected preference.
-  if (process.env.VITEST || process.env.NODE_ENV === 'test') return null
+  const stored = await getStoredAiCredentials()
+  return parseAiProviderPreference(stored.storedAiProvider)
+}
 
-  const cache = storedProviderPreferenceCache
-  if (cache && Date.now() - cache.at < STORED_PREFERENCE_TTL_MS) return cache.value
-  if (cache?.promise) return cache.promise
-
-  const promise = (async () => {
-    try {
-      const [{ getPayload }, { default: config }] = await Promise.all([
-        import('payload'),
-        import('@payload-config'),
-      ])
-      const payload = await getPayload({ config })
-      const global = (await payload.findGlobal({
-        slug: 'content-ai-settings',
-        depth: 0,
-        overrideAccess: true,
-      })) as unknown as { aiProvider?: unknown }
-      return parseAiProviderPreference(global?.aiProvider)
-    } catch {
-      return null
-    }
-  })()
-
-  storedProviderPreferenceCache = {
-    value: cache?.value ?? null,
-    at: Date.now(),
-    promise,
-  }
-  const value = await promise
-  storedProviderPreferenceCache = { value, at: Date.now() }
-  return value
+async function getAnthropicRuntimeClient() {
+  const stored = await getStoredAiCredentials()
+  return getAnthropicClient({ apiKey: stored.anthropicApiKey })
 }
 
 /**
@@ -123,7 +90,7 @@ async function readStoredAiProviderPreference(): Promise<AiProviderPreference | 
  * configured, the request safely falls back to the configured provider.
  */
 export async function resolveAiSelection(task: AiTask = 'chat'): Promise<AiSelection | null> {
-  const configured = getConfiguredAiProviders()
+  const configured = await getConfiguredAiProviders()
   const stored = await readStoredAiProviderPreference()
   const envPreference = getEnvAiProviderPreference()
   const preference: AiProviderPreference =
@@ -155,7 +122,7 @@ export async function isAiConfigured(task: AiTask = 'chat'): Promise<boolean> {
 }
 
 export const AI_NOT_CONFIGURED_MESSAGE =
-  'No AI provider is configured. Add ANTHROPIC_API_KEY (Claude) or OPENAI_API_KEY (ChatGPT) to the server environment.'
+  'No AI provider is configured. Add a key in Admin → Chat & AI or set ANTHROPIC_API_KEY / OPENAI_API_KEY in the server environment.'
 
 // ---------------------------------------------------------------------------
 // OpenAI Chat Completions helpers (direct fetch; no extra SDK dependency)
@@ -175,11 +142,6 @@ type OpenAiChatResponse = {
   error?: { message?: string }
 }
 
-const DEFAULT_OPENAI_BASE_URL = 'https://api.openai.com/v1'
-
-const getOpenAiBaseUrl = (): string =>
-  (process.env.OPENAI_BASE_URL?.trim() || DEFAULT_OPENAI_BASE_URL).replace(/\/+$/, '')
-
 const isOpenAiReasoningModel = (model: string): boolean => /^(o[134]|gpt-5)/i.test(model)
 
 function buildOpenAiTokenFields(model: string, maxTokens?: number): Record<string, number> {
@@ -198,9 +160,10 @@ async function callOpenAiChat(input: {
   stream?: boolean
   signal?: AbortSignal
 }): Promise<Response> {
-  const apiKey = process.env.OPENAI_API_KEY?.trim()
-  if (!apiKey || !isRealKey(apiKey)) {
-    throw new Error('OPENAI_API_KEY is not configured with a real key.')
+  const stored = await getStoredAiCredentials()
+  const apiKey = stored.openaiApiKey || process.env.OPENAI_API_KEY?.trim()
+  if (!apiKey || !isRealAiKey(apiKey)) {
+    throw new Error('OpenAI API key is not configured. Add one in the admin panel or set OPENAI_API_KEY.')
   }
 
   const body: Record<string, unknown> = {
@@ -278,7 +241,8 @@ export async function generateText(input: {
   const maxTokens = input.maxTokens ?? 1400
 
   if (selection.provider === 'anthropic') {
-    const response = await getAnthropicClient().messages.create({
+    const client = await getAnthropicRuntimeClient()
+    const response = await client.messages.create({
       model: selection.model,
       max_tokens: maxTokens,
       ...(input.system ? { system: input.system } : {}),
@@ -329,7 +293,8 @@ export async function generateStructured(input: {
   const maxTokens = input.maxTokens ?? 1400
 
   if (selection.provider === 'anthropic') {
-    const response = await getAnthropicClient().messages.create({
+    const client = await getAnthropicRuntimeClient()
+    const response = await client.messages.create({
       model: selection.model,
       max_tokens: maxTokens,
       ...(input.system ? { system: input.system } : {}),
@@ -414,7 +379,8 @@ export async function analyzeImage(input: {
   const maxTokens = input.maxTokens ?? 1000
 
   if (selection.provider === 'anthropic') {
-    const response = await getAnthropicClient().messages.create({
+    const client = await getAnthropicRuntimeClient()
+    const response = await client.messages.create({
       model: selection.model,
       max_tokens: maxTokens,
       ...(input.system ? { system: input.system } : {}),
@@ -653,9 +619,11 @@ export async function streamAiChat(input: {
   const maxTokens = input.maxTokens ?? 1400
 
   if (selection.provider === 'anthropic') {
-    return new AiTextStream((stream, signal) => {
+    return new AiTextStream(async (stream, signal) => {
       if (signal.aborted) return
-      const sdkStream = getAnthropicClient().messages.stream(
+      const client = await getAnthropicRuntimeClient()
+      if (signal.aborted) return
+      const sdkStream = client.messages.stream(
         {
           model: selection.model,
           max_tokens: maxTokens,

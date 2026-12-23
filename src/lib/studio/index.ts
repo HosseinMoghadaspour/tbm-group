@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import sharp from 'sharp'
 
 import { generateText, isAiConfigured } from '@/lib/ai/provider'
+import { getEffectiveOpenAiKey, getOpenAiBaseUrl } from '@/lib/ai/credentials'
 import { PUBLISH_TARGETS, isPublishTarget } from '@/lib/marketing/targets'
 
 export const STUDIO_PREFIX = '[studio] '
@@ -122,10 +123,10 @@ function buildLexicalContent(
 }
 
 async function generateImageBuffer(prompt: string, orientation: 'landscape' | 'portrait'): Promise<Buffer | null> {
-  const apiKey = process.env.OPENAI_API_KEY?.trim()
-  if (!apiKey || /^(YOUR_|ci-only|placeholder)/i.test(apiKey)) return null
+  const apiKey = await getEffectiveOpenAiKey()
+  if (!apiKey) return null
   try {
-    const response = await fetch('https://api.openai.com/v1/images/generations', {
+    const response = await fetch(getOpenAiBaseUrl() + '/images/generations', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({

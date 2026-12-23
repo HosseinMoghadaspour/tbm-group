@@ -1,18 +1,19 @@
 import Anthropic from '@anthropic-ai/sdk'
 
-let anthropicClient: Anthropic | undefined
+import { isRealAiKey } from '@/lib/ai/credentials'
 
-export const isAnthropicConfigured = (): boolean => {
-  const apiKey = process.env.ANTHROPIC_API_KEY?.trim()
-  return Boolean(apiKey && !/^(YOUR_|ci-only|placeholder)/i.test(apiKey))
-}
+let anthropicClient: Anthropic | undefined
+let anthropicClientCacheKey: string | undefined
+
+export const isAnthropicConfigured = (): boolean =>
+  isRealAiKey(process.env.ANTHROPIC_API_KEY?.trim())
 
 /**
  * Optional Anthropic-compatible gateway base URL. When TBM uses a regional
  * gateway such as AvalAI, set ANTHROPIC_BASE_URL=https://api.avalai.ir.
  */
-export const getAnthropicBaseURL = (): string | undefined => {
-  const baseURL = process.env.ANTHROPIC_BASE_URL?.trim()
+export const getAnthropicBaseURL = (override?: string | null): string | undefined => {
+  const baseURL = override?.trim() || process.env.ANTHROPIC_BASE_URL?.trim()
   if (!baseURL || !/^https?:\/\//i.test(baseURL)) return undefined
   return baseURL.replace(/\/+$/, '')
 }
@@ -21,26 +22,35 @@ export const getAnthropicBaseURL = (): string | undefined => {
  * Create the Anthropic SDK client only when a server-side request needs it.
  * Payload config and CMS tooling import application modules in test/build
  * environments; eager construction makes browser-like tests fail on import.
+ *
+ * An admin-managed key can be passed explicitly; when omitted the environment
+ * key is used (which keeps existing deployments and tests working).
  */
-export function getAnthropicClient(): Anthropic {
+export function getAnthropicClient(options?: {
+  apiKey?: string | null
+  baseURL?: string | null
+}): Anthropic {
   if (typeof window !== 'undefined') {
     throw new Error('The Anthropic client is available only in the server runtime.')
   }
 
-  if (!isAnthropicConfigured()) {
+  const apiKey = options?.apiKey?.trim() || process.env.ANTHROPIC_API_KEY?.trim()
+  if (!apiKey || !isRealAiKey(apiKey)) {
     throw new Error(
-      'ANTHROPIC_API_KEY is not configured with a real key. Add it to the server environment before using AI features.',
+      'Anthropic API key is not configured. Add one in the admin panel or set ANTHROPIC_API_KEY in the server environment.',
     )
   }
 
-  if (!anthropicClient) {
-    const baseURL = getAnthropicBaseURL()
+  const baseURL = getAnthropicBaseURL(options?.baseURL)
+  const cacheKey = apiKey + '|' + (baseURL || '')
+  if (!anthropicClient || anthropicClientCacheKey !== cacheKey) {
     anthropicClient = new Anthropic({
-      apiKey: process.env.ANTHROPIC_API_KEY!.trim(),
+      apiKey,
       ...(baseURL ? { baseURL } : {}),
       timeout: 60_000,
       maxRetries: 1,
     })
+    anthropicClientCacheKey = cacheKey
   }
 
   return anthropicClient
