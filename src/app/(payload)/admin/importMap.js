@@ -45,6 +45,7 @@ import { default as default_b89f4f748ae522de2900dbc2dfba997e } from '@/component
 import { default as default_c55a39db7328807215368acf925d7808 } from '@/components/VideoStudio'
 import { default as default_de3321155bd01b344755566fd6d2acbe } from '@/components/AIQueue'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -94,5 +95,6 @@ export const importMap = {
   "@/components/MarketingTools#default": default_b89f4f748ae522de2900dbc2dfba997e,
   "@/components/VideoStudio#default": default_c55a39db7328807215368acf925d7808,
   "@/components/AIQueue#default": default_de3321155bd01b344755566fd6d2acbe,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

@@ -34,7 +34,6 @@ import { Footer } from './Footer/config'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
-import { getServerSideURL } from './utilities/getURL'
 import { CONTENT_AUTOMATION_QUEUE, GenerateContentRunTask, PollContentAutomationTask } from './lib/content-automation/tasks'
 import { AI_PUBLISH_QUEUE, ApplyScheduledAiGenerationTask } from './lib/ai/tasks'
 import { TELEFONCHI_SYNC_QUEUE, SyncTelefonchiCallsTask } from './lib/integrations/tasks'
@@ -58,24 +57,53 @@ if (serverlessDeployment && !privateAssetsBlobToken) {
   throw new Error('PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN is required on Vercel for private AI assets.')
 }
 
-const blobStoragePlugins = mediaBlobToken
-  ? [
-      vercelBlobStorage({
-        enabled: true,
-        collections: {
-          media: {
-            prefix: 'media',
-            // This collection already has public read access. Direct Blob URLs
-            // avoid routing every image/video through a serverless function.
-            disablePayloadAccessControl: true,
-          },
-        },
-        token: mediaBlobToken,
-        clientUploads: true,
-        addRandomSuffix: true,
-      }),
-    ]
-  : []
+const blobStoragePlugins = [
+  vercelBlobStorage({
+    enabled: Boolean(mediaBlobToken),
+    collections: {
+      media: {
+        prefix: 'media',
+        // This collection already has public read access. Direct Blob URLs
+        // avoid routing every image/video through a serverless function.
+        disablePayloadAccessControl: true,
+      },
+    },
+    token: mediaBlobToken || '',
+    clientUploads: true,
+    addRandomSuffix: true,
+  }),
+]
+
+// Payload's serverURL is used for admin metadata, CSRF and absolute API URLs.
+// Prefer the explicit public URL, but ignore a leftover localhost value on
+// Vercel and fall back to the deployment's production URL.
+const payloadServerURL = (() => {
+  const configured = process.env.NEXT_PUBLIC_SERVER_URL?.trim()
+  const configuredIsLocal = configured
+    ? /(?:localhost|127\.0\.0\.1)/i.test(configured)
+    : false
+  if (configured && !(serverlessDeployment && configuredIsLocal)) {
+    return configured.replace(/\/+$/, '')
+  }
+
+  const vercelProduction = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  if (vercelProduction) {
+    return (vercelProduction.startsWith('http')
+      ? vercelProduction
+      : 'https://' + vercelProduction
+    ).replace(/\/+$/, '')
+  }
+
+  const vercelDeployment = process.env.VERCEL_URL?.trim()
+  if (vercelDeployment) {
+    return (vercelDeployment.startsWith('http')
+      ? vercelDeployment
+      : 'https://' + vercelDeployment
+    ).replace(/\/+$/, '')
+  }
+
+  return configured?.replace(/\/+$/, '') || 'http://localhost:3000'
+})()
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -341,10 +369,11 @@ export default buildConfig({
     Users,
   ],
   endpoints: [advisorMetricsEndpoint, marketingMetricsEndpoint, marketingConfigEndpoint],
-  cors: [getServerSideURL()].filter(Boolean),
+  cors: [payloadServerURL].filter(Boolean),
   globals: [HomePage, Header, Footer, ProductCategories, ContentAISettings, AdvisorSettings],
   plugins: [...plugins, ...blobStoragePlugins],
   secret: process.env.PAYLOAD_SECRET,
+  serverURL: payloadServerURL,
   // Register the adapter even when the key is absent. Email attempts then fail
   // explicitly instead of Payload logging message bodies to serverless console.
   email: resendEmailAdapter,
