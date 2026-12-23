@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import type { Locale } from '@/i18n/routing'
 import type { MarketingPageData, ProductData } from '@/data/marketing'
+import { getProductSpecs } from '@/data/productSpecs'
 import { BrandLogo } from '@/components/BrandLogo'
 import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
@@ -35,7 +36,7 @@ function buildPageSchema(locale: Locale, title: string, description: string, pat
         url: base + '/' + locale + path,
         name: title,
         description,
-        inLanguage: locale,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         isPartOf: { '@id': base + '/#website' },
         about: { '@id': base + '/#business' },
       },
@@ -70,6 +71,7 @@ const labels = {
     request: 'درخواست مشاوره فنی',
     more: 'اطلاعات بیشتر',
     features: 'نکات و قابلیت‌ها',
+    specs: 'مشخصات و دامنه ارائه',
     applicationsTitle: 'کاربردها',
     details: 'معرفی محصول',
     contactTitle: 'برای انتخاب ظرفیت و مدل مناسب راهنمایی بگیرید',
@@ -85,6 +87,7 @@ const labels = {
     request: 'Request technical advice',
     more: 'Learn more',
     features: 'Key considerations',
+    specs: 'Specifications and available range',
     applicationsTitle: 'Applications',
     details: 'Product overview',
     contactTitle: 'Get help selecting the right capacity and model',
@@ -100,6 +103,7 @@ const labels = {
     request: 'اطلب استشارة فنية',
     more: 'اعرف المزيد',
     features: 'النقاط والخصائص',
+    specs: 'المواصفات ونطاق التوريد',
     applicationsTitle: 'مجالات الاستخدام',
     details: 'نظرة عامة على المنتج',
     contactTitle: 'احصل على مساعدة لاختيار السعة والطراز المناسبين',
@@ -237,6 +241,7 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
   const title = product.title
   const description = product.excerpt
   const path = '/products/' + product.slug
+  const specs = getProductSpecs(product.slug, locale)
   const base = getServerSideURL()
   const pageUrl = base + '/' + locale + path
   const absoluteImage = product.image?.startsWith('http')
@@ -255,8 +260,14 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
         category: product.category,
         brand: { '@type': 'Brand', name: 'TBM' },
         manufacturer: { '@id': base + '/#business' },
+        mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl + '#webpage' },
         additionalProperty: [
           { '@type': 'PropertyValue', name: 'Category', value: product.category },
+          ...specs.map((spec) => ({
+            '@type': 'PropertyValue',
+            name: spec.label,
+            value: spec.value,
+          })),
           ...product.features.slice(0, 6).map((feature) => ({
             '@type': 'PropertyValue',
             name: 'Feature',
@@ -270,7 +281,7 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
         url: pageUrl,
         name: title,
         description,
-        inLanguage: locale,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         mainEntity: { '@id': pageUrl + '#product' },
         isPartOf: { '@id': base + '/#website' },
       },
@@ -282,14 +293,19 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
           { '@type': 'ListItem', position: 3, name: product.title, item: pageUrl },
         ],
       },
-      {
-        '@type': 'FAQPage',
-        mainEntity: product.faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-        })),
-      },
+      ...(product.faqs.length
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': pageUrl + '#faq',
+              mainEntity: product.faqs.map((faq) => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+              })),
+            },
+          ]
+        : []),
     ],
   }
 
@@ -353,6 +369,25 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
           <h2>{product.title}</h2>
           {product.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </section>
+
+        {specs.length ? (
+          <section className={styles.productSpecsSection} aria-labelledby="product-specs-title">
+            <div className={styles.sectionHeader}>
+              <div>
+                <p className={styles.sectionEyebrow}>{t.specs}</p>
+                <h2 id="product-specs-title">{t.specs}</h2>
+              </div>
+            </div>
+            <dl className={styles.productSpecsGrid}>
+              {specs.map((spec) => (
+                <div key={spec.label}>
+                  <dt>{spec.label}</dt>
+                  <dd>{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ) : null}
 
         <div className={styles.productInfoGrid} data-motion="stagger" data-motion-tilt="true">
           <section className={styles.infoPanel}>

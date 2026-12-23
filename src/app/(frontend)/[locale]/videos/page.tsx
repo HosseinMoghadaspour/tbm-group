@@ -9,6 +9,7 @@ import { DepthDecor } from '@/components/DepthDecor'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
+import { buildAlternates, localizedUrl, schemaLanguage } from '@/utilities/seo'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -58,20 +59,12 @@ const formatDuration = (seconds: number): string => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const t = copy[locale] ?? copy.fa
-  const canonical = '/' + locale + '/videos'
+  const canonical = localizedUrl(locale, '/videos')
 
   return {
     title: { absolute: withBrand(t.title) },
     description: t.intro,
-    alternates: {
-      canonical,
-      languages: {
-        'fa-IR': '/fa/videos',
-        en: '/en/videos',
-        ar: '/ar/videos',
-        'x-default': '/fa/videos',
-      },
-    },
+    alternates: buildAlternates({ locale, path: '/videos' }),
     openGraph: mergeOpenGraph({
       type: 'website',
       title: t.title,
@@ -99,7 +92,7 @@ export default async function VideosPage({ params }: Props) {
         url: canonical,
         name: t.title,
         description: t.intro,
-        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
+        inLanguage: schemaLanguage(locale),
         isPartOf: { '@id': base + '/#website' },
         about: { '@id': base + '/#business' },
       },

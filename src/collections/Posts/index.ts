@@ -231,6 +231,61 @@ export const Posts: CollectionConfig<'posts'> = {
       ],
     },
     {
+      name: 'editorial',
+      type: 'group',
+      localized: true,
+      label: {
+        fa: 'نویسنده، رزومه و بازبینی فنی',
+        en: 'Author, expertise and technical review',
+        ar: 'المؤلف والخبرة والمراجعة الفنية',
+      },
+      admin: {
+        description: {
+          fa: 'این اطلاعات در صفحه مقاله به‌عنوان امضای تحریریه و بازبینی فنی نمایش داده می‌شود و در داده ساختاریافته Article ثبت می‌شود.',
+          en: 'Shown on the article page as the editorial byline and technical review, and included in Article structured data.',
+          ar: 'تظهر في صفحة المقال كتوقيع تحريري ومراجعة فنية وتُدرج في البيانات المهيكلة للمقال.',
+        },
+      },
+      fields: [
+        {
+          name: 'authorName',
+          type: 'text',
+          label: { fa: 'نام نویسنده / تیم فنی', en: 'Author / technical team', ar: 'اسم المؤلف / الفريق الفني' },
+        },
+        {
+          name: 'authorRole',
+          type: 'text',
+          label: { fa: 'سمت یا تخصص نویسنده', en: 'Author role / expertise', ar: 'دور المؤلف / تخصصه' },
+        },
+        {
+          name: 'authorBio',
+          type: 'textarea',
+          label: { fa: 'رزومه تخصصی نویسنده', en: 'Author expertise bio', ar: 'نبذة خبرة المؤلف' },
+        },
+        {
+          name: 'reviewerName',
+          type: 'text',
+          label: { fa: 'نام بازبین فنی', en: 'Technical reviewer', ar: 'المراجع الفني' },
+        },
+        {
+          name: 'reviewerRole',
+          type: 'text',
+          label: { fa: 'سمت بازبین فنی', en: 'Reviewer role', ar: 'دور المراجع الفني' },
+        },
+        {
+          name: 'reviewNote',
+          type: 'textarea',
+          label: { fa: 'یادداشت بازبینی فنی', en: 'Technical review note', ar: 'ملاحظة المراجعة الفنية' },
+        },
+        {
+          name: 'reviewedAt',
+          type: 'date',
+          label: { fa: 'تاریخ بازبینی فنی', en: 'Reviewed at', ar: 'تاريخ المراجعة' },
+          admin: { date: { pickerAppearance: 'dayOnly' } },
+        },
+      ],
+    },
+    {
       name: 'publishedAt',
       type: 'date',
       label: { fa: 'زمان انتشار', en: 'Published at', ar: 'وقت النشر' },

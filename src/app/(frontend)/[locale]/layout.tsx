@@ -24,10 +24,10 @@ import { routing, rtlLocales, type Locale } from '@/i18n/routing'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { contactContent } from '@/data/contact-content'
-import { getSupportPhones, supportTelephoneE164, telHref } from '@/data/support'
 import { socialLinks } from '@/lib/marketing/social'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
+import { buildBusinessSchema } from '@/utilities/schema'
 
 import '../globals.css'
 
@@ -55,64 +55,15 @@ export default async function RootLayout({ children, params }: Args) {
   const siteUrl = getServerSideURL()
   const cmsContact = await getCMSContactContent(locale as Locale)
   const contact = cmsContact ?? contactContent[locale as Locale] ?? contactContent.fa
-  const supportPhones = getSupportPhones(locale as Locale, contact)
-  const e164 = supportTelephoneE164(contact)
-  const callPoint = (
-    phone: string,
-    contactType: string,
-    availableLanguage: string[] = ['Persian', 'English', 'Arabic'],
-  ) => ({
-    '@type': 'ContactPoint',
-    telephone: telHref(phone).replace('tel:', ''),
-    contactType,
-    areaServed: 'IR',
-    availableLanguage,
+  const businessSchema = buildBusinessSchema({
+    contact,
+    sameAs: socialLinks.map((link) => link.href),
   })
 
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': siteUrl + '/#business',
-        name: 'TBM Industrial Group',
-        alternateName: ['گروه صنعتی TBM', 'TBM Group'],
-        url: siteUrl + '/',
-        description: 'TBM Industrial Group, operating since Iranian year 1386 (2007/2008), designs and manufactures power electronics equipment and supplies voltage stabilizers, UPS systems and industrial electrical solutions.',
-        foundingDate: '2007',
-        logo: {
-          '@type': 'ImageObject',
-          url: siteUrl + '/tbm-group-logo.png',
-          width: 500,
-          height: 183,
-        },
-        image: siteUrl + '/tbm-group-logo.png',
-        email: contactContent.fa.emailAddresses.main,
-        telephone: e164,
-        faxNumber: telHref(contact.phoneNumbers.fax || contactContent.fa.phoneNumbers.fax).replace('tel:', ''),
-        geo: {
-          '@type': 'GeoCoordinates',
-          latitude: 32.375985,
-          longitude: 48.392542,
-        },
-        contactPoint: [
-          callPoint(supportPhones.tehran, 'sales'),
-          callPoint(supportPhones.salesPrimary, 'sales'),
-          callPoint(supportPhones.salesSecondary, 'sales'),
-          callPoint(supportPhones.dezful, 'customer support'),
-          callPoint(supportPhones.afterSales, 'technical support'),
-          callPoint(supportPhones.emergency, 'emergency', ['Persian']),
-        ],
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: 'خیابان امام سجاد، نبش شهید مؤمن، پلاک ۷۷/۷۹',
-          addressLocality: 'دزفول',
-          addressRegion: 'خوزستان',
-          addressCountry: 'IR',
-        },
-        areaServed: { '@type': 'Country', name: 'Iran' },
-        ...(socialLinks.length ? { sameAs: socialLinks.map((link) => link.href) } : {}),
-      },
+      businessSchema,
       {
         '@type': 'WebSite',
         '@id': siteUrl + '/#website',

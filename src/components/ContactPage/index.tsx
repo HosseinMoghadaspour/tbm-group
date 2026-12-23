@@ -21,11 +21,7 @@ import { ContactRequestForm } from './ContactRequestForm'
 import styles from './contact.module.css'
 
 import { contactContent, type ContactCopy } from '@/data/contact-content'
-import {
-  getSupportChannels,
-  supportHours,
-  telHref,
-} from '@/data/support'
+import { supportHours, telHref } from '@/data/support'
 import { getServerSideURL } from '@/utilities/getURL'
 
 const mapUrl = 'https://www.google.com/maps/search/?api=1&query=32.375985%2C48.392542'
@@ -113,62 +109,17 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
   const pageUrl = baseUrl + '/' + locale + '/contact'
   const { emailAddresses, phoneNumbers } = t
   const tel = telHref
-  const channels = getSupportChannels(locale, t)
 
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'LocalBusiness',
-        '@id': baseUrl + '/#business',
-        name: 'گروه صنعتی TBM',
-        alternateName: ['TBM Industrial Group', 'TBM Group'],
-        url: baseUrl + '/',
-        email: emailAddresses.main,
-        telephone: [...new Set(channels.map((channel) => channel.tel.replace('tel:', '')))],
-        faxNumber: phoneNumbers.fax ? tel(phoneNumbers.fax).replace('tel:', '') : undefined,
-        image: baseUrl + '/tbm-group-logo.png',
-        logo: baseUrl + '/tbm-group-logo.png',
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: 'خیابان امام سجاد، نبش شهید مؤمن، پلاک ۷۷/۷۹',
-          addressLocality: 'دزفول',
-          addressRegion: 'خوزستان',
-          addressCountry: 'IR',
-        },
-        geo: {
-          '@type': 'GeoCoordinates',
-          latitude: 32.375985,
-          longitude: 48.392542,
-        },
-        hasMap: mapUrl,
-        areaServed: { '@type': 'Country', name: 'Iran' },
-        openingHoursSpecification: [
-          {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
-            opens: '08:00',
-            closes: '17:00',
-          },
-        ],
-        contactPoint: [
-          ...channels.map((channel) => ({
-            '@type': 'ContactPoint',
-            telephone: channel.tel.replace('tel:', ''),
-            contactType: channel.id === 'afterSales' ? 'technical support' : channel.id === 'emergency' ? 'emergency' : channel.id === 'dezful' ? 'customer support' : 'sales',
-            email: channel.id === 'afterSales' ? emailAddresses.main : emailAddresses.sales,
-            areaServed: 'IR',
-            availableLanguage: channel.id === 'emergency' ? ['Persian'] : ['Persian', 'English', 'Arabic'],
-          })),
-        ],
-      },
       {
         '@type': 'ContactPage',
         '@id': pageUrl + '#webpage',
         url: pageUrl,
         name: t.title,
         description: t.intro,
-        inLanguage: locale,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         about: { '@id': baseUrl + '/#business' },
         mainEntity: { '@id': baseUrl + '/#business' },
       },
@@ -181,6 +132,7 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
       },
       {
         '@type': 'FAQPage',
+        '@id': pageUrl + '#faq',
         mainEntity: t.faq.map((item) => ({
           '@type': 'Question',
           name: item.q,

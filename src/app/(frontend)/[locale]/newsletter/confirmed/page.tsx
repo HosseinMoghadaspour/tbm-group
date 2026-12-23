@@ -5,6 +5,7 @@ import { BrandLogo } from '@/components/BrandLogo'
 import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import type { Locale } from '@/i18n/routing'
+import { localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
 
 type Props = {
   params: Promise<{ locale: Locale }>
@@ -84,8 +85,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = copy[locale] ?? copy.fa
   return {
     title: t.confirmed.title + ' | TBM Group',
-    robots: { index: false, follow: false },
-    alternates: { canonical: '/' + locale + '/newsletter/confirmed' },
+    description: t.confirmed.text,
+    robots: NOINDEX_ROBOTS,
+    alternates: { canonical: localizedUrl(locale, '/newsletter/confirmed') },
   }
 }
 

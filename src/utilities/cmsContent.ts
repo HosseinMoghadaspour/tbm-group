@@ -1,8 +1,8 @@
 import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import type { Locale } from '@/i18n/routing'
-import type { MarketingPageData, ProductData } from '@/data/marketing'
+import { routing, type Locale } from '@/i18n/routing'
+import { productCatalog, type MarketingPageData, type ProductData } from '@/data/marketing'
 import type { HomeCopy } from '@/data/home-content'
 import { contactContent, type ContactCopy } from '@/data/contact-content'
 import { normalizeOfficialStartYearValue } from '@/utilities/normalizeOfficialStartYear'
@@ -39,16 +39,68 @@ const localUnsplashImages: Record<string, string> = {
   'photo-1497366754035-f200968a6e72': '/images/tbm/office-building.webp',
 }
 
-function normalizeCMSImageURL(value: unknown, fallback = '/images/tbm/engineering.webp'): string {
-  const url = asText(value).trim()
+const externalImageFallbacks: Array<[RegExp, string]> = [
+  [/stabilizer-relay|relay.*stabilizer/i, '/images/tbm/stabilizer-relay.webp'],
+  [/stabilizer-servo|servo.*stabilizer/i, '/images/tbm/stabilizer-servo.webp'],
+  [/stabilizer-static|static.*stabilizer/i, '/images/tbm/stabilizer-static.webp'],
+  [/stabilizer|stabilis|استابل|مثبت/i, '/images/tbm/stabilizer-hybrid.webp'],
+  [/ups|یو پی اس|backup-power/i, '/images/tbm/ups-online.webp'],
+  [/generator|diesel|دیزل|ژنراتور/i, '/images/tbm/generator-diesel.webp'],
+  [/solar|خورشید|photovoltaic/i, '/images/tbm/solar-farm.webp'],
+  [/panel|تابلو/i, '/images/tbm/panel-room.webp'],
+  [/avr|regulator/i, '/images/tbm/avr-module.webp'],
+  [/medical|health/i, '/images/tbm/healthcare.webp'],
+  [/data-?cent(er|re)/i, '/images/tbm/data-center.webp'],
+  [/oil|gas|petro/i, '/images/tbm/oil-gas.webp'],
+]
+
+/**
+ * Converts CMS image fields to same-origin local assets. Imported legacy
+ * records may point to old WordPress/Unsplash/external URLs that are slow or
+ * unavailable for Iranian visitors and break Next Image optimisation; those
+ * URLs are mapped to bundled WebP assets instead of being hotlinked.
+ */
+export function normalizeCMSImageURL(value: unknown, fallback = '/images/tbm/engineering.webp'): string {
+  const url = asText(value).trim().replace(/\\/g, '/')
   if (!url) return fallback
+  if (url.startsWith('/') && !url.startsWith('//')) return url
+  if (url.startsWith('//')) return fallback
 
-  const unsplashPhoto = url.match(/^https?:\/\/images\.unsplash\.com\/(photo-[^/?#]+)/i)?.[1]
-  if (!unsplashPhoto) return url
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return fallback
+  }
 
-  // Older CMS records may still contain Unsplash URLs. Replace known legacy
-  // photos with same-origin assets so visitors in Iran never need Unsplash.
-  return localUnsplashImages[unsplashPhoto] ?? fallback
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return fallback
+
+  if (/^\/images\/(?:tbm|clients)\//i.test(parsed.pathname)) {
+    return parsed.pathname
+  }
+
+  const unsplashPhoto =
+    parsed.hostname === 'images.unsplash.com'
+      ? parsed.pathname.match(/^\/?(photo-[^/]+)/i)?.[1]
+      : undefined
+  if (unsplashPhoto) return localUnsplashImages[unsplashPhoto] ?? fallback
+
+  const haystack = decodeURIComponent(parsed.pathname + ' ' + parsed.search)
+  const mapped = externalImageFallbacks.find(([pattern]) => pattern.test(haystack))
+  return mapped?.[1] ?? fallback
+}
+
+const productImageFallback = (slug: string, categorySlug = ''): string => {
+  const value = `${slug} ${categorySlug}`
+  if (/relay/i.test(value)) return '/images/tbm/stabilizer-relay.webp'
+  if (/servo/i.test(value)) return '/images/tbm/stabilizer-servo.webp'
+  if (/static/i.test(value)) return '/images/tbm/stabilizer-static.webp'
+  if (/hybrid|stabiliz/i.test(value)) return '/images/tbm/stabilizer-hybrid.webp'
+  if (/ups/i.test(value)) return '/images/tbm/ups-online.webp'
+  if (/solar/i.test(value)) return '/images/tbm/solar-farm.webp'
+  if (/panel/i.test(value)) return '/images/tbm/panel-room.webp'
+  if (/generator|diesel|avr/i.test(value)) return '/images/tbm/generator-diesel.webp'
+  return '/images/tbm/engineering.webp'
 }
 
 export async function getCMSPage(slug: string, locale: Locale): Promise<SitePageDoc | null> {
@@ -62,12 +114,15 @@ export async function getCMSPage(slug: string, locale: Locale): Promise<SitePage
       depth: 0,
       limit: 1,
       locale,
+      fallbackLocale: false,
       overrideAccess: false,
       pagination: false,
       where: { slug: { equals: slug } },
     })
     const page = result.docs[0] ?? null
-    if (!page || slug !== 'about') return page
+    if (!page) return null
+    if (!asText(asRecord(page.content).title)) return null
+    if (slug !== 'about') return page
 
     // Previously seeded CMS content can outlive bundled copy. Normalize only
     // the About page's textual content so older start-year claims don't leak
@@ -136,6 +191,7 @@ export async function getCMSProductCatalog(locale: Locale): Promise<ProductData[
       depth: 0,
       limit: 100,
       locale,
+      fallbackLocale: false,
       overrideAccess: false,
       pagination: false,
       sort: 'sortOrder',
@@ -146,7 +202,8 @@ export async function getCMSProductCatalog(locale: Locale): Promise<ProductData[
       const content = asRecord(doc.content)
       const title = asText(content.title)
       const slug = asText(doc.slug)
-      if (!title || !slug) return []
+      const excerpt = asText(content.excerpt)
+      if (!title || !slug || !excerpt) return []
 
       return [{
         ...(asText(content.metaTitle) ? { metaTitle: asText(content.metaTitle) } : {}),
@@ -154,9 +211,9 @@ export async function getCMSProductCatalog(locale: Locale): Promise<ProductData[
         slug,
         title,
         category: asText(content.category),
-        excerpt: asText(content.excerpt),
+        excerpt,
         description: textItems(content.description),
-        image: normalizeCMSImageURL(content.image),
+        image: normalizeCMSImageURL(content.image, productImageFallback(slug, asText(content.category))),
         features: textItems(content.features),
         applications: textItems(content.applications),
         faqs: asArray(content.faqs).map((item) => ({
@@ -175,6 +232,42 @@ export async function getCMSProduct(slug: string, locale: Locale): Promise<Produ
   return products.find((product) => product.slug === slug) ?? null
 }
 
+export async function getAvailableProductLocales(slug: string): Promise<Locale[]> {
+  const cmsCatalogs = await Promise.all(
+    routing.locales.map(async (locale) => [locale, await getCMSProductCatalog(locale)] as const),
+  )
+  return routing.locales.filter((locale) => {
+    const fallbackExists = (productCatalog[locale] ?? []).some((product) => product.slug === slug)
+    if (fallbackExists) return true
+    const cmsCatalog = cmsCatalogs.find(([code]) => code === locale)?.[1] ?? []
+    return cmsCatalog.some((product) => product.slug === slug)
+  })
+}
+
+export async function getPublishedBlockPagesForLocale(
+  locale: Locale,
+): Promise<{ slug: string; updatedAt?: string | null }[]> {
+  try {
+    const payload = await getPayload({ config })
+    const result = await payload.find({
+      collection: 'pages',
+      draft: false,
+      locale,
+      fallbackLocale: false,
+      limit: 1000,
+      pagination: false,
+      overrideAccess: false,
+      where: { _status: { equals: 'published' } },
+      select: { slug: true, title: true, updatedAt: true },
+    })
+    return (result.docs as unknown as { slug?: string | null; title?: string | null; updatedAt?: string | null }[])
+      .filter((page) => Boolean(page.slug && page.title))
+      .map((page) => ({ slug: String(page.slug), updatedAt: page.updatedAt }))
+  } catch {
+    return []
+  }
+}
+
 export async function getCMSHomeCopy(locale: Locale): Promise<HomeCopy | null> {
   try {
     const payload = await getPayload({ config })
@@ -185,6 +278,7 @@ export async function getCMSHomeCopy(locale: Locale): Promise<HomeCopy | null> {
       slug: 'home-page',
       depth: 0,
       locale,
+      fallbackLocale: false,
       overrideAccess: false,
     })
 

@@ -6,6 +6,7 @@ import { marketingPages } from '@/data/marketing'
 import type { Locale } from '@/i18n/routing'
 import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -23,16 +24,14 @@ export default async function AboutPage({ params }: Props) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
-  const canonical = '/' + locale + '/about'
+  const canonical = localizedUrl(locale, '/about')
+  const alternates = buildAlternates({ locale, path: '/about' })
 
   if (locale === 'fa') {
     return {
       title: aboutContentFa.metaTitle,
       description: aboutContentFa.metaDescription,
-      alternates: {
-        canonical,
-        languages: { 'fa-IR': '/fa/about', en: '/en/about', ar: '/ar/about', 'x-default': '/fa/about' },
-      },
+      alternates,
       openGraph: mergeOpenGraph({
         type: 'website',
         siteName: 'TBM Group',
@@ -62,10 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: metaTitle,
     description: metaDescription,
-    alternates: {
-      canonical,
-      languages: { 'fa-IR': '/fa/about', en: '/en/about', ar: '/ar/about', 'x-default': '/fa/about' },
-    },
+    alternates,
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',

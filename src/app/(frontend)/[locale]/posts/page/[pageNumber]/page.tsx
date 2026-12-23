@@ -5,6 +5,8 @@ import PageClient from '../../page.client'
 import { PostsArchiveExplorer } from '../../PostsArchiveExplorer'
 import type { Locale } from '@/i18n/routing'
 import { getPostsArchiveData } from '@/utilities/archiveContent'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 export const revalidate = 600
 
@@ -55,7 +57,7 @@ export default async function PostsPageNumber({ params, searchParams }: Args) {
         url: pageUrl,
         name: copy[locale].title + ' – ' + pageNumber,
         description,
-        inLanguage: locale,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         isPartOf: { '@id': baseUrl + '/#website' },
         mainEntity: {
           '@type': 'ItemList',
@@ -107,13 +109,20 @@ export default async function PostsPageNumber({ params, searchParams }: Args) {
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { locale, pageNumber } = await params
-  const canonical = '/' + locale + '/posts/page/' + pageNumber
+  const canonical = localizedUrl(locale, '/posts/page/' + pageNumber)
   const t = copy[locale]
 
   return {
     title: t.title + ' – ' + pageNumber,
     description: t.description,
-    alternates: { canonical },
+    alternates: buildAlternates({ locale, path: '/posts/page/' + pageNumber }),
+    openGraph: mergeOpenGraph({
+      type: 'website',
+      siteName: 'TBM Group',
+      title: t.title + ' – ' + pageNumber,
+      description: t.description,
+      url: canonical,
+    }),
     robots: { index: true, follow: true },
   }
 }

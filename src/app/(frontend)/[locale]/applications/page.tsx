@@ -5,6 +5,8 @@ import type { Locale } from '@/i18n/routing'
 import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
+import { buildAlternates, localizedUrl, schemaLanguage } from '@/utilities/seo'
+import { portfolioContent } from '@/data/portfolio'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -26,9 +28,27 @@ export default async function ApplicationsPage({ params }: Props) {
         '@id': url + '#webpage',
         url,
         name: title,
-        inLanguage: locale,
+        inLanguage: schemaLanguage(locale),
         isPartOf: { '@id': base + '/#website' },
         about: { '@id': base + '/#business' },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: portfolioContent[locale].groups.reduce(
+            (total, group) => total + group.projects.length,
+            0,
+          ),
+          itemListElement: portfolioContent[locale].groups.flatMap((group) =>
+            group.projects.map((project) => ({
+              '@type': 'ListItem',
+              name: project.name,
+              item: {
+                '@type': 'Thing',
+                name: project.name,
+                description: `${group.title} — ${project.city}`,
+              },
+            })),
+          ),
+        },
       },
       {
         '@type': 'BreadcrumbList',
@@ -54,7 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const page = await getCMSPage('applications', locale) ?? await getCMSPage('projects', locale)
   const data = toMarketingPageData(page) ?? marketingPages[locale].projects
-  const canonical = '/' + locale + '/applications'
+  const canonical = localizedUrl(locale, '/applications')
   const title =
     locale === 'en'
       ? 'Industrial Applications and Solutions | TBM Group'
@@ -68,15 +88,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: metaTitle,
     description: metaDescription,
-    alternates: {
-      canonical,
-      languages: {
-        'fa-IR': '/fa/applications',
-        en: '/en/applications',
-        ar: '/ar/applications',
-        'x-default': '/fa/applications',
-      },
-    },
+    alternates: buildAlternates({ locale, path: '/applications' }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',

@@ -8,6 +8,7 @@ import type { Locale } from '@/i18n/routing'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
+import { buildAlternates, localizedUrl, schemaLanguage } from '@/utilities/seo'
 
 const content = {
   fa: {
@@ -110,17 +111,13 @@ type Props = { params: Promise<{ locale: Locale }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const t = content[locale] ?? content.fa
-  const canonical = '/' + locale + '/privacy'
-  const languages: Record<string, string> = {}
-  for (const localeCode of ['fa', 'en', 'ar'] as const) {
-    languages[localeCode === 'fa' ? 'fa-IR' : localeCode] = '/' + localeCode + '/privacy'
-  }
-  languages['x-default'] = '/fa/privacy'
+  const canonical = localizedUrl(locale, '/privacy')
+  const alternates = buildAlternates({ locale, path: '/privacy' })
 
   return {
     title: { absolute: withBrand(t.title) },
     description: t.intro,
-    alternates: { canonical, languages },
+    alternates,
     robots: { index: true, follow: true },
     openGraph: mergeOpenGraph({
       type: 'website',
@@ -146,7 +143,7 @@ export default async function PrivacyPage({ params }: Props) {
         '@id': url + '#webpage',
         url,
         name: t.title,
-        inLanguage: locale,
+        inLanguage: schemaLanguage(locale),
         isPartOf: { '@id': base + '/#website' },
       },
       {

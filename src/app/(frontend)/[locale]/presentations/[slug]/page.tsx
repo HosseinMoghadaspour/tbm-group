@@ -7,7 +7,11 @@ import { DepthDecor } from '@/components/DepthDecor'
 import type { Locale } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { getPresentationBySlug } from '@/utilities/archiveContent'
+import {
+  getAvailablePresentationLocales,
+  getPresentationBySlug,
+} from '@/utilities/archiveContent'
+import { buildAlternates, localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
 
 export const revalidate = 600
 
@@ -67,9 +71,60 @@ export default async function PresentationDetailPage({ params }: Args) {
     presentation.relatedPost && typeof presentation.relatedPost === 'object'
       ? presentation.relatedPost
       : null
+  const base = getServerSideURL()
+  const pageUrl = base + '/' + locale + '/presentations/' + presentation.slug
+  const fileUrl = file?.url ? (/^https?:\/\//i.test(file.url) ? file.url : base + file.url) : undefined
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'PresentationDigitalDocument',
+        '@id': pageUrl + '#presentation',
+        url: pageUrl,
+        name: presentation.title,
+        description: presentation.description || presentation.title,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
+        ...(presentation.publishedAt ? { datePublished: presentation.publishedAt } : {}),
+        ...(fileUrl
+          ? {
+              encoding: {
+                '@type': 'MediaObject',
+                contentUrl: fileUrl,
+                encodingFormat:
+                  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+              },
+            }
+          : {}),
+        publisher: { '@id': base + '/#business' },
+        isPartOf: { '@type': 'WebPage', '@id': pageUrl + '#webpage' },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': pageUrl + '#webpage',
+        url: pageUrl,
+        name: presentation.title,
+        description: presentation.description || undefined,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
+        isPartOf: { '@id': base + '/#website' },
+        about: { '@id': base + '/#business' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: locale === 'fa' ? 'صفحه اصلی' : locale === 'ar' ? 'الرئيسية' : 'Home', item: base + '/' + locale },
+          { '@type': 'ListItem', position: 2, name: t.back, item: base + '/' + locale + '/presentations' },
+          { '@type': 'ListItem', position: 3, name: presentation.title, item: pageUrl },
+        ],
+      },
+    ],
+  }
 
   return (
     <main className="container relative isolate min-h-screen overflow-hidden bg-[#061729] pb-20 pt-32 text-[#f4f7fa] md:pt-36">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+      />
       <DepthDecor variant="orbit" />
       <article className="relative z-[2] mx-auto max-w-4xl">
         <Link
@@ -129,20 +184,24 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { locale, slug } = await params
   const presentation = await queryPresentation(decodeURIComponent(slug), locale)
   if (!presentation) {
-    return { title: 'Presentation | TBM Group', robots: { index: false, follow: true } }
+    return { title: 'Presentation | TBM Group', robots: NOINDEX_ROBOTS }
   }
 
-  const canonical = `/${locale}/presentations/${presentation.slug}`
+  const path = '/presentations/' + presentation.slug
+  const canonical = localizedUrl(locale, path)
+  const availableLocales = await getAvailablePresentationLocales(presentation.slug)
   return {
+    metadataBase: new URL(getServerSideURL()),
     title: presentation.title + ' | TBM Group',
     description: presentation.description || undefined,
-    alternates: { canonical },
+    alternates: buildAlternates({ locale, path, availableLocales }),
     openGraph: mergeOpenGraph({
       type: 'article',
       siteName: 'TBM Group',
       title: presentation.title,
       description: presentation.description || undefined,
-      url: getServerSideURL() + canonical,
+      url: canonical,
     }),
+    robots: { index: true, follow: true },
   }
 }

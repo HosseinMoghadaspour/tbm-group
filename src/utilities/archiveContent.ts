@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Category, Media, Post } from '@/payload-types'
-import type { Locale } from '@/i18n/routing'
+import { routing, type Locale } from '@/i18n/routing'
 import { getDefaultCategories, getDefaultPosts, getDefaultPostBySlug, defaultPostSlugs, defaultCategorySlugs } from '@/data/defaultPosts'
 import { getDefaultVideos, getDefaultVideoBySlug, defaultVideoSlugs } from '@/data/defaultVideos'
 import { getDefaultPresentations, getDefaultPresentationBySlug, defaultPresentationSlugs, type DefaultPresentationDoc } from '@/data/defaultPresentations'
@@ -143,6 +143,7 @@ async function loadArchiveBase(locale: Locale) {
       depth: 1,
       limit: 200,
       locale,
+      fallbackLocale: false,
       overrideAccess: false,
       pagination: false,
       sort: '-publishedAt',
@@ -150,7 +151,9 @@ async function loadArchiveBase(locale: Locale) {
     }),
   ])
   const dbCategories = rawCategories as unknown as Category[]
-  const dbPosts = rawPosts as unknown as ArchivePost[]
+  const dbPosts = (rawPosts as unknown as ArchivePost[]).filter((post) =>
+    Boolean(post?.slug && typeof post.title === 'string' && post.title.trim()),
+  )
 
   const mergedCategoryMap = new Map<string, ArchiveCategory>()
   for (const category of getDefaultCategories(locale)) {
@@ -271,18 +274,74 @@ export async function getArchivePostBySlug(
       draft,
       limit: 1,
       locale,
+      fallbackLocale: false,
       depth: 2,
       overrideAccess: draft,
       pagination: false,
-      where: { slug: { equals: slug } },
+      where: {
+        and: [
+          { slug: { equals: slug } },
+          ...(draft ? [] : [{ _status: { equals: 'published' as const } }]),
+        ],
+      },
     })
     const found = (result.docs?.[0] as Post | undefined) || null
-    if (found) return found
+    if (
+      found &&
+      typeof found.title === 'string' &&
+      found.title.trim() &&
+      found.content &&
+      typeof found.content === 'object'
+    ) {
+      return found
+    }
   } catch {
     // Fall through to bundled default articles.
   }
   if (draft) return null
   return getDefaultPostBySlug(slug, locale)
+}
+
+/**
+ * Lists locales that have a real translation of a published article. Default
+ * bundled articles ship with all three translations; CMS-only translations are
+ * checked with fallback disabled so untranslated locales are never advertised.
+ */
+export async function getAvailablePostLocales(slug: string): Promise<Locale[]> {
+  if (defaultPostSlugs.includes(slug)) return [...routing.locales]
+
+  const available = new Set<Locale>()
+  try {
+    const payload = await getPayload({ config })
+    await Promise.all(
+      routing.locales.map(async (locale) => {
+        const result = await payload.find({
+          collection: 'posts',
+          draft: false,
+          locale,
+          fallbackLocale: false,
+          limit: 1,
+          depth: 0,
+          overrideAccess: false,
+          pagination: false,
+          where: {
+            and: [
+              { slug: { equals: slug } },
+              { _status: { equals: 'published' } },
+            ],
+          },
+          select: { title: true, content: true },
+        })
+        const doc = result.docs?.[0]
+        if (doc && typeof doc.title === 'string' && doc.title.trim() && doc.content) {
+          available.add(locale)
+        }
+      }),
+    )
+  } catch {
+    // Database unavailable: no CMS translation can be advertised.
+  }
+  return routing.locales.filter((locale) => available.has(locale))
 }
 
 export async function getArchiveVideos(locale: Locale): Promise<ArchiveVideoDoc[]> {
@@ -291,14 +350,22 @@ export async function getArchiveVideos(locale: Locale): Promise<ArchiveVideoDoc[
     const payload = await getPayload({ config })
     const result = await payload.find({
       collection: 'videos',
-      where: { _status: { equals: 'published' } },
+      where: {
+        and: [
+          { _status: { equals: 'published' } },
+          { locale: { equals: locale } },
+        ],
+      },
       locale,
+      fallbackLocale: false,
       depth: 1,
       limit: 60,
       sort: '-publishedAt',
       overrideAccess: false,
     })
-    cmsVideos = result.docs as unknown as ArchiveVideoDoc[]
+    cmsVideos = (result.docs as unknown as ArchiveVideoDoc[]).filter((video) =>
+      Boolean(video?.slug && typeof video.title === 'string' && video.title.trim()),
+    )
   } catch {
     cmsVideos = []
   }
@@ -316,18 +383,71 @@ export async function getArchiveVideoBySlug(slug: string, locale: Locale): Promi
     const payload = await getPayload({ config })
     const result = await payload.find({
       collection: 'videos',
-      where: { slug: { equals: slug }, _status: { equals: 'published' } },
+      where: {
+        and: [
+          { slug: { equals: slug } },
+          { _status: { equals: 'published' } },
+          { locale: { equals: locale } },
+        ],
+      },
       locale,
+      fallbackLocale: false,
       depth: 1,
       limit: 1,
       overrideAccess: false,
     })
     const found = (result.docs?.[0] as unknown as ArchiveVideoDoc | undefined) || null
-    if (found) return found
+    if (
+      found &&
+      typeof found.title === 'string' &&
+      found.title.trim() &&
+      found.video &&
+      (typeof found.video === 'number' || typeof found.video === 'object')
+    ) {
+      return found
+    }
   } catch {
     // Fall through to bundled default videos.
   }
   return getDefaultVideoBySlug(slug, locale)
+}
+
+export async function getAvailableVideoLocales(slug: string): Promise<Locale[]> {
+  if (defaultVideoSlugs.includes(slug)) return [...routing.locales]
+
+  const available = new Set<Locale>()
+  try {
+    const payload = await getPayload({ config })
+    await Promise.all(
+      routing.locales.map(async (locale) => {
+        const result = await payload.find({
+          collection: 'videos',
+          draft: false,
+          locale,
+          fallbackLocale: false,
+          limit: 1,
+          depth: 0,
+          overrideAccess: false,
+          pagination: false,
+          where: {
+            and: [
+              { slug: { equals: slug } },
+              { _status: { equals: 'published' } },
+              { locale: { equals: locale } },
+            ],
+          },
+          select: { title: true, video: true },
+        })
+        const doc = result.docs?.[0]
+        if (doc && typeof doc.title === 'string' && doc.title.trim() && doc.video) {
+          available.add(locale)
+        }
+      }),
+    )
+  } catch {
+    // Database unavailable: no CMS translation can be advertised.
+  }
+  return routing.locales.filter((locale) => available.has(locale))
 }
 
 export async function getPresentationsCatalog(locale: Locale): Promise<ArchivePresentation[]> {
@@ -340,10 +460,13 @@ export async function getPresentationsCatalog(locale: Locale): Promise<ArchivePr
       limit: 60,
       sort: '-publishedAt',
       locale,
+      fallbackLocale: false,
       overrideAccess: false,
       where: { locale: { equals: locale } },
     })
-    cmsPresentations = result.docs as unknown as ArchivePresentation[]
+    cmsPresentations = (result.docs as unknown as ArchivePresentation[]).filter((item) =>
+      Boolean(item?.slug && typeof item.title === 'string' && item.title.trim()),
+    )
   } catch {
     cmsPresentations = []
   }
@@ -368,14 +491,18 @@ export async function getPresentationBySlug(
       depth: 1,
       limit: 1,
       locale,
+      fallbackLocale: false,
       overrideAccess: false,
       pagination: false,
       where: {
-        and: [{ slug: { equals: slug } }, { locale: { equals: locale } }],
+        and: [
+          { slug: { equals: slug } },
+          { locale: { equals: locale } },
+        ],
       },
     })
     const found = (result.docs?.[0] as unknown as ArchivePresentation | undefined) || null
-    if (found) return found
+    if (found && typeof found.title === 'string' && found.title.trim()) return found
   } catch {
     // Fall through to bundled default presentations.
   }
@@ -383,103 +510,204 @@ export async function getPresentationBySlug(
   return (fallback as unknown as ArchivePresentation) || null
 }
 
-export async function getAllPostSitemapEntries(): Promise<{ slug: string; updatedAt?: string | null }[]> {
-  const entries = new Map<string, { slug: string; updatedAt?: string | null }>()
-  try {
-    const payload = await getPayload({ config })
-    const result = await payload.find({
-      collection: 'posts',
-      overrideAccess: false,
-      draft: false,
-      depth: 0,
-      limit: 1000,
-      pagination: false,
-      sort: '-updatedAt',
-      where: { _status: { equals: 'published' } },
-      select: { slug: true, updatedAt: true },
-    })
-    for (const post of result.docs as { slug?: string; updatedAt?: string }[]) {
-      if (post.slug) entries.set(post.slug, { slug: post.slug, updatedAt: post.updatedAt })
-    }
-  } catch {
-    // Ignore CMS failure and still expose bundled defaults.
-  }
-  const fallbackLocale = getDefaultPosts('fa')
-  defaultPostSlugs.forEach((slug, index) => {
-    if (!entries.has(slug)) {
-      entries.set(slug, {
-        slug,
-        updatedAt: fallbackLocale[index]?.publishedAt || undefined,
-      })
-    }
-  })
-  return [...entries.values()]
-}
+export async function getAvailablePresentationLocales(slug: string): Promise<Locale[]> {
+  if (defaultPresentationSlugs.includes(slug)) return [...routing.locales]
 
-export async function getAllVideoSitemapEntries(): Promise<{ slug: string; updatedAt?: string | null }[]> {
-  const entries = new Map<string, { slug: string; updatedAt?: string | null }>()
+  const available = new Set<Locale>()
   try {
     const payload = await getPayload({ config })
-    const result = await payload.find({
-      collection: 'videos',
-      overrideAccess: false,
-      draft: false,
-      depth: 0,
-      limit: 1000,
-      pagination: false,
-      sort: '-updatedAt',
-      where: { _status: { equals: 'published' } },
-      select: { slug: true, updatedAt: true },
-    })
-    for (const video of result.docs as { slug?: string; updatedAt?: string }[]) {
-      if (video.slug) entries.set(video.slug, { slug: video.slug, updatedAt: video.updatedAt })
-    }
-  } catch {
-    // Ignore CMS failure and still expose bundled defaults.
-  }
-  defaultVideoSlugs.forEach((slug) => {
-    if (!entries.has(slug)) {
-      const fallback = getDefaultVideos('fa').find((video) => video.slug === slug)
-      entries.set(slug, { slug, updatedAt: fallback?.updatedAt || undefined })
-    }
-  })
-  return [...entries.values()]
-}
-
-export async function getAllPresentationSitemapEntries(): Promise<
-  { slug: string; locale: Locale; updatedAt?: string | null }[]
-> {
-  const entries = new Map<string, { slug: string; locale: Locale; updatedAt?: string | null }>()
-  try {
-    const payload = await getPayload({ config })
-    const result = await payload.find({
-      collection: 'presentations',
-      overrideAccess: false,
-      depth: 0,
-      limit: 1000,
-      pagination: false,
-      sort: '-updatedAt',
-      select: { slug: true, updatedAt: true, locale: true },
-    })
-    for (const item of result.docs as { slug?: string; updatedAt?: string; locale?: Locale }[]) {
-      if (item.slug && item.locale) {
-        entries.set(`${item.locale}:${item.slug}`, {
-          slug: item.slug,
-          locale: item.locale,
-          updatedAt: item.updatedAt,
+    await Promise.all(
+      routing.locales.map(async (locale) => {
+        const result = await payload.find({
+          collection: 'presentations',
+          draft: false,
+          locale,
+          fallbackLocale: false,
+          limit: 1,
+          depth: 0,
+          overrideAccess: false,
+          pagination: false,
+          where: {
+            and: [
+              { slug: { equals: slug } },
+              { locale: { equals: locale } },
+            ],
+          },
+          select: { title: true },
         })
-      }
-    }
+        const doc = result.docs?.[0]
+        if (doc && typeof doc.title === 'string' && doc.title.trim()) {
+          available.add(locale)
+        }
+      }),
+    )
+  } catch {
+    // Database unavailable: no CMS translation can be advertised.
+  }
+  return routing.locales.filter((locale) => available.has(locale))
+}
+
+export async function getAllPostSitemapEntries(): Promise<LocalizedSitemapEntry[]> {
+  const entries = new Map<string, { locales: Set<Locale>; updatedAt?: string | null }>()
+  const defaults = getDefaultPosts('fa')
+  defaultPostSlugs.forEach((slug) => {
+    const fallback = defaults.find((post) => post.slug === slug)
+    entries.set(slug, {
+      locales: new Set(routing.locales),
+      updatedAt: fallback?.updatedAt || fallback?.publishedAt || null,
+    })
+  })
+
+  try {
+    const payload = await getPayload({ config })
+    await Promise.all(
+      routing.locales.map(async (locale) => {
+        const result = await payload.find({
+          collection: 'posts',
+          overrideAccess: false,
+          draft: false,
+          depth: 0,
+          locale,
+          fallbackLocale: false,
+          limit: 1000,
+          pagination: false,
+          sort: '-updatedAt',
+          where: { _status: { equals: 'published' } },
+          select: { slug: true, title: true, updatedAt: true, content: true },
+        })
+        for (const post of result.docs as { slug?: string; title?: string; updatedAt?: string; content?: unknown }[]) {
+          if (!post.slug || !post.title || !post.content) continue
+          const current = entries.get(post.slug) ?? { locales: new Set<Locale>() }
+          current.locales.add(locale)
+          if (post.updatedAt && (!current.updatedAt || post.updatedAt > current.updatedAt)) {
+            current.updatedAt = post.updatedAt
+          }
+          entries.set(post.slug, current)
+        }
+      }),
+    )
   } catch {
     // Ignore CMS failure and still expose bundled defaults.
   }
-  for (const locale of ['fa', 'en', 'ar'] as Locale[]) {
-    for (const item of getDefaultPresentations(locale)) {
-      const key = `${locale}:${item.slug}`
-      if (!entries.has(key)) entries.set(key, { slug: item.slug, locale, updatedAt: item.updatedAt })
-    }
+
+  return [...entries.entries()].map(([slug, entry]) => ({
+    slug,
+    locales: routing.locales.filter((locale) => entry.locales.has(locale)),
+    updatedAt: entry.updatedAt ?? null,
+  }))
+}
+
+export async function getAllVideoSitemapEntries(): Promise<LocalizedSitemapEntry[]> {
+  const entries = new Map<string, { locales: Set<Locale>; updatedAt?: string | null }>()
+  const defaults = getDefaultVideos('fa')
+  defaultVideoSlugs.forEach((slug) => {
+    const fallback = defaults.find((video) => video.slug === slug)
+    entries.set(slug, {
+      locales: new Set(routing.locales),
+      updatedAt: fallback?.updatedAt || fallback?.publishedAt || null,
+    })
+  })
+
+  try {
+    const payload = await getPayload({ config })
+    await Promise.all(
+      routing.locales.map(async (locale) => {
+        const result = await payload.find({
+          collection: 'videos',
+          overrideAccess: false,
+          draft: false,
+          depth: 0,
+          locale,
+          fallbackLocale: false,
+          limit: 1000,
+          pagination: false,
+          sort: '-updatedAt',
+          where: {
+            and: [
+              { _status: { equals: 'published' } },
+              { locale: { equals: locale } },
+            ],
+          },
+          select: { slug: true, title: true, updatedAt: true, locale: true },
+        })
+        for (const video of result.docs as { slug?: string; title?: string; updatedAt?: string; locale?: string }[]) {
+          if (!video.slug || !video.title) continue
+          if (video.locale !== locale) continue
+          const current = entries.get(video.slug) ?? { locales: new Set<Locale>() }
+          current.locales.add(locale)
+          if (video.updatedAt && (!current.updatedAt || video.updatedAt > current.updatedAt)) {
+            current.updatedAt = video.updatedAt
+          }
+          entries.set(video.slug, current)
+        }
+      }),
+    )
+  } catch {
+    // Ignore CMS failure and still expose bundled defaults.
   }
-  return [...entries.values()]
+
+  return [...entries.entries()].map(([slug, entry]) => ({
+    slug,
+    locales: routing.locales.filter((locale) => entry.locales.has(locale)),
+    updatedAt: entry.updatedAt ?? null,
+  }))
+}
+
+export async function getAllPresentationSitemapEntries(): Promise<LocalizedSitemapEntry[]> {
+  const entries = new Map<string, { locales: Set<Locale>; updatedAt?: string | null }>()
+  defaultPresentationSlugs.forEach((slug) => {
+    const variants = routing.locales
+      .map((locale) => getDefaultPresentations(locale).find((item) => item.slug === slug))
+      .filter(Boolean)
+    entries.set(slug, {
+      locales: new Set(routing.locales),
+      updatedAt: variants[0]?.updatedAt || variants[0]?.publishedAt || null,
+    })
+  })
+
+  try {
+    const payload = await getPayload({ config })
+    await Promise.all(
+      routing.locales.map(async (locale) => {
+        const result = await payload.find({
+          collection: 'presentations',
+          overrideAccess: false,
+          draft: false,
+          depth: 0,
+          locale,
+          fallbackLocale: false,
+          limit: 1000,
+          pagination: false,
+          sort: '-updatedAt',
+          where: { locale: { equals: locale } },
+          select: { slug: true, title: true, updatedAt: true, locale: true },
+        })
+        for (const item of result.docs as { slug?: string; title?: string; updatedAt?: string; locale?: string }[]) {
+          if (!item.slug || !item.title || item.locale !== locale) continue
+          const current = entries.get(item.slug) ?? { locales: new Set<Locale>() }
+          current.locales.add(locale)
+          if (item.updatedAt && (!current.updatedAt || item.updatedAt > current.updatedAt)) {
+            current.updatedAt = item.updatedAt
+          }
+          entries.set(item.slug, current)
+        }
+      }),
+    )
+  } catch {
+    // Ignore CMS failure and still expose bundled defaults.
+  }
+
+  return [...entries.entries()].map(([slug, entry]) => ({
+    slug,
+    locales: routing.locales.filter((locale) => entry.locales.has(locale)),
+    updatedAt: entry.updatedAt ?? null,
+  }))
+}
+
+export type LocalizedSitemapEntry = {
+  slug: string
+  locales: Locale[]
+  updatedAt?: string | null
 }
 
 export function defaultCategorySlugsList(): string[] {

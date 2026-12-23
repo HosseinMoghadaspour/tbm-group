@@ -356,7 +356,7 @@ export async function TbmHome({ locale }: { locale: Locale }) {
         url: homeUrl,
         name: t.title,
         description: t.description,
-        inLanguage: locale,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         isPartOf: { '@id': url + '/#website' },
         about: { '@id': url + '/#business' },
       },

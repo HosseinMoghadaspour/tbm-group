@@ -16,6 +16,7 @@ import type { CardPostData } from '@/components/Card'
 import { productCatalog } from '@/data/marketing'
 import { getDefaultPosts } from '@/data/defaultPosts'
 import { getCMSProductCatalog } from '@/utilities/cmsContent'
+import { localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
 
 type Args = {
   params: Promise<{ locale: Locale }>
@@ -279,7 +280,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   return {
     title: locale === 'en' ? 'Search | TBM Group' : locale === 'ar' ? 'البحث | TBM' : 'جستجو در سایت گروه صنعتی TBM',
     description,
-    alternates: { canonical: '/' + locale + '/search' },
-    robots: { index: false, follow: true },
+    alternates: { canonical: localizedUrl(locale, '/search') },
+    robots: NOINDEX_ROBOTS,
   }
 }

@@ -8,7 +8,12 @@ import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
-import { getArchiveVideoBySlug, getArchiveVideos } from '@/utilities/archiveContent'
+import {
+  getArchiveVideoBySlug,
+  getArchiveVideos,
+  getAvailableVideoLocales,
+} from '@/utilities/archiveContent'
+import { buildAlternates, localizedUrl, NOINDEX_ROBOTS, schemaLanguage } from '@/utilities/seo'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
 
@@ -58,27 +63,21 @@ const findVideo = async (slug: string, locale: Locale) => getArchiveVideoBySlug(
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params
   const video = await findVideo(slug, locale)
-  if (!video) return { title: 'Video not found', robots: { index: false } }
+  if (!video) return { title: 'Video not found', robots: NOINDEX_ROBOTS }
 
   const t = copy[locale] ?? copy.fa
-  const canonical = '/' + locale + '/videos/' + slug
+  const canonical = localizedUrl(locale, '/videos/' + slug)
+  const availableLocales = await getAvailableVideoLocales(slug)
   const poster =
     video.poster && typeof video.poster === 'object' ? video.poster.url : undefined
   const title = String(video.title || '')
   const description = String(video.description || video.title || '')
 
   return {
+    metadataBase: new URL(getServerSideURL()),
     title: { absolute: withBrand(title + ' | ' + t.home) },
     description,
-    alternates: {
-      canonical,
-      languages: {
-        'fa-IR': '/fa/videos/' + slug,
-        en: '/en/videos/' + slug,
-        ar: '/ar/videos/' + slug,
-        'x-default': '/fa/videos/' + slug,
-      },
-    },
+    alternates: buildAlternates({ locale, path: '/videos/' + slug, availableLocales }),
     openGraph: mergeOpenGraph({
       type: 'video.other',
       title,
@@ -125,7 +124,7 @@ export default async function VideoPage({ params }: Props) {
         duration: 'PT' + Math.max(1, Math.round(Number(video.duration || 0))) + 'S',
         ...(videoUrl ? { contentUrl: videoUrl } : {}),
         embedUrl: pageUrl,
-        inLanguage: video.locale || locale,
+        inLanguage: schemaLanguage(locale),
         publisher: { '@id': base + '/#business' },
       },
       {

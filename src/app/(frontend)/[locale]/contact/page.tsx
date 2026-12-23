@@ -3,6 +3,7 @@ import type { Locale } from '@/i18n/routing'
 import { ContactPage } from '@/components/ContactPage'
 import { getCMSContactContent } from '@/utilities/cmsContent'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 type PageArgs = {
   params: Promise<{ locale: Locale }>
@@ -40,20 +41,12 @@ export async function generateMetadata({ params }: PageArgs): Promise<Metadata> 
     title: content?.metaTitle || content?.title || fallback.title,
     description: content?.metaDescription || content?.intro || fallback.description,
   }
-  const canonical = '/' + locale + '/contact'
+  const canonical = localizedUrl(locale, '/contact')
 
   return {
     title: meta.title,
     description: meta.description,
-    alternates: {
-      canonical,
-      languages: {
-        'fa-IR': '/fa/contact',
-        en: '/en/contact',
-        ar: '/ar/contact',
-        'x-default': '/fa/contact',
-      },
-    },
+    alternates: buildAlternates({ locale, path: '/contact' }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',

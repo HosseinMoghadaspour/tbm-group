@@ -27,7 +27,7 @@ export async function FAQPage({ locale, content }: { locale: Locale; content?: F
         '@id': canonical + '#faq',
         url: canonical,
         name: t.title,
-        inLanguage: locale,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         mainEntity: items.map((item) => ({
           '@type': 'Question',
           name: item.question,

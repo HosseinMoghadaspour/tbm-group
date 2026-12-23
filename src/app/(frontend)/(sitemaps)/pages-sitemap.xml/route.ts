@@ -1,10 +1,13 @@
 import { getServerSideSitemap } from 'next-sitemap'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { routing } from '@/i18n/routing'
-import { getServerSideURL } from '@/utilities/getURL'
+import { routing, type Locale } from '@/i18n/routing'
 import { productCatalog } from '@/data/marketing'
-import { getCMSProductCatalog } from '@/utilities/cmsContent'
+import {
+  getCMSProductCatalog,
+  getPublishedBlockPagesForLocale,
+} from '@/utilities/cmsContent'
+import { buildSitemapAlternateRefs, localizedUrl } from '@/utilities/seo'
 
 const RESERVED_SLUGS = new Set([
   'home',
@@ -34,6 +37,7 @@ const STATIC_ROUTES = [
   '/applications',
   '/contact',
   '/faq',
+  '/crm',
   '/posts',
   '/videos',
   '/presentations',
@@ -42,81 +46,95 @@ const STATIC_ROUTES = [
 ]
 
 export async function GET() {
-  const payload = await getPayload({ config })
-  const siteUrl = getServerSideURL()
-  const altRefs = (route: string) => [
-    { href: siteUrl + '/fa' + route, hreflang: 'fa-IR' },
-    { href: siteUrl + '/en' + route, hreflang: 'en' },
-    { href: siteUrl + '/ar' + route, hreflang: 'ar' },
-    { href: siteUrl + '/fa' + route, hreflang: 'x-default' },
-  ]
-
-  const results = await payload.find({
-    collection: 'pages',
-    overrideAccess: false,
-    draft: false,
-    depth: 0,
-    limit: 1000,
-    pagination: false,
-    where: { _status: { equals: 'published' } },
-    select: { slug: true, updatedAt: true },
-  })
+  const allLocales = [...routing.locales]
 
   const staticEntries = routing.locales.flatMap((locale) =>
     STATIC_ROUTES.map((route) => ({
-      loc: siteUrl + '/' + locale + route,
-      alternateRefs: altRefs(route),
+      loc: localizedUrl(locale, route),
+      alternateRefs: buildSitemapAlternateRefs(route, allLocales),
     })),
   )
 
-  const cmsEntries = results.docs
-    .filter((page) => Boolean(page?.slug) && !RESERVED_SLUGS.has(String(page.slug)))
-    .flatMap((page) =>
-      routing.locales.map((locale) => ({
-        loc: siteUrl + '/' + locale + '/' + page.slug,
-        lastmod: page.updatedAt || undefined,
-        alternateRefs: altRefs('/' + page.slug),
-      })),
-    )
-
-  // Include both bundled fallback products and every published CMS product,
-  // so newly added product slugs are discoverable without editing this route.
-  const productUpdates = await payload.find({
-    collection: 'products',
-    draft: true,
-    depth: 0,
-    limit: 1000,
-    pagination: false,
-    overrideAccess: true,
-    select: { slug: true, updatedAt: true },
-  })
-  const productLastmod = new Map(
-    productUpdates.docs
-      .filter((product) => Boolean(product.slug))
-      .map((product) => [String(product.slug), product.updatedAt] as const),
-  )
-
-  const productEntriesByLocale = await Promise.all(
+  // Published block pages: only advertise locales where the translated title
+  // and layout actually exist. Never fall back to another language.
+  const blockPages = new Map<string, { locales: Set<Locale>; updatedAt?: string | null }>()
+  await Promise.all(
     routing.locales.map(async (locale) => {
-      const products = new Map(
-        (productCatalog[locale] ?? []).map((product) => [product.slug, product] as const),
-      )
-      for (const product of await getCMSProductCatalog(locale)) {
-        products.set(product.slug, product)
+      const pages = await getPublishedBlockPagesForLocale(locale)
+      for (const page of pages) {
+        if (!page.slug || RESERVED_SLUGS.has(page.slug)) continue
+        const current = blockPages.get(page.slug) ?? { locales: new Set<Locale>() }
+        current.locales.add(locale)
+        if (page.updatedAt && (!current.updatedAt || page.updatedAt > current.updatedAt)) {
+          current.updatedAt = page.updatedAt
+        }
+        blockPages.set(page.slug, current)
       }
-      return [...products.keys()].map((slug) => ({
-        loc: siteUrl + '/' + locale + '/products/' + slug,
-        ...(productLastmod.get(slug) ? { lastmod: productLastmod.get(slug) } : {}),
-        alternateRefs: altRefs('/products/' + slug),
-      }))
     }),
   )
 
+  const cmsPageEntries = [...blockPages.entries()].flatMap(([slug, entry]) => {
+    const available = allLocales.filter((locale) => entry.locales.has(locale))
+    if (!available.length) return []
+    const route = '/' + slug
+    const alternateRefs = buildSitemapAlternateRefs(route, available)
+    return available.map((locale) => ({
+      loc: localizedUrl(locale, route),
+      lastmod: entry.updatedAt || undefined,
+      alternateRefs,
+    }))
+  })
+
+  // Product URLs exist only in locales with a bundled or valid CMS translation.
+  const productLocales = new Map<string, Set<Locale>>()
+  const addProductSlug = (slug: string, locale: Locale) => {
+    const current = productLocales.get(slug) ?? new Set<Locale>()
+    current.add(locale)
+    productLocales.set(slug, current)
+  }
+
+  for (const locale of routing.locales) {
+    for (const product of productCatalog[locale] ?? []) addProductSlug(product.slug, locale)
+    for (const product of await getCMSProductCatalog(locale)) addProductSlug(product.slug, locale)
+  }
+
+  const productLastmod = new Map<string, string | null>()
+  try {
+    const payload = await getPayload({ config })
+    const productUpdates = await payload.find({
+      collection: 'products',
+      draft: false,
+      depth: 0,
+      limit: 1000,
+      pagination: false,
+      overrideAccess: false,
+      where: { isActive: { equals: true } },
+      select: { slug: true, updatedAt: true },
+    })
+    for (const product of productUpdates.docs as { slug?: string; updatedAt?: string | null }[]) {
+      if (product.slug) productLastmod.set(product.slug, product.updatedAt || null)
+    }
+  } catch {
+    // CMS unavailable: still publish bundled products.
+  }
+
+  const productEntries = [...productLocales.entries()].flatMap(([slug, localesSet]) => {
+    const available = allLocales.filter((locale) => localesSet.has(locale))
+    if (!available.length) return []
+    const route = '/products/' + slug
+    const alternateRefs = buildSitemapAlternateRefs(route, available)
+    return available.map((locale) => ({
+      loc: localizedUrl(locale, route),
+      ...(productLastmod.get(slug) ? { lastmod: productLastmod.get(slug) || undefined } : {}),
+      alternateRefs,
+    }))
+  })
+
   const uniqueEntries = new Map(
-    [...staticEntries, ...productEntriesByLocale.flat(), ...cmsEntries].map(
+    [...staticEntries, ...productEntries, ...cmsPageEntries].map(
       (entry) => [entry.loc, entry] as const,
     ),
   )
 
-  return getServerSideSitemap([...uniqueEntries.values()])
+  return getServerSideSitemap([...uniqueEntries.values()], { 'Cache-Control': 'public, max-age=300, s-maxage=300' })
 }

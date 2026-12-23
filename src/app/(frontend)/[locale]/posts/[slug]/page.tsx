@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
 import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
-import { defaultPostSlugs } from '@/data/defaultPosts'
-import { getArchivePostBySlug } from '@/utilities/archiveContent'
+import { defaultPostSlugs, editorialProfileByLocale } from '@/data/defaultPosts'
+import {
+  getArchivePostBySlug,
+  getAvailablePostLocales,
+} from '@/utilities/archiveContent'
+import { schemaLanguage } from '@/utilities/seo'
 import { draftMode } from 'next/headers'
 import { cache } from 'react'
 import RichText from '@/components/RichText'
@@ -16,6 +20,33 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { FileDown } from 'lucide-react'
 import type { Media } from '@/payload-types'
 
+const editorialCopy = {
+  fa: {
+    summary: 'خلاصه مهندسی',
+    author: 'نویسنده',
+    reviewer: 'بازبینی فنی',
+    reviewedAt: 'تاریخ بازبینی',
+    note:
+      'این مقاله بر پایه اطلاعات تأییدشده و اصول عمومی مهندسی تهیه شده است؛ مشخصات مدل و شرایط محل نصب را پیش از خرید با کارشناسان TBM بررسی کنید.',
+  },
+  en: {
+    summary: 'Engineering summary',
+    author: 'Author',
+    reviewer: 'Technical review',
+    reviewedAt: 'Reviewed',
+    note:
+      'This article is based on verified information and general engineering principles. Confirm model specifications and site conditions with TBM specialists before purchase.',
+  },
+  ar: {
+    summary: 'الملخص الهندسي',
+    author: 'الكاتب',
+    reviewer: 'المراجعة الفنية',
+    reviewedAt: 'تاريخ المراجعة',
+    note:
+      'أُعد هذا المقال استناداً إلى معلومات موثقة ومبادئ هندسية عامة. تأكدوا من مواصفات الطراز وظروف الموقع مع متخصصي TBM قبل الشراء.',
+  },
+} as const
+
 const extractText = (value: unknown): string => {
   if (typeof value === 'string') return value
   if (Array.isArray(value)) return value.map(extractText).filter(Boolean).join(' ')
@@ -28,26 +59,38 @@ const extractText = (value: unknown): string => {
 }
 
 export async function generateStaticParams() {
-  const slugs = new Set<string>(defaultPostSlugs)
+  const params = new Map<string, { locale: Locale; slug: string }>()
+  for (const locale of routing.locales) {
+    for (const slug of defaultPostSlugs) params.set(locale + ':' + slug, { locale, slug })
+  }
   try {
     const { getPayload } = await import('payload')
     const { default: config } = await import('@payload-config')
     const payload = await getPayload({ config })
-    const posts = await payload.find({
-      collection: 'posts',
-      draft: false,
-      limit: 1000,
-      overrideAccess: false,
-      pagination: false,
-      select: { slug: true },
-    })
-    posts.docs.forEach(({ slug }) => {
-      if (slug) slugs.add(slug)
-    })
+    await Promise.all(
+      routing.locales.map(async (locale) => {
+        const posts = await payload.find({
+          collection: 'posts',
+          draft: false,
+          locale,
+          fallbackLocale: false,
+          limit: 1000,
+          overrideAccess: false,
+          pagination: false,
+          where: { _status: { equals: 'published' } },
+          select: { slug: true, title: true, content: true },
+        })
+        for (const post of posts.docs as { slug?: string | null; title?: string | null; content?: unknown }[]) {
+          if (post.slug && post.title && post.content) {
+            params.set(locale + ':' + post.slug, { locale, slug: post.slug })
+          }
+        }
+      }),
+    )
   } catch {
     // Bundled default articles are still generated when the CMS is unavailable.
   }
-  return routing.locales.flatMap((locale) => [...slugs].map((slug) => ({ locale, slug })))
+  return [...params.values()]
 }
 
 type Args = { params: Promise<{ locale: Locale; slug?: string }> }
@@ -67,10 +110,19 @@ export default async function PostPage({ params }: Args) {
       : undefined
   const socialImage = heroImage || new URL('/og/tbm-og.png', getServerSideURL()).toString()
   const authorName = post.populatedAuthors?.find((author) => Boolean(author.name))?.name
+  const editorial = {
+    ...editorialProfileByLocale[locale],
+    ...(post.editorial || {}),
+  }
+  const reviewerName = editorial.reviewerName || editorialProfileByLocale[locale].reviewerName
+  const reviewerRole = editorial.reviewerRole || editorialProfileByLocale[locale].reviewerRole
+  const reviewerNote = editorial.reviewNote || editorialProfileByLocale[locale].reviewNote
+  const reviewedAt = editorial.reviewedAt || post.updatedAt || post.publishedAt
   const canonical = getServerSideURL() + url
-  const articleExcerpt = extractText(post.content)
+  const articleBody = extractText(post.content)
     .replace(/\s+/g, ' ')
     .trim()
+  const articleExcerpt = articleBody
     .split(' ')
     .slice(0, 32)
     .join(' ')
@@ -89,16 +141,31 @@ export default async function PostPage({ params }: Args) {
       {
         '@type': 'Article',
         '@id': canonical + '#article',
+        url: canonical,
         headline: locale === 'fa' ? post.meta?.title || post.title : post.title,
         description: articleDescription,
         image: [socialImage],
         datePublished: post.publishedAt || post.createdAt,
         dateModified: post.updatedAt,
-        inLanguage: locale,
+        dateReviewed: reviewedAt || undefined,
+        inLanguage: schemaLanguage(locale),
+        articleBody: articleBody.slice(0, 20000),
         mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-        author: authorName
-          ? { '@type': 'Person', name: authorName }
-          : { '@type': 'Organization', name: 'TBM Industrial Group', '@id': getServerSideURL() + '/#business' },
+        author: {
+          '@type':
+            /تیم|team|فريق|TBM/i.test(editorial.authorName || authorName || '')
+              ? 'Organization'
+              : 'Person',
+          name: editorial.authorName || authorName || 'TBM Industrial Group',
+          ...(editorial.authorRole ? { jobTitle: editorial.authorRole } : {}),
+          ...(editorial.authorBio ? { description: editorial.authorBio } : {}),
+          worksFor: { '@id': getServerSideURL() + '/#business' },
+        },
+        reviewedBy: {
+          '@type': 'Organization',
+          name: reviewerName,
+          ...(reviewerRole ? { description: reviewerRole } : {}),
+        },
         publisher: { '@id': getServerSideURL() + '/#business' },
         articleSection: post.categories?.flatMap((category) =>
           typeof category === 'object' && category !== null ? [category.title] : [],
@@ -127,6 +194,54 @@ export default async function PostPage({ params }: Args) {
         />
         <PostHero post={post} locale={locale} />
         <div className="container py-12 md:py-16">
+          <div className="mx-auto mb-7 max-w-[52rem] rounded-2xl border border-[#c99d55]/30 bg-[#081f33] p-5 md:p-6">
+            {post.meta?.description ? (
+              <div className="mb-5 border-b border-[#c99d55]/20 pb-4">
+                <p className="m-0 mb-1 text-xs font-extrabold text-[#eed19a]">
+                  {editorialCopy[locale].summary}
+                </p>
+                <p className="m-0 text-sm leading-7 text-[#cbd7e2]">{post.meta.description}</p>
+              </div>
+            ) : null}
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <p className="m-0 mb-1 text-[11px] font-extrabold text-[#eed19a]">
+                  {editorialCopy[locale].author}
+                </p>
+                <strong className="block text-sm text-[#f4f7fa]">{editorial.authorName}</strong>
+                {editorial.authorRole ? (
+                  <span className="mt-0.5 block text-xs text-[#aebdcb]">{editorial.authorRole}</span>
+                ) : null}
+                {editorial.authorBio ? (
+                  <p className="mt-2 text-xs leading-6 text-[#9fb1c2]">{editorial.authorBio}</p>
+                ) : null}
+              </div>
+              <div className="rounded-xl border border-[#eed19a]/20 bg-[#0a263d] p-4">
+                <p className="m-0 mb-1 text-[11px] font-extrabold text-[#eed19a]">
+                  {editorialCopy[locale].reviewer}
+                </p>
+                <strong className="block text-sm text-[#f4f7fa]">{reviewerName}</strong>
+                {reviewerRole ? (
+                  <span className="mt-0.5 block text-xs text-[#aebdcb]">{reviewerRole}</span>
+                ) : null}
+                {reviewedAt ? (
+                  <span className="mt-1 block text-[11px] text-[#8ea3b7]">
+                    {editorialCopy[locale].reviewedAt}:{' '}
+                    {new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : locale, {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                      timeZone: 'Asia/Tehran',
+                    }).format(new Date(reviewedAt))}
+                  </span>
+                ) : null}
+                <p className="mt-2 text-xs leading-6 text-[#9fb1c2]">{reviewerNote}</p>
+              </div>
+            </div>
+            <p className="m-0 mt-4 border-t border-[#c99d55]/15 pt-3 text-[11px] leading-6 text-[#879aad]">
+              {editorialCopy[locale].note}
+            </p>
+          </div>
           <div className="prose prose-invert prose-lg mx-auto max-w-[52rem] prose-headings:font-extrabold prose-headings:text-[#f4f7fa] prose-p:text-[#c9d6e2] prose-a:text-[#efd39d] prose-strong:text-white prose-blockquote:border-[#c99d55] prose-img:rounded-xl">
             <RichText data={post.content} enableGutter={false} />
           </div>
@@ -188,10 +303,12 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const post = await queryPostBySlug({ slug: decodedSlug, locale, draft: false })
   if (!post) return { title: 'Article | TBM Group', robots: { index: false, follow: true } }
 
+  const availableLocales = await getAvailablePostLocales(decodedSlug)
   return generateMeta({
     doc: post,
     locale,
     pathname: '/' + locale + '/posts/' + decodedSlug,
+    availableLocales,
   })
 }
 

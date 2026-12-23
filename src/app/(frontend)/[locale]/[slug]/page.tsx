@@ -15,27 +15,21 @@ import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { getServerSideURL } from '@/utilities/getURL'
+import { getPublishedBlockPagesForLocale } from '@/utilities/cmsContent'
+import { localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
 
 export async function generateStaticParams() {
-  const payload = await getPayload({ config: configPromise })
-  const pages = await payload.find({
-    collection: 'pages',
-    draft: false,
-    limit: 1000,
-    overrideAccess: false,
-    pagination: false,
-    select: {
-      slug: true,
-    },
-  })
-
-  const slugs = pages.docs
-    ?.filter((doc) => {
-      return doc.slug !== 'home'
-    })
-    .map(({ slug }) => slug)
-
-  return routing.locales.flatMap((locale) => slugs.map((slug) => ({ locale, slug })))
+  const params = new Map<string, { locale: Locale; slug: string }>()
+  await Promise.all(
+    routing.locales.map(async (locale) => {
+      const pages = await getPublishedBlockPagesForLocale(locale)
+      for (const page of pages) {
+        if (!page.slug) continue
+        params.set(locale + ':' + page.slug, { locale, slug: page.slug })
+      }
+    }),
+  )
+  return [...params.values()]
 }
 
 type Args = {
@@ -59,11 +53,11 @@ export default async function Page({ params: paramsPromise }: Args) {
   })
 
   // Remove this code once your website is seeded
-  if (!page && slug === 'home') {
+  if (!page && slug === 'home' && locale === 'fa') {
     page = homeStatic
   }
 
-  if (!page) {
+  if (!page || !page.title) {
     return <PayloadRedirects url={url} />
   }
 
@@ -81,7 +75,7 @@ export default async function Page({ params: paramsPromise }: Args) {
         url: pageUrl,
         name: pageTitle,
         description: pageDescription,
-        inLanguage: locale,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         isPartOf: { '@id': siteUrl + '/#website' },
         about: { '@id': siteUrl + '/#business' },
       },
@@ -125,28 +119,52 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     locale,
   })
   const pathname = '/' + locale + (decodedSlug === 'home' ? '' : '/' + decodedSlug)
+  if (!page) {
+    return {
+      title: 'Page not found | TBM Group',
+      robots: NOINDEX_ROBOTS,
+      alternates: { canonical: localizedUrl(locale, decodedSlug === 'home' ? '' : '/' + decodedSlug) },
+    }
+  }
+  const availableLocales = (
+    await Promise.all(
+      routing.locales.map(async (code) => {
+        if (code === locale) return code
+        const pages = await getPublishedBlockPagesForLocale(code)
+        return pages.some((item) => item.slug === decodedSlug) ? code : null
+      }),
+    )
+  ).filter((code): code is Locale => Boolean(code))
 
-  return generateMeta({ doc: page, locale, pathname })
+  return generateMeta({ doc: page, locale, pathname, availableLocales })
 }
 
 const queryPageBySlug = cache(async ({ slug, locale }: { slug: string; locale: Locale }) => {
   const { isEnabled: draft } = await draftMode()
 
-  const payload = await getPayload({ config: configPromise })
+  try {
+    const payload = await getPayload({ config: configPromise })
 
-  const result = await payload.find({
-    collection: 'pages',
-    draft,
-    limit: 1,
-    locale,
-    pagination: false,
-    overrideAccess: draft,
-    where: {
-      slug: {
-        equals: slug,
+    const result = await payload.find({
+      collection: 'pages',
+      draft,
+      limit: 1,
+      locale,
+      fallbackLocale: draft ? undefined : false,
+      pagination: false,
+      overrideAccess: draft,
+      where: {
+        slug: {
+          equals: slug,
+        },
       },
-    },
-  })
+    })
 
-  return result.docs?.[0] || null
+    const page = result.docs?.[0] || null
+    if (!page) return null
+    if (!draft && (!page.title || !page.layout || !page.hero)) return null
+    return page
+  } catch {
+    return null
+  }
 })

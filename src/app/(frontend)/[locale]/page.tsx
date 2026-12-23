@@ -3,6 +3,8 @@ import { TbmHome } from '@/components/TbmHome'
 import type { Locale } from '@/i18n/routing'
 import { getCMSHomeCopy } from '@/utilities/cmsContent'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
+
 
 type PageArgs = {
   params: Promise<{ locale: Locale }>
@@ -68,28 +70,21 @@ export async function generateMetadata({ params }: PageArgs): Promise<Metadata> 
     description: cms?.metaDescription || cms?.description || fallback.description,
     keywords: fallback.keywords,
   }
-  const canonicalPath = `/${locale}`
+  const canonical = localizedUrl(locale, '')
+  const alternates = buildAlternates({ locale, path: '' })
 
   return {
     title: seo.title,
     description: seo.description,
     keywords: seo.keywords,
-    alternates: {
-      canonical: canonicalPath,
-      languages: {
-        'fa-IR': '/fa',
-        'en': '/en',
-        'ar': '/ar',
-        'x-default': '/fa',
-      },
-    },
+    alternates,
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       locale: locale === 'fa' ? 'fa_IR' : locale === 'ar' ? 'ar_AR' : 'en_US',
       title: seo.title,
       description: seo.description,
-      url: canonicalPath,
+      url: canonical,
     }),
     twitter: {
       card: 'summary_large_image',
@@ -99,6 +94,7 @@ export async function generateMetadata({ params }: PageArgs): Promise<Metadata> 
     robots: {
       index: true,
       follow: true,
+      googleBot: { index: true, follow: true },
     },
   }
 }

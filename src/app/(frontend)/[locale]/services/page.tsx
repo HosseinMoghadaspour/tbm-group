@@ -4,6 +4,7 @@ import { marketingPages } from '@/data/marketing'
 import type { Locale } from '@/i18n/routing'
 import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const page = await getCMSPage('services', locale)
   const data = toMarketingPageData(page) ?? marketingPages[locale].services
-  const canonical = '/' + locale + '/services'
+  const canonical = localizedUrl(locale, '/services')
   const title =
     locale === 'en'
       ? 'Technical Services | TBM Industrial Group'
@@ -32,10 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: metaTitle,
     description: metaDescription,
-    alternates: {
-      canonical,
-      languages: { 'fa-IR': '/fa/services', en: '/en/services', ar: '/ar/services', 'x-default': '/fa/services' },
-    },
+    alternates: buildAlternates({ locale, path: '/services' }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',

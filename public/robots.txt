@@ -15,6 +15,20 @@ Disallow: /admin/*
 Disallow: /api/*
 Disallow: /next/preview
 
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /api/*
+Disallow: /next/preview
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /api/*
+Disallow: /next/preview
+
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin

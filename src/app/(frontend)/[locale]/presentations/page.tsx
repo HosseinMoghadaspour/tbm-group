@@ -7,6 +7,7 @@ import type { Locale } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getPresentationsCatalog } from '@/utilities/archiveContent'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 export const revalidate = 600
 
@@ -204,25 +205,17 @@ export default async function PresentationsPage({ params }: Args) {
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { locale } = await params
   const t = copy[locale]
-  const canonical = `/${locale}/presentations`
+  const canonical = localizedUrl(locale, '/presentations')
   return {
     title: t.title + ' | TBM Group',
     description: t.description,
-    alternates: {
-      canonical,
-      languages: {
-        'fa-IR': '/fa/presentations',
-        en: '/en/presentations',
-        ar: '/ar/presentations',
-        'x-default': '/fa/presentations',
-      },
-    },
+    alternates: buildAlternates({ locale, path: '/presentations' }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
       title: t.title,
       description: t.description,
-      url: getServerSideURL() + canonical,
+      url: canonical,
     }),
   }
 }

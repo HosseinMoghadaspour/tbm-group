@@ -3,9 +3,15 @@ import { notFound } from 'next/navigation'
 import { ProductDetailPage } from '@/components/MarketingPage'
 import { productCatalog } from '@/data/marketing'
 import { routing, type Locale } from '@/i18n/routing'
-import { getCMSProduct, getCMSProductCatalog } from '@/utilities/cmsContent'
+import {
+  getAvailableProductLocales,
+  getCMSProduct,
+  getCMSProductCatalog,
+} from '@/utilities/cmsContent'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { buildAlternates, localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
+import { getServerSideURL } from '@/utilities/getURL'
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
 
 export async function generateStaticParams() {
@@ -39,25 +45,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     (await getCMSProduct(slug, locale)) ??
     productCatalog[locale]?.find((item) => item.slug === slug)
 
-  if (!product) return { title: { absolute: 'Product | TBM Group' }, robots: { index: false, follow: true } }
-
-  const canonical = '/' + locale + '/products/' + slug
-  const languages: Record<string, string> = {}
-  for (const item of routing.locales) {
-    const localized =
-      (await getCMSProduct(slug, item)) ??
-      productCatalog[item].find((candidate) => candidate.slug === slug)
-    if (localized) languages[item === 'fa' ? 'fa-IR' : item] = '/' + item + '/products/' + slug
+  if (!product) {
+    return { title: { absolute: 'Product | TBM Group' }, robots: NOINDEX_ROBOTS }
   }
-  languages['x-default'] = languages['fa-IR'] || canonical
+
+  const availableLocales = await getAvailableProductLocales(slug)
+  const canonical = localizedUrl(locale, '/products/' + slug)
 
   return {
+    metadataBase: new URL(getServerSideURL()),
     title: { absolute: withBrand(product.metaTitle || product.title) },
     description: product.metaDescription || product.excerpt,
     keywords: locale === 'fa'
       ? [product.title, product.category, 'گروه صنعتی TBM', 'قیمت و مشاوره فنی']
       : [product.title, product.category, 'TBM Industrial Group'],
-    alternates: { canonical, languages },
+    alternates: buildAlternates({ locale, path: '/products/' + slug, availableLocales }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',

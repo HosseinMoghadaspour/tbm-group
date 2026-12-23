@@ -37,7 +37,6 @@ const nextConfig: NextConfig = {
     ],
     qualities: [75, 82, 85, 86, 100],
     remotePatterns: [
-      { protocol: 'https', hostname: 'tbmgroup.ir', pathname: '/wp-content/uploads/**' },
       ...[NEXT_PUBLIC_SERVER_URL].map((item) => {
         const url = new URL(item)
 

@@ -545,6 +545,18 @@ export interface Post {
     description?: string | null;
   };
   /**
+   * Shown on the article page as the editorial byline and technical review, and included in Article structured data.
+   */
+  editorial?: {
+    authorName?: string | null;
+    authorRole?: string | null;
+    authorBio?: string | null;
+    reviewerName?: string | null;
+    reviewerRole?: string | null;
+    reviewNote?: string | null;
+    reviewedAt?: string | null;
+  };
+  /**
    * If empty, the publish time is filled automatically on first publish.
    */
   publishedAt?: string | null;
@@ -2381,6 +2393,17 @@ export interface PostsSelect<T extends boolean = true> {
         title?: T;
         image?: T;
         description?: T;
+      };
+  editorial?:
+    | T
+    | {
+        authorName?: T;
+        authorRole?: T;
+        authorBio?: T;
+        reviewerName?: T;
+        reviewerRole?: T;
+        reviewNote?: T;
+        reviewedAt?: T;
       };
   publishedAt?: T;
   authors?: T;

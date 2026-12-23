@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { WarrantyPage } from '@/components/WarrantyPage'
 import type { Locale } from '@/i18n/routing'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 type Props = {
   params: Promise<{ locale: Locale }>
@@ -34,20 +35,12 @@ export default async function Page({ params }: Props) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const t = meta[locale] ?? meta.fa
-  const canonical = '/' + locale + '/warranty'
+  const canonical = localizedUrl(locale, '/warranty')
 
   return {
     title: t.title,
     description: t.description,
-    alternates: {
-      canonical,
-      languages: {
-        'fa-IR': '/fa/warranty',
-        en: '/en/warranty',
-        ar: '/ar/warranty',
-        'x-default': '/fa/warranty',
-      },
-    },
+    alternates: buildAlternates({ locale, path: '/warranty' }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',

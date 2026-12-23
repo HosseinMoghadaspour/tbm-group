@@ -490,7 +490,7 @@ function buildPageSchema(
         url: base + '/' + locale + path,
         name: title,
         description,
-        inLanguage: locale,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         isPartOf: { '@id': base + '/#website' },
         about: { '@id': base + '/#business' },
         ...(options?.mainEntity ? { mainEntity: options.mainEntity } : {}),
@@ -807,15 +807,20 @@ export function ServicesLandingPage({ locale, data }: { locale: Locale; data: Ma
   const schema = buildPageSchema(locale, displayTitle, displayIntro, '/services', {
     mainEntity: {
       '@type': 'ItemList',
+      numberOfItems: copy.serviceItems.length,
       itemListElement: copy.serviceItems.map((item, index) => ({
         '@type': 'ListItem',
         position: index + 1,
         item: {
           '@type': 'Service',
+          '@id': getServerSideURL() + '/' + locale + '/services#service-' + (index + 1),
           name: item.title,
           description: item.description,
+          serviceType: item.title,
           provider: { '@id': getServerSideURL() + '/#business' },
           areaServed: { '@type': 'Country', name: 'Iran' },
+          availableLanguage: ['Persian', 'English', 'Arabic'],
+          url: getServerSideURL() + '/' + locale + '/services',
         },
       })),
     },

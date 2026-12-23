@@ -1,26 +1,19 @@
 import { getServerSideSitemap } from 'next-sitemap'
-import { routing } from '@/i18n/routing'
-import { getServerSideURL } from '@/utilities/getURL'
 import { getAllPostSitemapEntries } from '@/utilities/archiveContent'
+import { buildSitemapAlternateRefs, localizedUrl } from '@/utilities/seo'
 
 export async function GET() {
-  const siteUrl = getServerSideURL()
-  const altRefs = (route: string) => [
-    { href: siteUrl + '/fa' + route, hreflang: 'fa-IR' },
-    { href: siteUrl + '/en' + route, hreflang: 'en' },
-    { href: siteUrl + '/ar' + route, hreflang: 'ar' },
-    { href: siteUrl + '/fa' + route, hreflang: 'x-default' },
-  ]
-
   const entries = (await getAllPostSitemapEntries())
-    .filter((post) => Boolean(post?.slug))
-    .flatMap((post) =>
-      routing.locales.map((locale) => ({
-        loc: siteUrl + '/' + locale + '/posts/' + post.slug,
+    .filter((post) => Boolean(post?.slug && post.locales?.length))
+    .flatMap((post) => {
+      const route = '/posts/' + post.slug
+      const alternateRefs = buildSitemapAlternateRefs(route, post.locales)
+      return post.locales.map((locale) => ({
+        loc: localizedUrl(locale, route),
         lastmod: post.updatedAt || undefined,
-        alternateRefs: altRefs('/posts/' + post.slug),
-      })),
-    )
+        alternateRefs,
+      }))
+    })
 
-  return getServerSideSitemap(entries)
+  return getServerSideSitemap(entries, { 'Cache-Control': 'public, max-age=300, s-maxage=300' })
 }

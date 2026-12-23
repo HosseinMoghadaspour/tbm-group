@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { CrmPage } from '@/components/CrmPage'
 import type { Locale } from '@/i18n/routing'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 type Props = {
   params: Promise<{ locale: Locale }>
@@ -34,20 +35,12 @@ export default async function Page({ params }: Props) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const t = meta[locale] ?? meta.fa
-  const canonical = '/' + locale + '/crm'
+  const canonical = localizedUrl(locale, '/crm')
 
   return {
     title: t.title,
     description: t.description,
-    alternates: {
-      canonical,
-      languages: {
-        'fa-IR': '/fa/crm',
-        en: '/en/crm',
-        ar: '/ar/crm',
-        'x-default': '/fa/crm',
-      },
-    },
+    alternates: buildAlternates({ locale, path: '/crm' }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',

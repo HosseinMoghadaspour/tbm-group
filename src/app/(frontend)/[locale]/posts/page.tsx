@@ -5,6 +5,7 @@ import { PostsArchiveExplorer } from './PostsArchiveExplorer'
 import type { Locale } from '@/i18n/routing'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getPostsArchiveData } from '@/utilities/archiveContent'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 export const revalidate = 600
 
@@ -51,7 +52,7 @@ export default async function PostsPage({ params, searchParams }: Args) {
         url: pageUrl,
         name: copy[locale].title,
         description,
-        inLanguage: locale,
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         isPartOf: { '@id': baseUrl + '/#website' },
         mainEntity: {
           '@type': 'ItemList',
@@ -102,16 +103,13 @@ export default async function PostsPage({ params, searchParams }: Args) {
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { locale } = await params
-  const canonical = '/' + locale + '/posts'
+  const canonical = localizedUrl(locale, '/posts')
   const t = copy[locale]
 
   return {
     title: t.title,
     description: t.description,
-    alternates: {
-      canonical,
-      languages: { 'fa-IR': '/fa/posts', en: '/en/posts', ar: '/ar/posts', 'x-default': '/fa/posts' },
-    },
+    alternates: buildAlternates({ locale, path: '/posts' }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',

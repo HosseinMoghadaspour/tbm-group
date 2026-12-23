@@ -25,6 +25,7 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { defaultProductCategories, type ProductGroup } from '@/data/productCategories'
 import { buildProductDialogData } from '@/data/productKnowledge'
 import { ProductDialogTrigger } from '@/components/ProductDialog/ProductDialogTrigger'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 import styles from './categories.module.css'
 
@@ -93,20 +94,12 @@ const getTree = async (locale: Locale): Promise<ProductGroup[]> => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const t = copy[locale] ?? copy.fa
-  const canonical = '/' + locale + '/products/categories'
+  const canonical = localizedUrl(locale, '/products/categories')
 
   return {
     title: { absolute: withBrand(t.title) },
     description: t.intro,
-    alternates: {
-      canonical,
-      languages: {
-        'fa-IR': '/fa/products/categories',
-        en: '/en/products/categories',
-        ar: '/ar/products/categories',
-        'x-default': '/fa/products/categories',
-      },
-    },
+    alternates: buildAlternates({ locale, path: '/products/categories' }),
     openGraph: mergeOpenGraph({ type: 'website', title: t.title, description: t.intro, url: canonical }),
     robots: { index: true, follow: true },
   }

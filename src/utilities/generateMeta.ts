@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { Media, Page, Post, Config } from '../payload-types'
 import type { Locale } from '@/i18n/routing'
 import { mergeOpenGraph } from './mergeOpenGraph'
+import { buildAlternates, localizedUrl, NOINDEX_ROBOTS } from './seo'
 import { getServerSideURL } from './getURL'
 import { withBrand } from './seoTitle'
 
@@ -35,8 +36,9 @@ export const generateMeta = async (args: {
   doc: Partial<Page> | Partial<Post> | null
   locale?: Locale
   pathname?: string
+  availableLocales?: Iterable<Locale>
 }): Promise<Metadata> => {
-  const { doc, locale, pathname } = args
+  const { doc, locale, pathname, availableLocales } = args
   const image = getImageURL(doc?.meta?.image)
   const title = doc?.meta?.title || doc?.title || 'TBM Group'
   const pageContent =
@@ -56,24 +58,17 @@ export const generateMeta = async (args: {
         : 'گروه صنعتی TBM؛ تجهیزات الکترونیک قدرت، استابلایزر و UPS.')
   const isArticle = Boolean(doc && 'content' in doc)
 
-  const alternates =
-    pathname && locale
-      ? (() => {
-          const localize = (target: Locale) =>
-            pathname.replace(new RegExp('^/' + locale + '(?=/|$)'), '/' + target) || '/'
-          return {
-            canonical: pathname,
-            languages: {
-              'fa-IR': localize('fa'),
-              en: localize('en'),
-              ar: localize('ar'),
-              'x-default': localize('fa'),
-            },
-          }
-        })()
-      : undefined
+  const routePath = pathname && locale
+    ? pathname.replace(new RegExp('^/' + locale + '(?=/|$)'), '') || ''
+    : pathname || ''
+  const alternates = pathname && locale
+    ? buildAlternates({ locale, path: routePath, availableLocales })
+    : undefined
+  const canonicalUrl =
+    pathname && locale ? localizedUrl(locale, routePath) : getServerSideURL()
 
   return {
+    metadataBase: new URL(getServerSideURL()),
     title: { absolute: withBrand(String(title)) },
     description,
     alternates,
@@ -82,7 +77,7 @@ export const generateMeta = async (args: {
       description,
       images: [{ url: image, alt: String(doc?.title || 'TBM Group') }],
       title,
-      url: pathname ? new URL(pathname, getServerSideURL()).toString() : getServerSideURL(),
+      url: canonicalUrl,
     }),
     twitter: {
       card: 'summary_large_image',
@@ -90,6 +85,8 @@ export const generateMeta = async (args: {
       description,
       images: [image],
     },
-    robots: { index: Boolean(doc), follow: true },
+    robots: doc
+      ? { index: true, follow: true, googleBot: { index: true, follow: true } }
+      : NOINDEX_ROBOTS,
   }
 }

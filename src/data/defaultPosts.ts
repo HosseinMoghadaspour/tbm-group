@@ -76,6 +76,49 @@ const authorName: Record<Locale, string> = {
   ar: 'الفريق الفني لمجموعة TBM الصناعية',
 }
 
+export const editorialProfileByLocale: Record<
+  Locale,
+  {
+    authorName: string
+    authorRole: string
+    authorBio: string
+    reviewerName: string
+    reviewerRole: string
+    reviewNote: string
+  }
+> = {
+  fa: {
+    authorName: authorName.fa,
+    authorRole: 'کارشناسان فنی و مهندسی برق و الکترونیک قدرت',
+    authorBio:
+      'این راهنما توسط تیم فنی گروه صنعتی TBM با تکیه بر تجربه در طراحی، تأمین، نصب و پشتیبانی تجهیزات الکترونیک قدرت و برق صنعتی تهیه شده است.',
+    reviewerName: 'واحد بازبینی فنی TBM',
+    reviewerRole: 'کنترل کیفیت فنی و ایمنی محتوا',
+    reviewNote:
+      'مطالب فنی این مقاله از نظر ایمنی، دقت مفاهیم و پرهیز از ادعاهای تأییدنشده بازبینی شده است. مشخصات نهایی هر محصول را پیش از خرید با کارشناسان TBM تأیید کنید.',
+  },
+  en: {
+    authorName: authorName.en,
+    authorRole: 'Power electronics and electrical engineering specialists',
+    authorBio:
+      'This guide was prepared by the TBM technical team based on experience in designing, supplying, installing and supporting power electronics and industrial electrical equipment.',
+    reviewerName: 'TBM Technical Review Desk',
+    reviewerRole: 'Technical quality and content safety review',
+    reviewNote:
+      'The technical content of this article was reviewed for safety, conceptual accuracy and avoidance of unverified claims. Confirm exact product specifications with TBM specialists before purchase.',
+  },
+  ar: {
+    authorName: authorName.ar,
+    authorRole: 'متخصصو هندسة إلكترونيات القدرة والكهرباء',
+    authorBio:
+      'أُعد هذا الدليل بواسطة الفريق الفني لمجموعة TBM الصناعية استناداً إلى الخبرة في تصميم وتوريد وتركيب ودعم معدات إلكترونيات القدرة والكهرباء الصناعية.',
+    reviewerName: 'مكتب المراجعة الفنية لمجموعة TBM',
+    reviewerRole: 'مراجعة الجودة الفنية وسلامة المحتوى',
+    reviewNote:
+      'رُوجعت المضامين الفنية لهذا المقال من حيث السلامة ودقة المفاهيم وتجنب الادعاءات غير الموثقة. تأكدوا من المواصفات النهائية لكل منتج مع متخصصي TBM قبل الشراء.',
+  },
+}
+
 export function getDefaultCategories(locale: Locale): Category[] {
   return categorySeeds.map((category) => ({
     id: category.id,
@@ -1110,6 +1153,10 @@ function buildDefaultPosts(locale: Locale): Post[] {
       createdAt: seed.publishedAt,
       updatedAt: seed.publishedAt,
       populatedAuthors: [{ id: 'tbm-editorial', name: authorName[locale] }],
+      editorial: {
+        ...editorialProfileByLocale[locale],
+        reviewedAt: seed.publishedAt,
+      },
       _status: 'published',
     } as unknown as Post
   })

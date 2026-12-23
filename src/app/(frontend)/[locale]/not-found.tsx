@@ -1,5 +1,6 @@
 import { Link } from '@/i18n/navigation'
-import { Headphones, Home, Search, ShieldAlert } from 'lucide-react'
+import type { Metadata } from 'next'
+import { Home, Headphones, Search, ShieldAlert } from 'lucide-react'
 import { BrandLogo } from '@/components/BrandLogo'
 import { DepthDecor } from '@/components/DepthDecor'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
@@ -31,6 +32,15 @@ const copy = {
     search: 'البحث في الموقع',
   },
 } satisfies Record<Locale, Record<string, string>>
+
+export const metadata: Metadata = {
+  title: 'صفحه پیدا نشد | گروه صنعتی TBM',
+  robots: {
+    index: false,
+    follow: true,
+    googleBot: { index: false, follow: true },
+  },
+}
 
 export default function NotFound() {
   // Reading the locale from headers makes this page static-to-dynamic at

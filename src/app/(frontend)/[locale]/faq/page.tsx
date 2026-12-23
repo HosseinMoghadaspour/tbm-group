@@ -3,14 +3,19 @@ import { FAQPage } from '@/components/FAQPage'
 import type { Locale } from '@/i18n/routing'
 import { faqContent } from '@/data/faq-content'
 import { faqContentFa } from '@/data/faq-content-fa'
+import { extraCustomerFaqGroups } from '@/data/faq-extra'
 import { getCMSFaqContent } from '@/utilities/cmsContent'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
 async function getFAQPageContent(locale: Locale) {
-  if (locale === 'fa') return faqContentFa
-  return (await getCMSFaqContent(locale)) ?? faqContent[locale]
+  const base = locale === 'fa' ? faqContentFa : ((await getCMSFaqContent(locale)) ?? faqContent[locale])
+  return {
+    ...base,
+    groups: [...base.groups, ...(extraCustomerFaqGroups[locale] ?? [])],
+  }
 }
 
 export default async function FaqRoute({ params }: Props) {
@@ -34,15 +39,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     content.metaDescription ||
     content.intro ||
     'پاسخ پرسش‌های متداول درباره تجهیزات برق و انرژی گروه صنعتی TBM.'
-  const canonical = '/' + locale + '/faq'
+  const canonical = localizedUrl(locale, '/faq')
 
   return {
     title,
     description,
-    alternates: {
-      canonical,
-      languages: { 'fa-IR': '/fa/faq', en: '/en/faq', ar: '/ar/faq', 'x-default': '/fa/faq' },
-    },
+    alternates: buildAlternates({ locale, path: '/faq' }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
