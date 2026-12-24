@@ -1,10 +1,13 @@
 import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 import type { Payload } from 'payload'
 import sharp from 'sharp'
 
 import { generateText, isAiConfigured } from '@/lib/ai/provider'
 import { getEffectiveOpenAiKey, getOpenAiBaseUrl } from '@/lib/ai/credentials'
 import { PUBLISH_TARGETS, isPublishTarget } from '@/lib/marketing/targets'
+import { buildStudioFilm, type FilmScene } from '@/lib/studio/film'
 
 export const STUDIO_PREFIX = '[studio] '
 export type StudioKind = 'article' | 'video'
@@ -161,14 +164,20 @@ async function generateImageBuffer(prompt: string, orientation: 'landscape' | 'p
   }
 }
 
-async function saveMediaFromBuffer(payload: Payload, buffer: Buffer, filename: string, alt: string) {
+async function saveMediaFromBuffer(
+  payload: Payload,
+  buffer: Buffer,
+  filename: string,
+  alt: string,
+  mimetype = 'image/webp',
+) {
   try {
     const media = await payload.create({
       collection: 'media',
       data: { alt } as never,
       file: {
         data: buffer,
-        mimetype: 'image/webp',
+        mimetype,
         name: filename,
         size: buffer.length,
       },
@@ -176,9 +185,44 @@ async function saveMediaFromBuffer(payload: Payload, buffer: Buffer, filename: s
     })
     return media.id
   } catch (error) {
-    payload.logger.error({ err: error, msg: 'Studio media upload failed; continuing without image.' })
+    payload.logger.error({ err: error, msg: 'Studio media upload failed; continuing without file.' })
     return null
   }
+}
+
+async function readMediaBuffer(payload: Payload, id: unknown): Promise<Buffer | null> {
+  if (typeof id !== 'number' && typeof id !== 'string') return null
+  try {
+    const media = (await payload.findByID({
+      collection: 'media',
+      id: id as string | number,
+      depth: 0,
+      overrideAccess: true,
+      disableErrors: true,
+    })) as { url?: string | null; filename?: string | null } | null
+    if (!media) return null
+    if (media.filename) {
+      try {
+        const local = await readFile(path.resolve(process.cwd(), 'public', 'media', media.filename))
+        if (local.byteLength) return local
+      } catch {
+        // Media is stored remotely; fall through to its URL.
+      }
+    }
+    if (media.url) {
+      const absoluteUrl = /^https?:/i.test(media.url)
+        ? media.url
+        : new URL(media.url, process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').toString()
+      const response = await fetch(absoluteUrl, { signal: AbortSignal.timeout(30_000) })
+      if (response.ok) {
+        const buffer = Buffer.from(await response.arrayBuffer())
+        if (buffer.byteLength) return buffer
+      }
+    }
+  } catch {
+    // Cover image is optional for film rendering.
+  }
+  return null
 }
 
 async function askAi(
@@ -234,6 +278,7 @@ export async function listStudioItems(payload: Payload) {
     const kind: StudioKind = generated.studioKind === 'video' ? 'video' : 'article'
     let postInfo: { status?: string | null; slug?: string | null } = {}
     let coverUrl: string | null = null
+    let videoUrl: string | null = null
     if (kind === 'article' && doc.targetId) {
       try {
         const post = await payload.findByID({
@@ -262,6 +307,20 @@ export async function listStudioItems(payload: Payload) {
         coverUrl = null
       }
     }
+    if (typeof generated.videoMediaId === 'number' || typeof generated.videoMediaId === 'string') {
+      try {
+        const media = (await payload.findByID({
+          collection: 'media',
+          id: generated.videoMediaId as string | number,
+          depth: 0,
+          overrideAccess: true,
+          disableErrors: true,
+        })) as { url?: string | null } | null
+        videoUrl = media?.url || null
+      } catch {
+        videoUrl = null
+      }
+    }
     items.push({
       id: String(doc.id),
       kind,
@@ -271,6 +330,12 @@ export async function listStudioItems(payload: Payload) {
       title: generated.title || doc.targetLabel?.replace(STUDIO_PREFIX, '') || 'بدون عنوان',
       data: generated,
       coverUrl,
+      videoUrl,
+      videoDuration: typeof generated.videoDuration === 'number' ? generated.videoDuration : null,
+      videoRecordId:
+        typeof generated.videoRecordId === 'number' || typeof generated.videoRecordId === 'string'
+          ? String(generated.videoRecordId)
+          : null,
       postId: doc.targetId || null,
       postStatus: postInfo.status || null,
       postSlug: postInfo.slug || null,
@@ -461,6 +526,39 @@ Use 5 to 7 scenes with simple, friendly wording.`
     ? await saveMediaFromBuffer(payload, coverBuffer, `studio-video-${hash}.webp`, title)
     : null
 
+  let videoMediaId: string | number | null = null
+  let videoDuration = scenes.reduce((sum, scene) => sum + (Number(scene.duration) || 5), 0)
+  let videoError: string | null = null
+  let videoHasVoiceover = false
+  try {
+    const film = await buildStudioFilm({
+      title,
+      hook: asText(raw.hook, 400),
+      cta: asText(raw.cta, 600),
+      scenes: scenes as FilmScene[],
+      coverBuffer,
+      locale: input.locale,
+      generateSceneImage: (scenePrompt) => generateImageBuffer(scenePrompt, 'portrait'),
+    })
+    videoDuration = film.duration
+    videoHasVoiceover = film.hasAudio
+    const savedVideoId = await saveMediaFromBuffer(
+      payload,
+      film.buffer,
+      `studio-video-${hash}.mp4`,
+      title,
+      'video/mp4',
+    )
+    if (savedVideoId) {
+      videoMediaId = savedVideoId
+    } else {
+      videoError = 'ذخیره فایل فیلم ناموفق بود؛ دوباره تلاش کنید.'
+    }
+  } catch (error) {
+    videoError = error instanceof Error ? error.message.slice(0, 300) : 'ساخت فیلم ناموفق بود.'
+    payload.logger.error({ err: error, msg: 'Studio video film build failed.' })
+  }
+
   const generated = {
     studio: true,
     studioKind: 'video',
@@ -473,6 +571,10 @@ Use 5 to 7 scenes with simple, friendly wording.`
     scenes,
     cta: asText(raw.cta, 600),
     coverId,
+    videoMediaId,
+    videoDuration,
+    videoVoiceover: videoHasVoiceover,
+    videoError,
     destinations: normalizeDestinations(input.destinations),
     published: false,
   }
@@ -492,6 +594,174 @@ Use 5 to 7 scenes with simple, friendly wording.`
   })
 
   return { duplicate: false, item: (await listStudioItems(payload)).find((item) => item.id === String(doc.id)) }
+}
+
+function generatedScenes(value: unknown): FilmScene[] {
+  if (!Array.isArray(value)) return []
+  return (value as Record<string, unknown>[])
+    .map((scene) => ({
+      duration: Number(scene?.duration) || 5,
+      onScreenText: asText(scene?.onScreenText, 300),
+      voiceover: asText(scene?.voiceover, 600),
+      visualPrompt: asText(scene?.visualPrompt, 800),
+    }))
+    .filter((scene) => scene.onScreenText || scene.voiceover || scene.visualPrompt)
+}
+
+async function ensureStudioFilm(
+  payload: Payload,
+  doc: GenerationDoc,
+  generated: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  if (generated.videoMediaId) return generated
+  const title = asText(generated.title, 160) || 'فیلم TBM'
+  const coverBuffer = await readMediaBuffer(payload, generated.coverId)
+  try {
+    const film = await buildStudioFilm({
+      title,
+      hook: asText(generated.hook, 400),
+      cta: asText(generated.cta, 600),
+      scenes: generatedScenes(generated.scenes),
+      coverBuffer,
+      locale: doc.locale || 'fa',
+      generateSceneImage: (scenePrompt) => generateImageBuffer(scenePrompt, 'portrait'),
+    })
+    const videoMediaId = await saveMediaFromBuffer(
+      payload,
+      film.buffer,
+      `studio-video-${asText(generated.promptHash, 40) || doc.id}.mp4`,
+      title,
+      'video/mp4',
+    )
+    if (!videoMediaId) throw new StudioError('ذخیره فایل فیلم ناموفق بود.')
+    const next = {
+      ...generated,
+      videoMediaId,
+      videoDuration: film.duration,
+      videoVoiceover: film.hasAudio,
+      videoError: null,
+      filmBuiltAt: new Date().toISOString(),
+    }
+    await payload
+      .update({
+        collection: 'ai-generations',
+        id: doc.id,
+        overrideAccess: true,
+        data: { generated: next, error: null } as never,
+      })
+      .catch(() => {})
+    return next
+  } catch (error) {
+    if (error instanceof StudioError) throw error
+    const message = error instanceof Error ? error.message.slice(0, 300) : 'ساخت فیلم ناموفق بود.'
+    throw new StudioError('ساخت فیلم ممکن نشد: ' + message)
+  }
+}
+
+async function uniqueVideoSlug(payload: Payload, title: string, hash: string): Promise<string> {
+  const base = slugify(title)
+  let candidate = base === 'tbm-guide' ? `studio-video-${hash.slice(0, 8) || Date.now().toString(36)}` : base
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const found = await payload.find({
+      collection: 'videos',
+      where: { slug: { equals: candidate } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (!found.docs.length) return candidate
+    candidate = `${base === 'tbm-guide' ? 'studio-video' : base}-${hash.slice(0, 4 + attempt * 2) || Date.now().toString(36)}`
+  }
+  return `${base}-${Date.now().toString(36)}`
+}
+
+async function ensureStudioVideoRecord(
+  payload: Payload,
+  doc: GenerationDoc,
+  generated: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
+  if (generated.videoRecordId) return generated
+  if (!generated.videoMediaId) return generated
+  const title = asText(generated.title, 160) || 'فیلم TBM'
+  const hash = asText(generated.promptHash, 40) || String(doc.id)
+  const slug = await uniqueVideoSlug(payload, title, hash)
+  const hashtags = Array.isArray(generated.hashtags)
+    ? (generated.hashtags as unknown[]).map((tag) => asText(tag, 60)).filter(Boolean)
+    : []
+  const caption = [asText(generated.caption, 2000), hashtags.join(' ')].filter(Boolean).join('\n\n').slice(0, 2200)
+  const destinations = normalizeDestinations(generated.destinations)
+  const has = (target: string) => destinations.includes(target)
+  const scenes = generatedScenes(generated.scenes)
+  const sceneDuration = scenes.reduce((sum, scene) => sum + (Number(scene.duration) || 5), 0)
+  const duration = Math.max(
+    3,
+    Math.round(
+      typeof generated.videoDuration === 'number' && generated.videoDuration > 0
+        ? generated.videoDuration
+        : sceneDuration || 15,
+    ),
+  )
+  const record = await payload.create({
+    collection: 'videos',
+    overrideAccess: true,
+    data: {
+      title,
+      slug,
+      description: (asText(generated.hook, 400) || caption || title).slice(0, 500),
+      video: generated.videoMediaId,
+      poster: generated.coverId || null,
+      duration,
+      aspectRatio: '9:16',
+      locale: doc.locale === 'en' || doc.locale === 'ar' ? doc.locale : 'fa',
+      featured: false,
+      publishedAt: new Date().toISOString(),
+      _status: 'published',
+      aiGenerated: true,
+      aiTool: 'TBM Content Studio AI',
+      instagramCaption: caption,
+      postEnabled: has('instagram-post'),
+      storyEnabled: has('instagram-story'),
+      destinationEitaa: has('eitaa'),
+      destinationTelegram: has('telegram'),
+      destinationTelegramStory: has('telegram-story'),
+      destinationBale: has('bale'),
+      destinationWhatsapp: has('whatsapp'),
+      destinationRubika: has('rubika'),
+    } as never,
+  })
+  return {
+    ...generated,
+    videoRecordId: record.id,
+    videoSlug: slug,
+  }
+}
+
+export async function renderStudioVideo(payload: Payload, id: string) {
+  const doc = (await payload.findByID({
+    collection: 'ai-generations',
+    id,
+    depth: 0,
+    overrideAccess: true,
+  })) as unknown as GenerationDoc
+  if (!doc) throw new StudioError('مورد موردنظر پیدا نشد.')
+  const generated = (doc.generated || {}) as Record<string, unknown>
+  if (generated.studioKind !== 'video') {
+    throw new StudioError('ساخت فیلم فقط برای ویدیو مجاز است.')
+  }
+  let next = await ensureStudioFilm(payload, doc, generated)
+  if (doc.status === 'applied') {
+    next = await ensureStudioVideoRecord(payload, doc, next)
+  }
+  await payload.update({
+    collection: 'ai-generations',
+    id: doc.id,
+    overrideAccess: true,
+    data: { generated: next, error: null } as never,
+  })
+  return {
+    ok: true,
+    item: (await listStudioItems(payload)).find((item) => item.id === String(doc.id)) || null,
+  }
 }
 
 async function publishArticlePost(payload: Payload, doc: GenerationDoc) {
@@ -520,18 +790,34 @@ export async function approveStudioItem(
   if (generated.studioKind === 'video') {
     if (doc.status === 'applied') return { ok: true }
     const now = new Date().toISOString()
-    const future = input.scheduledAt && new Date(input.scheduledAt).getTime() > Date.now()
+    let next = await ensureStudioFilm(payload, doc, generated)
+    const future = Boolean(input.scheduledAt && new Date(input.scheduledAt).getTime() > Date.now())
+    if (future) {
+      await payload.update({
+        collection: 'ai-generations',
+        id: doc.id,
+        overrideAccess: true,
+        data: {
+          status: 'scheduled',
+          scheduledAt: input.scheduledAt,
+          generated: { ...next, scheduleAt: input.scheduledAt },
+        } as never,
+      })
+      return { ok: true, scheduled: true }
+    }
+    next = await ensureStudioVideoRecord(payload, doc, next)
     await payload.update({
       collection: 'ai-generations',
       id: doc.id,
       overrideAccess: true,
       data: {
-        status: future ? 'scheduled' : 'applied',
-        ...(future ? { scheduledAt: input.scheduledAt } : { appliedAt: now }),
-        generated: { ...generated, approvedAt: now, scheduleAt: future ? input.scheduledAt : null },
+        status: 'applied',
+        appliedAt: now,
+        error: null,
+        generated: { ...next, approvedAt: now, scheduleAt: null },
       } as never,
     })
-    return { ok: true }
+    return { ok: true, videoRecordId: next.videoRecordId || null }
   }
 
   if (doc.status === 'applied') return { ok: true }
@@ -634,11 +920,13 @@ export async function publishDueStudioItems(payload: Payload) {
     const generated = (raw.generated || {}) as Record<string, unknown>
     try {
       if (generated.studioKind === 'video') {
+        let next = await ensureStudioFilm(payload, raw, generated)
+        next = await ensureStudioVideoRecord(payload, raw, next)
         await payload.update({
           collection: 'ai-generations',
           id: raw.id,
           overrideAccess: true,
-          data: { status: 'applied', appliedAt: now } as never,
+          data: { status: 'applied', appliedAt: now, error: null, generated: next } as never,
         })
       } else {
         await publishArticlePost(payload, raw)

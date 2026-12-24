@@ -44,6 +44,9 @@ type StudioItem = {
   title: string
   data: Record<string, unknown>
   coverUrl?: string | null
+  videoUrl?: string | null
+  videoDuration?: number | null
+  videoRecordId?: string | null
   postId?: string | null
   postStatus?: string | null
   postSlug?: string | null
@@ -142,7 +145,11 @@ export default function AdminStudio() {
       if (json.duplicate) {
         setNotice('این پرامپت قبلاً استفاده شده و همان خروجی در فهرست پایین هست؛ برای جلوگیری از تکرار، خروجی جدیدی ساخته نشد.')
       } else {
-        setNotice(kind === 'article' ? 'مقاله ساخته شد و در انتظار تایید شماست.' : 'بستهٔ ویدیو ساخته شد و در انتظار تایید شماست.')
+        setNotice(
+          kind === 'article'
+            ? 'مقاله ساخته شد و در انتظار تایید شماست.'
+            : 'فیلم ساخته شد و در انتظار تایید شماست.',
+        )
         setPrompt('')
       }
       await load()
@@ -166,11 +173,21 @@ export default function AdminStudio() {
           ? 'زمان انتشار ثبت شد. محتوا در تاریخ انتخابی به‌صورت خودکار منتشر می‌شود.'
           : item.kind === 'article'
             ? 'مقاله تایید و روی سایت منتشر شد.'
-            : 'بستهٔ ویدیو تایید شد.',
+            : 'فیلم تایید شد و در بخش تاییدشده‌ها قابل مشاهده است.',
       )
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'عملیات انجام نشد.')
+    }
+  }
+
+  const renderFilm = async (item: StudioItem) => {
+    try {
+      await post({ action: 'render', id: item.id }, 'render-' + item.id)
+      setNotice('فیلم ساخته شد و در همین صفحه قابل مشاهده است.')
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'ساخت فیلم انجام نشد.')
     }
   }
 
@@ -250,7 +267,22 @@ export default function AdminStudio() {
               {data.cta ? <p><b>دعوت پایانی:</b> {String(data.cta)}</p> : null}
             </>
           )}
-          {item.coverUrl ? (
+          {item.kind === 'video' && item.videoUrl ? (
+            <div className="tbm-studio__video">
+              <video
+                controls
+                playsInline
+                preload="metadata"
+                poster={item.coverUrl || undefined}
+                src={item.videoUrl}
+              />
+              {item.videoDuration ? (
+                <span className="tbm-tool__muted">
+                  مدت فیلم: {Math.round(Number(item.videoDuration))} ثانیه
+                </span>
+              ) : null}
+            </div>
+          ) : item.coverUrl ? (
             <div className="tbm-studio__media">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.coverUrl} alt={item.title} />
@@ -277,10 +309,39 @@ export default function AdminStudio() {
               </div>
             </div>
           ) : null}
-          {item.kind === 'video' && item.status === 'pending' ? (
+          {item.kind === 'video' && !item.videoUrl ? (
+            <div className="tbm-studio__filmMissing">
+              {data.videoError ? (
+                <p className="tbm-tool__alert is-error">
+                  ساخت خودکار فیلم انجام نشد: {String(data.videoError)}
+                </p>
+              ) : (
+                <p className="tbm-tool__muted">فیلم این مورد هنوز ساخته نشده است.</p>
+              )}
+              <button
+                type="button"
+                className="tbm-tool__btn is-primary"
+                disabled={busy === 'render-' + item.id}
+                onClick={() => void renderFilm(item)}
+              >
+                {busy === 'render-' + item.id ? <Loader2 size={14} /> : <Film size={14} />}
+                {busy === 'render-' + item.id
+                  ? 'در حال ساخت فیلم… (ممکن است چند دقیقه طول بکشد)'
+                  : 'ساخت و نمایش فیلم'}
+              </button>
+            </div>
+          ) : null}
+          {item.kind === 'video' && item.videoUrl && item.status === 'pending' ? (
             <p className="tbm-tool__muted">
-              این بخش متن، سناریو، کپشن و کاور ویدیو را می‌سازد. برای ساخت فایل تصویری ویدیو، اتصال سرویس تولید ویدیو لازم است. برای ارسال فایل ویدیو به مقصدهای تیک‌خورده، از{' '}
-              <Link href="/admin/video-studio">استودیوی ویدیو</Link> استفاده کنید.
+              فیلم ساخته شده است؛ بعد از تایید، همین فیلم در بخش تاییدشده‌ها و استودیوی ویدیو برای ارسال به
+              مقصدهای تیک‌خورده در دسترس است.
+            </p>
+          ) : null}
+          {item.kind === 'video' && item.status === 'applied' && item.videoRecordId ? (
+            <p>
+              <Link href="/admin/video-studio" target="_blank" rel="noreferrer">
+                ارسال فیلم از استودیوی ویدیو ↗
+              </Link>
             </p>
           ) : null}
           {item.status === 'scheduled' ? (
@@ -428,7 +489,11 @@ export default function AdminStudio() {
             onClick={() => void generate()}
           >
             {busy === 'generate' ? <Loader2 size={14} /> : <Sparkles size={14} />}
-            {busy === 'generate' ? 'در حال ساخت… (ممکن است تا یک دقیقه طول بکشد)' : 'بساز'}
+            {busy === 'generate'
+              ? kind === 'video'
+                ? 'در حال ساخت فیلم… (ممکن است تا چند دقیقه طول بکشد)'
+                : 'در حال ساخت… (ممکن است تا یک دقیقه طول بکشد)'
+              : 'بساز'}
           </button>
           <button type="button" className="tbm-tool__btn" onClick={() => void load()} disabled={loading}>
             <RefreshCw size={14} /> به‌روزرسانی فهرست

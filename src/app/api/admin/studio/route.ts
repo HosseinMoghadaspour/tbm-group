@@ -9,11 +9,12 @@ import {
   generateVideoItem,
   listStudioItems,
   rejectStudioItem,
+  renderStudioVideo,
   updateStudioItemTargets,
 } from '@/lib/studio'
 
 export const runtime = 'nodejs'
-export const maxDuration = 120
+export const maxDuration = 300
 
 export async function GET(req: NextRequest) {
   const payload = await getPayload({ config })
@@ -77,6 +78,12 @@ export async function POST(req: NextRequest) {
     if (action === 'reject') {
       if (!id) return Response.json({ error: 'شناسه لازم است.' }, { status: 400 })
       const result = await rejectStudioItem(payload, id)
+      return Response.json(result)
+    }
+
+    if (action === 'render') {
+      if (!id) return Response.json({ error: 'شناسه لازم است.' }, { status: 400 })
+      const result = await renderStudioVideo(payload, id)
       return Response.json(result)
     }
 

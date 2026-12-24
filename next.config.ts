@@ -64,6 +64,16 @@ const nextConfig: NextConfig = {
     return webpackConfig
   },
   reactStrictMode: true,
+  serverExternalPackages: ['@ffmpeg-installer/ffmpeg', '@napi-rs/canvas'],
+  outputFileTracingIncludes: {
+    '/api/admin/studio': [
+      './node_modules/@ffmpeg-installer/**/*',
+      './node_modules/.pnpm/@ffmpeg-installer*/**/*',
+      './node_modules/@napi-rs/**/*',
+      './node_modules/.pnpm/@napi-rs+canvas*/**/*',
+      './public/fonts/Vazir*.ttf',
+    ],
+  },
   redirects,
   turbopack: {
     root: path.resolve(dirname),
