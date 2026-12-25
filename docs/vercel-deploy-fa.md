@@ -78,8 +78,13 @@ LEAD_FROM_EMAIL=no-reply@tbmgroup.ir
 LEAD_NOTIFICATION_EMAIL=
 MEDIA_BLOB_READ_WRITE_TOKEN=    # توکن مخزن عمومی media در Vercel
 PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN= # توکن مخزن خصوصی خروجی AI
-NEXT_PUBLIC_EITAA_URL=
-NEXT_PUBLIC_WHATSAPP_URL=
+NEXT_PUBLIC_INSTAGRAM_URL=https://www.instagram.com/stbilizer_tbm
+NEXT_PUBLIC_TELEGRAM_URL=https://t.me/iran_stabilizer
+NEXT_PUBLIC_TELEGRAM_STORY_URL=https://t.me/TbmPowersys
+NEXT_PUBLIC_EITAA_URL=https://eitaa.com/tbmgroup
+NEXT_PUBLIC_RUBIKA_URL=https://rubika.ir/Tbmgroup
+NEXT_PUBLIC_BALE_URL=https://ble.ir/tbmpower
+NEXT_PUBLIC_WHATSAPP_URL=https://chat.whatsapp.com/4QGzF8tmEwTFS0Qmgospak?s=cl&p=a&iam=2
 ```
 
 5. Deploy را بزنید.

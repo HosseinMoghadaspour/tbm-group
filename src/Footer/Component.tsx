@@ -158,7 +158,13 @@ export async function Footer() {
           {socialLinks.length ? (
             <div className={styles.socialRow} aria-label={t.social}>
               {socialLinks.map((link) => (
-                <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={link.title}
+                >
                   {link.label}
                 </a>
               ))}

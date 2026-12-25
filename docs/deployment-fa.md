@@ -77,9 +77,14 @@ RESEND_API_KEY=
 LEAD_FROM_EMAIL=no-reply@tbmgroup.ir
 LEAD_NOTIFICATION_EMAIL=
 
-# شبکه‌های اجتماعی (فقط موارد تأییدشده)
-NEXT_PUBLIC_EITAA_URL=https://eitaa.com/Amin_Abasian
-NEXT_PUBLIC_WHATSAPP_URL=https://wa.me/989058630442
+# شبکه‌های اجتماعی (حساب‌های رسمی تأییدشده)
+NEXT_PUBLIC_INSTAGRAM_URL=https://www.instagram.com/stbilizer_tbm
+NEXT_PUBLIC_TELEGRAM_URL=https://t.me/iran_stabilizer
+NEXT_PUBLIC_TELEGRAM_STORY_URL=https://t.me/TbmPowersys
+NEXT_PUBLIC_EITAA_URL=https://eitaa.com/tbmgroup
+NEXT_PUBLIC_RUBIKA_URL=https://rubika.ir/Tbmgroup
+NEXT_PUBLIC_BALE_URL=https://ble.ir/tbmpower
+NEXT_PUBLIC_WHATSAPP_URL=https://chat.whatsapp.com/4QGzF8tmEwTFS0Qmgospak?s=cl&p=a&iam=2
 
 # نماد اعتماد؛ خالی بگذارید تا مقادیر قدیمی استفاده شوند
 NEXT_PUBLIC_ENAMAD_ID=
