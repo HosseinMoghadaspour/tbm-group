@@ -2,16 +2,19 @@ import type { Metadata } from 'next'
 
 import { getServerSideURL } from './getURL'
 
+const DEFAULT_OG_IMAGE_PATH = '/og/tbm-og.png'
+const UNSUPPORTED_SOCIAL_IMAGE = /\.(?:webp|avif)(?:$|[?#])/i
+
 const defaultOpenGraph: Metadata['openGraph'] = {
   type: 'website',
   description:
-    'گروه صنعتی TBM؛ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی از سال ۱۳۸۶.',
+    'گروه صنعتی TBM؛ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر، تجهیزات برق صنعتی و تأمین‌کننده UPS از سال ۱۳۸۶.',
   images: [
     {
-      url: '/og/tbm-og.png',
+      url: DEFAULT_OG_IMAGE_PATH,
       width: 1200,
       height: 630,
-      alt: 'TBM Industrial Group — power electronics and industrial power solutions',
+      alt: 'TBM Industrial Group - power electronics and industrial power solutions',
     },
   ],
   siteName: 'TBM Group',
@@ -24,12 +27,37 @@ const absoluteAsset = (value: string): string => {
   return new URL(value.startsWith('/') ? value : '/' + value, getServerSideURL()).toString()
 }
 
+/**
+ * Social crawlers (notably Facebook, WhatsApp and some X/Twitter cards) still
+ * reject or skip WebP/AVIF previews. Use the branded PNG fallback whenever a
+ * page would otherwise advertise an unsupported image format.
+ */
+export const isUnsupportedSocialImage = (value: string): boolean =>
+  UNSUPPORTED_SOCIAL_IMAGE.test(value)
+
+export const resolveSocialImage = (value: string): string => {
+  if (!value) return absoluteAsset(DEFAULT_OG_IMAGE_PATH)
+  const absolute = absoluteAsset(value)
+  return isUnsupportedSocialImage(absolute) ? absoluteAsset(DEFAULT_OG_IMAGE_PATH) : absolute
+}
+
 const normalizeImage = (item: unknown): unknown => {
-  if (typeof item === 'string') return absoluteAsset(item)
-  if (item instanceof URL) return new URL(absoluteAsset(item.toString()))
+  if (typeof item === 'string') {
+    return resolveSocialImage(item)
+  }
+  if (item instanceof URL) {
+    return new URL(resolveSocialImage(item.toString()))
+  }
   if (item && typeof item === 'object' && 'url' in item) {
     const record = item as { url: string | URL }
-    return { ...item, url: absoluteAsset(record.url instanceof URL ? record.url.toString() : record.url) }
+    const raw = record.url instanceof URL ? record.url.toString() : String(record.url)
+    const resolved = resolveSocialImage(raw)
+    const replaced = resolved !== absoluteAsset(raw)
+    return {
+      ...item,
+      url: resolved,
+      ...(replaced ? { width: 1200, height: 630 } : {}),
+    }
   }
   return item
 }

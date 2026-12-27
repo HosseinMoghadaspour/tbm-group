@@ -18,12 +18,12 @@ const metadataByLocale: Record<Locale, { title: string; description: string }> =
   en: {
     title: 'Contact TBM Industrial Group | Sales, Support and Head Office',
     description:
-      'Contact TBM Industrial Group for voltage stabilizers, UPS systems and industrial power equipment. Find sales and support phone numbers, email addresses, the Dezful office location and request form.',
+      'Contact TBM Industrial Group about stabilizers, UPS systems and power equipment. Call sales or support, email us, or submit a request.',
   },
   ar: {
     title: 'اتصل بمجموعة TBM الصناعية | المبيعات والدعم والمكتب الرئيسي',
     description:
-      'تواصل مع مجموعة TBM الصناعية للاستفسار عن مثبتات الجهد وأنظمة UPS ومعدات الطاقة الصناعية. تعرّف على أرقام المبيعات والدعم والبريد الإلكتروني وعنوان مكتب دزفول ونموذج الطلب.',
+      'تواصل مع مجموعة TBM الصناعية للاستفسار عن مثبتات الجهد وأنظمة UPS ومعدات الطاقة. أرقام المبيعات والدعم والبريد الإلكتروني ونموذج الطلب.',
   },
 }
 
@@ -59,6 +59,7 @@ export async function generateMetadata({ params }: PageArgs): Promise<Metadata> 
       card: 'summary_large_image',
       title: meta.title,
       description: meta.description,
+      images: ['/og/tbm-og.png'],
     },
     robots: { index: true, follow: true },
   }

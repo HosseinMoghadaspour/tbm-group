@@ -71,6 +71,14 @@ export default async function RootLayout({ children, params }: Args) {
         name: 'TBM Group',
         publisher: { '@id': siteUrl + '/#business' },
         inLanguage: ['fa-IR', 'en', 'ar'],
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: siteUrl + '/' + locale + '/search?q={search_term_string}',
+          },
+          'query-input': 'required name=search_term_string',
+        },
       },
     ],
   }
@@ -134,14 +142,22 @@ export default async function RootLayout({ children, params }: Args) {
   )
 }
 
+const defaultTitle = 'گروه صنعتی TBM | تجهیزات الکترونیک قدرت و برق صنعتی'
+const defaultDescription =
+  'گروه صنعتی TBM از سال ۱۳۸۶ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی و تأمین‌کننده UPS، تابلو برق و قطعات تخصصی است.'
+
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
-  title: 'گروه صنعتی TBM | تجهیزات الکترونیک قدرت و برق صنعتی',
-  description:
-    'گروه صنعتی TBM از سال ۱۳۸۶ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی و تأمین‌کننده UPS، تابلو برق و قطعات تخصصی است.',
+  title: defaultTitle,
+  description: defaultDescription,
   applicationName: 'TBM Group',
   openGraph: mergeOpenGraph(),
-  twitter: { card: 'summary_large_image' },
+  twitter: {
+    card: 'summary_large_image',
+    title: defaultTitle,
+    description: defaultDescription,
+    images: ['/og/tbm-og.png'],
+  },
   ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
     ? {
         verification: {

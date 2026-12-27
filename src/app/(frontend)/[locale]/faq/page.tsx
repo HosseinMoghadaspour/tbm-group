@@ -52,6 +52,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: canonical,
     }),
-    twitter: { card: 'summary_large_image', title, description },
+    twitter: { card: 'summary_large_image', title, description, images: ['/og/tbm-og.png'] },
   }
 }

@@ -17,7 +17,9 @@ const copy = {
   fa: {
     eyebrow: 'گروه صنعتی TBM / ویدیوها',
     title: 'ویدیوهای TBM',
+    metaTitle: 'ویدیوهای آموزشی و معرفی محصولات TBM | گروه صنعتی TBM',
     intro: 'معرفی محصولات، راهنماهای فنی و نمونه‌های کاربرد؛ ویدیوهای منتشرشده توسط تیم TBM.',
+    metaDescription: 'تماشای ویدیوهای معرفی محصولات، راهنماهای فنی و نمونه‌های کاربرد تجهیزات برق و الکترونیک قدرت گروه صنعتی TBM.',
     emptyTitle: 'هنوز ویدیویی منتشر نشده است',
     emptyText: 'به‌زودی ویدیوهای معرفی محصولات و راهنماهای فنی در این صفحه قرار می‌گیرد.',
     contact: 'درخواست مشاوره',
@@ -28,7 +30,9 @@ const copy = {
   en: {
     eyebrow: 'TBM GROUP / VIDEOS',
     title: 'TBM videos',
+    metaTitle: 'TBM Videos | Product Overviews and Technical Guides',
     intro: 'Product introductions, technical guides and application examples published by the TBM team.',
+    metaDescription: 'Watch TBM videos on power electronics products, voltage stabilizers, UPS systems and practical technical guides for industrial applications.',
     emptyTitle: 'No videos published yet',
     emptyText: 'Product introduction videos and technical guides will appear here soon.',
     contact: 'Request a consultation',
@@ -39,7 +43,9 @@ const copy = {
   ar: {
     eyebrow: 'مجموعة TBM الصناعية / الفيديوهات',
     title: 'فيديوهات TBM',
+    metaTitle: 'فيديوهات TBM | تعريف بالمنتجات وأدلة فنية',
     intro: 'تعريف بالمنتجات وأدلة فنية وأمثلة تطبيقية ينشرها فريق TBM.',
+    metaDescription: 'شاهد فيديوهات مجموعة TBM الصناعية لتعريف المنتجات ومثبتات الجهد وأنظمة UPS والأدلة الفنية التطبيقية.',
     emptyTitle: 'لا توجد فيديوهات منشورة بعد',
     emptyText: 'ستظهر هنا قريباً فيديوهات تعريف المنتجات والأدلة الفنية.',
     contact: 'طلب استشارة',
@@ -62,15 +68,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = localizedUrl(locale, '/videos')
 
   return {
-    title: { absolute: withBrand(t.title) },
-    description: t.intro,
+    title: { absolute: withBrand(t.metaTitle) },
+    description: t.metaDescription,
     alternates: buildAlternates({ locale, path: '/videos' }),
     openGraph: mergeOpenGraph({
       type: 'website',
-      title: t.title,
-      description: t.intro,
+      title: t.metaTitle,
+      description: t.metaDescription,
       url: canonical,
     }),
+    twitter: {
+      card: 'summary_large_image',
+      title: t.metaTitle,
+      description: t.metaDescription,
+      images: ['/og/tbm-og.png'],
+    },
     robots: { index: true, follow: true },
   }
 }

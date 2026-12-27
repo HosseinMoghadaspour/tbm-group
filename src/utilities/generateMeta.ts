@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import type { Media, Page, Post, Config } from '../payload-types'
 import type { Locale } from '@/i18n/routing'
-import { mergeOpenGraph } from './mergeOpenGraph'
+import { mergeOpenGraph, resolveSocialImage } from './mergeOpenGraph'
 import { buildAlternates, localizedUrl, NOINDEX_ROBOTS } from './seo'
 import { getServerSideURL } from './getURL'
 import { withBrand } from './seoTitle'
@@ -40,6 +40,7 @@ export const generateMeta = async (args: {
 }): Promise<Metadata> => {
   const { doc, locale, pathname, availableLocales } = args
   const image = getImageURL(doc?.meta?.image)
+  const socialImage = resolveSocialImage(image)
   const title = doc?.meta?.title || doc?.title || 'TBM Group'
   const pageContent =
     doc && 'content' in doc
@@ -83,7 +84,7 @@ export const generateMeta = async (args: {
       card: 'summary_large_image',
       title,
       description,
-      images: [image],
+      images: [socialImage],
     },
     robots: doc
       ? { index: true, follow: true, googleBot: { index: true, follow: true } }

@@ -23,6 +23,11 @@ export type BuiltFilm = {
   sceneCount: number
 }
 
+export type AvatarFilmInput = {
+  buffer: Buffer
+  duration?: number | null
+}
+
 type FilmLocale = 'fa' | 'en' | 'ar'
 
 const WIDTH = 1080
@@ -199,51 +204,19 @@ function drawFallbackBackground(ctx: SKRSContext2D, index: number) {
   ctx.restore()
 }
 
-async function paintFrame(
-  canvas: CanvasModule,
-  options: {
-    background: Buffer | null
-    scene: FilmScene
-    index: number
-    total: number
-    locale: FilmLocale
-    title: string
-    cta: string
-  },
-): Promise<Buffer> {
-  const { scene, index, total, locale, title, cta } = options
-  const surface = canvas.createCanvas(WIDTH, HEIGHT)
-  const ctx = surface.getContext('2d')
-  const copy = brandCopy[locale] || brandCopy.fa
+type SceneOverlayOptions = {
+  scene: FilmScene
+  index: number
+  total: number
+  locale: FilmLocale
+  title: string
+  cta: string
+  variant: 'slideshow' | 'avatar'
+}
+
+function drawSceneOverlay(ctx: SKRSContext2D, options: SceneOverlayOptions) {
+  const { scene, index, total, locale, title, cta, variant } = options
   const rtl = locale !== 'en'
-  ctx.direction = rtl ? 'rtl' : 'ltr'
-
-  drawFallbackBackground(ctx, index)
-
-  if (options.background) {
-    try {
-      const image = await canvas.loadImage(options.background)
-      const scale = Math.max(WIDTH / image.width, HEIGHT / image.height)
-      const drawWidth = image.width * scale
-      const drawHeight = image.height * scale
-      ctx.drawImage(image, (WIDTH - drawWidth) / 2, (HEIGHT - drawHeight) / 2, drawWidth, drawHeight)
-    } catch {
-      // keep gradient fallback
-    }
-  }
-
-  const topShade = ctx.createLinearGradient(0, 0, 0, 520)
-  topShade.addColorStop(0, 'rgba(2, 10, 20, 0.78)')
-  topShade.addColorStop(1, 'rgba(2, 10, 20, 0)')
-  ctx.fillStyle = topShade
-  ctx.fillRect(0, 0, WIDTH, 520)
-
-  const bottomShade = ctx.createLinearGradient(0, HEIGHT - 820, 0, HEIGHT)
-  bottomShade.addColorStop(0, 'rgba(2, 10, 20, 0)')
-  bottomShade.addColorStop(0.45, 'rgba(2, 10, 20, 0.62)')
-  bottomShade.addColorStop(1, 'rgba(2, 10, 20, 0.95)')
-  ctx.fillStyle = bottomShade
-  ctx.fillRect(0, HEIGHT - 820, WIDTH, 820)
 
   // Brand header
   ctx.save()
@@ -254,11 +227,11 @@ async function paintFrame(
   ctx.fillStyle = '#ffffff'
   ctx.shadowColor = 'rgba(0,0,0,0.45)'
   ctx.shadowBlur = 12
-  ctx.fillText(copy.brand, WIDTH / 2, 192)
+  ctx.fillText(brandCopy[locale].brand, WIDTH / 2, 192)
   ctx.shadowBlur = 0
   ctx.font = '400 32px TBMRegular, Tahoma, sans-serif'
   ctx.fillStyle = 'rgba(239, 211, 157, 0.92)'
-  ctx.fillText(copy.tagline, WIDTH / 2, 244)
+  ctx.fillText(brandCopy[locale].tagline, WIDTH / 2, 244)
   ctx.restore()
 
   // Scene text block
@@ -266,15 +239,19 @@ async function paintFrame(
   if (text) {
     ctx.save()
     const fitted = fitText(ctx, text, {
-      maxWidth: 920,
-      maxLines: 6,
-      startSize: 88,
-      minSize: 44,
+      maxWidth: variant === 'avatar' ? 880 : 920,
+      maxLines: variant === 'avatar' ? 4 : 6,
+      startSize: variant === 'avatar' ? 78 : 88,
+      minSize: variant === 'avatar' ? 42 : 44,
       weight: '700',
     })
     const lineHeight = Math.round(fitted.size * 1.55)
     const blockHeight = fitted.lines.length * lineHeight
-    const top = HEIGHT * 0.5 - blockHeight / 2 - (cta && index === total - 1 ? 70 : 0)
+    const centerY =
+      variant === 'avatar'
+        ? HEIGHT * (cta && index === total - 1 ? 0.6 : 0.64)
+        : HEIGHT * 0.5 - (cta && index === total - 1 ? 70 : 0)
+    const top = centerY - blockHeight / 2
     ctx.font = `700 ${fitted.size}px TBMBold, TBMRegular, Tahoma, sans-serif`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -339,11 +316,82 @@ async function paintFrame(
     })
     ctx.restore()
   }
+}
+
+async function paintFrame(
+  canvas: CanvasModule,
+  options: SceneOverlayOptions & { background: Buffer | null },
+): Promise<Buffer> {
+  const { scene, index, total, locale, title, cta } = options
+  const surface = canvas.createCanvas(WIDTH, HEIGHT)
+  const ctx = surface.getContext('2d')
+  const rtl = locale !== 'en'
+  ctx.direction = rtl ? 'rtl' : 'ltr'
+
+  drawFallbackBackground(ctx, index)
+
+  if (options.background) {
+    try {
+      const image = await canvas.loadImage(options.background)
+      const scale = Math.max(WIDTH / image.width, HEIGHT / image.height)
+      const drawWidth = image.width * scale
+      const drawHeight = image.height * scale
+      ctx.drawImage(image, (WIDTH - drawWidth) / 2, (HEIGHT - drawHeight) / 2, drawWidth, drawHeight)
+    } catch {
+      // keep gradient fallback
+    }
+  }
+
+  const topShade = ctx.createLinearGradient(0, 0, 0, 520)
+  topShade.addColorStop(0, 'rgba(2, 10, 20, 0.78)')
+  topShade.addColorStop(1, 'rgba(2, 10, 20, 0)')
+  ctx.fillStyle = topShade
+  ctx.fillRect(0, 0, WIDTH, 520)
+
+  const bottomShade = ctx.createLinearGradient(0, HEIGHT - 820, 0, HEIGHT)
+  bottomShade.addColorStop(0, 'rgba(2, 10, 20, 0)')
+  bottomShade.addColorStop(0.45, 'rgba(2, 10, 20, 0.62)')
+  bottomShade.addColorStop(1, 'rgba(2, 10, 20, 0.95)')
+  ctx.fillStyle = bottomShade
+  ctx.fillRect(0, HEIGHT - 820, WIDTH, 820)
+
+  drawSceneOverlay(ctx, { scene, index, total, locale, title, cta, variant: 'slideshow' })
 
   return surface.toBuffer('image/jpeg', 88)
 }
 
-async function synthesizeVoiceover(text: string): Promise<Buffer | null> {
+/**
+ * Transparent PNG overlay (brand header, scene text, progress and CTA) placed
+ * over a HeyGen avatar video.
+ */
+async function paintOverlayFrame(
+  canvas: CanvasModule,
+  options: SceneOverlayOptions,
+): Promise<Buffer> {
+  const { scene, index, total, locale, title, cta } = options
+  const surface = canvas.createCanvas(WIDTH, HEIGHT)
+  const ctx = surface.getContext('2d')
+  ctx.direction = locale !== 'en' ? 'rtl' : 'ltr'
+
+  const topShade = ctx.createLinearGradient(0, 0, 0, 560)
+  topShade.addColorStop(0, 'rgba(2, 10, 20, 0.72)')
+  topShade.addColorStop(1, 'rgba(2, 10, 20, 0)')
+  ctx.fillStyle = topShade
+  ctx.fillRect(0, 0, WIDTH, 560)
+
+  const bottomShade = ctx.createLinearGradient(0, HEIGHT - 980, 0, HEIGHT)
+  bottomShade.addColorStop(0, 'rgba(2, 10, 20, 0)')
+  bottomShade.addColorStop(0.45, 'rgba(2, 10, 20, 0.55)')
+  bottomShade.addColorStop(1, 'rgba(2, 10, 20, 0.92)')
+  ctx.fillStyle = bottomShade
+  ctx.fillRect(0, HEIGHT - 980, WIDTH, 980)
+
+  drawSceneOverlay(ctx, { scene, index, total, locale, title, cta, variant: 'avatar' })
+
+  return surface.toBuffer('image/png')
+}
+
+export async function synthesizeOpenAiVoiceover(text: string): Promise<Buffer | null> {
   const input = text.replace(/\s+/g, ' ').trim()
   if (!input) return null
   const apiKey = await getEffectiveOpenAiKey()
@@ -400,7 +448,7 @@ async function runFfmpeg(args: string[]): Promise<void> {
     const timer = setTimeout(() => {
       child.kill()
       reject(new Error('ffmpeg timed out'))
-    }, 120_000)
+    }, 180_000)
     child.stderr.on('data', (chunk: Buffer) => {
       stderr += chunk.toString()
       if (stderr.length > 6000) stderr = stderr.slice(-4000)
@@ -421,6 +469,118 @@ async function runFfmpeg(args: string[]): Promise<void> {
   })
 }
 
+async function buildAvatarFilm(
+  canvas: CanvasModule,
+  options: {
+    title: string
+    cta: string
+    scenes: FilmScene[]
+    locale: FilmLocale
+    avatarVideo: AvatarFilmInput
+  },
+): Promise<BuiltFilm> {
+  const { title, cta, locale, avatarVideo } = options
+  const scenes = normalizeScenes(options.scenes, title)
+  const plannedTotal = scenes.reduce((sum, scene) => sum + scene.duration, 0)
+  const avatarDuration =
+    typeof avatarVideo.duration === 'number' && Number.isFinite(avatarVideo.duration) && avatarVideo.duration > 1
+      ? avatarVideo.duration
+      : plannedTotal
+  const totalDuration = Math.max(3, Math.round(avatarDuration * 100) / 100)
+
+  let cursor = 0
+  const boundaries = scenes.map((scene) => {
+    const start = cursor
+    cursor += (scene.duration / plannedTotal) * totalDuration
+    return { start, end: cursor }
+  })
+  boundaries[boundaries.length - 1].end = totalDuration
+
+  const overlays = await Promise.all(
+    scenes.map((scene, index) =>
+      paintOverlayFrame(canvas, {
+        scene,
+        index,
+        total: scenes.length,
+        locale,
+        title,
+        cta,
+        variant: 'avatar',
+      }),
+    ),
+  )
+
+  const workDir = await mkdtemp(path.join(tmpdir(), 'tbm-studio-avatar-'))
+  try {
+    const avatarPath = path.join(workDir, 'avatar.mp4')
+    await writeFile(avatarPath, avatarVideo.buffer)
+    const args: string[] = ['-y', '-hide_banner', '-loglevel', 'error', '-i', avatarPath]
+    for (let index = 0; index < overlays.length; index += 1) {
+      const overlayPath = path.join(workDir, `overlay-${index}.png`)
+      await writeFile(overlayPath, overlays[index])
+      args.push('-loop', '1', '-framerate', String(FPS), '-i', overlayPath)
+    }
+
+    const filters: string[] = [
+      `[0:v]scale=${WIDTH}:${HEIGHT}:force_original_aspect_ratio=increase,crop=${WIDTH}:${HEIGHT},fps=${FPS},trim=duration=${totalDuration},setpts=PTS-STARTPTS[base0]`,
+    ]
+    let current = 'base0'
+    for (let index = 0; index < scenes.length; index += 1) {
+      const output = index === scenes.length - 1 ? 'vout' : `vscene${index}`
+      const { start, end } = boundaries[index]
+      filters.push(
+        `[${current}][${index + 1}:v]overlay=0:0:enable='between(t,${start.toFixed(2)},${end.toFixed(2)})'[${output}]`,
+      )
+      current = output
+    }
+
+    const outputPath = path.join(workDir, 'avatar-film.mp4')
+    args.push(
+      '-filter_complex',
+      filters.join(';'),
+      '-map',
+      '[vout]',
+      '-map',
+      '0:a?',
+      '-c:a',
+      'aac',
+      '-b:a',
+      '128k',
+      '-ar',
+      '44100',
+      '-c:v',
+      'libx264',
+      '-preset',
+      'veryfast',
+      '-crf',
+      '24',
+      '-pix_fmt',
+      'yuv420p',
+      '-r',
+      String(FPS),
+      '-movflags',
+      '+faststart',
+      '-t',
+      String(totalDuration),
+      outputPath,
+    )
+
+    await runFfmpeg(args)
+    const buffer = await readFile(outputPath)
+    if (!buffer.byteLength) throw new Error('ffmpeg produced an empty avatar film')
+    return {
+      buffer,
+      duration: totalDuration,
+      hasAudio: true,
+      width: WIDTH,
+      height: HEIGHT,
+      sceneCount: scenes.length,
+    }
+  } finally {
+    await rm(workDir, { recursive: true, force: true }).catch(() => {})
+  }
+}
+
 export async function buildStudioFilm(options: {
   title: string
   hook?: string
@@ -428,6 +588,7 @@ export async function buildStudioFilm(options: {
   scenes: FilmScene[]
   coverBuffer?: Buffer | null
   locale?: string
+  avatarVideo?: AvatarFilmInput | null
   generateSceneImage: (prompt: string, index: number) => Promise<Buffer | null>
   synthesizeVoice?: (text: string) => Promise<Buffer | null>
 }): Promise<BuiltFilm> {
@@ -437,6 +598,15 @@ export async function buildStudioFilm(options: {
   const title = String(options.title || 'TBM').trim()
   const cta = String(options.cta || '').trim()
   const scenes = normalizeScenes(options.scenes, title)
+  if (options.avatarVideo?.buffer?.byteLength) {
+    return buildAvatarFilm(canvas, {
+      title,
+      cta,
+      scenes,
+      locale,
+      avatarVideo: options.avatarVideo,
+    })
+  }
   const totalDuration = scenes.reduce((sum, scene) => sum + scene.duration, 0)
 
   const backgrounds = await Promise.all(
@@ -460,11 +630,12 @@ export async function buildStudioFilm(options: {
         locale,
         title,
         cta,
+        variant: 'slideshow',
       }),
     ),
   )
 
-  const voiceSynthesizer = options.synthesizeVoice || synthesizeVoiceover
+  const voiceSynthesizer = options.synthesizeVoice || synthesizeOpenAiVoiceover
   const voices = await Promise.all(
     scenes.map(async (scene) => {
       try {

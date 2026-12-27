@@ -257,7 +257,7 @@ const articleSeeds: DefaultArticleSeed[] = [
       en: {
         title: 'How to Choose the Right Voltage Stabilizer',
         description:
-          'What information do you need to select a voltage stabilizer? Load power and current, phase configuration, input voltage range, relay, servo, static and hybrid technologies, and installation tips.',
+          'Load power, phase configuration, input voltage range and stabilizer technology all matter. Learn how to choose the right voltage stabilizer with TBM.',
         intro:
           'Choosing a voltage stabilizer is not just a matter of matching a nominal power rating. Load type, mains voltage variation, number of phases and installation conditions all determine the right model and capacity. This guide walks through the key selection steps.',
         sections: [

@@ -5,7 +5,7 @@ import { aboutContentFa } from '@/data/about-content-fa'
 import { marketingPages } from '@/data/marketing'
 import type { Locale } from '@/i18n/routing'
 import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { mergeOpenGraph, resolveSocialImage } from '@/utilities/mergeOpenGraph'
 import { buildAlternates, localizedUrl } from '@/utilities/seo'
 
 type Props = { params: Promise<{ locale: Locale }> }
@@ -44,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         card: 'summary_large_image',
         title: aboutContentFa.metaTitle,
         description: aboutContentFa.metaDescription,
+        images: [resolveSocialImage(aboutContentFa.heroImage)],
       },
     }
   }
@@ -70,6 +71,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonical,
       images: [{ url: data.image }],
     }),
-    twitter: { card: 'summary_large_image', title: metaTitle, description: metaDescription },
+    twitter: {
+      card: 'summary_large_image',
+      title: metaTitle,
+      description: metaDescription,
+      images: [resolveSocialImage(data.image)],
+    },
   }
 }

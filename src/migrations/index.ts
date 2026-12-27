@@ -22,6 +22,7 @@ import * as migration_20261223_120000_ai_provider_setting from './20261223_12000
 import * as migration_20261223_180000_post_editorial_profile from './20261223_180000_post_editorial_profile';
 import * as migration_20261223_190000_content_automation_assets_cleanup from './20261223_190000_content_automation_assets_cleanup';
 import * as migration_20261223_210000_ai_api_keys from './20261223_210000_ai_api_keys';
+import * as migration_20261227_120000_video_settings from './20261227_120000_video_settings';
 
 export const migrations = [
   {
@@ -143,5 +144,10 @@ export const migrations = [
     up: migration_20261223_210000_ai_api_keys.up,
     down: migration_20261223_210000_ai_api_keys.down,
     name: '20261223_210000_ai_api_keys',
+  },
+  {
+    up: migration_20261227_120000_video_settings.up,
+    down: migration_20261227_120000_video_settings.down,
+    name: '20261227_120000_video_settings',
   },
 ];

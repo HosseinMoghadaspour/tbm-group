@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   MessageSquareText,
   PhoneCall,
+  Settings2,
   Sparkles,
   Video,
 } from 'lucide-react'
@@ -25,6 +26,7 @@ const links = [
   { href: '/admin/content-studio', label: 'استودیو محتوا', icon: Sparkles },
   { href: '/admin/ai-queue', label: 'صف هوش مصنوعی', icon: Bot },
   { href: '/admin/video-studio', label: 'استودیوی ویدیو', icon: Video },
+  { href: '/admin/video-settings', label: 'تنظیمات ویدیو', icon: Settings2 },
   { href: '/admin/marketing-tools', label: 'ابزارهای بازاریابی', icon: BarChart3 },
   { href: '/admin/chat-settings', label: 'مدیریت چت', icon: MessageSquareText },
   { href: '/admin/telefonchi', label: 'تلفنچی', icon: PhoneCall },

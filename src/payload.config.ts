@@ -26,6 +26,7 @@ import { SitePages } from './collections/SitePages'
 import { Products } from './collections/Products'
 import { Subscribers } from './collections/Subscribers'
 import { ContentAISettings } from './globals/ContentAISettings/config'
+import { VideoSettings } from './globals/VideoSettings/config'
 import { AdvisorSettings } from './globals/AdvisorSettings/config'
 import { HomePage } from './globals/HomePage/config'
 import { ProductCategories } from './globals/ProductCategories/config'
@@ -228,6 +229,13 @@ export default buildConfig({
             title: 'مدیریت چت',
           },
         },
+        videoSettings: {
+          Component: '@/components/AdminVideoSettings#default',
+          path: '/video-settings',
+          meta: {
+            title: 'تنظیمات ویدیو',
+          },
+        },
         telefonchiPage: {
           Component: '@/components/AdminTelefonchi#default',
           path: '/telefonchi',
@@ -370,7 +378,7 @@ export default buildConfig({
   ],
   endpoints: [advisorMetricsEndpoint, marketingMetricsEndpoint, marketingConfigEndpoint],
   cors: [payloadServerURL].filter(Boolean),
-  globals: [HomePage, Header, Footer, ProductCategories, ContentAISettings, AdvisorSettings],
+  globals: [HomePage, Header, Footer, ProductCategories, ContentAISettings, VideoSettings, AdvisorSettings],
   plugins: [...plugins, ...blobStoragePlugins],
   secret: process.env.PAYLOAD_SECRET,
   serverURL: payloadServerURL,

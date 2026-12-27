@@ -34,7 +34,9 @@ type Props = { params: Promise<{ locale: Locale }> }
 const copy = {
   fa: {
     title: 'دسته‌بندی محصولات',
+    metaTitle: 'دسته‌بندی محصولات TBM | استابلایزر، UPS، ژنراتور و تابلو برق',
     intro: 'فهرست کامل محصولات TBM و مدل‌های هر دسته.',
+    metaDescription: 'فهرست کامل دسته‌بندی محصولات TBM شامل استابلایزر، UPS، دیزل ژنراتور، تابلو برق صنعتی و تجهیزات خورشیدی با ظرفیت‌ها و مدل‌ها.',
     products: 'همهٔ محصولات',
     contact: 'درخواست مشاوره',
     capacities: 'ظرفیت‌ها و مدل‌ها',
@@ -44,7 +46,9 @@ const copy = {
   },
   en: {
     title: 'Product categories',
+    metaTitle: 'TBM Product Categories | Stabilizers, UPS, Generators and Panels',
     intro: 'A complete visual map of TBM product families and their sub-categories.',
+    metaDescription: 'Explore TBM product categories for voltage stabilizers, UPS systems, diesel generators, AVR parts, industrial panels and solar equipment.',
     products: 'All products',
     contact: 'Request a consultation',
     capacities: 'Capacities and models',
@@ -54,7 +58,9 @@ const copy = {
   },
   ar: {
     title: 'فئات المنتجات',
+    metaTitle: 'فئات منتجات TBM | مثبتات الجهد وأنظمة UPS والمولدات واللوحات',
     intro: 'خريطة مرئية شاملة لعائلات منتجات TBM وفئاتها الفرعية.',
+    metaDescription: 'استكشف فئات منتجات TBM التي تشمل مثبتات الجهد وأنظمة UPS ومولدات الديزل وقطع AVR واللوحات الصناعية ومعدات الطاقة الشمسية.',
     products: 'كل المنتجات',
     contact: 'طلب استشارة',
     capacities: 'السعات والموديلات',
@@ -97,10 +103,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const canonical = localizedUrl(locale, '/products/categories')
 
   return {
-    title: { absolute: withBrand(t.title) },
-    description: t.intro,
+    title: { absolute: withBrand(t.metaTitle) },
+    description: t.metaDescription,
     alternates: buildAlternates({ locale, path: '/products/categories' }),
-    openGraph: mergeOpenGraph({ type: 'website', title: t.title, description: t.intro, url: canonical }),
+    openGraph: mergeOpenGraph({
+      type: 'website',
+      title: t.metaTitle,
+      description: t.metaDescription,
+      url: canonical,
+    }),
+    twitter: {
+      card: 'summary_large_image',
+      title: t.metaTitle,
+      description: t.metaDescription,
+      images: ['/og/tbm-og.png'],
+    },
     robots: { index: true, follow: true },
   }
 }

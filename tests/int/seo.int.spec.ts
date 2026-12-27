@@ -17,6 +17,7 @@ import {
 import { localeUrls } from '@/lib/seo/indexnow'
 import { contactContent } from '@/data/contact-content'
 import { buildAiTxt, buildLlmsFullTxt, buildLlmsTxt, buildRobotsTxt } from '@/utilities/aeoFiles'
+import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 describe('multilingual SEO helpers', () => {
   it('builds canonical and hreflang only for valid translations', () => {
@@ -198,17 +199,56 @@ describe('crawler and answer-engine text endpoints', () => {
   it('builds robots.txt with OAI-SearchBot and origin-aware sitemaps', () => {
     const robots = buildRobotsTxt('https://example.com/')
     expect(robots).toContain('User-agent: OAI-SearchBot')
+    expect(robots).toContain('User-agent: ClaudeBot')
+    expect(robots).toContain('User-agent: Claude-SearchBot')
+    expect(robots).toContain('Disallow: /next/')
     expect(robots).toContain('Sitemap: https://example.com/sitemap.xml')
     expect(robots).toContain('Sitemap: https://example.com/pages-sitemap.xml')
     expect(robots).not.toContain('https://tbmgroup.ir/sitemap')
   })
 
+  it('replaces WebP social previews with the branded PNG fallback', () => {
+    const originalURL = process.env.NEXT_PUBLIC_SERVER_URL
+    process.env.NEXT_PUBLIC_SERVER_URL = 'https://example.com'
+    try {
+      const og = mergeOpenGraph({
+        images: [{ url: '/images/tbm/stabilizer-hybrid.webp', alt: 'Product' }],
+      })
+      const image = (Array.isArray(og?.images) ? og.images[0] : og?.images) as {
+        url?: string
+        width?: number
+        height?: number
+        alt?: string
+      }
+      expect(image).toMatchObject({
+        url: 'https://example.com/og/tbm-og.png',
+        width: 1200,
+        height: 630,
+        alt: 'Product',
+      })
+
+      const png = mergeOpenGraph({ images: [{ url: 'https://cdn.example.com/og.png' }] })
+      const pngImage = (Array.isArray(png?.images) ? png.images[0] : png?.images) as {
+        url?: string
+      }
+      expect(pngImage).toMatchObject({ url: 'https://cdn.example.com/og.png' })
+    } finally {
+      if (originalURL === undefined) Reflect.deleteProperty(process.env, 'NEXT_PUBLIC_SERVER_URL')
+      else process.env.NEXT_PUBLIC_SERVER_URL = originalURL
+    }
+  })
+
   it('rewrites llms.txt, llms-full.txt and ai.txt links to the active origin', () => {
     const llms = buildLlmsTxt('https://example.com')
     expect(llms).toContain('https://example.com/fa/products/ups')
+    expect(llms).toContain('https://example.com/llms-full.txt')
+    expect(llms).toContain('https://example.com/fa/products/categories')
     expect(llms).not.toContain('https://tbmgroup.ir/')
     expect(buildAiTxt('https://example.com')).toContain(
       'SITEMAP: https://example.com/sitemap.xml',
+    )
+    expect(buildAiTxt('https://example.com')).toContain(
+      'ROBOTS: https://example.com/robots.txt',
     )
     expect(buildLlmsFullTxt('https://example.com')).toContain(
       'https://example.com/fa/services',

@@ -90,6 +90,7 @@ export async function generateMetadata({ params }: PageArgs): Promise<Metadata> 
       card: 'summary_large_image',
       title: seo.title,
       description: seo.description,
+      images: ['/og/tbm-og.png'],
     },
     robots: {
       index: true,

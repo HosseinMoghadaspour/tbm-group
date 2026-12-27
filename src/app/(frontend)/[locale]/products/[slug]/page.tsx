@@ -9,7 +9,7 @@ import {
   getCMSProductCatalog,
 } from '@/utilities/cmsContent'
 import { withBrand } from '@/utilities/seoTitle'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { mergeOpenGraph, resolveSocialImage } from '@/utilities/mergeOpenGraph'
 import { buildAlternates, localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
 import { getServerSideURL } from '@/utilities/getURL'
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
@@ -66,17 +66,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: product.metaTitle || product.title,
       description: product.metaDescription || product.excerpt,
       url: canonical,
-      images: product.image && !/\.webp($|\?)/i.test(product.image)
-        ? [{ url: product.image, alt: product.title }]
-        : undefined,
+      images: product.image ? [{ url: product.image, alt: product.title }] : undefined,
     }),
     twitter: {
       card: 'summary_large_image',
       title: product.metaTitle || product.title,
       description: product.metaDescription || product.excerpt,
-      ...(product.image && !/\.webp($|\?)/i.test(product.image)
-        ? { images: [product.image] }
-        : {}),
+      images: [resolveSocialImage(product.image || '/og/tbm-og.png')],
     },
   }
 }

@@ -7,7 +7,24 @@ import sharp from 'sharp'
 import { generateText, isAiConfigured } from '@/lib/ai/provider'
 import { getEffectiveOpenAiKey, getOpenAiBaseUrl } from '@/lib/ai/credentials'
 import { PUBLISH_TARGETS, isPublishTarget } from '@/lib/marketing/targets'
-import { buildStudioFilm, type FilmScene } from '@/lib/studio/film'
+import {
+  buildStudioFilm,
+  synthesizeOpenAiVoiceover,
+  type BuiltFilm,
+  type FilmScene,
+} from '@/lib/studio/film'
+import { synthesizeElevenLabsSpeech } from '@/lib/studio/providers/elevenlabs'
+import {
+  createHeyGenVideo,
+  downloadHeyGenVideo,
+  waitForHeyGenVideo,
+} from '@/lib/studio/providers/heygen'
+import {
+  isElevenLabsConfigured,
+  isHeyGenConfigured,
+  loadVideoSettings,
+  type EffectiveVideoSettings,
+} from '@/lib/studio/videoSettings'
 
 export const STUDIO_PREFIX = '[studio] '
 export type StudioKind = 'article' | 'video'
@@ -164,15 +181,17 @@ async function generateImageBuffer(prompt: string, orientation: 'landscape' | 'p
   }
 }
 
-async function saveMediaFromBuffer(
+type SavedMedia = { id: string | number; url: string | null }
+
+async function saveMediaDocFromBuffer(
   payload: Payload,
   buffer: Buffer,
   filename: string,
   alt: string,
   mimetype = 'image/webp',
-) {
+): Promise<SavedMedia | null> {
   try {
-    const media = await payload.create({
+    const media = (await payload.create({
       collection: 'media',
       data: { alt } as never,
       file: {
@@ -182,10 +201,55 @@ async function saveMediaFromBuffer(
         size: buffer.length,
       },
       overrideAccess: true,
-    })
-    return media.id
+    })) as unknown as { id: string | number; url?: string | null }
+    return {
+      id: media.id,
+      url: typeof media.url === 'string' && media.url ? media.url : null,
+    }
   } catch (error) {
     payload.logger.error({ err: error, msg: 'Studio media upload failed; continuing without file.' })
+    return null
+  }
+}
+
+async function saveMediaFromBuffer(
+  payload: Payload,
+  buffer: Buffer,
+  filename: string,
+  alt: string,
+  mimetype = 'image/webp',
+) {
+  return (await saveMediaDocFromBuffer(payload, buffer, filename, alt, mimetype))?.id ?? null
+}
+
+function getPublicBaseUrl(): string | null {
+  const isPublicHttps = (value: string) =>
+    /^https:\/\//i.test(value) && !/^https:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(value)
+  const explicit = process.env.VIDEO_PUBLIC_BASE_URL?.trim().replace(/\/+$/, '')
+  if (explicit && isPublicHttps(explicit)) return explicit
+  const candidates = [
+    process.env.NEXT_PUBLIC_SERVER_URL?.trim(),
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/^https?:\/\//i, '')
+      : '',
+    process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL.trim().replace(/^https?:\/\//i, '') : '',
+  ]
+  for (const candidate of candidates) {
+    if (!candidate) continue
+    const normalized = candidate.replace(/\/+$/, '')
+    if (isPublicHttps(normalized)) return normalized
+  }
+  return null
+}
+
+function toPublicMediaUrl(url: string | null | undefined, baseUrl: string): string | null {
+  if (!url) return null
+  if (/^https:\/\//i.test(url)) return url
+  if (/^http:\/\//i.test(url)) return null
+  try {
+    const resolved = new URL(url, baseUrl + '/')
+    return resolved.protocol === 'https:' ? resolved.toString() : null
+  } catch {
     return null
   }
 }
@@ -223,6 +287,185 @@ async function readMediaBuffer(payload: Payload, id: unknown): Promise<Buffer | 
     // Cover image is optional for film rendering.
   }
   return null
+}
+
+type VoiceProvider = 'elevenlabs' | 'openai'
+
+type VideoFilmInput = {
+  title: string
+  hook: string
+  cta: string
+  scenes: FilmScene[]
+  coverBuffer: Buffer | null
+  locale: string
+  hash: string
+}
+
+type RenderedVideoFilm = {
+  film: BuiltFilm
+  engine: 'heygen' | 'slideshow'
+  voiceEngine: VoiceProvider | 'none'
+  providerError: string | null
+}
+
+const normalizeLine = (value: string): string => value.replace(/\s+/g, ' ').trim()
+
+async function synthesizeVoiceWithSettings(
+  text: string,
+  settings: EffectiveVideoSettings,
+): Promise<{ buffer: Buffer; provider: VoiceProvider } | null> {
+  const cleaned = normalizeLine(text)
+  if (!cleaned) return null
+  if (isElevenLabsConfigured(settings)) {
+    const eleven = await synthesizeElevenLabsSpeech({
+      apiKey: settings.elevenlabsApiKey,
+      voiceId: settings.elevenlabsVoiceId,
+      modelId: settings.elevenlabsModelId,
+      text: cleaned,
+    })
+    if (eleven) return { buffer: eleven, provider: 'elevenlabs' }
+  }
+  const openai = await synthesizeOpenAiVoiceover(cleaned)
+  if (openai) return { buffer: openai, provider: 'openai' }
+  return null
+}
+
+function buildVoiceoverScript(input: VideoFilmInput): string {
+  const parts = input.scenes
+    .map((scene) => normalizeLine(scene.voiceover || scene.onScreenText))
+    .filter(Boolean)
+  const hook = normalizeLine(input.hook)
+  if (hook && !parts.some((part) => part.toLowerCase().includes(hook.toLowerCase()))) {
+    parts.unshift(hook)
+  }
+  let script = parts.join(' ')
+  const cta = normalizeLine(input.cta)
+  if (cta && !script.toLowerCase().includes(cta.toLowerCase().slice(0, 24))) {
+    script = script ? script + ' ' + cta : cta
+  }
+  return script.slice(0, 4500)
+}
+
+async function buildHeyGenFilm(
+  payload: Payload,
+  input: VideoFilmInput,
+  settings: EffectiveVideoSettings,
+): Promise<{ film: BuiltFilm; voiceEngine: VoiceProvider; videoId: string } | null> {
+  if (!isHeyGenConfigured(settings)) return null
+
+  const script = buildVoiceoverScript(input)
+  if (!script) throw new Error('متن گویندگی برای HeyGen خالی بود.')
+
+  const voice = await synthesizeVoiceWithSettings(script, settings)
+  if (!voice) throw new Error('ساخت صدای گوینده برای HeyGen ممکن نشد (ElevenLabs یا OpenAI).')
+
+  const audioDoc = await saveMediaDocFromBuffer(
+    payload,
+    voice.buffer,
+    `studio-voice-${input.hash}.mp3`,
+    input.title,
+    'audio/mpeg',
+  )
+  const rawAudioUrl = audioDoc?.url || ''
+  const baseUrl = getPublicBaseUrl()
+  const audioUrl = /^https:\/\//i.test(rawAudioUrl)
+    ? rawAudioUrl
+    : baseUrl
+      ? toPublicMediaUrl(rawAudioUrl, baseUrl)
+      : null
+  if (!audioDoc || !audioUrl) {
+    if (audioDoc) {
+      await payload
+        .delete({ collection: 'media', id: audioDoc.id, overrideAccess: true })
+        .catch(() => {})
+    }
+    throw new Error(
+      'آدرس عمومی HTTPS فایل صدا برای HeyGen ساخته نشد. NEXT_PUBLIC_SERVER_URL یا VIDEO_PUBLIC_BASE_URL را تنظیم کنید.',
+    )
+  }
+
+  try {
+    const videoId = await createHeyGenVideo({
+      apiKey: settings.heygenApiKey,
+      avatarId: settings.heygenAvatarId,
+      audioUrl,
+      title: input.title,
+      backgroundColor: settings.heygenBackgroundColor,
+    })
+    const status = await waitForHeyGenVideo({
+      apiKey: settings.heygenApiKey,
+      videoId,
+      timeoutMs: Number(process.env.HEYGEN_WAIT_TIMEOUT_MS) || 150_000,
+      pollMs: Number(process.env.HEYGEN_POLL_INTERVAL_MS) || 4_000,
+    })
+    const videoBuffer = await downloadHeyGenVideo(status.videoUrl)
+    const film = await buildStudioFilm({
+      title: input.title,
+      hook: input.hook,
+      cta: input.cta,
+      scenes: input.scenes,
+      coverBuffer: input.coverBuffer,
+      locale: input.locale,
+      avatarVideo: { buffer: videoBuffer, duration: status.duration },
+      generateSceneImage: async () => null,
+      synthesizeVoice: async () => null,
+    })
+    return { film, voiceEngine: voice.provider, videoId }
+  } catch (error) {
+    await payload
+      .delete({ collection: 'media', id: audioDoc.id, overrideAccess: true })
+      .catch(() => {})
+    throw error
+  }
+}
+
+async function renderVideoWithProviders(
+  payload: Payload,
+  input: VideoFilmInput,
+  settings: EffectiveVideoSettings,
+): Promise<RenderedVideoFilm> {
+  let providerError: string | null = null
+  try {
+    const heygen = await buildHeyGenFilm(payload, input, settings)
+    if (heygen) {
+      return {
+        film: heygen.film,
+        engine: 'heygen',
+        voiceEngine: heygen.voiceEngine,
+        providerError: null,
+      }
+    }
+  } catch (error) {
+    providerError = error instanceof Error ? error.message.slice(0, 300) : 'ساخت ویدیوی HeyGen ناموفق بود.'
+    payload.logger.error({ err: error, msg: 'Studio HeyGen film failed; falling back to slideshow.' })
+  }
+
+  let usedElevenLabs = false
+  let usedOpenAi = false
+  const synthesize = async (text: string) => {
+    const result = await synthesizeVoiceWithSettings(text, settings)
+    if (!result) return null
+    if (result.provider === 'elevenlabs') usedElevenLabs = true
+    else usedOpenAi = true
+    return result.buffer
+  }
+
+  const film = await buildStudioFilm({
+    title: input.title,
+    hook: input.hook,
+    cta: input.cta,
+    scenes: input.scenes,
+    coverBuffer: input.coverBuffer,
+    locale: input.locale,
+    generateSceneImage: (scenePrompt) => generateImageBuffer(scenePrompt, 'portrait'),
+    synthesizeVoice: synthesize,
+  })
+  return {
+    film,
+    engine: 'slideshow',
+    voiceEngine: usedElevenLabs ? 'elevenlabs' : usedOpenAi ? 'openai' : 'none',
+    providerError,
+  }
 }
 
 async function askAi(
@@ -484,7 +727,10 @@ export async function generateVideoItem(
   input: { prompt: string; locale: Locale; destinations?: unknown },
 ) {
   const prompt = input.prompt.trim()
-  const hash = promptHash('video', prompt)
+  const videoSettings = await loadVideoSettings(payload)
+  const baseInstructions = videoSettings.baseInstructions
+  const defaultCta = videoSettings.defaultCta
+  const hash = promptHash('video', prompt + '\n\n' + baseInstructions + '\n' + defaultCta)
   const existing = (await listStudioDocs(payload)).find((doc) => {
     const generated = (doc.generated || {}) as Record<string, unknown>
     return generated.studioKind === 'video' && generated.promptHash === hash && doc.status !== 'discarded'
@@ -493,7 +739,13 @@ export async function generateVideoItem(
 
   const localeLabel = input.locale === 'en' ? 'English' : input.locale === 'ar' ? 'Arabic' : 'Persian (Farsi)'
   const userPrompt = `Create a short vertical Instagram video plan (9:16, about 30-45 seconds) in ${localeLabel}.
-Topic / instruction from the admin: ${prompt}
+Topic from the admin (the only new input): ${prompt}
+
+Standing base instructions for every TBM video (always follow these):
+${baseInstructions}
+
+Standing default call to action (use it in the final scene and caption unless the topic clearly needs a more specific one):
+${defaultCta}
 
 Return exactly this JSON shape:
 {
@@ -509,6 +761,8 @@ Use 5 to 7 scenes with simple, friendly wording.`
 
   const { raw, model: usedModel } = await askAi(STUDIO_SYSTEM_PROMPT, userPrompt)
   const title = asText(raw.title, 160) || prompt.slice(0, 80)
+  const hook = asText(raw.hook, 400)
+  const cta = asText(raw.cta, 600) || defaultCta
   const scenes = Array.isArray(raw.scenes)
     ? (raw.scenes as Record<string, unknown>[]).map((scene) => ({
         duration: Number(scene?.duration) || 5,
@@ -530,16 +784,27 @@ Use 5 to 7 scenes with simple, friendly wording.`
   let videoDuration = scenes.reduce((sum, scene) => sum + (Number(scene.duration) || 5), 0)
   let videoError: string | null = null
   let videoHasVoiceover = false
+  let videoEngine: string | null = null
+  let videoVoiceEngine: string | null = null
+  let videoProviderError: string | null = null
   try {
-    const film = await buildStudioFilm({
-      title,
-      hook: asText(raw.hook, 400),
-      cta: asText(raw.cta, 600),
-      scenes: scenes as FilmScene[],
-      coverBuffer,
-      locale: input.locale,
-      generateSceneImage: (scenePrompt) => generateImageBuffer(scenePrompt, 'portrait'),
-    })
+    const rendered = await renderVideoWithProviders(
+      payload,
+      {
+        title,
+        hook,
+        cta,
+        scenes: scenes as FilmScene[],
+        coverBuffer,
+        locale: input.locale,
+        hash,
+      },
+      videoSettings,
+    )
+    videoEngine = rendered.engine
+    videoVoiceEngine = rendered.voiceEngine
+    videoProviderError = rendered.providerError
+    const film = rendered.film
     videoDuration = film.duration
     videoHasVoiceover = film.hasAudio
     const savedVideoId = await saveMediaFromBuffer(
@@ -567,13 +832,16 @@ Use 5 to 7 scenes with simple, friendly wording.`
     title,
     caption: asText(raw.caption, 2000),
     hashtags,
-    hook: asText(raw.hook, 400),
+    hook,
     scenes,
-    cta: asText(raw.cta, 600),
+    cta,
     coverId,
     videoMediaId,
     videoDuration,
     videoVoiceover: videoHasVoiceover,
+    videoEngine,
+    videoVoiceEngine,
+    videoProviderError,
     videoError,
     destinations: normalizeDestinations(input.destinations),
     published: false,
@@ -617,15 +885,21 @@ async function ensureStudioFilm(
   const title = asText(generated.title, 160) || 'فیلم TBM'
   const coverBuffer = await readMediaBuffer(payload, generated.coverId)
   try {
-    const film = await buildStudioFilm({
-      title,
-      hook: asText(generated.hook, 400),
-      cta: asText(generated.cta, 600),
-      scenes: generatedScenes(generated.scenes),
-      coverBuffer,
-      locale: doc.locale || 'fa',
-      generateSceneImage: (scenePrompt) => generateImageBuffer(scenePrompt, 'portrait'),
-    })
+    const settings = await loadVideoSettings(payload)
+    const rendered = await renderVideoWithProviders(
+      payload,
+      {
+        title,
+        hook: asText(generated.hook, 400),
+        cta: asText(generated.cta, 600) || settings.defaultCta,
+        scenes: generatedScenes(generated.scenes),
+        coverBuffer,
+        locale: doc.locale || 'fa',
+        hash: asText(generated.promptHash, 40) || String(doc.id),
+      },
+      settings,
+    )
+    const film = rendered.film
     const videoMediaId = await saveMediaFromBuffer(
       payload,
       film.buffer,
@@ -639,6 +913,9 @@ async function ensureStudioFilm(
       videoMediaId,
       videoDuration: film.duration,
       videoVoiceover: film.hasAudio,
+      videoEngine: rendered.engine,
+      videoVoiceEngine: rendered.voiceEngine,
+      videoProviderError: rendered.providerError,
       videoError: null,
       filmBuiltAt: new Date().toISOString(),
     }

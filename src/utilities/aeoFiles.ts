@@ -3,66 +3,43 @@ import { getServerSideURL } from './getURL'
 const normalizeOrigin = (origin?: string): string =>
   (origin || getServerSideURL()).replace(/\/+$/, '')
 
+// AI and answer-engine crawler user agents that are explicitly welcomed on
+// public pages. Dedicated groups make the policy unambiguous for each bot.
+const AI_CRAWLERS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-User',
+  'Claude-SearchBot',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot-Extended',
+  'CCBot',
+  'Meta-ExternalAgent',
+  'Amazonbot',
+  'DuckAssistBot',
+  'cohere-ai',
+]
+
+const PRIVATE_RULES = [
+  'Allow: /',
+  'Disallow: /admin',
+  'Disallow: /admin/*',
+  'Disallow: /api/*',
+  'Disallow: /next/',
+].join('\n')
+
 export function buildRobotsTxt(origin?: string): string {
   const base = normalizeOrigin(origin)
+  const groups = ['*', ...AI_CRAWLERS].map(
+    (agent) => `User-agent: ${agent}\n${PRIVATE_RULES}`,
+  )
   return `# AI and answer-engine crawlers are explicitly allowed on public content.
-# Private admin/API paths stay blocked for every group: a specific bot group
-# does not inherit the rules from the wildcard group.
-User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /api/*
-Disallow: /next/preview
-
-User-agent: GPTBot
-Allow: /
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /api/*
-Disallow: /next/preview
-
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /api/*
-Disallow: /next/preview
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /api/*
-Disallow: /next/preview
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /api/*
-Disallow: /next/preview
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /api/*
-Disallow: /next/preview
-
-User-agent: Google-Extended
-Allow: /
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /api/*
-Disallow: /next/preview
-
-User-agent: CCBot
-Allow: /
-Disallow: /admin
-Disallow: /admin/*
-Disallow: /api/*
-Disallow: /next/preview
+# Private admin, API, preview and seeding paths stay blocked for every group:
+# a specific bot group does not inherit the rules from the wildcard group.
+${groups.join('\n\n')}
 
 # Sitemaps
 Sitemap: ${base}/sitemap.xml
@@ -83,6 +60,11 @@ TBM Industrial Group (گروه صنعتی TBM) is an Iranian industrial power an
 - Primary language: Persian (fa)
 - Additional languages: English (en), Arabic (ar)
 - Localized URLs use /fa/, /en/ and /ar/.
+- Full machine-readable reference: ${base}/llms-full.txt
+- AI summary index: ${base}/ai.txt
+- Robots policy: ${base}/robots.txt
+
+When citing TBM information, link to the canonical page URL.
 
 ## Business information
 
@@ -110,11 +92,17 @@ For current prices, availability, delivery estimates, product suitability and te
 - [Persian homepage](${base}/fa)
 - [About TBM Group](${base}/fa/about)
 - [Products and product taxonomy](${base}/fa/products)
+- [Product categories and capacities](${base}/fa/products/categories)
 - [Technical services and service request](${base}/fa/services)
 - [Industrial applications](${base}/fa/applications)
 - [Frequently asked questions](${base}/fa/faq)
 - [Technical articles](${base}/fa/posts)
+- [Videos](${base}/fa/videos)
+- [Educational presentations](${base}/fa/presentations)
 - [Contact, office address and request form](${base}/fa/contact)
+- [Customer request and follow-up](${base}/fa/crm)
+- [Warranty and after-sales service](${base}/fa/warranty)
+- [Privacy policy](${base}/fa/privacy)
 
 ## Product categories
 
@@ -287,6 +275,7 @@ export function buildAiTxt(origin?: string): string {
 LLMS: ${base}/llms.txt
 LLMS-FULL: ${base}/llms-full.txt
 SITEMAP: ${base}/sitemap.xml
+ROBOTS: ${base}/robots.txt
 CONTACT: info@tbmgroup.ir
 `
 }

@@ -265,6 +265,22 @@ export default function AdminStudio() {
                 </ul>
               ) : null}
               {data.cta ? <p><b>دعوت پایانی:</b> {String(data.cta)}</p> : null}
+              {data.videoEngine ? (
+                <p className="tbm-tool__muted">
+                  موتور ویدیو:{' '}
+                  {data.videoEngine === 'heygen' ? 'آواتار HeyGen' : 'اسلایدی'}
+                  {data.videoVoiceEngine === 'elevenlabs'
+                    ? ' — گوینده ElevenLabs'
+                    : data.videoVoiceEngine === 'openai'
+                      ? ' — گوینده OpenAI'
+                      : ''}
+                </p>
+              ) : null}
+              {data.videoProviderError ? (
+                <p className="tbm-tool__muted">
+                  HeyGen استفاده نشد و نسخهٔ اسلایدی ساخته شد: {String(data.videoProviderError)}
+                </p>
+              ) : null}
             </>
           )}
           {item.kind === 'video' && item.videoUrl ? (
@@ -455,30 +471,37 @@ export default function AdminStudio() {
         </div>
 
         {kind === 'video' ? (
-          <div className="tbm-studio__targets">
-            <span>این ویدیو برای کدام بخش‌ها ارسال شود؟</span>
-            <div className="tbm-studio__targetList">
-              {DESTINATIONS.map((destination) => {
-                const checked = destinations.includes(destination.id)
-                return (
-                  <label key={destination.id} className={checked ? 'is-checked' : ''}>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() =>
-                        setDestinations((current) =>
-                          current.includes(destination.id)
-                            ? current.filter((entry) => entry !== destination.id)
-                            : [...current, destination.id],
-                        )
-                      }
-                    />
-                    <span>{destination.label}</span>
-                  </label>
-                )
-              })}
+          <>
+            <p className="tbm-tool__muted">
+              فقط موضوع ویدیو را بنویسید؛ قواعد پایه، لحن، طول و دعوت پایانی از{' '}
+              <Link href="/admin/video-settings">تنظیمات ویدیو</Link> خوانده می‌شود. اگر HeyGen و ElevenLabs
+              تنظیم شده باشند، سناریو با آواتار HeyGen و صدای ElevenLabs ساخته می‌شود.
+            </p>
+            <div className="tbm-studio__targets">
+              <span>این ویدیو برای کدام بخش‌ها ارسال شود؟</span>
+              <div className="tbm-studio__targetList">
+                {DESTINATIONS.map((destination) => {
+                  const checked = destinations.includes(destination.id)
+                  return (
+                    <label key={destination.id} className={checked ? 'is-checked' : ''}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setDestinations((current) =>
+                            current.includes(destination.id)
+                              ? current.filter((entry) => entry !== destination.id)
+                              : [...current, destination.id],
+                          )
+                        }
+                      />
+                      <span>{destination.label}</span>
+                    </label>
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          </>
         ) : null}
 
         <div className="tbm-tool__row">
