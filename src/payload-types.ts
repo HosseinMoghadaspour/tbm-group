@@ -141,6 +141,7 @@ export interface Config {
     footer: Footer;
     'product-categories': ProductCategory;
     'content-ai-settings': ContentAiSetting;
+    'video-settings': VideoSetting;
     'advisor-settings': AdvisorSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
@@ -150,6 +151,7 @@ export interface Config {
     footer: FooterSelect<false> | FooterSelect<true>;
     'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
     'content-ai-settings': ContentAiSettingsSelect<false> | ContentAiSettingsSelect<true>;
+    'video-settings': VideoSettingsSelect<false> | VideoSettingsSelect<true>;
     'advisor-settings': AdvisorSettingsSelect<false> | AdvisorSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
@@ -3410,6 +3412,49 @@ export interface ContentAiSetting {
   createdAt?: string | null;
 }
 /**
+ * Standing video instructions, default CTA and HeyGen/ElevenLabs provider settings used by every Content Studio video.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-settings".
+ */
+export interface VideoSetting {
+  id: number;
+  /**
+   * Appended to every video plan request. Write tone, length, scene count, safety rules and recurring instructions once here; in the studio you only enter the topic.
+   */
+  baseInstructions?: string | null;
+  /**
+   * Used in the final scene and caption whenever the AI does not produce a more specific closing CTA.
+   */
+  defaultCta?: string | null;
+  /**
+   * Pick an avatar from your HeyGen account in the Video settings page. Without both an API key and an avatar ID the studio keeps using the existing slideshow renderer.
+   */
+  heygenAvatarId?: string | null;
+  /**
+   * Hex color such as #061729.
+   */
+  heygenBackgroundColor?: string | null;
+  /**
+   * Stored encrypted and used server-side only for avatar video generation.
+   */
+  heygenApiKey?: string | null;
+  /**
+   * Pick a voice from your ElevenLabs account in Video settings. It narrates generated videos.
+   */
+  elevenlabsVoiceId?: string | null;
+  /**
+   * Default is eleven_multilingual_v2 (good for Persian); other IDs such as eleven_flash_v2_5 or eleven_v3 can be entered.
+   */
+  elevenlabsModelId?: string | null;
+  /**
+   * Stored encrypted and used server-side only for text-to-speech.
+   */
+  elevenlabsApiKey?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Recommendation engine weights and thresholds. These values only affect scoring; they never bypass technical or safety filters. Weights are normalised automatically.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3697,6 +3742,23 @@ export interface ContentAiSettingsSelect<T extends boolean = true> {
   approvedFacts?: T;
   defaultReferenceNotes?: T;
   alertWebhookUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-settings_select".
+ */
+export interface VideoSettingsSelect<T extends boolean = true> {
+  baseInstructions?: T;
+  defaultCta?: T;
+  heygenAvatarId?: T;
+  heygenBackgroundColor?: T;
+  heygenApiKey?: T;
+  elevenlabsVoiceId?: T;
+  elevenlabsModelId?: T;
+  elevenlabsApiKey?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

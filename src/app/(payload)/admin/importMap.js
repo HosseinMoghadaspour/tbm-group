@@ -41,6 +41,7 @@ import { default as default_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/component
 import { default as default_d2e5e8cdcf265e3c61c4d683161d9698 } from '@/components/AdminDashboard'
 import { default as default_2c185407ebc6dba4b73e87185b82fbe0 } from '@/components/AdminStudio'
 import { default as default_bab4d8563cac2b0339cdc0966cbbd498 } from '@/components/AdminChatSettings'
+import { default as default_ef97c0999b3d4b70b760f4374817762d } from '@/components/AdminVideoSettings'
 import { default as default_6fae0a025496ec605e8c6d8260453950 } from '@/components/AdminTelefonchi'
 import { default as default_df5f2727478bbda3ceccb7fcab629928 } from '@/components/AdminDidar'
 import { default as default_b89f4f748ae522de2900dbc2dfba997e } from '@/components/MarketingTools'
@@ -94,6 +95,7 @@ export const importMap = {
   "@/components/AdminDashboard#default": default_d2e5e8cdcf265e3c61c4d683161d9698,
   "@/components/AdminStudio#default": default_2c185407ebc6dba4b73e87185b82fbe0,
   "@/components/AdminChatSettings#default": default_bab4d8563cac2b0339cdc0966cbbd498,
+  "@/components/AdminVideoSettings#default": default_ef97c0999b3d4b70b760f4374817762d,
   "@/components/AdminTelefonchi#default": default_6fae0a025496ec605e8c6d8260453950,
   "@/components/AdminDidar#default": default_df5f2727478bbda3ceccb7fcab629928,
   "@/components/MarketingTools#default": default_b89f4f748ae522de2900dbc2dfba997e,
