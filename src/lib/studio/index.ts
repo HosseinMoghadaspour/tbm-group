@@ -17,7 +17,11 @@ import { synthesizeElevenLabsSpeech } from '@/lib/studio/providers/elevenlabs'
 import {
   createHeyGenVideo,
   downloadHeyGenVideo,
+  pickHeyGenVoiceForLocale,
+  resolveHeyGenEngineSettings,
+  synthesizeHeyGenSpeech,
   waitForHeyGenVideo,
+  type HeyGenEngineSettings,
 } from '@/lib/studio/providers/heygen'
 import {
   isElevenLabsConfigured,
@@ -289,7 +293,7 @@ async function readMediaBuffer(payload: Payload, id: unknown): Promise<Buffer | 
   return null
 }
 
-type VoiceProvider = 'elevenlabs' | 'openai'
+type VoiceProvider = 'elevenlabs' | 'heygen' | 'openai'
 
 type VideoFilmInput = {
   title: string
@@ -313,6 +317,7 @@ const normalizeLine = (value: string): string => value.replace(/\s+/g, ' ').trim
 async function synthesizeVoiceWithSettings(
   text: string,
   settings: EffectiveVideoSettings,
+  locale: string,
 ): Promise<{ buffer: Buffer; provider: VoiceProvider } | null> {
   const cleaned = normalizeLine(text)
   if (!cleaned) return null
@@ -324,6 +329,20 @@ async function synthesizeVoiceWithSettings(
       text: cleaned,
     })
     if (eleven) return { buffer: eleven, provider: 'elevenlabs' }
+  }
+  if (settings.heygenApiKey) {
+    try {
+      const voiceId = await resolveHeyGenVoiceId(settings, locale)
+      const heygen = await synthesizeHeyGenSpeech({
+        apiKey: settings.heygenApiKey,
+        voiceId,
+        text: cleaned,
+        language: locale,
+      })
+      if (heygen) return { buffer: heygen, provider: 'heygen' }
+    } catch (error) {
+      console.warn('[studio] HeyGen voiceover failed; trying OpenAI voice:', error)
+    }
   }
   const openai = await synthesizeOpenAiVoiceover(cleaned)
   if (openai) return { buffer: openai, provider: 'openai' }
@@ -346,22 +365,30 @@ function buildVoiceoverScript(input: VideoFilmInput): string {
   return script.slice(0, 4500)
 }
 
-async function buildHeyGenFilm(
+function errorText(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message.slice(0, 300) : fallback
+}
+
+async function resolveHeyGenVoiceId(
+  settings: EffectiveVideoSettings,
+  locale: string,
+): Promise<string> {
+  if (settings.heygenVoiceId) return settings.heygenVoiceId
+  const voiceId = await pickHeyGenVoiceForLocale(settings.heygenApiKey, locale)
+  if (!voiceId) {
+    throw new Error('حساب HeyGen صدای گوینده‌ای برنگرداند؛ در «تنظیمات ویدیو» یک شناسهٔ صدای HeyGen ثبت کنید.')
+  }
+  return voiceId
+}
+
+async function uploadHeyGenAudio(
   payload: Payload,
   input: VideoFilmInput,
-  settings: EffectiveVideoSettings,
-): Promise<{ film: BuiltFilm; voiceEngine: VoiceProvider; videoId: string } | null> {
-  if (!isHeyGenConfigured(settings)) return null
-
-  const script = buildVoiceoverScript(input)
-  if (!script) throw new Error('متن گویندگی برای HeyGen خالی بود.')
-
-  const voice = await synthesizeVoiceWithSettings(script, settings)
-  if (!voice) throw new Error('ساخت صدای گوینده برای HeyGen ممکن نشد (ElevenLabs یا OpenAI).')
-
+  buffer: Buffer,
+): Promise<{ audioDocId: string | number; audioUrl: string }> {
   const audioDoc = await saveMediaDocFromBuffer(
     payload,
-    voice.buffer,
+    buffer,
     `studio-voice-${input.hash}.mp3`,
     input.title,
     'audio/mpeg',
@@ -383,19 +410,42 @@ async function buildHeyGenFilm(
       'آدرس عمومی HTTPS فایل صدا برای HeyGen ساخته نشد. NEXT_PUBLIC_SERVER_URL یا VIDEO_PUBLIC_BASE_URL را تنظیم کنید.',
     )
   }
+  return { audioDocId: audioDoc.id, audioUrl }
+}
 
+async function runHeyGenFilmAttempt(
+  payload: Payload,
+  input: VideoFilmInput,
+  settings: EffectiveVideoSettings,
+  voice:
+    | { audioUrl: string; audioDocId: string | number }
+    | { text: string; voiceId: string; engineSettings?: HeyGenEngineSettings | null },
+  voiceEngine: VoiceProvider,
+  deadline: number,
+): Promise<{ film: BuiltFilm; voiceEngine: VoiceProvider; videoId: string }> {
+  const audioDocId = 'audioDocId' in voice ? voice.audioDocId : null
   try {
     const videoId = await createHeyGenVideo({
       apiKey: settings.heygenApiKey,
       avatarId: settings.heygenAvatarId,
-      audioUrl,
+      voice:
+        'audioUrl' in voice
+          ? { type: 'audio', audioUrl: voice.audioUrl }
+          : {
+              type: 'text',
+              text: voice.text,
+              voiceId: voice.voiceId,
+              engineSettings: voice.engineSettings,
+            },
       title: input.title,
       backgroundColor: settings.heygenBackgroundColor,
     })
+    const perAttemptTimeout = Number(process.env.HEYGEN_WAIT_TIMEOUT_MS) || 150_000
+    const timeoutMs = Math.max(15_000, Math.min(perAttemptTimeout, deadline - Date.now()))
     const status = await waitForHeyGenVideo({
       apiKey: settings.heygenApiKey,
       videoId,
-      timeoutMs: Number(process.env.HEYGEN_WAIT_TIMEOUT_MS) || 150_000,
+      timeoutMs,
       pollMs: Number(process.env.HEYGEN_POLL_INTERVAL_MS) || 4_000,
     })
     const videoBuffer = await downloadHeyGenVideo(status.videoUrl)
@@ -410,13 +460,105 @@ async function buildHeyGenFilm(
       generateSceneImage: async () => null,
       synthesizeVoice: async () => null,
     })
-    return { film, voiceEngine: voice.provider, videoId }
+    return { film, voiceEngine, videoId }
   } catch (error) {
-    await payload
-      .delete({ collection: 'media', id: audioDoc.id, overrideAccess: true })
-      .catch(() => {})
+    if (audioDocId !== null) {
+      await payload
+        .delete({ collection: 'media', id: audioDocId, overrideAccess: true })
+        .catch(() => {})
+    }
     throw error
   }
+}
+
+async function buildHeyGenFilm(
+  payload: Payload,
+  input: VideoFilmInput,
+  settings: EffectiveVideoSettings,
+): Promise<{ film: BuiltFilm; voiceEngine: VoiceProvider; videoId: string } | null> {
+  if (!isHeyGenConfigured(settings)) return null
+
+  const script = buildVoiceoverScript(input)
+  if (!script) throw new Error('متن گویندگی برای HeyGen خالی بود.')
+
+  const failures: string[] = []
+  const totalBudgetMs = Math.max(30_000, Number(process.env.HEYGEN_TOTAL_TIMEOUT_MS) || 240_000)
+  const deadline = Date.now() + totalBudgetMs
+
+  // 1) ElevenLabs voice is optional: use it only when configured and working.
+  if (isElevenLabsConfigured(settings)) {
+    try {
+      const eleven = await synthesizeElevenLabsSpeech({
+        apiKey: settings.elevenlabsApiKey,
+        voiceId: settings.elevenlabsVoiceId,
+        modelId: settings.elevenlabsModelId,
+        text: script,
+      })
+      if (eleven) {
+        const audio = await uploadHeyGenAudio(payload, input, eleven)
+        return await runHeyGenFilmAttempt(
+          payload,
+          input,
+          settings,
+          { audioUrl: audio.audioUrl, audioDocId: audio.audioDocId },
+          'elevenlabs',
+          deadline,
+        )
+      }
+      failures.push('ElevenLabs صدا تولید نکرد')
+    } catch (error) {
+      failures.push(errorText(error, 'مسیر صدای ElevenLabs ناموفق بود'))
+      payload.logger.warn({
+        err: error,
+        msg: 'Studio ElevenLabs voice failed; continuing with HeyGen built-in voice.',
+      })
+    }
+  }
+
+  // 2) HeyGen built-in voice: the whole video is produced by HeyGen alone
+  //    (no ElevenLabs account, no external audio file, no public audio URL).
+  try {
+    const voiceId = await resolveHeyGenVoiceId(settings, input.locale)
+    const engineSettings = await resolveHeyGenEngineSettings(settings.heygenApiKey, input.locale)
+    return await runHeyGenFilmAttempt(
+      payload,
+      input,
+      settings,
+      { text: script, voiceId, engineSettings },
+      'heygen',
+      deadline,
+    )
+  } catch (error) {
+    failures.push(errorText(error, 'صدای داخلی HeyGen ناموفق بود'))
+    payload.logger.warn({
+      err: error,
+      msg: 'Studio HeyGen built-in voice failed; trying OpenAI voice as a last resort.',
+    })
+  }
+
+  // 3) OpenAI voice is an optional last resort for the HeyGen avatar video.
+  const openai = await synthesizeOpenAiVoiceover(script)
+  if (openai) {
+    try {
+      const audio = await uploadHeyGenAudio(payload, input, openai)
+      return await runHeyGenFilmAttempt(
+        payload,
+        input,
+        settings,
+        { audioUrl: audio.audioUrl, audioDocId: audio.audioDocId },
+        'openai',
+        deadline,
+      )
+    } catch (error) {
+      failures.push(errorText(error, 'مسیر صدای OpenAI ناموفق بود'))
+    }
+  } else {
+    failures.push('صدای OpenAI در دسترس نبود')
+  }
+
+  throw new Error(
+    'ساخت ویدیوی HeyGen ممکن نشد' + (failures.length ? ': ' + failures.join(' | ').slice(0, 250) : '.'),
+  )
 }
 
 async function renderVideoWithProviders(
@@ -440,13 +582,11 @@ async function renderVideoWithProviders(
     payload.logger.error({ err: error, msg: 'Studio HeyGen film failed; falling back to slideshow.' })
   }
 
-  let usedElevenLabs = false
-  let usedOpenAi = false
+  const voiceState: { provider: VoiceProvider | null } = { provider: null }
   const synthesize = async (text: string) => {
-    const result = await synthesizeVoiceWithSettings(text, settings)
+    const result = await synthesizeVoiceWithSettings(text, settings, input.locale)
     if (!result) return null
-    if (result.provider === 'elevenlabs') usedElevenLabs = true
-    else usedOpenAi = true
+    voiceState.provider = result.provider
     return result.buffer
   }
 
@@ -463,7 +603,7 @@ async function renderVideoWithProviders(
   return {
     film,
     engine: 'slideshow',
-    voiceEngine: usedElevenLabs ? 'elevenlabs' : usedOpenAi ? 'openai' : 'none',
+    voiceEngine: voiceState.provider || 'none',
     providerError,
   }
 }

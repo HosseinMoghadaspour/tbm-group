@@ -15,6 +15,7 @@ export type EffectiveVideoSettings = {
   defaultCta: string
   heygenApiKey: string
   heygenAvatarId: string
+  heygenVoiceId: string
   heygenBackgroundColor: string
   elevenlabsApiKey: string
   elevenlabsVoiceId: string
@@ -66,6 +67,7 @@ export async function loadVideoSettings(payload: Payload): Promise<EffectiveVide
     defaultCta: clean(stored.defaultCta) || DEFAULT_VIDEO_CTA,
     heygenApiKey: heygen.key,
     heygenAvatarId: clean(stored.heygenAvatarId) || clean(process.env.HEYGEN_AVATAR_ID),
+    heygenVoiceId: clean(stored.heygenVoiceId) || clean(process.env.HEYGEN_VOICE_ID),
     heygenBackgroundColor: normalizeColor(
       clean(stored.heygenBackgroundColor) || process.env.HEYGEN_BACKGROUND_COLOR,
     ),

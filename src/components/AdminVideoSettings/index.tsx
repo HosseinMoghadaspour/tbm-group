@@ -17,6 +17,7 @@ type VideoSettingsResponse = {
   baseInstructions?: string
   defaultCta?: string
   heygenAvatarId?: string
+  heygenVoiceId?: string
   heygenBackgroundColor?: string
   elevenlabsVoiceId?: string
   elevenlabsModelId?: string
@@ -39,6 +40,8 @@ type VoiceOption = {
   id: string
   name: string
   category?: string
+  language?: string
+  gender?: string
 }
 
 const keyStatus = (stored?: boolean, configured?: boolean): string =>
@@ -59,6 +62,9 @@ export default function AdminVideoSettings() {
   const [heygenBackgroundColor, setHeygenBackgroundColor] = useState('')
   const [heygenAvatars, setHeygenAvatars] = useState<AvatarOption[] | null>(null)
   const [loadingAvatars, setLoadingAvatars] = useState(false)
+  const [heygenVoiceId, setHeygenVoiceId] = useState('')
+  const [heygenVoices, setHeygenVoices] = useState<VoiceOption[] | null>(null)
+  const [loadingHeygenVoices, setLoadingHeygenVoices] = useState(false)
 
   const [elevenlabsApiKey, setElevenlabsApiKey] = useState('')
   const [clearElevenlabsKey, setClearElevenlabsKey] = useState(false)
@@ -81,6 +87,7 @@ export default function AdminVideoSettings() {
       setBaseInstructions(json.baseInstructions || '')
       setDefaultCta(json.defaultCta || '')
       setHeygenAvatarId(json.heygenAvatarId || '')
+      setHeygenVoiceId(json.heygenVoiceId || '')
       setHeygenBackgroundColor(json.heygenBackgroundColor || '')
       setElevenlabsVoiceId(json.elevenlabsVoiceId || '')
       setElevenlabsModelId(json.elevenlabsModelId || '')
@@ -116,6 +123,7 @@ export default function AdminVideoSettings() {
           baseInstructions,
           defaultCta,
           heygenAvatarId,
+          heygenVoiceId,
           heygenBackgroundColor,
           elevenlabsVoiceId,
           elevenlabsModelId,
@@ -165,6 +173,35 @@ export default function AdminVideoSettings() {
     }
   }
 
+  const loadHeygenVoices = async () => {
+    setLoadingHeygenVoices(true)
+    setError('')
+    setNotice('')
+    try {
+      const res = await fetch('/api/admin/video-settings', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'list-heygen-voices',
+          ...(heygenApiKey.trim() ? { apiKey: heygenApiKey.trim() } : {}),
+        }),
+      })
+      const json = (await res.json().catch(() => ({}))) as { voices?: VoiceOption[]; error?: string }
+      if (!res.ok) throw new Error(json.error || 'دریافت صداهای HeyGen انجام نشد.')
+      setHeygenVoices(Array.isArray(json.voices) ? json.voices : [])
+      setNotice(
+        (json.voices || []).length
+          ? 'لیست صداهای HeyGen دریافت شد؛ یکی را از فهرست انتخاب کنید.'
+          : 'حساب HeyGen صدایی برنگرداند.',
+      )
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'دریافت صداهای HeyGen انجام نشد.')
+    } finally {
+      setLoadingHeygenVoices(false)
+    }
+  }
+
   const loadElevenlabsVoices = async () => {
     setLoadingVoices(true)
     setError('')
@@ -200,8 +237,8 @@ export default function AdminVideoSettings() {
         <p className="tbm-admin-dashboard__eyebrow">TBM GROUP / VIDEO SETTINGS</p>
         <h1>تنظیمات ساخت ویدیو</h1>
         <p>
-          قواعد پایه، دعوت پایانی و سرویس‌های HeyGen و ElevenLabs را یک‌بار اینجا بنویسید. بعد از این، در
-          «استودیو محتوا» فقط موضوع ویدیو را می‌نویسید و بقیهٔ موارد به‌صورت خودکار اعمال می‌شود.
+          قواعد پایه، دعوت پایانی و سرویس‌های HeyGen و ElevenLabs (اختیاری) را یک‌بار اینجا بنویسید. بعد از
+          این، در «استودیو محتوا» فقط موضوع ویدیو را می‌نویسید و بقیهٔ موارد به‌صورت خودکار اعمال می‌شود.
         </p>
       </header>
 
@@ -243,12 +280,15 @@ export default function AdminVideoSettings() {
         </h2>
         <p className="tbm-tool__muted">
           وقتی کلید HeyGen و شناسهٔ آواتار ذخیره شده باشد، سناریوی ساخته‌شده به ویدیوی آواتار HeyGen تبدیل
-          می‌شود و متن‌های صحنه و برند TBM روی آن می‌نشیند. اگر HeyGen تنظیم یا در دسترس نباشد، ویدیو با
-          موتور اسلایدی قبلی ساخته می‌شود تا روند تولید متوقف نشود.
+          می‌شود و متن‌های صحنه و برند TBM روی آن می‌نشیند. صدای گوینده به‌صورت پیش‌فرض از خود HeyGen گرفته
+          می‌شود؛ بنابراین حتی بدون حساب ElevenLabs یا کلید OpenAI هم ساخت ویدیو کامل انجام می‌شود. اگر HeyGen
+          تنظیم یا در دسترس نباشد، ویدیو با موتور اسلایدی قبلی ساخته می‌شود تا روند تولید متوقف نشود.
         </p>
         <p className="tbm-tool__muted">
-          برای HeyGen آدرس عمومی HTTPS سایت لازم است (در Vercel به‌صورت خودکار از دامنهٔ پروژه استفاده
-          می‌شود؛ برای اجرای محلی می‌توانید <code>VIDEO_PUBLIC_BASE_URL</code> را با یک آدرس HTTPS تنظیم کنید).
+          آدرس عمومی HTTPS سایت فقط وقتی لازم است که صدای ElevenLabs (یا OpenAI) به‌عنوان فایل صوتی به HeyGen
+          فرستاده شود (در Vercel به‌صورت خودکار از دامنهٔ پروژه استفاده می‌شود؛ برای اجرای محلی می‌توانید{' '}
+          <code>VIDEO_PUBLIC_BASE_URL</code> را با یک آدرس HTTPS تنظیم کنید). با صدای داخلی HeyGen نیازی به
+          این آدرس نیست.
         </p>
 
         <div style={{ display: 'grid', gap: 14, marginTop: 12 }}>
@@ -335,6 +375,58 @@ export default function AdminVideoSettings() {
           </div>
 
           <div className="tbm-tool__field" style={{ marginBottom: 0 }}>
+            <label htmlFor="heygen-voice-id">شناسهٔ صدای HeyGen (اختیاری)</label>
+            <input
+              id="heygen-voice-id"
+              type="text"
+              value={heygenVoiceId}
+              onChange={(event) => setHeygenVoiceId(event.target.value)}
+              placeholder="اگر خالی بماند، خودکار از صداهای حساب HeyGen انتخاب می‌شود"
+              disabled={loading || saving}
+              dir="ltr"
+            />
+            <div className="tbm-tool__row" style={{ marginTop: 8 }}>
+              <button
+                type="button"
+                className="tbm-tool__btn"
+                onClick={() => void loadHeygenVoices()}
+                disabled={loading || saving || loadingHeygenVoices || clearHeygenKey}
+              >
+                {loadingHeygenVoices ? <Loader2 size={14} /> : <RefreshCw size={14} />}
+                {loadingHeygenVoices ? 'در حال دریافت صداها…' : 'دریافت لیست صداهای HeyGen'}
+              </button>
+            </div>
+            {heygenVoices && heygenVoices.length ? (
+              <select
+                aria-label="انتخاب صدای HeyGen"
+                value={
+                  heygenVoices.some((voice) => voice.id === heygenVoiceId) ? heygenVoiceId : ''
+                }
+                onChange={(event) => {
+                  if (event.target.value) setHeygenVoiceId(event.target.value)
+                }}
+                disabled={loading || saving}
+                style={{ marginTop: 10 }}
+              >
+                <option value="">انتخاب از لیست صداهای HeyGen…</option>
+                {heygenVoices.map((voice) => (
+                  <option key={voice.id} value={voice.id}>
+                    {voice.name}
+                    {voice.language ? ' — ' + voice.language : ''}
+                    {voice.gender ? ' — ' + voice.gender : ''}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            <span className="tbm-tool__muted">
+              وضعیت:{' '}
+              {heygenVoiceId.trim()
+                ? 'صدای HeyGen انتخاب شده است'
+                : 'خودکار؛ برای هر ویدیو صدایی هم‌زبان از حساب HeyGen انتخاب می‌شود'}
+            </span>
+          </div>
+
+          <div className="tbm-tool__field" style={{ marginBottom: 0 }}>
             <label htmlFor="heygen-bg">رنگ پس‌زمینهٔ ویدیوی HeyGen</label>
             <input
               id="heygen-bg"
@@ -351,11 +443,13 @@ export default function AdminVideoSettings() {
 
       <section className="tbm-tool__panel">
         <h2>
-          <Mic size={16} /> ElevenLabs — صدای گوینده
+          <Mic size={16} /> ElevenLabs — صدای گوینده (اختیاری)
         </h2>
         <p className="tbm-tool__muted">
-          متن گویندگی هر ویدیو با ElevenLabs به صدای طبیعی فارسی تبدیل می‌شود. اگر کلید ElevenLabs تنظیم
-          نشده یا درخواست آن ناموفق باشد، به‌طور خودکار از صدای OpenAI استفاده می‌شود.
+          اگر کلید ElevenLabs تنظیم شده باشد و درخواست آن موفق باشد، متن گویندگی با ElevenLabs ساخته می‌شود.
+          اگر حساب ElevenLabs نداشته باشید یا درخواست آن ناموفق باشد، ویدیوی HeyGen به‌طور خودکار با صدای
+          داخلی HeyGen ساخته می‌شود و روند تولید متوقف نمی‌شود. در موتور اسلایدی (وقتی HeyGen در دسترس نیست)
+          هم در صورت نبود ElevenLabs از صدای OpenAI استفاده می‌شود.
         </p>
 
         <div style={{ display: 'grid', gap: 14, marginTop: 12 }}>
@@ -475,15 +569,16 @@ export default function AdminVideoSettings() {
             {status?.heygenConfigured ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
             HeyGen:{' '}
             {status?.heygenConfigured
-              ? 'آماده است؛ ویدیوها با آواتار HeyGen ساخته می‌شوند'
+              ? 'آماده است؛ ویدیوها با آواتار و صدای HeyGen ساخته می‌شوند' +
+                (heygenVoiceId.trim() ? '' : ' (صدای گوینده خودکار از حساب HeyGen انتخاب می‌شود)')
               : 'هنوز کامل نیست (کلید API + شناسهٔ آواتار لازم است)؛ فعلاً موتور اسلایدی استفاده می‌شود'}
           </span>
           <span className="tbm-tool__muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {status?.elevenlabsConfigured ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
             ElevenLabs:{' '}
             {status?.elevenlabsConfigured
-              ? 'آماده است؛ گویندگی ویدیوها با ElevenLabs ساخته می‌شود'
-              : 'هنوز کامل نیست (کلید API + شناسهٔ صدا لازم است)؛ در صورت وجود کلید OpenAI از صدای آن استفاده می‌شود'}
+              ? 'آماده است؛ تا وقتی کار کند گویندگی با ElevenLabs انجام می‌شود و در صورت خطا HeyGen ادامه می‌دهد'
+              : 'اختیاری و تنظیم‌نشده؛ گویندگی به‌طور کامل با صدای داخلی HeyGen انجام می‌شود'}
           </span>
         </div>
       </section>

@@ -3412,7 +3412,7 @@ export interface ContentAiSetting {
   createdAt?: string | null;
 }
 /**
- * Standing video instructions, default CTA and HeyGen/ElevenLabs provider settings used by every Content Studio video.
+ * Standing video instructions, default CTA and HeyGen provider settings (ElevenLabs is optional; without it HeyGen uses its built-in voice) used by every Content Studio video.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "video-settings".
@@ -3431,6 +3431,10 @@ export interface VideoSetting {
    * Pick an avatar from your HeyGen account in the Video settings page. Without both an API key and an avatar ID the studio keeps using the existing slideshow renderer.
    */
   heygenAvatarId?: string | null;
+  /**
+   * Pick a built-in HeyGen voice in Video settings. When empty, a matching-language voice is chosen automatically from your HeyGen account for each video.
+   */
+  heygenVoiceId?: string | null;
   /**
    * Hex color such as #061729.
    */
@@ -3754,6 +3758,7 @@ export interface VideoSettingsSelect<T extends boolean = true> {
   baseInstructions?: T;
   defaultCta?: T;
   heygenAvatarId?: T;
+  heygenVoiceId?: T;
   heygenBackgroundColor?: T;
   heygenApiKey?: T;
   elevenlabsVoiceId?: T;

@@ -2,7 +2,7 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
-   CREATE TABLE "video_settings" (
+   CREATE TABLE IF NOT EXISTS "video_settings" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"base_instructions" varchar DEFAULT '- ویدیو عمودی ۹:۱۶ و حدود ۳۰ تا ۴۵ ثانیه باشد؛ ۵ تا ۷ صحنهٔ کوتاه.
   - زبان فارسی ساده، صمیمی و محاوره‌ای برای مشتری عادی (نه فقط مهندس).

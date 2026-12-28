@@ -271,9 +271,11 @@ export default function AdminStudio() {
                   {data.videoEngine === 'heygen' ? 'آواتار HeyGen' : 'اسلایدی'}
                   {data.videoVoiceEngine === 'elevenlabs'
                     ? ' — گوینده ElevenLabs'
-                    : data.videoVoiceEngine === 'openai'
-                      ? ' — گوینده OpenAI'
-                      : ''}
+                    : data.videoVoiceEngine === 'heygen'
+                      ? ' — گوینده HeyGen'
+                      : data.videoVoiceEngine === 'openai'
+                        ? ' — گوینده OpenAI'
+                        : ''}
                 </p>
               ) : null}
               {data.videoProviderError ? (
@@ -474,8 +476,9 @@ export default function AdminStudio() {
           <>
             <p className="tbm-tool__muted">
               فقط موضوع ویدیو را بنویسید؛ قواعد پایه، لحن، طول و دعوت پایانی از{' '}
-              <Link href="/admin/video-settings">تنظیمات ویدیو</Link> خوانده می‌شود. اگر HeyGen و ElevenLabs
-              تنظیم شده باشند، سناریو با آواتار HeyGen و صدای ElevenLabs ساخته می‌شود.
+              <Link href="/admin/video-settings">تنظیمات ویدیو</Link> خوانده می‌شود. اگر HeyGen (کلید API +
+              شناسهٔ آواتار) تنظیم شده باشد، سناریو با آواتار و صدای خود HeyGen ساخته می‌شود؛ ElevenLabs
+              اختیاری است و در صورت نبود حساب یا خطا، HeyGen کار را ادامه می‌دهد.
             </p>
             <div className="tbm-studio__targets">
               <span>این ویدیو برای کدام بخش‌ها ارسال شود؟</span>

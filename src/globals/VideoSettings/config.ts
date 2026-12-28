@@ -24,9 +24,9 @@ export const VideoSettings: GlobalConfig = {
   admin: {
     group: aiGroup,
     description: {
-      fa: 'قواعد پایهٔ ساخت ویدیو، کلمات پایانی و تنظیمات HeyGen و ElevenLabs. این مقادیر در همهٔ ویدیوهای استودیو محتوا استفاده می‌شوند؛ دیگر لازم نیست هر بار همهٔ جزئیات را بنویسید.',
-      en: 'Standing video instructions, default CTA and HeyGen/ElevenLabs provider settings used by every Content Studio video.',
-      ar: 'قواعد الفيديو الثابتة والدعوة الافتراضية وإعدادات HeyGen وElevenLabs المستخدمة في كل فيديو.',
+      fa: 'قواعد پایهٔ ساخت ویدیو، کلمات پایانی و تنظیمات HeyGen (و در صورت تمایل ElevenLabs). اگر ElevenLabs تنظیم نشده باشد، ساخت ویدیو با صدای داخلی HeyGen ادامه پیدا می‌کند.',
+      en: 'Standing video instructions, default CTA and HeyGen provider settings (ElevenLabs is optional; without it HeyGen uses its built-in voice) used by every Content Studio video.',
+      ar: 'قواعد الفيديو الثابتة والدعوة الافتراضية وإعدادات HeyGen (وElevenLabs اختياري؛ بدونه يستخدم HeyGen صوته الداخلي) المستخدمة في كل فيديو.',
     },
   },
   access: {
@@ -80,9 +80,25 @@ export const VideoSettings: GlobalConfig = {
       },
       admin: {
         description: {
-          fa: 'از صفحهٔ «تنظیمات ویدیو» می‌توانید لیست آواتارهای حساب HeyGen را بگیرید و یکی را انتخاب کنید. بدون کلید و شناسهٔ آواتار، ویدیو با موتور اسلایدی قبلی ساخته می‌شود.',
+          fa: 'از صفحهٔ «تنظیمات ویدیو» می‌توانید لیست آواتارهای حساب HeyGen را بگیرید و یکی را انتخاب کنید. بدون کلید و شناسهٔ آواتار، ویدیو با موتور اسلایدی قبلی ساخته می‌شود. صدای گوینده به‌صورت پیش‌فرض از خود HeyGen گرفته می‌شود و نیازی به ElevenLabs نیست.',
           en: 'Pick an avatar from your HeyGen account in the Video settings page. Without both an API key and an avatar ID the studio keeps using the existing slideshow renderer.',
           ar: 'اختر أفاتاراً من حساب HeyGen في صفحة إعدادات الفيديو. بدون المفتاح والمعرّف يستخدم الاستوديو العارض القديم.',
+        },
+      },
+    },
+    {
+      name: 'heygenVoiceId',
+      type: 'text',
+      label: {
+        fa: 'شناسهٔ صدای HeyGen (اختیاری)',
+        en: 'HeyGen voice ID (optional)',
+        ar: 'معرّف صوت HeyGen (اختياري)',
+      },
+      admin: {
+        description: {
+          fa: 'در صفحهٔ «تنظیمات ویدیو» می‌توانید صداهای داخلی حساب HeyGen را ببینید و یکی را انتخاب کنید. اگر خالی بماند، برای هر ویدیو به‌صورت خودکار صدایی هم‌زبان از حساب HeyGen انتخاب می‌شود.',
+          en: 'Pick a built-in HeyGen voice in Video settings. When empty, a matching-language voice is chosen automatically from your HeyGen account for each video.',
+          ar: 'اختر صوتاً داخلياً من حساب HeyGen في إعدادات الفيديو. عند تركه فارغاً يُختار صوت مناسب للغة تلقائياً من حساب HeyGen.',
         },
       },
     },
@@ -135,7 +151,7 @@ export const VideoSettings: GlobalConfig = {
       },
       admin: {
         description: {
-          fa: 'در صفحهٔ «تنظیمات ویدیو» می‌توانید صداهای حساب ElevenLabs را ببینید و انتخاب کنید. این صدا برای گویندگی ویدیوها استفاده می‌شود.',
+          fa: 'در صفحهٔ «تنظیمات ویدیو» می‌توانید صداهای حساب ElevenLabs را ببینید و انتخاب کنید. ElevenLabs کاملاً اختیاری است؛ اگر کلید آن تنظیم نشده باشد یا درخواستش ناموفق باشد، ویدیو با صدای داخلی HeyGen ساخته می‌شود.',
           en: 'Pick a voice from your ElevenLabs account in Video settings. It narrates generated videos.',
           ar: 'اختر صوتاً من حساب ElevenLabs في إعدادات الفيديو. يروي هذا الصوت الفيديوهات.',
         },

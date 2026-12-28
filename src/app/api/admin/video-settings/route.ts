@@ -4,7 +4,7 @@ import config from '@payload-config'
 
 import { encryptSecret, isRealAiKey } from '@/lib/ai/credentials'
 import { listElevenLabsVoices } from '@/lib/studio/providers/elevenlabs'
-import { listHeyGenAvatars } from '@/lib/studio/providers/heygen'
+import { listHeyGenAvatars, listHeyGenVoices } from '@/lib/studio/providers/heygen'
 import {
   isElevenLabsConfigured,
   isHeyGenConfigured,
@@ -28,6 +28,7 @@ export async function GET(req: NextRequest) {
         baseInstructions: settings.baseInstructions,
         defaultCta: settings.defaultCta,
         heygenAvatarId: settings.heygenAvatarId,
+        heygenVoiceId: settings.heygenVoiceId,
         heygenBackgroundColor: settings.heygenBackgroundColor,
         elevenlabsVoiceId: settings.elevenlabsVoiceId,
         elevenlabsModelId: settings.elevenlabsModelId,
@@ -60,17 +61,25 @@ export async function POST(req: NextRequest) {
 
   const action = typeof body.action === 'string' ? body.action : ''
 
-  if (action === 'list-heygen-avatars' || action === 'list-elevenlabs-voices') {
+  if (
+    action === 'list-heygen-avatars' ||
+    action === 'list-heygen-voices' ||
+    action === 'list-elevenlabs-voices'
+  ) {
     try {
       const settings = await loadVideoSettings(payload)
       const typedKey = typeof body.apiKey === 'string' ? body.apiKey.trim() : ''
-      if (action === 'list-heygen-avatars') {
+      if (action === 'list-heygen-avatars' || action === 'list-heygen-voices') {
         const apiKey = typedKey || settings.heygenApiKey
         if (!apiKey) {
           return Response.json(
             { error: 'اول کلید API HeyGen را وارد و ذخیره کنید.' },
             { status: 400 },
           )
+        }
+        if (action === 'list-heygen-voices') {
+          const voices = await listHeyGenVoices(apiKey)
+          return Response.json({ voices })
         }
         const avatars = await listHeyGenAvatars(apiKey)
         return Response.json({ avatars })
@@ -98,6 +107,8 @@ export async function POST(req: NextRequest) {
   const defaultCta = typeof body.defaultCta === 'string' ? body.defaultCta.trim().slice(0, 1000) : ''
   const heygenAvatarId =
     typeof body.heygenAvatarId === 'string' ? body.heygenAvatarId.trim().slice(0, 200) : ''
+  const heygenVoiceId =
+    typeof body.heygenVoiceId === 'string' ? body.heygenVoiceId.trim().slice(0, 200) : ''
   const heygenBackgroundColor =
     typeof body.heygenBackgroundColor === 'string' ? body.heygenBackgroundColor.trim().slice(0, 20) : ''
   const elevenlabsVoiceId =
@@ -131,6 +142,7 @@ export async function POST(req: NextRequest) {
       baseInstructions,
       defaultCta,
       heygenAvatarId,
+      heygenVoiceId,
       heygenBackgroundColor,
       elevenlabsVoiceId,
       elevenlabsModelId,

@@ -24,6 +24,7 @@ import * as migration_20261223_190000_content_automation_assets_cleanup from './
 import * as migration_20261223_210000_ai_api_keys from './20261223_210000_ai_api_keys';
 import * as migration_20261227_061538_website_content_admin from './20261227_061538_website_content_admin';
 import * as migration_20261227_120000_video_settings from './20261227_120000_video_settings';
+import * as migration_20261228_120000_heygen_voice from './20261228_120000_heygen_voice';
 
 export const migrations = [
   {
@@ -155,5 +156,10 @@ export const migrations = [
     up: migration_20261227_120000_video_settings.up,
     down: migration_20261227_120000_video_settings.down,
     name: '20261227_120000_video_settings'
+  },
+  {
+    up: migration_20261228_120000_heygen_voice.up,
+    down: migration_20261228_120000_heygen_voice.down,
+    name: '20261228_120000_heygen_voice',
   },
 ];
