@@ -15,6 +15,7 @@ import {
 } from '@/lib/studio/film'
 import { synthesizeElevenLabsSpeech } from '@/lib/studio/providers/elevenlabs'
 import {
+  HeyGenApiError,
   createHeyGenVideo,
   downloadHeyGenVideo,
   pickHeyGenVoiceForLocale,
@@ -34,7 +35,12 @@ export const STUDIO_PREFIX = '[studio] '
 export type StudioKind = 'article' | 'video'
 type Locale = 'fa' | 'en' | 'ar'
 
-export class StudioError extends Error {}
+export class StudioError extends Error {
+  constructor(message: string, readonly statusCode = 502) {
+    super(message)
+    this.name = 'StudioError'
+  }
+}
 
 const STUDIO_SYSTEM_PROMPT = `You are the content studio AI for TBM Industrial Group (tbmgroup.ir), an Iranian manufacturer of power electronics, voltage stabilizers, UPS/backup power, AVR parts, diesel generators, industrial electrical panels and solar solutions.
 
@@ -369,6 +375,11 @@ function errorText(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message.slice(0, 300) : fallback
 }
 
+function isHeyGenCreditError(error: unknown): error is HeyGenApiError {
+  return error instanceof HeyGenApiError && error.status === 402
+}
+
+
 async function resolveHeyGenVoiceId(
   settings: EffectiveVideoSettings,
   locale: string,
@@ -507,6 +518,7 @@ async function buildHeyGenFilm(
       }
       failures.push('ElevenLabs صدا تولید نکرد')
     } catch (error) {
+      if (isHeyGenCreditError(error)) throw error
       failures.push(errorText(error, 'مسیر صدای ElevenLabs ناموفق بود'))
       payload.logger.warn({
         err: error,
@@ -529,6 +541,7 @@ async function buildHeyGenFilm(
       deadline,
     )
   } catch (error) {
+    if (isHeyGenCreditError(error)) throw error
     failures.push(errorText(error, 'صدای داخلی HeyGen ناموفق بود'))
     payload.logger.warn({
       err: error,
@@ -550,6 +563,7 @@ async function buildHeyGenFilm(
         deadline,
       )
     } catch (error) {
+      if (isHeyGenCreditError(error)) throw error
       failures.push(errorText(error, 'مسیر صدای OpenAI ناموفق بود'))
     }
   } else {
@@ -567,6 +581,7 @@ async function renderVideoWithProviders(
   settings: EffectiveVideoSettings,
 ): Promise<RenderedVideoFilm> {
   let providerError: string | null = null
+  let providerErrorStatus: number | null = null
   try {
     const heygen = await buildHeyGenFilm(payload, input, settings)
     if (heygen) {
@@ -579,6 +594,7 @@ async function renderVideoWithProviders(
     }
   } catch (error) {
     providerError = error instanceof Error ? error.message.slice(0, 300) : 'ساخت ویدیوی HeyGen ناموفق بود.'
+    providerErrorStatus = error instanceof HeyGenApiError ? error.status : null
     payload.logger.error({ err: error, msg: 'Studio HeyGen film failed; falling back to slideshow.' })
   }
 
@@ -590,16 +606,27 @@ async function renderVideoWithProviders(
     return result.buffer
   }
 
-  const film = await buildStudioFilm({
-    title: input.title,
-    hook: input.hook,
-    cta: input.cta,
-    scenes: input.scenes,
-    coverBuffer: input.coverBuffer,
-    locale: input.locale,
-    generateSceneImage: (scenePrompt) => generateImageBuffer(scenePrompt, 'portrait'),
-    synthesizeVoice: synthesize,
-  })
+  let film: BuiltFilm
+  try {
+    film = await buildStudioFilm({
+      title: input.title,
+      hook: input.hook,
+      cta: input.cta,
+      scenes: input.scenes,
+      coverBuffer: input.coverBuffer,
+      locale: input.locale,
+      generateSceneImage: (scenePrompt) => generateImageBuffer(scenePrompt, 'portrait'),
+      synthesizeVoice: synthesize,
+    })
+  } catch (error) {
+    if (providerErrorStatus === 402 && providerError) {
+      throw new StudioError(
+        providerError + '؛ ساخت خروجی اسلایدی جایگزین نیز ناموفق بود: ' + errorText(error, 'خطای نامشخص'),
+        402,
+      )
+    }
+    throw error
+  }
   return {
     film,
     engine: 'slideshow',
