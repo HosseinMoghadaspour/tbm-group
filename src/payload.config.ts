@@ -60,6 +60,8 @@ if (serverlessDeployment && !privateAssetsBlobToken) {
 
 const blobStoragePlugins = [
   vercelBlobStorage({
+    // Keep storage metadata in the Payload schema even when CI has no Blob credentials.
+    alwaysInsertFields: true,
     enabled: Boolean(mediaBlobToken),
     collections: {
       media: {
