@@ -275,11 +275,9 @@ jobs:
           PY
 
       - name: Regenerate Payload TypeScript types
-        env:
         run: pnpm run generate:types
 
       - name: Regenerate Payload Admin import map
-        env:
         run: pnpm run generate:importmap
 
       - name: Verify a schema migration was generated
