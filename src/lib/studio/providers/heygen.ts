@@ -37,6 +37,23 @@ export type HeyGenVoiceInput =
       speed?: number
     }
 
+export class HeyGenApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'HeyGenApiError'
+  }
+}
+
+function providerErrorMessage(action: string, status: number, detail: string): string {
+  if (status === 402) {
+    return 'اعتبار حساب HeyGen برای ساخت ویدیوی آواتار کافی نیست. حساب HeyGen را شارژ کنید؛ در صورت امکان خروجی اسلایدی جایگزین ساخته می‌شود.' +
+      (detail ? ' (' + detail.slice(0, 180) + ')' : '')
+  }
+  return action + ' (HTTP ' + status + (detail ? ': ' + detail.slice(0, 250) : '') + ')'
+}
 const baseUrl = (): string =>
   (process.env.HEYGEN_BASE_URL?.trim() || 'https://api.heygen.com').replace(/\/+$/, '')
 
@@ -152,8 +169,9 @@ export async function createHeyGenVideo(input: {
 
   if (!response.ok) {
     const detail = extractError(json)
-    throw new Error(
-      'ساخت ویدیوی HeyGen ناموفق بود (HTTP ' + response.status + (detail ? ': ' + detail.slice(0, 250) : '') + ')',
+    throw new HeyGenApiError(
+      response.status,
+      providerErrorMessage('ساخت ویدیوی HeyGen ناموفق بود', response.status, detail),
     )
   }
   const error = extractError(json)
@@ -176,11 +194,9 @@ export async function getHeyGenVideoStatus(input: {
   const json = await readJson(response)
   if (!response.ok) {
     const detail = extractError(json)
-    throw new Error(
-      'وضعیت ویدیوی HeyGen دریافت نشد (HTTP ' +
-        response.status +
-        (detail ? ': ' + detail.slice(0, 250) : '') +
-        ')',
+    throw new HeyGenApiError(
+      response.status,
+      providerErrorMessage('وضعیت ویدیوی HeyGen دریافت نشد', response.status, detail),
     )
   }
   const data = asRecord(json.data)
@@ -496,6 +512,12 @@ export async function synthesizeHeyGenSpeech(input: {
     const json = await readJson(response)
     if (!response.ok) {
       const detail = extractError(json)
+      if (response.status === 402) {
+        throw new HeyGenApiError(
+          response.status,
+          providerErrorMessage('تولید صدای HeyGen ناموفق بود', response.status, detail),
+        )
+      }
       console.warn(
         '[studio] HeyGen TTS failed with HTTP ' + response.status + (detail ? ': ' + detail.slice(0, 300) : ''),
       )
@@ -509,6 +531,7 @@ export async function synthesizeHeyGenSpeech(input: {
     const buffer = Buffer.from(await download.arrayBuffer())
     return buffer.byteLength > 500 ? buffer : null
   } catch (error) {
+    if (error instanceof HeyGenApiError && error.status === 402) throw error
     console.warn('[studio] HeyGen TTS request failed:', error)
     return null
   }
