@@ -681,8 +681,6 @@ export interface Media {
       filename?: string | null;
     };
   };
-  prefix?: string | null;
-  _objectKey?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

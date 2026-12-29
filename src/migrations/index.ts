@@ -26,6 +26,7 @@ import * as migration_20261227_061538_website_content_admin from './20261227_061
 import * as migration_20261227_120000_video_settings from './20261227_120000_video_settings';
 import * as migration_20261228_120000_heygen_voice from './20261228_120000_heygen_voice';
 import * as migration_20261229_203000_media_blob_storage from './20261229_203000_media_blob_storage';
+import * as migration_20261229_203220_website_content_admin from './20261229_203220_website_content_admin';
 
 export const migrations = [
   {
@@ -156,7 +157,7 @@ export const migrations = [
   {
     up: migration_20261227_120000_video_settings.up,
     down: migration_20261227_120000_video_settings.down,
-    name: '20261227_120000_video_settings'
+    name: '20261227_120000_video_settings',
   },
   {
     up: migration_20261228_120000_heygen_voice.up,
@@ -167,5 +168,10 @@ export const migrations = [
     up: migration_20261229_203000_media_blob_storage.up,
     down: migration_20261229_203000_media_blob_storage.down,
     name: '20261229_203000_media_blob_storage',
+  },
+  {
+    up: migration_20261229_203220_website_content_admin.up,
+    down: migration_20261229_203220_website_content_admin.down,
+    name: '20261229_203220_website_content_admin'
   },
 ];
