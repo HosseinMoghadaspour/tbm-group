@@ -96,6 +96,7 @@ export async function POST(req: NextRequest) {
         : error instanceof Error
           ? error.message.slice(0, 300)
           : 'خطایی رخ داد. دوباره تلاش کنید.'
-    return Response.json({ error: message }, { status: 502 })
+    const status = error instanceof StudioError ? error.statusCode : 502
+    return Response.json({ error: message }, { status })
   }
 }
