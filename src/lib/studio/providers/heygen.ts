@@ -273,11 +273,9 @@ export async function listHeyGenAvatars(apiKey: string): Promise<HeyGenAvatarOpt
     const json = await readJson(response)
     if (!response.ok) {
       const detail = extractError(json)
-      throw new Error(
-        'دریافت آواتارهای HeyGen ناموفق بود (HTTP ' +
-          response.status +
-          (detail ? ': ' + detail.slice(0, 200) : '') +
-          ')',
+      throw new HeyGenApiError(
+        response.status,
+        providerErrorMessage('دریافت آواتارهای HeyGen ناموفق بود', response.status, detail),
       )
     }
     const data = asRecord(json.data)
@@ -318,11 +316,9 @@ async function fetchHeyGenVoices(
   const json = await readJson(response)
   if (!response.ok) {
     const detail = extractError(json)
-    throw new Error(
-      'دریافت صداهای HeyGen ناموفق بود (HTTP ' +
-        response.status +
-        (detail ? ': ' + detail.slice(0, 200) : '') +
-        ')',
+    throw new HeyGenApiError(
+      response.status,
+      providerErrorMessage('دریافت صداهای HeyGen ناموفق بود', response.status, detail),
     )
   }
   const data = asRecord(json.data)
