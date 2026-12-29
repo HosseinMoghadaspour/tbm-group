@@ -347,6 +347,7 @@ async function synthesizeVoiceWithSettings(
       })
       if (heygen) return { buffer: heygen, provider: 'heygen' }
     } catch (error) {
+      if (isHeyGenCreditError(error)) throw error
       console.warn('[studio] HeyGen voiceover failed; trying OpenAI voice:', error)
     }
   }
