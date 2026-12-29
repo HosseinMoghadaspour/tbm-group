@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  HeyGenApiError,
   createHeyGenVideo,
   getHeyGenVideoStatus,
   synthesizeHeyGenSpeech,
@@ -57,6 +58,25 @@ describe('HeyGen v3 provider', () => {
       },
     })
     expect(body.audio_url).toBeUndefined()
+  })
+
+  it('surfaces exhausted HeyGen credits as a typed 402 and does not retry', async () => {
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({ error: { code: 'insufficient_credits', message: 'Insufficient credits' } }, 402),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await createHeyGenVideo({
+      apiKey: 'k',
+      avatarId: 'a',
+      voice: { type: 'text', text: 'Hello', voiceId: 'v' },
+      title: 't',
+    }).catch((error: unknown) => error)
+
+    expect(result).toBeInstanceOf(HeyGenApiError)
+    expect(result).toMatchObject({ status: 402, name: 'HeyGenApiError' })
+    expect((result as Error).message).toContain('اعتبار حساب HeyGen')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('retries without engine settings when the voice rejects the engine', async () => {
