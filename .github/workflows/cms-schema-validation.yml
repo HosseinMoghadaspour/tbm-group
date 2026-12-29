@@ -99,6 +99,7 @@ jobs:
       - name: Generate localized CMS schema migration
         env:
           CI: "false"
+          MEDIA_BLOB_READ_WRITE_TOKEN: ci-only-placeholder-token
           TERM: xterm-256color
         run: |
           python3 - <<'PY'
@@ -275,9 +276,13 @@ jobs:
           PY
 
       - name: Regenerate Payload TypeScript types
+        env:
+          MEDIA_BLOB_READ_WRITE_TOKEN: ci-only-placeholder-token
         run: pnpm run generate:types
 
       - name: Regenerate Payload Admin import map
+        env:
+          MEDIA_BLOB_READ_WRITE_TOKEN: ci-only-placeholder-token
         run: pnpm run generate:importmap
 
       - name: Verify a schema migration was generated
