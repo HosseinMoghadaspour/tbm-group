@@ -393,6 +393,7 @@ async function lookupHeyGenVoiceForLocale(apiKey: string, locale: string): Promi
     const voices = await fetchHeyGenVoices(apiKey, { type: 'public', language, limit: 20 })
     if (voices.length) return voices[0].id
   } catch (error) {
+    if (error instanceof HeyGenApiError && error.status === 402) throw error
     console.warn('[studio] HeyGen voice lookup by language failed:', error)
   }
   const fallback = await fetchHeyGenVoices(apiKey, { type: 'public', limit: 50 })
@@ -432,7 +433,20 @@ export async function resolveHeyGenEngineSettings(
       headers: apiHeaders(apiKey),
       signal: AbortSignal.timeout(20_000),
     })
-    if (!response.ok) return null
+    if (!response.ok) {
+      if (response.status === 402) {
+        const json = await readJson(response)
+        throw new HeyGenApiError(
+          response.status,
+          providerErrorMessage(
+            'دریافت قابلیت‌های صدای HeyGen ناموفق بود',
+            response.status,
+            extractError(json),
+          ),
+        )
+      }
+      return null
+    }
     const json = await readJson(response)
     const data = asRecord(json.data)
     const capabilities = Array.isArray(data.capabilities) ? data.capabilities.map(asRecord) : []
@@ -458,6 +472,7 @@ export async function resolveHeyGenEngineSettings(
       return model ? { engine_type: engineType, model } : { engine_type: engineType }
     }
   } catch (error) {
+    if (error instanceof HeyGenApiError && error.status === 402) throw error
     console.warn('[studio] HeyGen voice capability lookup failed:', error)
   }
   return null
