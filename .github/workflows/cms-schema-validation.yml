@@ -100,6 +100,7 @@ jobs:
         env:
           CI: "false"
           MEDIA_BLOB_READ_WRITE_TOKEN: ci-only-placeholder-token
+          # Enables the Blob collection fields in Payload's generated schema; no real uploads use this CI-only value.
           TERM: xterm-256color
         run: |
           python3 - <<'PY'
