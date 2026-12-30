@@ -42,6 +42,8 @@ export function AboutCompanyPage() {
         description: content.metaDescription,
         inLanguage: 'fa-IR',
         about: { '@id': base + '/#business' },
+        isPartOf: { '@id': base + '/#website' },
+        mainEntity: { '@id': base + '/#business' },
       },
       {
         '@type': 'BreadcrumbList',

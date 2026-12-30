@@ -120,7 +120,7 @@ export async function generateSection(input: {
   const selection = await resolveAiSelection('content')
   if (!selection) {
     throw new AiNotConfiguredError(
-      'No AI provider is configured. Add a key in Admin → Chat & AI or set ANTHROPIC_API_KEY / OPENAI_API_KEY in the server environment.',
+      'ChatGPT (OpenAI) is not configured. Add an OpenAI API key in Admin → Chat & AI or set OPENAI_API_KEY in the server environment.',
     )
   }
 

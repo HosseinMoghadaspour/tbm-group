@@ -100,7 +100,7 @@ NEXT_PUBLIC_GTM_ID=
 
 > `DATABASE_URL` و `REDIS_URL` داخل `docker-compose.yml` به سرویس‌های Compose بازنویسی می‌شوند، اما همین مقادیر برای اجرای دستی دستورات (migrate/backup) لازم‌اند.
 >
-> کلیدهای AI (`ANTHROPIC_API_KEY`، `OPENAI_API_KEY`، `CONTENT_AUTOMATION_*`) فقط در صورت نیاز به تولید محتوا/چت فعال شوند.
+> کلید هوش مصنوعی فقط `OPENAI_API_KEY` (ChatGPT) است؛ سایر تنظیمات مرتبط با `CONTENT_AUTOMATION_*` در صورت نیاز به تولید محتوا فعال می‌شوند.
 >
 > برای ارسال ایمیل با Resend، دامنهٔ `tbmgroup.ir` را در پنل Resend تأیید کنید و رکوردهای **SPF/DKIM** را در DNS اضافه کنید؛ در غیر این صورت ایمیل سرنخ‌ها به spam می‌رود یا ارسال نمی‌شود.
 

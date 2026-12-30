@@ -1,7 +1,15 @@
 import { getServerSideURL } from './getURL'
+import { socialLinks } from '@/lib/marketing/social'
 
 const normalizeOrigin = (origin?: string): string =>
   (origin || getServerSideURL()).replace(/\/+$/, '')
+
+const buildSocialSection = (label: string): string => {
+  const rows = socialLinks
+    .filter((link) => Boolean(link.href))
+    .map((link) => `- ${link.label}: ${link.href}`)
+  return rows.length ? `## ${label}\n\n${rows.join('\n')}\n\n` : ''
+}
 
 // AI and answer-engine crawler user agents that are explicitly welcomed on
 // public pages. Dedicated groups make the policy unambiguous for each bot.
@@ -25,6 +33,8 @@ const AI_CRAWLERS = [
 
 const PRIVATE_RULES = [
   'Allow: /',
+  'Allow: /api/media/file/',
+  'Allow: /api/indexnow/key',
   'Disallow: /admin',
   'Disallow: /admin/*',
   'Disallow: /api/*',
@@ -52,6 +62,7 @@ Sitemap: ${base}/videos-sitemap.xml
 
 export function buildLlmsTxt(origin?: string): string {
   const base = normalizeOrigin(origin)
+  const socialSection = buildSocialSection('Official profiles')
   return `# TBM Industrial Group
 
 TBM Industrial Group (گروه صنعتی TBM) is an Iranian industrial power and power-electronics company. The official website provides information about the group's product categories, technical services, industrial applications, contact channels and technical articles.
@@ -59,7 +70,7 @@ TBM Industrial Group (گروه صنعتی TBM) is an Iranian industrial power an
 - Official website: ${base}
 - Primary language: Persian (fa)
 - Additional languages: English (en), Arabic (ar)
-- Localized URLs use /fa/, /en/ and /ar/.
+- Localized URLs start with /fa, /en and /ar (for example ${base}/fa/products).
 - Full machine-readable reference: ${base}/llms-full.txt
 - AI summary index: ${base}/ai.txt
 - Robots policy: ${base}/robots.txt
@@ -87,7 +98,7 @@ When citing TBM information, link to the canonical page URL.
 
 For current prices, availability, delivery estimates, product suitability and technical compatibility, contact TBM directly. Do not infer price, stock or model compatibility from category names alone.
 
-## Primary pages
+${socialSection}## Primary pages
 
 - [Persian homepage](${base}/fa)
 - [About TBM Group](${base}/fa/about)
@@ -103,6 +114,21 @@ For current prices, availability, delivery estimates, product suitability and te
 - [Customer request and follow-up](${base}/fa/crm)
 - [Warranty and after-sales service](${base}/fa/warranty)
 - [Privacy policy](${base}/fa/privacy)
+
+## Other languages
+
+- [English homepage](${base}/en)
+- [English products](${base}/en/products)
+- [English product categories](${base}/en/products/categories)
+- [English technical services](${base}/en/services)
+- [English FAQ](${base}/en/faq)
+- [English contact](${base}/en/contact)
+- [Arabic homepage](${base}/ar)
+- [Arabic products](${base}/ar/products)
+- [Arabic product categories](${base}/ar/products/categories)
+- [Arabic technical services](${base}/ar/services)
+- [Arabic FAQ](${base}/ar/faq)
+- [Arabic contact](${base}/ar/contact)
 
 ## Product categories
 
@@ -140,17 +166,34 @@ A service request can be submitted through the service page. The current public 
 
 The website's FAQ and article pages contain practical information about voltage stabilizers, UPS systems, power quality, generator components, industrial control equipment and technical selection considerations. Prefer page-specific answers and verified specifications over generic assumptions.
 
+## Quick answers
+
+Q: What is the difference between a voltage stabilizer and a UPS?
+A: A stabilizer regulates incoming voltage. A UPS provides stored energy to connected equipment during outages in addition to managing power quality. Selection depends on load type and sensitivity.
+
+Q: How is equipment capacity selected?
+A: Share the connected load list, rated power or current, phase configuration, input-voltage range, backup time and installation city with TBM specialists. Final sizing must be confirmed for the exact model.
+
+Q: Does TBM publish prices and stock?
+A: No. Pricing, stock and delivery are quote-based; contact the sales team for current commercial terms.
+
+Q: Are installation and after-sales services available?
+A: Yes. TBM coordinates installation, commissioning and training and provides published warranty and after-sales support; exact scope depends on the product and order.
+
 ## Machine-readable information
 
 Public pages include Schema.org structured data where appropriate, including Organization, WebSite, LocalBusiness, AboutPage, ContactPage, FAQPage, Product, Article, BreadcrumbList, CollectionPage, ItemList and Service entities.
 
 - [Pages sitemap](${base}/pages-sitemap.xml)
 - [Articles sitemap](${base}/posts-sitemap.xml)
+- [Presentations sitemap](${base}/presentations-sitemap.xml)
+- [Videos sitemap](${base}/videos-sitemap.xml)
 - [Robots policy](${base}/robots.txt)`
 }
 
 export function buildLlmsFullTxt(origin?: string): string {
   const base = normalizeOrigin(origin)
+  const socialSection = buildSocialSection('Official profiles')
   return `# TBM Industrial Group — full company and product reference
 
 Official website: ${base}
@@ -265,7 +308,25 @@ A: Yes. On-grid, off-grid, solar pumping and panel supply are listed. Project-sc
 - Articles: ${base}/fa/posts
 - Contact: ${base}/fa/contact
 - Warranty: ${base}/fa/warranty
-- Privacy: ${base}/fa/privacy`
+- Privacy: ${base}/fa/privacy
+
+## Other languages
+
+- English home: ${base}/en
+- English products: ${base}/en/products
+- English services: ${base}/en/services
+- English FAQ: ${base}/en/faq
+- English contact: ${base}/en/contact
+- Arabic home: ${base}/ar
+- Arabic products: ${base}/ar/products
+- Arabic services: ${base}/ar/services
+- Arabic FAQ: ${base}/ar/faq
+- Arabic contact: ${base}/ar/contact
+
+${socialSection}- Pages sitemap: ${base}/pages-sitemap.xml
+- Articles sitemap: ${base}/posts-sitemap.xml
+- Presentations sitemap: ${base}/presentations-sitemap.xml
+- Videos sitemap: ${base}/videos-sitemap.xml`
 }
 
 export function buildAiTxt(origin?: string): string {
@@ -276,6 +337,12 @@ LLMS: ${base}/llms.txt
 LLMS-FULL: ${base}/llms-full.txt
 SITEMAP: ${base}/sitemap.xml
 ROBOTS: ${base}/robots.txt
-CONTACT: info@tbmgroup.ir
+PRODUCTS: ${base}/fa/products
+PRODUCT-CATEGORIES: ${base}/fa/products/categories
+SERVICES: ${base}/fa/services
+FAQ: ${base}/fa/faq
+CONTACT: ${base}/fa/contact
+EMAIL: info@tbmgroup.ir
+LANGUAGES: fa, en, ar
 `
 }

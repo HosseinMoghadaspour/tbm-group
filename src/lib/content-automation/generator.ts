@@ -5,7 +5,6 @@ import {
   AI_NOT_CONFIGURED_MESSAGE,
   generateStructured,
   resolveAiSelection,
-  type AiProviderId,
 } from '@/lib/ai/provider'
 import { sendContentAutomationAlert } from './alerts'
 import { getEffectiveOpenAiKey, getOpenAiBaseUrl } from '@/lib/ai/credentials'
@@ -365,7 +364,7 @@ function normalizeArticle(article: LocalizedArticle | undefined, locale: Locale)
 async function generateEditorialPackage(
   plan: ContentPlan,
   context: Record<string, unknown>,
-): Promise<{ result: EditorialPackage; model: string; provider: AiProviderId }> {
+): Promise<{ result: EditorialPackage; model: string }> {
   const requiredLocales: Locale[] = plan.localeMode === 'fa' ? ['fa'] : localeOrder
   const toolName = 'submit_tbm_editorial_package'
   const configuredMaxTokens = Number(process.env.CONTENT_AI_MAX_TOKENS || 0)
@@ -374,7 +373,7 @@ async function generateEditorialPackage(
       ? Math.min(configuredMaxTokens, 32000)
       : 16000
 
-  const { input, model, provider } = await generateStructured({
+  const { input, model } = await generateStructured({
     maxTokens,
     task: 'content',
     system: [
@@ -422,7 +421,7 @@ async function generateEditorialPackage(
     result[locale] = normalizeArticle(raw[locale], locale)
   }
 
-  return { result, model, provider }
+  return { result, model }
 }
 
 async function loadApprovedContext(payload: Payload, plan: ContentPlan) {
@@ -689,7 +688,6 @@ export async function generateContentRun(payload: Payload, runId: number) {
   try {
     const aiSelection = await resolveAiSelection('content')
     if (!aiSelection) throw new Error(AI_NOT_CONFIGURED_MESSAGE)
-    const providerName = (provider: AiProviderId) => (provider === 'openai' ? 'OpenAI' : 'Anthropic')
 
     await payload.update({
       collection: 'content-automation-runs',
@@ -698,13 +696,13 @@ export async function generateContentRun(payload: Payload, runId: number) {
       data: {
         status: 'generating',
         errorMessage: null,
-        aiProvider: providerName(aiSelection.provider),
+        aiProvider: 'OpenAI',
         aiModel: aiSelection.model,
       } as never,
     })
 
     const context = await loadApprovedContext(payload, planForGeneration)
-    const { result, model, provider } = await generateEditorialPackage(planForGeneration, context)
+    const { result, model } = await generateEditorialPackage(planForGeneration, context)
     const requiredLocales: Locale[] = plan.localeMode === 'fa' ? ['fa'] : localeOrder
     const articles: Partial<Record<Locale, LocalizedArticle>> = {}
     for (const locale of requiredLocales) {
@@ -833,9 +831,7 @@ export async function generateContentRun(payload: Payload, runId: number) {
         slidesByLocale,
         coverPrompt: shouldGenerateCover ? result.coverPrompt : null,
         imageStatus,
-        aiProvider: imageGenerated
-          ? providerName(provider) + ' + OpenAI Images'
-          : providerName(provider),
+        aiProvider: imageGenerated ? 'OpenAI + OpenAI Images' : 'OpenAI',
         aiModel: model + (imageGenerated ? ' / ' + imageModel : ''),
         generatedAt: new Date().toISOString(),
         reviewNotes: reviewNotes.join('\n'),

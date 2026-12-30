@@ -17,8 +17,6 @@ import {
   Video,
 } from 'lucide-react'
 
-import AdminLanguageSwitcher from '@/components/AdminLanguageSwitcher'
-
 import './index.scss'
 
 const links = [
@@ -90,7 +88,6 @@ export function AdminNav() {
           <a href="/" target="_blank" rel="noreferrer" className="tbm-simple-nav__site">
             مشاهده سایت ↗
           </a>
-          <AdminLanguageSwitcher />
           <div className="nav__controls">
             <Logout />
           </div>

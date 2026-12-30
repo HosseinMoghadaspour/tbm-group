@@ -5,7 +5,12 @@ import { PostsArchiveExplorer } from './PostsArchiveExplorer'
 import type { Locale } from '@/i18n/routing'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getPostsArchiveData } from '@/utilities/archiveContent'
-import { buildAlternates, localizedUrl } from '@/utilities/seo'
+import {
+  buildAlternates,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+} from '@/utilities/seo'
 
 export const revalidate = 600
 
@@ -113,9 +118,17 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
       title: t.title,
       description: t.description,
       url: canonical,
     }),
+    twitter: {
+      card: 'summary_large_image',
+      title: t.title,
+      description: t.description,
+      images: ['/og/tbm-og.png'],
+    },
   }
 }

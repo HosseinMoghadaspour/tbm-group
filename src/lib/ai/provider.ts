@@ -1,4 +1,3 @@
-import { getAnthropicClient, isAnthropicConfigured } from '@/lib/anthropic'
 import {
   clearAiCredentialsCache,
   getOpenAiBaseUrl,
@@ -6,16 +5,13 @@ import {
   isRealAiKey,
 } from '@/lib/ai/credentials'
 
-export type AiProviderId = 'anthropic' | 'openai'
-export type AiProviderPreference = AiProviderId | 'auto'
+export type AiProviderId = 'openai'
 export type AiTask = 'chat' | 'content'
 
 export type AiSelection = {
   provider: AiProviderId
   model: string
-  preference: AiProviderPreference
   configured: Record<AiProviderId, boolean>
-  fellBack: boolean
 }
 
 export type AiChatMessage = { role: 'user' | 'assistant'; content: string }
@@ -23,44 +19,22 @@ export type AiChatMessage = { role: 'user' | 'assistant'; content: string }
 export const isOpenAiConfigured = (): boolean =>
   isRealAiKey(process.env.OPENAI_API_KEY?.trim())
 
-export { isAnthropicConfigured }
-
 export const getConfiguredAiProviders = async (): Promise<Record<AiProviderId, boolean>> => {
   const stored = await getStoredAiCredentials()
   return {
-    anthropic: stored.storedAnthropicKey || isAnthropicConfigured(),
     openai: stored.storedOpenaiKey || isOpenAiConfigured(),
   }
 }
 
-export const parseAiProviderPreference = (value: unknown): AiProviderPreference | null => {
-  if (typeof value !== 'string') return null
-  const normalized = value.trim().toLowerCase()
-  if (normalized === 'anthropic' || normalized === 'claude') return 'anthropic'
-  if (normalized === 'openai' || normalized === 'chatgpt' || normalized === 'gpt') return 'openai'
-  if (normalized === 'auto') return 'auto'
-  return null
-}
-
-export const getEnvAiProviderPreference = (): AiProviderPreference =>
-  parseAiProviderPreference(process.env.AI_PROVIDER) ?? 'auto'
-
 export const getProviderModels = () => ({
-  anthropicChat:
-    process.env.CHAT_MODEL?.trim() || process.env.CONTENT_AI_MODEL?.trim() || 'claude-sonnet-5',
-  anthropicContent:
-    process.env.CONTENT_AI_MODEL?.trim() || process.env.CHAT_MODEL?.trim() || 'claude-sonnet-5',
   openaiChat:
     process.env.OPENAI_CHAT_MODEL?.trim() || process.env.OPENAI_MODEL?.trim() || 'gpt-4o',
   openaiContent:
     process.env.OPENAI_CONTENT_MODEL?.trim() || process.env.OPENAI_MODEL?.trim() || 'gpt-4o',
 })
 
-export const getModelForProvider = (provider: AiProviderId, task: AiTask = 'chat'): string => {
+export const getModelForProvider = (task: AiTask = 'chat'): string => {
   const models = getProviderModels()
-  if (provider === 'anthropic') {
-    return task === 'content' ? models.anthropicContent : models.anthropicChat
-  }
   return task === 'content' ? models.openaiContent : models.openaiChat
 }
 
@@ -68,52 +42,17 @@ export const clearAiProviderCache = (): void => {
   clearAiCredentialsCache()
 }
 
-async function readStoredAiProviderPreference(): Promise<AiProviderPreference | null> {
-  const stored = await getStoredAiCredentials()
-  return parseAiProviderPreference(stored.storedAiProvider)
-}
-
-async function getAnthropicRuntimeClient() {
-  const stored = await getStoredAiCredentials()
-  return getAnthropicClient({ apiKey: stored.anthropicApiKey })
-}
-
 /**
- * Resolves which provider handles an AI request.
- *
- * Order of preference:
- * 1. The admin-selected provider stored in Content AI Settings.
- * 2. The AI_PROVIDER environment variable (anthropic | openai | auto).
- * 3. Auto: Anthropic first when configured, otherwise OpenAI.
- *
- * If the preferred provider's key is missing but the other provider is
- * configured, the request safely falls back to the configured provider.
+ * Resolves the ChatGPT (OpenAI) model for a request. Returns null when no
+ * OpenAI API key is configured in the admin panel or environment.
  */
 export async function resolveAiSelection(task: AiTask = 'chat'): Promise<AiSelection | null> {
   const configured = await getConfiguredAiProviders()
-  const stored = await readStoredAiProviderPreference()
-  const envPreference = getEnvAiProviderPreference()
-  const preference: AiProviderPreference =
-    stored && stored !== 'auto' ? stored : envPreference
-
-  const pick = (candidate: AiProviderId): AiProviderId | null =>
-    configured[candidate] ? candidate : null
-
-  let provider: AiProviderId | null
-  if (preference === 'auto') {
-    provider = pick('anthropic') ?? pick('openai')
-  } else {
-    provider = pick(preference) ?? pick('anthropic') ?? pick('openai')
-  }
-
-  if (!provider) return null
-
+  if (!configured.openai) return null
   return {
-    provider,
-    model: getModelForProvider(provider, task),
-    preference,
+    provider: 'openai',
+    model: getModelForProvider(task),
     configured,
-    fellBack: preference !== 'auto' && provider !== preference,
   }
 }
 
@@ -122,7 +61,7 @@ export async function isAiConfigured(task: AiTask = 'chat'): Promise<boolean> {
 }
 
 export const AI_NOT_CONFIGURED_MESSAGE =
-  'No AI provider is configured. Add a key in Admin → Chat & AI or set ANTHROPIC_API_KEY / OPENAI_API_KEY in the server environment.'
+  'ChatGPT (OpenAI) is not configured. Add an OpenAI API key in Admin → Chat & AI or set OPENAI_API_KEY in the server environment.'
 
 // ---------------------------------------------------------------------------
 // OpenAI Chat Completions helpers (direct fetch; no extra SDK dependency)
@@ -240,21 +179,6 @@ export async function generateText(input: {
   if (!selection) throw new Error(AI_NOT_CONFIGURED_MESSAGE)
   const maxTokens = input.maxTokens ?? 1400
 
-  if (selection.provider === 'anthropic') {
-    const client = await getAnthropicRuntimeClient()
-    const response = await client.messages.create({
-      model: selection.model,
-      max_tokens: maxTokens,
-      ...(input.system ? { system: input.system } : {}),
-      messages: [{ role: 'user', content: input.prompt }],
-    })
-    const text = response.content
-      .filter((block) => block.type === 'text')
-      .map((block) => block.text)
-      .join('\n')
-    return { text, provider: selection.provider, model: selection.model }
-  }
-
   const response = await callOpenAiChat({
     model: selection.model,
     maxTokens,
@@ -291,33 +215,6 @@ export async function generateStructured(input: {
   const selection = await resolveAiSelection(input.task || 'chat')
   if (!selection) throw new Error(AI_NOT_CONFIGURED_MESSAGE)
   const maxTokens = input.maxTokens ?? 1400
-
-  if (selection.provider === 'anthropic') {
-    const client = await getAnthropicRuntimeClient()
-    const response = await client.messages.create({
-      model: selection.model,
-      max_tokens: maxTokens,
-      ...(input.system ? { system: input.system } : {}),
-      tools: [
-        {
-          name: input.tool.name,
-          ...(input.tool.description ? { description: input.tool.description } : {}),
-          input_schema: input.tool.schema as never,
-        },
-      ],
-      tool_choice: { type: 'tool', name: input.tool.name },
-      messages: [{ role: 'user', content: input.prompt }],
-    })
-    const block = response.content.find((entry) => entry.type === 'tool_use')
-    if (!block || block.type !== 'tool_use') {
-      throw new Error('The AI did not return the structured tool result.')
-    }
-    return {
-      input: (block.input || {}) as Record<string, unknown>,
-      provider: selection.provider,
-      model: selection.model,
-    }
-  }
 
   const response = await callOpenAiChat({
     model: selection.model,
@@ -377,36 +274,6 @@ export async function analyzeImage(input: {
   const selection = await resolveAiSelection(input.task || 'chat')
   if (!selection) throw new Error(AI_NOT_CONFIGURED_MESSAGE)
   const maxTokens = input.maxTokens ?? 1000
-
-  if (selection.provider === 'anthropic') {
-    const client = await getAnthropicRuntimeClient()
-    const response = await client.messages.create({
-      model: selection.model,
-      max_tokens: maxTokens,
-      ...(input.system ? { system: input.system } : {}),
-      messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'image',
-              source: {
-                type: 'base64',
-                media_type: input.mediaType,
-                data: input.base64,
-              },
-            },
-            { type: 'text', text: input.prompt },
-          ],
-        },
-      ],
-    })
-    const text = response.content
-      .filter((block) => block.type === 'text')
-      .map((block) => block.text)
-      .join('\n')
-    return { text, provider: selection.provider, model: selection.model }
-  }
 
   const response = await callOpenAiChat({
     model: selection.model,
@@ -617,40 +484,6 @@ export async function streamAiChat(input: {
       : input.selection
   if (!selection) throw new Error(AI_NOT_CONFIGURED_MESSAGE)
   const maxTokens = input.maxTokens ?? 1400
-
-  if (selection.provider === 'anthropic') {
-    return new AiTextStream(async (stream, signal) => {
-      if (signal.aborted) return
-      const client = await getAnthropicRuntimeClient()
-      if (signal.aborted) return
-      const sdkStream = client.messages.stream(
-        {
-          model: selection.model,
-          max_tokens: maxTokens,
-          system: input.system,
-          messages: input.messages.map((message) => ({
-            role: message.role,
-            content: message.content,
-          })),
-        },
-        { timeout: 20_000, maxRetries: 0 },
-      )
-      stream.setAbortHandler(() => {
-        try {
-          sdkStream.abort()
-        } catch {
-          // Ignore abort errors from the SDK.
-        }
-      })
-      sdkStream.on('connect', () => stream.emit('connect'))
-      sdkStream.on('text', (text) => stream.emit('text', text))
-      sdkStream.on('end', () => stream.markFinished())
-      sdkStream.on('error', (error) => stream.markErrored(error))
-      sdkStream.on('abort', () => {
-        if (!stream.isAborted()) stream.emit('abort')
-      })
-    })
-  }
 
   return new AiTextStream(async (stream, signal) => {
     const response = await callOpenAiChat({

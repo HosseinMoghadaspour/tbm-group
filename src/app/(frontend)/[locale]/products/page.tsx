@@ -8,7 +8,14 @@ import type { Locale } from '@/i18n/routing'
 import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
 import { mergeOpenGraph, resolveSocialImage } from '@/utilities/mergeOpenGraph'
 import type { ProductGroup } from '@/data/productCategories'
-import { buildAlternates, localizedUrl } from '@/utilities/seo'
+import { hasLocalizedProductTaxonomy, isLocalizedTaxonomyText } from '@/data/productCategories'
+import {
+  buildAlternates,
+  INDEX_ROBOTS,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+} from '@/utilities/seo'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -19,14 +26,17 @@ const getTaxonomy = async (locale: Locale) => {
       slug: 'product-categories',
       locale,
       depth: 0,
+      fallbackLocale: false,
       overrideAccess: false,
     })) as unknown as {
       title?: string | null
       intro?: string | null
       groups?: ProductGroup[] | null
     }
-    if (Array.isArray(global.groups) && global.groups.length) {
-      return { title: global.title, intro: global.intro, groups: global.groups }
+    if (hasLocalizedProductTaxonomy(global.groups, locale)) {
+      const title = isLocalizedTaxonomyText(global.title, locale) ? global.title : undefined
+      const intro = isLocalizedTaxonomyText(global.intro, locale) ? global.intro : undefined
+      return { title, intro, groups: global.groups }
     }
   } catch {
     // The static chart below remains available until the global is saved.
@@ -71,6 +81,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
       title: metaTitle,
       description: metaDescription,
       url: canonical,
@@ -82,5 +94,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: metaDescription,
       images: [resolveSocialImage(data.image)],
     },
+    robots: INDEX_ROBOTS,
   }
 }

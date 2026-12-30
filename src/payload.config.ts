@@ -1,7 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
-import { ar } from '@payloadcms/translations/languages/ar'
-import { en } from '@payloadcms/translations/languages/en'
 import { fa } from '@payloadcms/translations/languages/fa'
 import sharp from 'sharp'
 import path from 'path'
@@ -211,7 +209,7 @@ export default buildConfig({
   admin: {
     theme: 'dark',
     meta: {
-      titleSuffix: ' — TBM Admin',
+      titleSuffix: ' — پنل مدیریت TBM',
       description: 'پنل مدیریت گروه صنعتی TBM',
     },
     components: {
@@ -264,21 +262,21 @@ export default buildConfig({
           Component: '@/components/MarketingTools#default',
           path: '/marketing-tools',
           meta: {
-            title: 'Marketing tools',
+            title: 'ابزارهای بازاریابی',
           },
         },
         videoStudio: {
           Component: '@/components/VideoStudio#default',
           path: '/video-studio',
           meta: {
-            title: 'Video studio',
+            title: 'استودیوی ویدیو',
           },
         },
         aiQueue: {
           Component: '@/components/AIQueue#default',
           path: '/ai-queue',
           meta: {
-            title: 'AI content queue',
+            title: 'صف هوش مصنوعی',
           },
         },
       },
@@ -294,19 +292,19 @@ export default buildConfig({
     livePreview: {
       breakpoints: [
         {
-          label: 'Mobile',
+          label: 'موبایل',
           name: 'mobile',
           width: 375,
           height: 667,
         },
         {
-          label: 'Tablet',
+          label: 'تبلت',
           name: 'tablet',
           width: 768,
           height: 1024,
         },
         {
-          label: 'Desktop',
+          label: 'دسکتاپ',
           name: 'desktop',
           width: 1440,
           height: 900,
@@ -315,7 +313,9 @@ export default buildConfig({
     },
   },
   i18n: {
-    supportedLanguages: { ar, en, fa },
+    // Admin UI is intentionally Persian-only. Content localization
+    // (fa/en/ar) stays enabled separately under `localization` below.
+    supportedLanguages: { fa },
     fallbackLanguage: 'fa',
     translations: {
       fa: {
@@ -334,18 +334,6 @@ export default buildConfig({
             'عنوان متا باید بین {{minLength}} تا {{maxLength}} کاراکتر باشد. برای کمک در نوشتن عنوان باکیفیت، راهنمای سئو را ببینید. ',
           previewDescription:
             'این پیش‌نمایش تقریبی است؛ نتیجه نهایی در موتورهای جستجو ممکن است متفاوت باشد.',
-        },
-      },
-      en: {
-        general: {
-          language: 'Interface language',
-          locale: 'Content language',
-        },
-      },
-      ar: {
-        general: {
-          language: 'لغة الواجهة',
-          locale: 'لغة المحتوى',
         },
       },
     },

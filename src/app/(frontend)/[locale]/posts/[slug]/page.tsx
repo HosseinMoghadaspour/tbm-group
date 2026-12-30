@@ -138,6 +138,10 @@ export default async function PostPage({ params }: Args) {
     .filter((item): item is Media => Boolean(item?.url))
     .filter((item) => !item.filename || item.filename.endsWith('-' + locale + '.pptx'))
 
+  const authorDisplayName = editorial.authorName || authorName || 'TBM Industrial Group'
+  const authorIsOrganization = /تیم|team|فريق|TBM/i.test(authorDisplayName)
+  const businessId = getServerSideURL() + '/#business'
+
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -145,30 +149,44 @@ export default async function PostPage({ params }: Args) {
         '@type': 'Article',
         '@id': canonical + '#article',
         url: canonical,
-        headline: locale === 'fa' ? post.meta?.title || post.title : post.title,
+        headline: String(post.title),
         description: articleDescription,
         image: [socialImage],
         datePublished: post.publishedAt || post.createdAt,
-        dateModified: post.updatedAt,
+        ...(post.updatedAt ? { dateModified: post.updatedAt } : {}),
         ...(editorial.reviewedAt ? { dateReviewed: editorial.reviewedAt } : {}),
         inLanguage: schemaLanguage(locale),
         articleBody: articleBody.slice(0, 20000),
-        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
-        author: {
-          '@type':
-            /تیم|team|فريق|TBM/i.test(editorial.authorName || authorName || '')
-              ? 'Organization'
-              : 'Person',
-          name: editorial.authorName || authorName || 'TBM Industrial Group',
-          ...(editorial.authorRole ? { jobTitle: editorial.authorRole } : {}),
-          ...(editorial.authorBio ? { description: editorial.authorBio } : {}),
-          worksFor: { '@id': getServerSideURL() + '/#business' },
-        },
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical + '#webpage' },
+        author: authorIsOrganization
+          ? {
+              '@type': 'Organization',
+              name: authorDisplayName,
+              ...(editorial.authorBio ? { description: editorial.authorBio } : {}),
+              parentOrganization: { '@id': businessId },
+            }
+          : {
+              '@type': 'Person',
+              name: authorDisplayName,
+              ...(editorial.authorRole ? { jobTitle: editorial.authorRole } : {}),
+              ...(editorial.authorBio ? { description: editorial.authorBio } : {}),
+              worksFor: { '@id': businessId },
+            },
         ...(reviewedBy ? { reviewedBy } : {}),
-        publisher: { '@id': getServerSideURL() + '/#business' },
+        publisher: { '@id': businessId },
         articleSection: post.categories?.flatMap((category) =>
           typeof category === 'object' && category !== null ? [category.title] : [],
         ),
+      },
+      {
+        '@type': 'WebPage',
+        '@id': canonical + '#webpage',
+        url: canonical,
+        name: post.meta?.title || post.title,
+        description: articleDescription,
+        inLanguage: schemaLanguage(locale),
+        isPartOf: { '@id': getServerSideURL() + '/#website' },
+        mainEntity: { '@id': canonical + '#article' },
       },
       {
         '@type': 'BreadcrumbList',

@@ -37,16 +37,14 @@ describe('AI API key credentials', () => {
   it('rejects empty and placeholder keys', () => {
     expect(isRealAiKey('')).toBe(false)
     expect(isRealAiKey('   ')).toBe(false)
-    expect(isRealAiKey('YOUR_ANTHROPIC_API_KEY')).toBe(false)
+    expect(isRealAiKey('YOUR_OPENAI_API_KEY')).toBe(false)
     expect(isRealAiKey('ci-only-placeholder-key')).toBe(false)
-    expect(isRealAiKey('sk-ant-real-key')).toBe(true)
+    expect(isRealAiKey('sk-real-openai-key')).toBe(true)
   })
 
   it('uses no database-stored keys in the test runtime', async () => {
     const stored = await getStoredAiCredentials()
-    expect(stored.anthropicApiKey).toBeNull()
     expect(stored.openaiApiKey).toBeNull()
-    expect(stored.storedAnthropicKey).toBe(false)
     expect(stored.storedOpenaiKey).toBe(false)
   })
 

@@ -3,9 +3,15 @@ import { PortfolioPage } from '@/components/PortfolioPage'
 import { marketingPages } from '@/data/marketing'
 import type { Locale } from '@/i18n/routing'
 import { getCMSPage, toMarketingPageData } from '@/utilities/cmsContent'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { mergeOpenGraph, resolveSocialImage } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
-import { buildAlternates, localizedUrl, schemaLanguage } from '@/utilities/seo'
+import {
+  buildAlternates,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+  schemaLanguage,
+} from '@/utilities/seo'
 import { portfolioContent } from '@/data/portfolio'
 
 type Props = { params: Promise<{ locale: Locale }> }
@@ -20,6 +26,10 @@ export default async function ApplicationsPage({ params }: Props) {
       : locale === 'ar'
         ? 'مجالات الاستخدام والحلول'
         : 'حوزه‌های کاربرد و راهکارهای صنعتی'
+  const portfolio = portfolioContent[locale] ?? portfolioContent.fa
+  const projects = portfolio.groups.flatMap((group) =>
+    group.projects.map((project) => ({ project, group })),
+  )
   const schema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -28,26 +38,23 @@ export default async function ApplicationsPage({ params }: Props) {
         '@id': url + '#webpage',
         url,
         name: title,
+        description: portfolio.subtitle,
         inLanguage: schemaLanguage(locale),
         isPartOf: { '@id': base + '/#website' },
         about: { '@id': base + '/#business' },
         mainEntity: {
           '@type': 'ItemList',
-          numberOfItems: portfolioContent[locale].groups.reduce(
-            (total, group) => total + group.projects.length,
-            0,
-          ),
-          itemListElement: portfolioContent[locale].groups.flatMap((group) =>
-            group.projects.map((project) => ({
-              '@type': 'ListItem',
+          numberOfItems: projects.length,
+          itemListElement: projects.map(({ project, group }, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: project.name,
+            item: {
+              '@type': 'Thing',
               name: project.name,
-              item: {
-                '@type': 'Thing',
-                name: project.name,
-                description: `${group.title} — ${project.city}`,
-              },
-            })),
-          ),
+              description: `${group.title} — ${project.city}`,
+            },
+          })),
         },
       },
       {
@@ -92,10 +99,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
       title: metaTitle,
       description: metaDescription,
       url: canonical,
       images: [{ url: data.image }],
     }),
+    twitter: {
+      card: 'summary_large_image',
+      title: metaTitle,
+      description: metaDescription,
+      images: [resolveSocialImage(data.image)],
+    },
   }
 }

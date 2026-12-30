@@ -38,7 +38,7 @@ export async function FAQPage({ locale, content }: { locale: Locale; content?: F
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: t.home, item: base + '/' + locale },
-          { '@type': 'ListItem', position: 2, name: t.eyebrow, item: canonical },
+          { '@type': 'ListItem', position: 2, name: t.title, item: canonical },
         ],
       },
     ],
@@ -74,7 +74,7 @@ export async function FAQPage({ locale, content }: { locale: Locale; content?: F
           <nav className={styles.breadcrumb} aria-label="Breadcrumb">
             <Link href="/">{t.home}</Link>
             <ArrowLeft size={13} />
-            <span>{t.eyebrow}</span>
+            <span>{t.title}</span>
           </nav>
           <p className={styles.eyebrow}>{t.eyebrow}</p>
           <h1>{t.title}</h1>

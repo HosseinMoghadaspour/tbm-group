@@ -8,7 +8,14 @@ import type { Locale } from '@/i18n/routing'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
-import { buildAlternates, localizedUrl, schemaLanguage } from '@/utilities/seo'
+import {
+  buildAlternates,
+  INDEX_ROBOTS,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+  schemaLanguage,
+} from '@/utilities/seo'
 
 const content = {
   fa: {
@@ -118,14 +125,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: withBrand(t.title) },
     description: t.intro,
     alternates,
-    robots: { index: true, follow: true },
+    robots: INDEX_ROBOTS,
     openGraph: mergeOpenGraph({
       type: 'website',
       title: t.title,
       description: t.intro,
       url: canonical,
       siteName: 'TBM Group',
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
     }),
+    twitter: {
+      card: 'summary_large_image',
+      title: withBrand(t.title),
+      description: t.intro,
+      images: ['/og/tbm-og.png'],
+    },
   }
 }
 

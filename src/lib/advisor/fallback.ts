@@ -324,7 +324,7 @@ function supportLines(
 }
 
 /**
- * Deterministic, localized quick-guide reply used when the Anthropic-compatible
+ * Deterministic, localized quick-guide reply used when the OpenAI-compatible
  * provider is not configured, unreachable, rate-limited or returns an error.
  * It never invents prices, stock or model names; it routes visitors to verified
  * product pages and the real TBM support phone lines.

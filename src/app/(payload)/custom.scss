@@ -119,6 +119,17 @@ body {
   overflow-x: hidden;
 }
 
+/* The admin panel is Persian-only and always right-to-left. */
+html,
+body {
+  direction: rtl;
+}
+
+/* Hide Payload's built-in account language selector; only Persian is used. */
+.payload-settings__language {
+  display: none !important;
+}
+
 body {
   background: #061729;
 }
@@ -321,81 +332,6 @@ body {
 .login .login__forgot-password:hover,
 .login a:hover {
   color: var(--tbm-gold-light);
-}
-
-/* ---------- Login language switcher ---------- */
-.tbm-admin-language {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0 0 16px;
-  padding: 10px 12px;
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: 10px;
-  background: var(--theme-elevation-50);
-}
-
-.tbm-login-intro .tbm-admin-language {
-  margin: 0;
-  padding: 6px 8px;
-  background: transparent;
-}
-
-.tbm-admin-language__caption {
-  color: var(--theme-elevation-700);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.tbm-admin-language__options {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.tbm-admin-language__option {
-  min-width: 34px;
-  height: 30px;
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: 7px;
-  background: var(--theme-bg);
-  color: var(--theme-text);
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.tbm-admin-language__option.is-active {
-  border-color: #c99d55;
-  background: #0b3549;
-  color: #fff;
-}
-
-/* The same switcher is rendered inside the admin nav after login. */
-.nav .tbm-admin-language {
-  margin: 12px 12px 16px;
-  padding: 8px 9px;
-  border-color: rgba(201, 157, 85, 0.24);
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.nav .tbm-admin-language__caption {
-  color: rgba(255, 255, 255, 0.62);
-}
-
-.nav .tbm-admin-language__option {
-  min-width: 30px;
-  height: 27px;
-  border-color: rgba(201, 157, 85, 0.28);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.nav .tbm-admin-language__option.is-active {
-  border-color: #c99d55;
-  background: #c99d55;
-  color: #102436;
 }
 
 /* ---------- Navigation ---------- */
@@ -2853,6 +2789,18 @@ select:focus {
   outline: none;
 }
 
+.tbm-tool input[type='file'] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px dashed rgba(201, 157, 85, 0.4);
+  border-radius: 10px;
+  background: #04121f;
+  color: #eaf2f6;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
 .tbm-tool textarea:focus,
 .tbm-tool input:focus,
 .tbm-tool select:focus {
@@ -3164,6 +3112,13 @@ select:focus {
   border-radius: 12px;
   background: #000;
   object-fit: cover;
+}
+
+.tbm-studio__uploadPreview video {
+  width: auto;
+  max-height: 420px;
+  aspect-ratio: auto;
+  object-fit: contain;
 }
 
 .tbm-studio__filmMissing {

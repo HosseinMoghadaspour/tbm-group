@@ -9,7 +9,14 @@ import { DepthDecor } from '@/components/DepthDecor'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
-import { buildAlternates, localizedUrl, schemaLanguage } from '@/utilities/seo'
+import {
+  buildAlternates,
+  INDEX_ROBOTS,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+  schemaLanguage,
+} from '@/utilities/seo'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -76,6 +83,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: t.metaTitle,
       description: t.metaDescription,
       url: canonical,
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
     }),
     twitter: {
       card: 'summary_large_image',
@@ -83,7 +92,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: t.metaDescription,
       images: ['/og/tbm-og.png'],
     },
-    robots: { index: true, follow: true },
+    robots: INDEX_ROBOTS,
   }
 }
 
@@ -127,6 +136,7 @@ export default async function VideosPage({ params }: Props) {
               itemListElement: videos.map((video, index) => ({
                 '@type': 'ListItem',
                 position: index + 1,
+                name: video.title,
                 url: base + '/' + locale + '/videos/' + video.slug,
               })),
             },

@@ -15,5 +15,8 @@ export async function GET() {
       }))
     })
 
-  return getServerSideSitemap(entries, { 'Cache-Control': 'public, max-age=300, s-maxage=300' })
+  return getServerSideSitemap(entries, {
+    'Content-Type': 'application/xml; charset=utf-8',
+    'Cache-Control': 'public, max-age=300, s-maxage=300',
+  })
 }

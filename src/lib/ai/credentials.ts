@@ -1,11 +1,8 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 
 export type StoredAiCredentials = {
-  anthropicApiKey: string | null
   openaiApiKey: string | null
-  storedAnthropicKey: boolean
   storedOpenaiKey: boolean
-  storedAiProvider: unknown
 }
 
 const PLACEHOLDER_KEY = /^(YOUR_|ci-only|placeholder)/i
@@ -71,11 +68,8 @@ export const decryptSecret = (value: unknown): string | null => {
 }
 
 const EMPTY_CREDENTIALS: StoredAiCredentials = {
-  anthropicApiKey: null,
   openaiApiKey: null,
-  storedAnthropicKey: false,
   storedOpenaiKey: false,
-  storedAiProvider: null,
 }
 
 const CACHE_TTL_MS = 10_000
@@ -116,14 +110,10 @@ export async function getStoredAiCredentials(): Promise<StoredAiCredentials> {
         overrideAccess: true,
       })) as unknown as Record<string, unknown>
 
-      const anthropic = decryptSecret(global?.anthropicApiKey)
       const openai = decryptSecret(global?.openaiApiKey)
       return {
-        anthropicApiKey: isRealAiKey(anthropic) ? anthropic.trim() : null,
         openaiApiKey: isRealAiKey(openai) ? openai.trim() : null,
-        storedAnthropicKey: isRealAiKey(anthropic),
         storedOpenaiKey: isRealAiKey(openai),
-        storedAiProvider: global?.aiProvider ?? null,
       }
     } catch {
       return EMPTY_CREDENTIALS

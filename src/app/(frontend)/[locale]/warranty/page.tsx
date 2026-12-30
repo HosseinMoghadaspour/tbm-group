@@ -2,8 +2,13 @@ import type { Metadata } from 'next'
 
 import { WarrantyPage } from '@/components/WarrantyPage'
 import type { Locale } from '@/i18n/routing'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { buildAlternates, localizedUrl } from '@/utilities/seo'
+import { mergeOpenGraph, resolveSocialImage } from '@/utilities/mergeOpenGraph'
+import {
+  buildAlternates,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+} from '@/utilities/seo'
 
 type Props = {
   params: Promise<{ locale: Locale }>
@@ -44,9 +49,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
       title: t.title,
       description: t.description,
       url: canonical,
     }),
+    twitter: {
+      card: 'summary_large_image',
+      title: t.title,
+      description: t.description,
+      images: [resolveSocialImage('/og/tbm-og.png')],
+    },
   }
 }

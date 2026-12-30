@@ -1,4 +1,5 @@
 import { routing, type Locale } from '@/i18n/routing'
+import { getServerSideURL } from '@/utilities/getURL'
 
 type IndexNowResult =
   | { submitted: true; status: number }
@@ -6,8 +7,7 @@ type IndexNowResult =
 
 const MAX_URLS = 10_000
 
-const siteBase = () =>
-  (process.env.NEXT_PUBLIC_SERVER_URL || 'https://tbmgroup.ir').replace(/\/+$/, '')
+const siteBase = () => getServerSideURL().replace(/\/+$/, '')
 
 const normalizeIndexPath = (path = ''): string => {
   const trimmed = String(path || '').trim()

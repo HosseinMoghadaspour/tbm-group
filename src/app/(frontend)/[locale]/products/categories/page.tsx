@@ -22,10 +22,22 @@ import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { supportHours } from '@/data/support'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { defaultProductCategories, type ProductGroup } from '@/data/productCategories'
+import { getServerSideURL } from '@/utilities/getURL'
+import {
+  defaultProductCategoriesByLocale,
+  hasLocalizedProductTaxonomy,
+  type ProductGroup,
+} from '@/data/productCategories'
 import { buildProductDialogData } from '@/data/productKnowledge'
 import { ProductDialogTrigger } from '@/components/ProductDialog/ProductDialogTrigger'
-import { buildAlternates, localizedUrl } from '@/utilities/seo'
+import {
+  buildAlternates,
+  INDEX_ROBOTS,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+  schemaLanguage,
+} from '@/utilities/seo'
 
 import styles from './categories.module.css'
 
@@ -87,14 +99,15 @@ const getTree = async (locale: Locale): Promise<ProductGroup[]> => {
       slug: 'product-categories',
       locale,
       depth: 0,
+      fallbackLocale: false,
       overrideAccess: false,
     })
     const groups = (global as unknown as { groups?: ProductGroup[] }).groups
-    if (Array.isArray(groups) && groups.length) return groups
+    if (hasLocalizedProductTaxonomy(groups, locale)) return groups
   } catch {
-    // Fall back to the approved defaults until the global is saved.
+    // Fall back to the localized approved defaults until the global is saved.
   }
-  return defaultProductCategories.groups
+  return defaultProductCategoriesByLocale[locale]?.groups ?? defaultProductCategoriesByLocale.fa.groups
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -111,6 +124,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: t.metaTitle,
       description: t.metaDescription,
       url: canonical,
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
     }),
     twitter: {
       card: 'summary_large_image',
@@ -118,7 +133,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: t.metaDescription,
       images: ['/og/tbm-og.png'],
     },
-    robots: { index: true, follow: true },
+    robots: INDEX_ROBOTS,
   }
 }
 
@@ -128,16 +143,38 @@ export default async function ProductCategoriesPage({ params }: Props) {
   const rtl = locale !== 'en'
   const groups = await getTree(locale)
   const catalog = groups.flatMap((group) => group.categories ?? [])
+  const base = getServerSideURL()
+  const canonical = base + '/' + locale + '/products/categories'
   const schema = {
     '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: t.title,
-    numberOfItems: catalog.length,
-    itemListElement: catalog.map((category, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: String(category.title || ''),
-    })),
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': canonical + '#webpage',
+        url: canonical,
+        name: t.title,
+        description: t.metaDescription,
+        inLanguage: schemaLanguage(locale),
+        isPartOf: { '@id': base + '/#website' },
+        about: { '@id': base + '/#business' },
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: catalog.length,
+          itemListElement: catalog.map((category, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: String(category.title || ''),
+          })),
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: t.breadcrumb, item: base + '/' + locale + '/products' },
+          { '@type': 'ListItem', position: 2, name: t.title, item: canonical },
+        ],
+      },
+    ],
   }
 
   return (

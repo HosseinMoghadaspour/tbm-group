@@ -136,5 +136,8 @@ export async function GET() {
     ),
   )
 
-  return getServerSideSitemap([...uniqueEntries.values()], { 'Cache-Control': 'public, max-age=300, s-maxage=300' })
+  return getServerSideSitemap([...uniqueEntries.values()], {
+    'Content-Type': 'application/xml; charset=utf-8',
+    'Cache-Control': 'public, max-age=300, s-maxage=300',
+  })
 }

@@ -25,15 +25,23 @@ import { getServerSideURL } from '@/utilities/getURL'
 
 const iconSet = [Zap, Gauge, BatteryCharging, CircuitBoard, ShieldCheck, Wrench, Factory, Headphones]
 
-function buildPageSchema(locale: Locale, title: string, description: string, path: string, faqs?: { question: string; answer: string }[]) {
+function buildPageSchema(
+  locale: Locale,
+  title: string,
+  description: string,
+  path: string,
+  faqs?: { question: string; answer: string }[],
+  pageType: 'WebPage' | 'AboutPage' = 'WebPage',
+) {
   const base = getServerSideURL()
+  const pageUrl = base + '/' + locale + path
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebPage',
-        '@id': base + '/' + locale + path + '#webpage',
-        url: base + '/' + locale + path,
+        '@type': pageType,
+        '@id': pageUrl + (pageType === 'AboutPage' ? '#about' : '#webpage'),
+        url: pageUrl,
         name: title,
         description,
         inLanguage: locale === 'fa' ? 'fa-IR' : locale,
@@ -112,10 +120,20 @@ const labels = {
   },
 } satisfies Record<Locale, Record<string, string>>
 
-export function MarketingPage({ locale, path, data }: { locale: Locale; path: string; data: MarketingPageData }) {
+export function MarketingPage({
+  locale,
+  path,
+  data,
+  pageType = 'WebPage',
+}: {
+  locale: Locale
+  path: string
+  data: MarketingPageData
+  pageType?: 'WebPage' | 'AboutPage'
+}) {
   const t = labels[locale] ?? labels.fa
   const rtl = locale !== 'en'
-  const schema = buildPageSchema(locale, data.title, data.intro, path, data.faqs)
+  const schema = buildPageSchema(locale, data.title, data.intro, path, data.faqs, pageType)
 
   return (
     <main className={styles.page} dir={rtl ? 'rtl' : 'ltr'}>
@@ -298,6 +316,7 @@ export function ProductDetailPage({ locale, product }: { locale: Locale; product
             {
               '@type': 'FAQPage',
               '@id': pageUrl + '#faq',
+              inLanguage: locale === 'fa' ? 'fa-IR' : locale,
               mainEntity: product.faqs.map((faq) => ({
                 '@type': 'Question',
                 name: faq.question,

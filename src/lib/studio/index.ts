@@ -6,7 +6,11 @@ import sharp from 'sharp'
 
 import { generateText, isAiConfigured } from '@/lib/ai/provider'
 import { getEffectiveOpenAiKey, getOpenAiBaseUrl } from '@/lib/ai/credentials'
-import { PUBLISH_TARGETS, isPublishTarget } from '@/lib/marketing/targets'
+import {
+  PUBLISH_TARGETS,
+  TARGET_FIELD_BY_TARGET,
+  isPublishTarget,
+} from '@/lib/marketing/targets'
 import {
   buildStudioFilm,
   synthesizeOpenAiVoiceover,
@@ -641,7 +645,7 @@ async function askAi(
   prompt: string,
 ): Promise<{ raw: Record<string, unknown>; model: string }> {
   if (!(await isAiConfigured('chat'))) {
-    throw new StudioError('کلید هوش مصنوعی (Anthropic یا OpenAI) تنظیم نشده است.')
+    throw new StudioError('کلید هوش مصنوعی ChatGPT (OpenAI) تنظیم نشده است.')
   }
   const { text, model } = await generateText({
     system,
@@ -682,7 +686,9 @@ async function listStudioDocs(payload: Payload): Promise<GenerationDoc[]> {
 }
 
 export async function listStudioItems(payload: Payload) {
-  const docs = await listStudioDocs(payload)
+  const docs = (await listStudioDocs(payload)).filter(
+    (doc) => doc.status !== 'discarded' && doc.status !== 'failed',
+  )
   const items = []
   for (const doc of docs) {
     const generated = (doc.generated || {}) as Record<string, unknown>
@@ -1146,6 +1152,12 @@ async function ensureStudioVideoRecord(
         : sceneDuration || 15,
     ),
   )
+  const isUpload = generated.source === 'upload'
+  const aspectRatio =
+    typeof generated.aspectRatio === 'string' &&
+    ['9:16', '16:9', '1:1', '4:5'].includes(generated.aspectRatio)
+      ? generated.aspectRatio
+      : '9:16'
   const record = await payload.create({
     collection: 'videos',
     overrideAccess: true,
@@ -1156,13 +1168,13 @@ async function ensureStudioVideoRecord(
       video: generated.videoMediaId,
       poster: generated.coverId || null,
       duration,
-      aspectRatio: '9:16',
+      aspectRatio,
       locale: doc.locale === 'en' || doc.locale === 'ar' ? doc.locale : 'fa',
       featured: false,
       publishedAt: new Date().toISOString(),
       _status: 'published',
-      aiGenerated: true,
-      aiTool: 'TBM Content Studio AI',
+      aiGenerated: !isUpload,
+      aiTool: isUpload ? null : 'TBM Content Studio AI',
       instagramCaption: caption,
       postEnabled: has('instagram-post'),
       storyEnabled: has('instagram-story'),
@@ -1308,7 +1320,135 @@ export async function updateStudioItemTargets(
     overrideAccess: true,
     data: { generated: { ...generated, destinations } } as never,
   })
+  // Keep the published video record's destination checkboxes in sync so
+  // publishing to a newly ticked destination is allowed immediately.
+  const videoRecordId = generated.videoRecordId
+  if (
+    doc.status === 'applied' &&
+    (typeof videoRecordId === 'string' || typeof videoRecordId === 'number')
+  ) {
+    const video = await payload
+      .findByID({
+        collection: 'videos',
+        id: videoRecordId,
+        depth: 0,
+        overrideAccess: true,
+        disableErrors: true,
+      })
+      .catch(() => null)
+    if (video) {
+      const targetFields: Record<string, boolean> = {}
+      for (const target of PUBLISH_TARGETS) {
+        targetFields[TARGET_FIELD_BY_TARGET[target]] = destinations.includes(target)
+      }
+      await payload.update({
+        collection: 'videos',
+        id: videoRecordId,
+        overrideAccess: true,
+        data: targetFields as never,
+      })
+    }
+  }
   return { ok: true, destinations }
+}
+
+export async function createUploadedVideoItem(
+  payload: Payload,
+  input: {
+    title: string
+    caption?: string
+    mediaId?: string | number | null
+    duration?: number
+    aspectRatio?: string
+    destinations?: unknown
+    locale?: string
+  },
+) {
+  const title = asText(input.title, 160)
+  if (!title) throw new StudioError('عنوان ویدیو را وارد کنید.')
+  const caption = asText(input.caption, 2000)
+  if (
+    input.mediaId === undefined ||
+    input.mediaId === null ||
+    String(input.mediaId).trim() === ''
+  ) {
+    throw new StudioError('فایل ویدیو آپلود نشده است.')
+  }
+  const media = (await payload
+    .findByID({
+      collection: 'media',
+      id: input.mediaId,
+      depth: 0,
+      overrideAccess: true,
+      disableErrors: true,
+    })
+    .catch(() => null)) as { id: string | number; mimeType?: string | null } | null
+  if (!media) throw new StudioError('فایل ویدیوی آپلودشده پیدا نشد.')
+  const mimeType = typeof media.mimeType === 'string' ? media.mimeType : ''
+  if (!mimeType.startsWith('video/')) {
+    throw new StudioError('فایل انتخاب‌شده باید ویدیو باشد.')
+  }
+  const duration = Math.round(Number(input.duration) || 0)
+  if (!Number.isFinite(duration) || duration < 1) {
+    throw new StudioError('مدت‌زمان ویدیو مشخص نشد؛ فایل دیگری انتخاب کنید.')
+  }
+  if (duration > 600) {
+    throw new StudioError('مدت‌زمان ویدیو باید حداکثر ۱۰ دقیقه (۶۰۰ ثانیه) باشد.')
+  }
+  const aspectRatio =
+    typeof input.aspectRatio === 'string' && ['9:16', '16:9', '1:1', '4:5'].includes(input.aspectRatio)
+      ? input.aspectRatio
+      : '9:16'
+  const destinations = normalizeDestinations(input.destinations)
+  const locale = input.locale === 'en' || input.locale === 'ar' ? input.locale : 'fa'
+  const generated = {
+    studio: true,
+    studioKind: 'video',
+    source: 'upload',
+    prompt: title,
+    title,
+    caption,
+    hashtags: [],
+    hook: '',
+    scenes: [],
+    cta: '',
+    coverId: null,
+    videoMediaId: media.id,
+    videoDuration: duration,
+    videoVoiceover: false,
+    videoEngine: 'upload',
+    videoVoiceEngine: null,
+    videoProviderError: null,
+    videoError: null,
+    destinations,
+    published: false,
+    aspectRatio,
+    uploadedAt: new Date().toISOString(),
+  }
+  const doc = await payload.create({
+    collection: 'ai-generations',
+    overrideAccess: true,
+    data: {
+      target: 'videos',
+      targetLabel: STUDIO_PREFIX + title,
+      locale,
+      instructions: title,
+      generated,
+      status: 'pending',
+    } as never,
+  })
+  try {
+    await approveStudioItem(payload, { id: String(doc.id) })
+  } catch (error) {
+    await payload
+      .delete({ collection: 'ai-generations', id: doc.id, overrideAccess: true })
+      .catch(() => {})
+    throw error
+  }
+  return {
+    ok: true,
+    item: (await listStudioItems(payload)).find((entry) => entry.id === String(doc.id)) || null,
+  }
 }
 
 export async function rejectStudioItem(payload: Payload, id: string) {
@@ -1342,6 +1482,81 @@ export async function rejectStudioItem(payload: Payload, id: string) {
     overrideAccess: true,
     data: { status: 'discarded' } as never,
   })
+  return { ok: true }
+}
+
+async function deleteMediaIfExists(payload: Payload, id: unknown) {
+  if (typeof id !== 'number' && typeof id !== 'string') return
+  try {
+    await payload.delete({ collection: 'media', id, overrideAccess: true })
+  } catch {
+    // Media may already be deleted.
+  }
+}
+
+export async function deleteStudioItem(payload: Payload, id: string) {
+  const doc = (await payload.findByID({
+    collection: 'ai-generations',
+    id,
+    depth: 0,
+    overrideAccess: true,
+    disableErrors: true,
+  })) as unknown as GenerationDoc | null
+  if (!doc) throw new StudioError('مورد موردنظر پیدا نشد.')
+  if (typeof doc.targetLabel !== 'string' || !doc.targetLabel.startsWith(STUDIO_PREFIX)) {
+    throw new StudioError('حذف فقط برای موارد استودیو محتوا مجاز است.')
+  }
+  if (doc.status !== 'applied') {
+    throw new StudioError('فقط موارد تاییدشده و منتشرشده قابل حذف هستند.')
+  }
+  const generated = (doc.generated || {}) as Record<string, unknown>
+  if (generated.studioKind === 'video') {
+    if (typeof generated.videoRecordId === 'string' || typeof generated.videoRecordId === 'number') {
+      const video = await payload
+        .findByID({
+          collection: 'videos',
+          id: generated.videoRecordId,
+          depth: 0,
+          overrideAccess: true,
+          disableErrors: true,
+        })
+        .catch(() => null)
+      if (video) {
+        try {
+          await payload.delete({
+            collection: 'videos',
+            id: generated.videoRecordId,
+            overrideAccess: true,
+          })
+        } catch {
+          throw new StudioError('حذف ویدیوی منتشرشده ممکن نشد؛ دوباره تلاش کنید.')
+        }
+      }
+    }
+    await deleteMediaIfExists(payload, generated.videoMediaId)
+    await deleteMediaIfExists(payload, generated.coverId)
+  } else {
+    if (doc.targetId) {
+      const post = await payload
+        .findByID({
+          collection: 'posts',
+          id: doc.targetId,
+          depth: 0,
+          overrideAccess: true,
+          disableErrors: true,
+        })
+        .catch(() => null)
+      if (post) {
+        try {
+          await payload.delete({ collection: 'posts', id: doc.targetId, overrideAccess: true })
+        } catch {
+          throw new StudioError('حذف مقالهٔ منتشرشده ممکن نشد؛ دوباره تلاش کنید.')
+        }
+      }
+    }
+    await deleteMediaIfExists(payload, generated.coverId)
+  }
+  await payload.delete({ collection: 'ai-generations', id: doc.id, overrideAccess: true })
   return { ok: true }
 }
 

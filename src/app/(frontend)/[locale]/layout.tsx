@@ -27,7 +27,16 @@ import { contactContent } from '@/data/contact-content'
 import { socialLinks } from '@/lib/marketing/social'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
-import { buildBusinessSchema } from '@/utilities/schema'
+import {
+  buildBusinessSchema,
+  BUSINESS_ALT_NAMES,
+  BUSINESS_NAME,
+} from '@/utilities/schema'
+import {
+  INDEX_ROBOTS,
+  openGraphAlternateLocales,
+  openGraphLocale,
+} from '@/utilities/seo'
 
 import '../globals.css'
 
@@ -67,8 +76,9 @@ export default async function RootLayout({ children, params }: Args) {
       {
         '@type': 'WebSite',
         '@id': siteUrl + '/#website',
-        url: siteUrl + '/',
-        name: 'TBM Group',
+        url: siteUrl + '/fa',
+        name: BUSINESS_NAME,
+        alternateName: BUSINESS_ALT_NAMES,
         publisher: { '@id': siteUrl + '/#business' },
         inLanguage: ['fa-IR', 'en', 'ar'],
         potentialAction: {
@@ -142,43 +152,65 @@ export default async function RootLayout({ children, params }: Args) {
   )
 }
 
-const defaultTitle = 'گروه صنعتی TBM | تجهیزات الکترونیک قدرت و برق صنعتی'
-const defaultDescription =
-  'گروه صنعتی TBM از سال ۱۳۸۶ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی و تأمین‌کننده UPS، تابلو برق و قطعات تخصصی است.'
+const defaultSeoByLocale: Record<Locale, { title: string; description: string }> = {
+  fa: {
+    title: 'گروه صنعتی TBM | تجهیزات الکترونیک قدرت و برق صنعتی',
+    description:
+      'گروه صنعتی TBM از سال ۱۳۸۶ طراح و تولیدکننده ادوات الکترونیک قدرت، استابلایزر و تجهیزات برق صنعتی و تأمین‌کننده UPS، تابلو برق و قطعات تخصصی است.',
+  },
+  en: {
+    title: 'TBM Industrial Group | Power Electronics and Industrial Power Equipment',
+    description:
+      'TBM Industrial Group designs and manufactures power electronics, voltage stabilizers, UPS systems and industrial electrical equipment for power networks and industry.',
+  },
+  ar: {
+    title: 'مجموعة TBM الصناعية | إلكترونيات القدرة ومعدات الطاقة الصناعية',
+    description:
+      'مجموعة TBM الصناعية تصمم وتصنع إلكترونيات القدرة ومثبتات الجهد وأنظمة UPS والمعدات الكهربائية الصناعية للشبكات والمنشآت الصناعية.',
+  },
+}
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getServerSideURL()),
-  title: defaultTitle,
-  description: defaultDescription,
-  applicationName: 'TBM Group',
-  openGraph: mergeOpenGraph(),
-  twitter: {
-    card: 'summary_large_image',
-    title: defaultTitle,
-    description: defaultDescription,
-    images: ['/og/tbm-og.png'],
-  },
-  ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
-    ? {
-        verification: {
-          ...(process.env.GOOGLE_SITE_VERIFICATION
-            ? { google: process.env.GOOGLE_SITE_VERIFICATION }
-            : {}),
-          ...(process.env.BING_SITE_VERIFICATION
-            ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }
-            : {}),
-        },
-      }
-    : {}),
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-      'max-video-preview': -1,
+type MetadataArgs = {
+  params: Promise<{ locale: string }>
+}
+
+export async function generateMetadata({ params }: MetadataArgs): Promise<Metadata> {
+  const { locale } = await params
+  const currentLocale = routing.locales.includes(locale as Locale)
+    ? (locale as Locale)
+    : routing.defaultLocale
+  const seo = defaultSeoByLocale[currentLocale]
+  return {
+    metadataBase: new URL(getServerSideURL()),
+    title: seo.title,
+    description: seo.description,
+    applicationName: 'TBM Group',
+    openGraph: mergeOpenGraph({
+      type: 'website',
+      siteName: 'TBM Group',
+      locale: openGraphLocale(currentLocale),
+      alternateLocale: openGraphAlternateLocales(currentLocale),
+      title: seo.title,
+      description: seo.description,
+    }),
+    twitter: {
+      card: 'summary_large_image',
+      title: seo.title,
+      description: seo.description,
+      images: ['/og/tbm-og.png'],
     },
-  },
+    ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
+      ? {
+          verification: {
+            ...(process.env.GOOGLE_SITE_VERIFICATION
+              ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+              : {}),
+            ...(process.env.BING_SITE_VERIFICATION
+              ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }
+              : {}),
+          },
+        }
+      : {}),
+    robots: INDEX_ROBOTS,
+  }
 }

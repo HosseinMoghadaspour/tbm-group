@@ -5,17 +5,13 @@ import config from '@payload-config'
 import {
   clearAiProviderCache,
   getConfiguredAiProviders,
-  getEnvAiProviderPreference,
-  parseAiProviderPreference,
   resolveAiSelection,
-  type AiProviderPreference,
 } from '@/lib/ai/provider'
 import { encryptSecret, getStoredAiCredentials, isRealAiKey } from '@/lib/ai/credentials'
 
 export const runtime = 'nodejs'
 
 type ChatSettingsDoc = {
-  aiProvider?: AiProviderPreference | null
   approvedFacts?: string | null
   defaultReferenceNotes?: string | null
 }
@@ -31,10 +27,9 @@ async function readSettings() {
     return {
       companyInfo: global?.approvedFacts || '',
       chatInstructions: global?.defaultReferenceNotes || '',
-      aiProvider: parseAiProviderPreference(global?.aiProvider) ?? ('auto' as const),
     }
   } catch {
-    return { companyInfo: '', chatInstructions: '', aiProvider: 'auto' as const }
+    return { companyInfo: '', chatInstructions: '' }
   }
 }
 
@@ -52,14 +47,10 @@ export async function GET(req: NextRequest) {
     {
       ...settings,
       aiConfigured: Boolean(selection),
-      activeProvider: selection?.provider ?? null,
+      activeProvider: selection ? 'openai' : null,
       activeModel: selection?.model ?? null,
-      configuredProviders: configured,
-      storedProviders: {
-        anthropic: stored.storedAnthropicKey,
-        openai: stored.storedOpenaiKey,
-      },
-      defaultPreference: getEnvAiProviderPreference(),
+      openaiConfigured: configured.openai,
+      openaiStored: stored.storedOpenaiKey,
     },
     { headers: { 'Cache-Control': 'private, no-store' } },
   )
@@ -80,11 +71,6 @@ export async function POST(req: NextRequest) {
   const companyInfo = typeof body.companyInfo === 'string' ? body.companyInfo.trim().slice(0, 12000) : ''
   const chatInstructions =
     typeof body.chatInstructions === 'string' ? body.chatInstructions.trim().slice(0, 12000) : ''
-  const requestedProvider =
-    body.aiProvider === undefined ? null : parseAiProviderPreference(body.aiProvider)
-  if (body.aiProvider !== undefined && !requestedProvider) {
-    return Response.json({ error: 'سرویس هوش مصنوعی انتخاب‌شده معتبر نیست.' }, { status: 400 })
-  }
 
   const readApiKey = (value: unknown): { value?: string; error?: string } => {
     if (value === undefined || value === null) return {}
@@ -97,26 +83,19 @@ export async function POST(req: NextRequest) {
     return { value: key }
   }
 
-  const anthropicKey = readApiKey(body.anthropicApiKey)
   const openaiKey = readApiKey(body.openaiApiKey)
-  if (anthropicKey.error || openaiKey.error) {
-    return Response.json(
-      { error: anthropicKey.error || openaiKey.error },
-      { status: 400 },
-    )
+  if (openaiKey.error) {
+    return Response.json({ error: openaiKey.error }, { status: 400 })
   }
 
   try {
-    const current = await readSettings()
     const data: Record<string, unknown> = {
-      aiProvider: requestedProvider ?? current.aiProvider,
+      // Keep legacy provider metadata aligned with the OpenAI-only setup and
+      // remove any previously stored Claude key.
+      aiProvider: 'openai',
+      anthropicApiKey: null,
       approvedFacts: companyInfo,
       defaultReferenceNotes: chatInstructions,
-    }
-    if (body.clearAnthropicApiKey === true) {
-      data.anthropicApiKey = null
-    } else if (anthropicKey.value) {
-      data.anthropicApiKey = encryptSecret(anthropicKey.value)
     }
     if (body.clearOpenaiApiKey === true) {
       data.openaiApiKey = null

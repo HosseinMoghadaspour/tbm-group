@@ -82,6 +82,34 @@ export const buildSitemapAlternateRefs = (
 
 export const schemaLanguage = (locale: Locale): string => (locale === 'fa' ? 'fa-IR' : locale)
 
+export const openGraphLocale = (locale: Locale): string =>
+  locale === 'fa' ? 'fa_IR' : locale === 'ar' ? 'ar_AR' : 'en_US'
+
+export const openGraphAlternateLocales = (
+  locale: Locale,
+  availableLocales?: Iterable<Locale>,
+): string[] =>
+  normalizeLocales(availableLocales ? [...availableLocales, locale] : undefined)
+    .filter((item) => item !== locale)
+    .map(openGraphLocale)
+
+/**
+ * Default indexing policy for every public page. Keeping the googleBot
+ * directives here ensures page-level metadata never silently drops the
+ * large-image / full-snippet permissions that search and answer engines use.
+ */
+export const INDEX_ROBOTS: NonNullable<Metadata['robots']> = {
+  index: true,
+  follow: true,
+  googleBot: {
+    index: true,
+    follow: true,
+    'max-image-preview': 'large',
+    'max-snippet': -1,
+    'max-video-preview': -1,
+  },
+}
+
 export const NOINDEX_ROBOTS: NonNullable<Metadata['robots']> = {
   index: false,
   follow: true,

@@ -374,6 +374,8 @@ export async function TbmHome({ locale }: { locale: Locale }) {
       {
         '@type': 'FAQPage',
         '@id': homeUrl + '#faq',
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
+        isPartOf: { '@id': url + '/#website' },
         mainEntity: (homeFaq[locale] ?? homeFaq.fa).map((item) => ({
           '@type': 'Question',
           name: item.q,

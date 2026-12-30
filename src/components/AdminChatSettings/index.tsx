@@ -3,51 +3,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AlertCircle, Bot, CheckCircle2, KeyRound, Loader2, MessageSquareText, Save } from 'lucide-react'
 
-type ProviderChoice = 'auto' | 'anthropic' | 'openai'
-
 type ProviderStatus = {
   aiConfigured: boolean
-  activeProvider: 'anthropic' | 'openai' | null
   activeModel: string | null
-  configuredProviders: { anthropic: boolean; openai: boolean }
-  storedProviders: { anthropic: boolean; openai: boolean }
-  defaultPreference: ProviderChoice
-}
-
-const providerOptions: Array<{
-  id: ProviderChoice
-  title: string
-  hint: string
-}> = [
-  {
-    id: 'auto',
-    title: 'خودکار',
-    hint: 'اگر کلید Claude تنظیم شده باشد از Claude استفاده می‌شود؛ در غیر این صورت ChatGPT.',
-  },
-  {
-    id: 'anthropic',
-    title: 'Claude (Anthropic)',
-    hint: 'مناسب چت، تولید محتوا و تحلیل تصویر با مدل‌های Claude.',
-  },
-  {
-    id: 'openai',
-    title: 'ChatGPT (OpenAI)',
-    hint: 'مناسب چت، تولید محتوا و تحلیل تصویر با مدل‌های ChatGPT.',
-  },
-]
-
-const providerLabels: Record<'anthropic' | 'openai', string> = {
-  anthropic: 'Claude (Anthropic)',
-  openai: 'ChatGPT (OpenAI)',
+  openaiConfigured: boolean
+  openaiStored: boolean
 }
 
 export default function AdminChatSettings() {
   const [companyInfo, setCompanyInfo] = useState('')
   const [chatInstructions, setChatInstructions] = useState('')
-  const [aiProvider, setAiProvider] = useState<ProviderChoice>('auto')
-  const [anthropicApiKey, setAnthropicApiKey] = useState('')
   const [openaiApiKey, setOpenaiApiKey] = useState('')
-  const [clearAnthropicKey, setClearAnthropicKey] = useState(false)
   const [clearOpenaiKey, setClearOpenaiKey] = useState(false)
   const [status, setStatus] = useState<ProviderStatus | null>(null)
   const [loading, setLoading] = useState(true)
@@ -65,33 +31,13 @@ export default function AdminChatSettings() {
       if (!res.ok) throw new Error(json?.error || 'خطا در دریافت اطلاعات')
       setCompanyInfo(json.companyInfo || '')
       setChatInstructions(json.chatInstructions || '')
-      setAiProvider(
-        json.aiProvider === 'anthropic' || json.aiProvider === 'openai' || json.aiProvider === 'auto'
-          ? json.aiProvider
-          : 'auto',
-      )
-      setAnthropicApiKey('')
       setOpenaiApiKey('')
-      setClearAnthropicKey(false)
       setClearOpenaiKey(false)
       setStatus({
         aiConfigured: Boolean(json.aiConfigured),
-        activeProvider: json.activeProvider === 'openai' ? 'openai' : json.activeProvider === 'anthropic' ? 'anthropic' : null,
         activeModel: typeof json.activeModel === 'string' ? json.activeModel : null,
-        configuredProviders: {
-          anthropic: Boolean(json.configuredProviders?.anthropic),
-          openai: Boolean(json.configuredProviders?.openai),
-        },
-        storedProviders: {
-          anthropic: Boolean(json.storedProviders?.anthropic),
-          openai: Boolean(json.storedProviders?.openai),
-        },
-        defaultPreference:
-          json.defaultPreference === 'anthropic' ||
-          json.defaultPreference === 'openai' ||
-          json.defaultPreference === 'auto'
-            ? json.defaultPreference
-            : 'auto',
+        openaiConfigured: Boolean(json.openaiConfigured),
+        openaiStored: Boolean(json.openaiStored),
       })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'خطا در دریافت اطلاعات')
@@ -120,10 +66,7 @@ export default function AdminChatSettings() {
         body: JSON.stringify({
           companyInfo,
           chatInstructions,
-          aiProvider,
-          ...(anthropicApiKey.trim() ? { anthropicApiKey: anthropicApiKey.trim() } : {}),
           ...(openaiApiKey.trim() ? { openaiApiKey: openaiApiKey.trim() } : {}),
-          ...(clearAnthropicKey ? { clearAnthropicApiKey: true } : {}),
           ...(clearOpenaiKey ? { clearOpenaiApiKey: true } : {}),
         }),
       })
@@ -138,8 +81,6 @@ export default function AdminChatSettings() {
     }
   }
 
-  const activeProvider = status?.activeProvider ?? null
-
   return (
     <main className="tbm-tool" dir="rtl">
       <header className="tbm-tool__hero">
@@ -152,128 +93,47 @@ export default function AdminChatSettings() {
       </header>
 
       <section className="tbm-tool__panel">
-        <h2><Bot size={16} /> سرویس هوش مصنوعی</h2>
+        <h2><Bot size={16} /> سرویس هوش مصنوعی: ChatGPT (OpenAI)</h2>
         <p className="tbm-tool__muted">
-          مشخص کنید پاسخ‌های چت، استودیو محتوا و تحلیل تصویر با کدام سرویس ساخته شوند. کلیدها را می‌توانید در بخش
-          پایین وارد کنید یا از تنظیمات محیطی استفاده کنید؛ کلیدهای ذخیره‌شده اینجا نمایش داده نمی‌شوند.
+          همهٔ بخش‌های هوشمند سایت — چت پشتیبانی، استودیو محتوا، تولید مقاله و تحلیل تصویر — فقط با ChatGPT
+          (OpenAI) کار می‌کنند. کلید API را در بخش پایین وارد کنید یا از متغیر محیطی <code>OPENAI_API_KEY</code>{' '}
+          استفاده کنید؛ کلید ذخیره‌شده اینجا نمایش داده نمی‌شود.
         </p>
-
-        <div className="tbm-tool__row" style={{ gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
-          {providerOptions.map((option) => {
-            const selected = aiProvider === option.id
-            return (
-              <label
-                key={option.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 8,
-                  padding: '10px 12px',
-                  borderRadius: 10,
-                  border: selected ? '1px solid var(--theme-elevation-800)' : '1px solid var(--theme-elevation-150)',
-                  cursor: 'pointer',
-                  flex: '1 1 220px',
-                }}
-              >
-                <input
-                  type="radio"
-                  name="ai-provider"
-                  value={option.id}
-                  checked={selected}
-                  onChange={() => setAiProvider(option.id)}
-                  disabled={loading || saving}
-                  style={{ marginTop: 3 }}
-                />
-                <span>
-                  <strong style={{ display: 'block' }}>{option.title}</strong>
-                  <span className="tbm-tool__muted">{option.hint}</span>
-                </span>
-              </label>
-            )
-          })}
-        </div>
 
         {status ? (
           <div style={{ marginTop: 12, display: 'grid', gap: 6 }}>
-            {(['anthropic', 'openai'] as const).map((id) => (
-              <span key={id} className="tbm-tool__muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                {status.configuredProviders[id] ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
-                کلید {providerLabels[id]}:{' '}
-                {status.configuredProviders[id]
-                  ? status.storedProviders[id]
-                    ? 'تنظیم شده و در پنل ذخیره شده'
-                    : 'تنظیم شده از متغیر محیطی'
-                  : 'تنظیم نشده'}
-              </span>
-            ))}
-            {activeProvider ? (
+            <span className="tbm-tool__muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              {status.openaiConfigured ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
+              کلید ChatGPT (OpenAI):{' '}
+              {status.openaiConfigured
+                ? status.openaiStored
+                  ? 'تنظیم شده و در پنل ذخیره شده'
+                  : 'تنظیم شده از متغیر محیطی'
+                : 'تنظیم نشده'}
+            </span>
+            {status.aiConfigured ? (
               <span className="tbm-tool__muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <CheckCircle2 size={14} />
-                سرویس فعال فعلی: {providerLabels[activeProvider]}
+                سرویس فعال: ChatGPT (OpenAI)
                 {status.activeModel ? ' — مدل ' + status.activeModel : ''}
               </span>
             ) : (
               <span className="tbm-tool__alert is-error" style={{ margin: 0 }}>
-                هیچ کلید هوش مصنوعی (Anthropic یا OpenAI) تنظیم نشده است؛ پاسخ چت به راهنمای محلی برمی‌گردد و
-                تولید محتوا غیرفعال است.
+                کلید ChatGPT (OpenAI) تنظیم نشده است؛ پاسخ چت به راهنمای محلی برمی‌گردد و تولید محتوا غیرفعال است.
               </span>
             )}
-            {status.defaultPreference !== 'auto' && aiProvider === 'auto' ? (
-              <span className="tbm-tool__muted">
-                مقدار پیش‌فرض محیطی (AI_PROVIDER): {providerLabels[status.defaultPreference]}
-              </span>
-            ) : null}
           </div>
         ) : null}
       </section>
 
       <section className="tbm-tool__panel">
-        <h2><KeyRound size={16} /> کلیدهای API هوش مصنوعی</h2>
+        <h2><KeyRound size={16} /> کلید API هوش مصنوعی</h2>
         <p className="tbm-tool__muted">
           کلید واردشده به‌صورت رمزنگاری‌شده در سرور ذخیره می‌شود و بلافاصله برای چت، تولید محتوا و ساخت تصویر استفاده
           می‌شود. اگر کلید ذخیره‌شده را حذف کنید، در صورت وجود، مقدار متغیر محیطی جایگزین آن خواهد شد.
         </p>
 
         <div style={{ display: 'grid', gap: 16, marginTop: 12 }}>
-          <div className="tbm-tool__field" style={{ marginBottom: 0 }}>
-            <label htmlFor="anthropic-api-key">کلید API آنتروپیک (Claude)</label>
-            <input
-              id="anthropic-api-key"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              value={anthropicApiKey}
-              onChange={(event) => setAnthropicApiKey(event.target.value)}
-              placeholder={
-                status?.storedProviders.anthropic
-                  ? 'کلید در پنل ذخیره شده است؛ برای تغییر، کلید جدید را وارد کنید'
-                  : 'sk-ant-...'
-              }
-              disabled={loading || saving || clearAnthropicKey}
-            />
-            <span className="tbm-tool__muted">
-              وضعیت: {status?.storedProviders.anthropic
-                ? 'ذخیره‌شده در پنل'
-                : status?.configuredProviders.anthropic
-                  ? 'دریافت از متغیر محیطی'
-                  : 'تنظیم نشده'}
-            </span>
-            {status?.storedProviders.anthropic ? (
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12 }}>
-                <input
-                  type="checkbox"
-                  checked={clearAnthropicKey}
-                  onChange={(event) => {
-                    setClearAnthropicKey(event.target.checked)
-                    if (event.target.checked) setAnthropicApiKey('')
-                  }}
-                  disabled={loading || saving}
-                />
-                حذف کلید ذخیره‌شده Anthropic
-              </label>
-            ) : null}
-          </div>
-
           <div className="tbm-tool__field" style={{ marginBottom: 0 }}>
             <label htmlFor="openai-api-key">کلید API اوپن‌ای‌آی (ChatGPT)</label>
             <input
@@ -284,20 +144,20 @@ export default function AdminChatSettings() {
               value={openaiApiKey}
               onChange={(event) => setOpenaiApiKey(event.target.value)}
               placeholder={
-                status?.storedProviders.openai
+                status?.openaiStored
                   ? 'کلید در پنل ذخیره شده است؛ برای تغییر، کلید جدید را وارد کنید'
                   : 'sk-...'
               }
               disabled={loading || saving || clearOpenaiKey}
             />
             <span className="tbm-tool__muted">
-              وضعیت: {status?.storedProviders.openai
+              وضعیت: {status?.openaiStored
                 ? 'ذخیره‌شده در پنل'
-                : status?.configuredProviders.openai
+                : status?.openaiConfigured
                   ? 'دریافت از متغیر محیطی'
                   : 'تنظیم نشده'}
             </span>
-            {status?.storedProviders.openai ? (
+            {status?.openaiStored ? (
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12 }}>
                 <input
                   type="checkbox"

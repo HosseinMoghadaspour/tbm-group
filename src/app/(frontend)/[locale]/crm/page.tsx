@@ -3,7 +3,14 @@ import type { Metadata } from 'next'
 import { CrmPage } from '@/components/CrmPage'
 import type { Locale } from '@/i18n/routing'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { buildAlternates, localizedUrl } from '@/utilities/seo'
+import { getServerSideURL } from '@/utilities/getURL'
+import {
+  buildAlternates,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+  schemaLanguage,
+} from '@/utilities/seo'
 
 type Props = {
   params: Promise<{ locale: Locale }>
@@ -29,7 +36,45 @@ const meta = {
 
 export default async function Page({ params }: Props) {
   const { locale } = await params
-  return <CrmPage locale={locale} />
+  const t = meta[locale] ?? meta.fa
+  const base = getServerSideURL()
+  const pageUrl = localizedUrl(locale, '/crm')
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': pageUrl + '#webpage',
+        url: pageUrl,
+        name: t.title,
+        description: t.description,
+        inLanguage: schemaLanguage(locale),
+        isPartOf: { '@id': base + '/#website' },
+        about: { '@id': base + '/#business' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی',
+            item: base + '/' + locale,
+          },
+          { '@type': 'ListItem', position: 2, name: t.title, item: pageUrl },
+        ],
+      },
+    ],
+  }
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
+      />
+      <CrmPage locale={locale} />
+    </>
+  )
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -44,9 +89,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
       title: t.title,
       description: t.description,
       url: canonical,
     }),
+    twitter: {
+      card: 'summary_large_image',
+      title: t.title,
+      description: t.description,
+      images: ['/og/tbm-og.png'],
+    },
   }
 }

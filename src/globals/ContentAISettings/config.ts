@@ -45,10 +45,12 @@ export const ContentAISettings: GlobalConfig = {
         },
       },
     },
+    // Legacy provider/key fields stay in the schema for database compatibility,
+    // but the app now uses ChatGPT (OpenAI) exclusively and hides them in admin.
     {
       name: 'aiProvider',
       type: 'select',
-      defaultValue: 'auto',
+      defaultValue: 'openai',
       options: [
         {
           label: { fa: 'خودکار (اولویت Claude در صورت فعال بودن)', en: 'Auto (Claude first when configured)', ar: 'تلقائي (Claude أولاً عند التهيئة)' },
@@ -69,11 +71,7 @@ export const ContentAISettings: GlobalConfig = {
         ar: 'مزود الذكاء الاصطناعي النشط',
       },
       admin: {
-        description: {
-          fa: 'انتخاب کنید تولید محتوا، چت پشتیبانی و تحلیل تصویر با Claude (Anthropic) انجام شود یا ChatGPT (OpenAI). کلید هر دو سرویس را می‌توانید هم‌زمان در صفحه مدیریت چت یا تنظیمات محیطی نگه دارید؛ اگر کلید سرویس انتخابی تنظیم نشده باشد، به سرویس دیگرِ فعال برمی‌گردد. متغیر محیطی AI_PROVIDER مقدار پیش‌فرض است.',
-          en: 'Choose whether chat, content generation and image analysis use Claude (Anthropic) or ChatGPT (OpenAI). Both keys may stay configured in the admin panel or environment; if the selected provider key is missing, the app falls back to the other configured provider. The AI_PROVIDER environment variable sets the default.',
-          ar: 'اختروا ما إذا كانت المحادثة وتوليد المحتوى وتحليل الصور تستخدم Claude (Anthropic) أو ChatGPT (OpenAI). يمكن إبقاء المفتاحين مهيأين؛ وإذا غاب مفتاح المزود المختار يعود التطبيق إلى المزود الآخر المهيأ. المتغير AI_PROVIDER يحدد الافتراضي.',
-        },
+        hidden: true,
       },
     },
     {
@@ -85,17 +83,12 @@ export const ContentAISettings: GlobalConfig = {
         ar: 'مفتاح API لـ Anthropic (Claude)',
       },
       access: {
-        // Keys are managed through the encrypted admin-chat-settings route.
+        // Legacy key field; keys are managed through the encrypted admin-chat-settings route.
         read: () => false,
         update: () => false,
       },
       admin: {
         hidden: true,
-        description: {
-          fa: 'کلید به‌صورت رمزنگاری‌شده ذخیره می‌شود و فقط در سرور برای درخواست‌های هوش مصنوعی استفاده می‌شود.',
-          en: 'Stored encrypted and used only server-side for AI requests.',
-          ar: 'يُحفظ مشفراً ويُستخدم على الخادم فقط لطلبات الذكاء الاصطناعي.',
-        },
       },
     },
     {

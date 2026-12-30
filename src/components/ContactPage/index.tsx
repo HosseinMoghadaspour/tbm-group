@@ -120,6 +120,7 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
         name: t.title,
         description: t.intro,
         inLanguage: locale === 'fa' ? 'fa-IR' : locale,
+        isPartOf: { '@id': baseUrl + '/#website' },
         about: { '@id': baseUrl + '/#business' },
         mainEntity: { '@id': baseUrl + '/#business' },
       },
@@ -133,6 +134,7 @@ export function ContactPage({ locale, content }: { locale: Locale; content?: Con
       {
         '@type': 'FAQPage',
         '@id': pageUrl + '#faq',
+        inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         mainEntity: t.faq.map((item) => ({
           '@type': 'Question',
           name: item.q,

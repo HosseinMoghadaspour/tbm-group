@@ -3,7 +3,8 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     ports:
-      - '5432:5432'
+      # Override POSTGRES_PORT if port 5432 is reserved on the host (e.g. Windows/Hyper-V).
+      - '${POSTGRES_PORT:-5432}:5432'
     environment:
       POSTGRES_USER: tbm
       POSTGRES_PASSWORD: tbm

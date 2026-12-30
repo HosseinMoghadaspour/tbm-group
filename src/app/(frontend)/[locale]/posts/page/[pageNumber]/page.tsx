@@ -1,12 +1,20 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { getServerSideURL } from '@/utilities/getURL'
 import PageClient from '../../page.client'
 import { PostsArchiveExplorer } from '../../PostsArchiveExplorer'
 import type { Locale } from '@/i18n/routing'
 import { getAvailablePostsPageLocales, getPostsArchiveData } from '@/utilities/archiveContent'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { buildAlternates, localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
+import { stripBrandSuffix, withBrand } from '@/utilities/seoTitle'
+import {
+  buildAlternates,
+  INDEX_ROBOTS,
+  localizedUrl,
+  NOINDEX_ROBOTS,
+  openGraphAlternateLocales,
+  openGraphLocale,
+} from '@/utilities/seo'
 
 export const revalidate = 600
 
@@ -36,6 +44,7 @@ const PAGE_NUMBER_PATTERN = /^[1-9]\d*$/
 export default async function PostsPageNumber({ params, searchParams }: Args) {
   const { locale, pageNumber } = await params
   const rawSearch: SearchParams = searchParams ? await searchParams : {}
+  if (pageNumber === '1') permanentRedirect('/' + locale + '/posts')
   if (!PAGE_NUMBER_PATTERN.test(pageNumber)) notFound()
   const page = Number(pageNumber)
   if (!Number.isSafeInteger(page) || page < 2) notFound()
@@ -128,17 +137,26 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
 
   const path = '/posts/page/' + page
   const canonical = localizedUrl(locale, path)
+  const pageTitle = withBrand(stripBrandSuffix(t.title) + ' – ' + page)
   return {
-    title: t.title + ' – ' + page,
+    title: { absolute: pageTitle },
     description: t.description,
     alternates: buildAlternates({ locale, path, availableLocales }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
-      title: t.title + ' – ' + page,
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale, availableLocales),
+      title: pageTitle,
       description: t.description,
       url: canonical,
     }),
-    robots: { index: true, follow: true },
+    twitter: {
+      card: 'summary_large_image',
+      title: pageTitle,
+      description: t.description,
+      images: ['/og/tbm-og.png'],
+    },
+    robots: INDEX_ROBOTS,
   }
 }

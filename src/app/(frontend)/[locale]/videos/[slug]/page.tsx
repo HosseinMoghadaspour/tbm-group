@@ -6,14 +6,22 @@ import type { Locale } from '@/i18n/routing'
 import { Link } from '@/i18n/navigation'
 import { SupportPhoneList } from '@/components/SupportBand/SupportPhoneList'
 import { withBrand } from '@/utilities/seoTitle'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { mergeOpenGraph, resolveSocialImage } from '@/utilities/mergeOpenGraph'
 import { getServerSideURL } from '@/utilities/getURL'
 import {
   getArchiveVideoBySlug,
   getArchiveVideos,
   getAvailableVideoLocales,
 } from '@/utilities/archiveContent'
-import { buildAlternates, localizedUrl, NOINDEX_ROBOTS, schemaLanguage } from '@/utilities/seo'
+import {
+  buildAlternates,
+  INDEX_ROBOTS,
+  localizedUrl,
+  NOINDEX_ROBOTS,
+  openGraphAlternateLocales,
+  openGraphLocale,
+  schemaLanguage,
+} from '@/utilities/seo'
 
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
 
@@ -65,27 +73,35 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const video = await findVideo(slug, locale)
   if (!video) return { title: 'Video not found', robots: NOINDEX_ROBOTS }
 
-  const t = copy[locale] ?? copy.fa
   const canonical = localizedUrl(locale, '/videos/' + slug)
   const availableLocales = await getAvailableVideoLocales(slug)
   const poster =
     video.poster && typeof video.poster === 'object' ? video.poster.url : undefined
   const title = String(video.title || '')
   const description = String(video.description || video.title || '')
+  const socialTitle = withBrand(title)
 
   return {
     metadataBase: new URL(getServerSideURL()),
-    title: { absolute: withBrand(title + ' | ' + t.home) },
+    title: { absolute: socialTitle },
     description,
     alternates: buildAlternates({ locale, path: '/videos/' + slug, availableLocales }),
     openGraph: mergeOpenGraph({
       type: 'video.other',
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale, availableLocales),
       title,
       description,
       url: canonical,
       ...(poster ? { images: [{ url: poster, alt: title }] } : {}),
     }),
-    robots: { index: true, follow: true },
+    twitter: {
+      card: 'summary_large_image',
+      title: socialTitle,
+      description,
+      images: [resolveSocialImage(poster || '/og/tbm-og.png')],
+    },
+    robots: INDEX_ROBOTS,
   }
 }
 
@@ -105,6 +121,8 @@ export default async function VideoPage({ params }: Props) {
   const posterUrl = posterDoc?.url ? (/^https?:\/\//i.test(posterDoc.url) ? posterDoc.url : base + posterDoc.url) : undefined
   const title = String(video.title || '')
   const ratio = (video.aspectRatio || '16:9').replace(':', '/')
+  const thumbnailUrl = posterUrl || base + '/og/tbm-og.png'
+  const uploadDate = video.publishedAt || video.createdAt || video.updatedAt || undefined
 
   const archiveVideos = await getArchiveVideos(locale)
   const related = {
@@ -119,18 +137,35 @@ export default async function VideoPage({ params }: Props) {
         '@id': pageUrl + '#video',
         name: title,
         description: String(video.description || title),
-        thumbnailUrl: posterUrl ? [posterUrl] : [],
-        uploadDate: video.publishedAt || video.createdAt,
+        thumbnailUrl: [thumbnailUrl],
+        ...(uploadDate ? { uploadDate } : {}),
         duration: 'PT' + Math.max(1, Math.round(Number(video.duration || 0))) + 'S',
         ...(videoUrl ? { contentUrl: videoUrl } : {}),
-        embedUrl: pageUrl,
         inLanguage: schemaLanguage(locale),
         publisher: { '@id': base + '/#business' },
+        isPartOf: { '@id': base + '/#website' },
+        mainEntityOfPage: { '@id': pageUrl + '#webpage' },
+      },
+      {
+        '@type': 'WebPage',
+        '@id': pageUrl + '#webpage',
+        url: pageUrl,
+        name: title,
+        description: String(video.description || title),
+        inLanguage: schemaLanguage(locale),
+        isPartOf: { '@id': base + '/#website' },
+        about: { '@id': base + '/#business' },
+        mainEntity: { '@id': pageUrl + '#video' },
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'TBM', item: base + '/' + locale },
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی',
+            item: base + '/' + locale,
+          },
           { '@type': 'ListItem', position: 2, name: t.home, item: base + '/' + locale + '/videos' },
           { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
         ],

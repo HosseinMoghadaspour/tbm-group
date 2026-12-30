@@ -4,10 +4,16 @@ import Link from 'next/link'
 import { BrandLogo } from '@/components/BrandLogo'
 import { DepthDecor } from '@/components/DepthDecor'
 import type { Locale } from '@/i18n/routing'
-import { getServerSideURL } from '@/utilities/getURL'
+import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { getServerSideURL } from '@/utilities/getURL'
 import { getPresentationsCatalog } from '@/utilities/archiveContent'
-import { buildAlternates, localizedUrl } from '@/utilities/seo'
+import {
+  buildAlternates,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+} from '@/utilities/seo'
 
 export const revalidate = 600
 
@@ -96,6 +102,7 @@ export default async function PresentationsPage({ params }: Args) {
               itemListElement: presentations.map((presentation, index) => ({
                 '@type': 'ListItem',
                 position: index + 1,
+                name: presentation.title,
                 url: base + '/' + locale + '/presentations/' + presentation.slug,
               })),
             },
@@ -206,16 +213,25 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { locale } = await params
   const t = copy[locale]
   const canonical = localizedUrl(locale, '/presentations')
+  const title = withBrand(t.title)
   return {
-    title: t.title + ' | TBM Group',
+    title: { absolute: title },
     description: t.description,
     alternates: buildAlternates({ locale, path: '/presentations' }),
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
-      title: t.title,
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
+      title,
       description: t.description,
       url: canonical,
     }),
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: t.description,
+      images: ['/og/tbm-og.png'],
+    },
   }
 }

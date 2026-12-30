@@ -2,6 +2,13 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Category, Media, Post } from '@/payload-types'
 import { routing, type Locale } from '@/i18n/routing'
+import {
+  POSTS_PER_PAGE,
+  type LocalizedSitemapEntry,
+  type VideoSitemapEntry,
+  type VideoSitemapLocaleMeta,
+} from '@/lib/seo/sitemap'
+import { getServerSideURL } from './getURL'
 import { getDefaultCategories, getDefaultPosts, getDefaultPostBySlug, defaultPostSlugs, defaultCategorySlugs } from '@/data/defaultPosts'
 import { getDefaultVideos, getDefaultVideoBySlug, defaultVideoSlugs } from '@/data/defaultVideos'
 import { getDefaultPresentations, getDefaultPresentationBySlug, defaultPresentationSlugs, type DefaultPresentationDoc } from '@/data/defaultPresentations'
@@ -10,6 +17,9 @@ import {
   getPublishedPresentationLocales,
   getPublishedVideoLocales,
 } from './publishedLocales'
+
+export { POSTS_PER_PAGE }
+export type { LocalizedSitemapEntry, VideoSitemapEntry }
 
 export type ArchivePost = Pick<Post, 'id' | 'title' | 'slug' | 'categories' | 'meta' | 'heroImage' | 'publishedAt'> & {
   createdAt?: string | null
@@ -195,8 +205,6 @@ async function loadArchiveBase(locale: Locale) {
 
   return { payload, categories, mergedPosts }
 }
-
-export const POSTS_PER_PAGE = 9
 
 export async function getPostsArchiveData(args: {
   locale: Locale
@@ -544,16 +552,64 @@ export async function getAllPostSitemapEntries(): Promise<LocalizedSitemapEntry[
   }))
 }
 
-export async function getAllVideoSitemapEntries(): Promise<LocalizedSitemapEntry[]> {
-  const entries = new Map<string, { locales: Set<Locale>; updatedAt?: string | null }>()
-  const defaults = getDefaultVideos('fa')
-  defaultVideoSlugs.forEach((slug) => {
-    const fallback = defaults.find((video) => video.slug === slug)
-    entries.set(slug, {
-      locales: new Set(routing.locales),
-      updatedAt: fallback?.updatedAt || fallback?.publishedAt || null,
-    })
-  })
+const absoluteMediaUrl = (value?: string | null): string | null => {
+  if (!value) return null
+  if (/^https?:\/\//i.test(value)) return value
+  try {
+    return new URL(value.startsWith('/') ? value : '/' + value, getServerSideURL()).toString()
+  } catch {
+    return null
+  }
+}
+
+const toVideoSitemapLocaleMeta = (video: {
+  title?: string | null
+  description?: string | null
+  duration?: number | null
+  publishedAt?: string | null
+  video?: (number | Media) | null
+  poster?: (number | Media) | null
+}): VideoSitemapLocaleMeta | null => {
+  const title = typeof video.title === 'string' ? video.title.trim() : ''
+  if (!title) return null
+  const media = video.video && typeof video.video === 'object' ? video.video : null
+  const poster = video.poster && typeof video.poster === 'object' ? video.poster : null
+  const posterUrl = poster?.sizes?.medium?.url || poster?.url || null
+  return {
+    title,
+    description: video.description || null,
+    thumbnailUrl: absoluteMediaUrl(posterUrl),
+    contentUrl: absoluteMediaUrl(media?.url || null),
+    duration: typeof video.duration === 'number' ? video.duration : null,
+    publishedAt: video.publishedAt || null,
+  }
+}
+
+export async function getAllVideoSitemapEntries(): Promise<VideoSitemapEntry[]> {
+  const entries = new Map<
+    string,
+    {
+      locales: Set<Locale>
+      updatedAt?: string | null
+      meta: Partial<Record<Locale, VideoSitemapLocaleMeta>>
+    }
+  >()
+
+  for (const slug of defaultVideoSlugs) {
+    const meta: Partial<Record<Locale, VideoSitemapLocaleMeta>> = {}
+    let updatedAt: string | null = null
+    for (const locale of routing.locales) {
+      const video = getDefaultVideos(locale).find((item) => item.slug === slug)
+      if (!video) continue
+      const localeMeta = toVideoSitemapLocaleMeta(video)
+      if (!localeMeta) continue
+      meta[locale] = localeMeta
+      const stamp = video.updatedAt || video.publishedAt || null
+      if (stamp && (!updatedAt || stamp > updatedAt)) updatedAt = stamp
+    }
+    const locales = new Set(routing.locales.filter((locale) => Boolean(meta[locale])))
+    if (locales.size) entries.set(slug, { locales, updatedAt, meta })
+  }
 
   try {
     const payload = await getPayload({ config })
@@ -563,7 +619,7 @@ export async function getAllVideoSitemapEntries(): Promise<LocalizedSitemapEntry
           collection: 'videos',
           overrideAccess: false,
           draft: false,
-          depth: 0,
+          depth: 1,
           locale,
           fallbackLocale: false,
           limit: 1000,
@@ -575,13 +631,28 @@ export async function getAllVideoSitemapEntries(): Promise<LocalizedSitemapEntry
               { locale: { equals: locale } },
             ],
           },
-          select: { slug: true, title: true, updatedAt: true, locale: true },
+          select: {
+            slug: true,
+            title: true,
+            description: true,
+            updatedAt: true,
+            locale: true,
+            video: true,
+            poster: true,
+            publishedAt: true,
+            duration: true,
+          },
         })
-        for (const video of result.docs as { slug?: string; title?: string; updatedAt?: string; locale?: string }[]) {
-          if (!video.slug || !video.title) continue
-          if (video.locale !== locale) continue
-          const current = entries.get(video.slug) ?? { locales: new Set<Locale>() }
+        for (const video of result.docs as unknown as ArchiveVideoDoc[]) {
+          if (!video.slug || !video.title || video.locale !== locale) continue
+          const localeMeta = toVideoSitemapLocaleMeta(video)
+          if (!localeMeta) continue
+          const current = entries.get(video.slug) ?? {
+            locales: new Set<Locale>(),
+            meta: {},
+          }
           current.locales.add(locale)
+          current.meta[locale] = localeMeta
           if (video.updatedAt && (!current.updatedAt || video.updatedAt > current.updatedAt)) {
             current.updatedAt = video.updatedAt
           }
@@ -597,6 +668,7 @@ export async function getAllVideoSitemapEntries(): Promise<LocalizedSitemapEntry
     slug,
     locales: routing.locales.filter((locale) => entry.locales.has(locale)),
     updatedAt: entry.updatedAt ?? null,
+    meta: entry.meta,
   }))
 }
 
@@ -649,12 +721,6 @@ export async function getAllPresentationSitemapEntries(): Promise<LocalizedSitem
     locales: routing.locales.filter((locale) => entry.locales.has(locale)),
     updatedAt: entry.updatedAt ?? null,
   }))
-}
-
-export type LocalizedSitemapEntry = {
-  slug: string
-  locales: Locale[]
-  updatedAt?: string | null
 }
 
 export function defaultCategorySlugsList(): string[] {

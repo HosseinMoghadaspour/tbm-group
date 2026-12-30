@@ -2,7 +2,7 @@ import type { NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
-import { SUPPORT_SYSTEM_PROMPT } from '@/lib/anthropic'
+import { SUPPORT_SYSTEM_PROMPT } from '@/lib/ai/supportPrompt'
 import { resolveAiSelection, streamAiChat } from '@/lib/ai/provider'
 import { routing, type Locale } from '@/i18n/routing'
 import { enqueueSummarizeChat } from '@/queues/queue'

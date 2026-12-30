@@ -37,8 +37,8 @@ type Generation = {
 
 type Config = {
   ai?: boolean
-  aiProvider?: 'anthropic' | 'openai' | null
-  aiProviders?: { anthropic?: boolean; openai?: boolean }
+  aiProvider?: 'openai' | null
+  aiProviders?: { openai?: boolean }
   aiModel?: string
 }
 
@@ -49,7 +49,7 @@ const copy = {
     subtitle: 'پیش‌نویس‌های AI را بازبینی کنید و فقط در زمانی که می‌خواهید منتشر کنید.',
     addHint: 'برای تولید، وارد ویرایش هر بخش شوید و دکمهٔ «تولید با هوش مصنوعی» را بزنید.',
     refresh: 'به‌روزرسانی',
-    notConfigured: 'هیچ کلید هوش مصنوعی (Anthropic یا OpenAI) تنظیم نشده است؛ تولید محتوا غیرفعال است.',
+    notConfigured: 'کلید ChatGPT (OpenAI) تنظیم نشده است؛ تولید محتوا غیرفعال است.',
     configuredModel: 'مدل',
     missing: 'تنظیم نشده',
     empty: 'هنوز پیش‌نویس AI ساخته نشده است.',
@@ -81,7 +81,7 @@ const copy = {
     subtitle: 'Review AI drafts and publish them only when you choose.',
     addHint: 'To generate, open any section editor and click “Generate with AI”.',
     refresh: 'Refresh',
-    notConfigured: 'No AI key (Anthropic or OpenAI) is configured; generation is disabled.',
+    notConfigured: 'No OpenAI (ChatGPT) API key is configured; generation is disabled.',
     configuredModel: 'Model',
     missing: 'Not configured',
     empty: 'No AI drafts yet.',
@@ -113,7 +113,7 @@ const copy = {
     subtitle: 'راجعوا مسودات AI وانشروها فقط في الوقت الذي تختارونه.',
     addHint: 'للتوليد، افتحوا محرر أي قسم واضغطوا «توليد بالذكاء الاصطناعي».',
     refresh: 'تحديث',
-    notConfigured: 'لا يوجد مفتاح ذكاء اصطناعي (Anthropic أو OpenAI) مهيأ؛ التوليد معطل.',
+    notConfigured: 'لا يوجد مفتاح ChatGPT (OpenAI) مهيأ؛ التوليد معطل.',
     configuredModel: 'النموذج',
     missing: 'غير مهيأ',
     empty: 'لا توجد مسودات AI بعد.',
@@ -246,12 +246,7 @@ export default function AIQueue() {
 
   const modelLabel = useMemo(() => {
     if (!config?.aiModel) return '—'
-    const providerLabel =
-      config.aiProvider === 'openai'
-        ? 'ChatGPT (OpenAI)'
-        : config.aiProvider === 'anthropic'
-          ? 'Claude (Anthropic)'
-          : ''
+    const providerLabel = config.aiProvider === 'openai' ? 'ChatGPT (OpenAI)' : ''
     return providerLabel ? providerLabel + ' · ' + config.aiModel : config.aiModel
   }, [config])
 
@@ -270,11 +265,6 @@ export default function AIQueue() {
 
       <section className="tbm-marketing-tools__panel">
         <div className="tbm-status-grid">
-          <div className={config?.aiProviders?.anthropic ? 'tbm-status is-on' : 'tbm-status'}>
-            {config?.aiProviders?.anthropic ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
-            <span>Claude (Anthropic)</span>
-            <b>{config?.aiProviders?.anthropic ? '✓' : t.missing}</b>
-          </div>
           <div className={config?.aiProviders?.openai ? 'tbm-status is-on' : 'tbm-status'}>
             {config?.aiProviders?.openai ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
             <span>ChatGPT (OpenAI)</span>

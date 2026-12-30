@@ -3,7 +3,13 @@ import type { Locale } from '@/i18n/routing'
 import { ContactPage } from '@/components/ContactPage'
 import { getCMSContactContent } from '@/utilities/cmsContent'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { buildAlternates, localizedUrl } from '@/utilities/seo'
+import {
+  buildAlternates,
+  INDEX_ROBOTS,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+} from '@/utilities/seo'
 
 type PageArgs = {
   params: Promise<{ locale: Locale }>
@@ -50,7 +56,8 @@ export async function generateMetadata({ params }: PageArgs): Promise<Metadata> 
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
-      locale: locale === 'fa' ? 'fa_IR' : locale === 'ar' ? 'ar_AR' : 'en_US',
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
       title: meta.title,
       description: meta.description,
       url: canonical,
@@ -61,6 +68,6 @@ export async function generateMetadata({ params }: PageArgs): Promise<Metadata> 
       description: meta.description,
       images: ['/og/tbm-og.png'],
     },
-    robots: { index: true, follow: true },
+    robots: INDEX_ROBOTS,
   }
 }

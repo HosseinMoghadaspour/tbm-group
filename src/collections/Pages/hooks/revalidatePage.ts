@@ -6,6 +6,15 @@ import type { Page } from '../../../payload-types'
 import { localeUrls, submitIndexNow } from '@/lib/seo/indexnow'
 import { getPublishedPageLocales } from '@/utilities/publishedLocales'
 
+const locales = ['fa', 'en', 'ar'] as const
+
+const revalidatePagePaths = (path: string) => {
+  for (const locale of locales) {
+    revalidatePath(`/${locale}${path === '/' ? '' : path}`)
+  }
+  revalidateTag('pages-sitemap', 'max')
+}
+
 export const revalidatePage: CollectionAfterChangeHook<Page> = ({
   doc,
   previousDoc,
@@ -18,11 +27,10 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 
       payload.logger.info(`Revalidating page at path: ${path}`)
 
-      revalidatePath(path)
-      revalidateTag('pages-sitemap', 'max')
+      revalidatePagePaths(path)
       void getPublishedPageLocales(payload, slug)
-        .then((locales) =>
-          submitIndexNow(localeUrls(slug === 'home' ? '' : '/' + slug, locales)),
+        .then((availableLocales) =>
+          submitIndexNow(localeUrls(slug === 'home' ? '' : '/' + slug, availableLocales)),
         )
         .catch(() => {})
     }
@@ -33,8 +41,7 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 
       payload.logger.info(`Revalidating old page at path: ${oldPath}`)
 
-      revalidatePath(oldPath)
-      revalidateTag('pages-sitemap', 'max')
+      revalidatePagePaths(oldPath)
     }
   }
   return doc
@@ -43,8 +50,7 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 export const revalidateDelete: CollectionAfterDeleteHook<Page> = ({ doc, req: { context } }) => {
   if (!context.disableRevalidate) {
     const path = doc?.slug === 'home' ? '/' : `/${doc?.slug}`
-    revalidatePath(path)
-    revalidateTag('pages-sitemap', 'max')
+    revalidatePagePaths(path)
   }
 
   return doc

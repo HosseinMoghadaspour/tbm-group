@@ -6,7 +6,12 @@ import { faqContentFa } from '@/data/faq-content-fa'
 import { extraCustomerFaqGroups } from '@/data/faq-extra'
 import { getCMSFaqContent } from '@/utilities/cmsContent'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import { buildAlternates, localizedUrl } from '@/utilities/seo'
+import {
+  buildAlternates,
+  localizedUrl,
+  openGraphAlternateLocales,
+  openGraphLocale,
+} from '@/utilities/seo'
 
 type Props = { params: Promise<{ locale: Locale }> }
 
@@ -48,6 +53,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
       title,
       description,
       url: canonical,

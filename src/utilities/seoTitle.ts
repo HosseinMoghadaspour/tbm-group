@@ -1,4 +1,4 @@
-const BRAND_SUFFIX = /\s*(?:\||–|-|—)\s*(?:TBM Group|TBM Industrial Group|گروه صنعتی TBM|TBM)\s*$/i
+const BRAND_SUFFIX = /\s*(?:\||–|-|—)\s*(?:TBM Group|TBM Industrial Group|گروه صنعتی TBM|مجموعة TBM الصناعية|TBM)\s*$/i
 
 export const stripBrandSuffix = (value: string): string =>
   value.replace(BRAND_SUFFIX, '').trim() || value

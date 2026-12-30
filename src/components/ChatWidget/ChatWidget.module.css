@@ -180,6 +180,11 @@
 @keyframes tbmChatOrbit { to { transform:rotate(360deg); } }
 @keyframes tbmLauncherPulse { 0% { opacity:.6;transform:scale(.99); } 70%,100% { opacity:0;transform:scale(1.075); } }
 @keyframes tbmTyping { 0%,60%,100% { opacity:.35;transform:translateY(0); } 30% { opacity:1;transform:translateY(-4px); } }
+@media(max-width:1200px) {
+  /* The sticky contact bar already has an AI advisor button on mobile/tablet,
+     so hide the floating chat launcher to avoid two AI buttons. */
+  .launcher,.launcherOpen { display:none; }
+}
 @media(max-width:520px) {
   .widget { inset-inline:12px;inset-block-end:12px; }
   /* Compact circular launcher on phones: the wide card covered page content

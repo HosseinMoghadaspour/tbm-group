@@ -2,7 +2,14 @@ import type { Metadata } from 'next'
 import type { Media, Page, Post, Config } from '../payload-types'
 import type { Locale } from '@/i18n/routing'
 import { mergeOpenGraph, resolveSocialImage } from './mergeOpenGraph'
-import { buildAlternates, localizedUrl, NOINDEX_ROBOTS } from './seo'
+import {
+  buildAlternates,
+  INDEX_ROBOTS,
+  localizedUrl,
+  NOINDEX_ROBOTS,
+  openGraphAlternateLocales,
+  openGraphLocale,
+} from './seo'
 import { getServerSideURL } from './getURL'
 import { withBrand } from './seoTitle'
 
@@ -67,18 +74,46 @@ export const generateMeta = async (args: {
     : undefined
   const canonicalUrl =
     pathname && locale ? localizedUrl(locale, routePath) : getServerSideURL()
+  const postDoc = isArticle ? (doc as Partial<Post>) : null
+  const authorNames = (postDoc?.populatedAuthors ?? [])
+    .map((author) =>
+      author && typeof author === 'object' && 'name' in author
+        ? String((author as { name?: unknown }).name || '').trim()
+        : '',
+    )
+    .filter(Boolean)
+  const categoryNames = (postDoc?.categories ?? [])
+    .map((category) =>
+      category && typeof category === 'object' && 'title' in category
+        ? String((category as { title?: unknown }).title || '').trim()
+        : '',
+    )
+    .filter(Boolean)
+  const resolvedLocale = locale ?? 'fa'
 
   return {
     metadataBase: new URL(getServerSideURL()),
     title: { absolute: withBrand(String(title)) },
     description,
+    ...(isArticle && categoryNames.length ? { keywords: categoryNames } : {}),
     alternates,
     openGraph: mergeOpenGraph({
       type: isArticle ? 'article' : 'website',
+      locale: openGraphLocale(resolvedLocale),
+      alternateLocale: openGraphAlternateLocales(resolvedLocale, availableLocales),
       description,
       images: [{ url: image, alt: String(doc?.title || 'TBM Group') }],
       title,
       url: canonicalUrl,
+      ...(postDoc
+        ? {
+            publishedTime: postDoc.publishedAt || postDoc.createdAt || undefined,
+            modifiedTime: postDoc.updatedAt || undefined,
+            authors: authorNames.length ? authorNames : undefined,
+            section: categoryNames[0],
+            tags: categoryNames.length ? categoryNames : undefined,
+          }
+        : {}),
     }),
     twitter: {
       card: 'summary_large_image',
@@ -86,8 +121,6 @@ export const generateMeta = async (args: {
       description,
       images: [socialImage],
     },
-    robots: doc
-      ? { index: true, follow: true, googleBot: { index: true, follow: true } }
-      : NOINDEX_ROBOTS,
+    robots: doc ? INDEX_ROBOTS : NOINDEX_ROBOTS,
   }
 }

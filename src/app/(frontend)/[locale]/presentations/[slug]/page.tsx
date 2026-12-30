@@ -6,12 +6,20 @@ import { FileDown } from 'lucide-react'
 import { DepthDecor } from '@/components/DepthDecor'
 import type { Locale } from '@/i18n/routing'
 import { getServerSideURL } from '@/utilities/getURL'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
+import { mergeOpenGraph, resolveSocialImage } from '@/utilities/mergeOpenGraph'
+import { withBrand } from '@/utilities/seoTitle'
 import {
   getAvailablePresentationLocales,
   getPresentationBySlug,
 } from '@/utilities/archiveContent'
-import { buildAlternates, localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
+import {
+  buildAlternates,
+  INDEX_ROBOTS,
+  localizedUrl,
+  NOINDEX_ROBOTS,
+  openGraphAlternateLocales,
+  openGraphLocale,
+} from '@/utilities/seo'
 
 export const revalidate = 600
 
@@ -28,6 +36,7 @@ type PresentationDetail = {
   file?: { url?: string | null; filename?: string | null; filesize?: number | null } | number | null
   relatedPost?: { slug?: string | null; title?: string | null } | number | null
   publishedAt?: string | null
+  updatedAt?: string | null
 }
 
 const copy = {
@@ -85,6 +94,7 @@ export default async function PresentationDetailPage({ params }: Args) {
         description: presentation.description || presentation.title,
         inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         ...(presentation.publishedAt ? { datePublished: presentation.publishedAt } : {}),
+        ...(presentation.updatedAt ? { dateModified: presentation.updatedAt } : {}),
         ...(fileUrl
           ? {
               encoding: {
@@ -107,6 +117,7 @@ export default async function PresentationDetailPage({ params }: Args) {
         inLanguage: locale === 'fa' ? 'fa-IR' : locale,
         isPartOf: { '@id': base + '/#website' },
         about: { '@id': base + '/#business' },
+        mainEntity: { '@id': pageUrl + '#presentation' },
       },
       {
         '@type': 'BreadcrumbList',
@@ -190,18 +201,33 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const path = '/presentations/' + presentation.slug
   const canonical = localizedUrl(locale, path)
   const availableLocales = await getAvailablePresentationLocales(presentation.slug)
+  const cover =
+    presentation.coverImage && typeof presentation.coverImage === 'object'
+      ? presentation.coverImage
+      : null
+  const title = withBrand(presentation.title)
+  const image = cover?.url || '/og/tbm-og.png'
   return {
     metadataBase: new URL(getServerSideURL()),
-    title: presentation.title + ' | TBM Group',
+    title: { absolute: title },
     description: presentation.description || undefined,
     alternates: buildAlternates({ locale, path, availableLocales }),
     openGraph: mergeOpenGraph({
       type: 'article',
       siteName: 'TBM Group',
-      title: presentation.title,
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale, availableLocales),
+      title,
       description: presentation.description || undefined,
       url: canonical,
+      images: [{ url: image, alt: presentation.title }],
     }),
-    robots: { index: true, follow: true },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: presentation.description || undefined,
+      images: [resolveSocialImage(image)],
+    },
+    robots: INDEX_ROBOTS,
   }
 }

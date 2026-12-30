@@ -5,6 +5,8 @@ import config from '@payload-config'
 import {
   StudioError,
   approveStudioItem,
+  createUploadedVideoItem,
+  deleteStudioItem,
   generateArticleItem,
   generateVideoItem,
   listStudioItems,
@@ -59,6 +61,23 @@ export async function POST(req: NextRequest) {
       return Response.json(result)
     }
 
+    if (action === 'upload') {
+      const mediaId =
+        typeof body.mediaId === 'string' || typeof body.mediaId === 'number'
+          ? body.mediaId
+          : undefined
+      const result = await createUploadedVideoItem(payload, {
+        title: typeof body.title === 'string' ? body.title : '',
+        caption: typeof body.caption === 'string' ? body.caption : '',
+        mediaId,
+        duration: typeof body.duration === 'number' ? body.duration : Number(body.duration),
+        aspectRatio: typeof body.aspectRatio === 'string' ? body.aspectRatio : undefined,
+        destinations: body.destinations,
+        locale: typeof body.locale === 'string' ? body.locale : 'fa',
+      })
+      return Response.json(result)
+    }
+
     if (action === 'targets') {
       if (!id) return Response.json({ error: 'شناسه لازم است.' }, { status: 400 })
       const result = await updateStudioItemTargets(payload, {
@@ -78,6 +97,12 @@ export async function POST(req: NextRequest) {
     if (action === 'reject') {
       if (!id) return Response.json({ error: 'شناسه لازم است.' }, { status: 400 })
       const result = await rejectStudioItem(payload, id)
+      return Response.json(result)
+    }
+
+    if (action === 'delete') {
+      if (!id) return Response.json({ error: 'شناسه لازم است.' }, { status: 400 })
+      const result = await deleteStudioItem(payload, id)
       return Response.json(result)
     }
 

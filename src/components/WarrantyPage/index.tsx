@@ -90,7 +90,7 @@ export function WarrantyPage({ locale }: { locale: Locale }) {
   }
 
   return (
-    <main className={styles.page} lang={locale} dir={dir}>
+    <main className={styles.page} lang={locale === 'fa' ? 'fa-IR' : locale} dir={dir}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}

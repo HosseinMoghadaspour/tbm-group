@@ -90,7 +90,7 @@ export function buildBusinessSchema(input: {
     name: BUSINESS_NAME,
     legalName: BUSINESS_NAME,
     alternateName: BUSINESS_ALT_NAMES,
-    url: base + '/',
+    url: base + '/fa',
     description:
       'TBM Industrial Group, operating since Iranian year 1386 (2007), designs and manufactures power electronics equipment and supplies voltage stabilizers, UPS systems and industrial electrical solutions.',
     foundingDate: BUSINESS_FOUNDING_DATE,
@@ -102,7 +102,9 @@ export function buildBusinessSchema(input: {
     },
     image: base + '/tbm-group-logo.png',
     email: email.main,
-    telephone: supportTelephoneE164(contact),
+    // schema.org expects a single telephone text on the business entity; all
+    // lines remain available through contactPoint below.
+    telephone: supportTelephoneE164(contact)[0],
     ...(fax ? { faxNumber: telHref(fax).replace('tel:', '') } : {}),
     address: {
       '@type': 'PostalAddress',
@@ -124,6 +126,14 @@ export function buildBusinessSchema(input: {
     ],
     contactPoint,
     areaServed: { '@type': 'Country', name: 'Iran' },
+    knowsAbout: [
+      'Voltage stabilizers',
+      'Uninterruptible power supplies (UPS)',
+      'Diesel generators and AVR parts',
+      'Industrial electrical panels and control systems',
+      'Solar power systems',
+      'Power electronics and power quality',
+    ],
     ...(sameAs.length ? { sameAs: [...new Set(sameAs)] } : {}),
   }
 }

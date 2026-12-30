@@ -10,7 +10,14 @@ import {
 } from '@/utilities/cmsContent'
 import { withBrand } from '@/utilities/seoTitle'
 import { mergeOpenGraph, resolveSocialImage } from '@/utilities/mergeOpenGraph'
-import { buildAlternates, localizedUrl, NOINDEX_ROBOTS } from '@/utilities/seo'
+import {
+  buildAlternates,
+  INDEX_ROBOTS,
+  localizedUrl,
+  NOINDEX_ROBOTS,
+  openGraphLocale,
+  openGraphAlternateLocales,
+} from '@/utilities/seo'
 import { getServerSideURL } from '@/utilities/getURL'
 type Props = { params: Promise<{ locale: Locale; slug: string }> }
 
@@ -63,6 +70,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: mergeOpenGraph({
       type: 'website',
       siteName: 'TBM Group',
+      locale: openGraphLocale(locale),
+      alternateLocale: openGraphAlternateLocales(locale),
       title: product.metaTitle || product.title,
       description: product.metaDescription || product.excerpt,
       url: canonical,
@@ -74,5 +83,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: product.metaDescription || product.excerpt,
       images: [resolveSocialImage(product.image || '/og/tbm-og.png')],
     },
+    robots: INDEX_ROBOTS,
   }
 }

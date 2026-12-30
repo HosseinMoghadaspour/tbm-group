@@ -91,6 +91,16 @@ const catalogText = {
     engine: 'مدل موتور',
     alternator: 'مدل آلترناتور',
     tablesTitle: 'جدول مدل‌های ژنراتور',
+    relay: 'رله‌ای',
+    servoMotor: 'سرووموتوری',
+    static: 'استاتیک',
+    hybrid: 'هایبرید',
+    onGrid: 'متصل به شبکه (On Grid)',
+    offGrid: 'مستقل از شبکه (Off Grid)',
+    generalConverters: 'مبدل‌های عمومی',
+    solarInverter: 'اینورتر خورشیدی',
+    solarBrands: 'برندهای محصولات خورشیدی',
+    faqTitle: 'پرسش‌های متداول درباره محصولات TBM',
   },
   en: {
     eyebrow: 'TBM INDUSTRIAL GROUP',
@@ -120,6 +130,16 @@ const catalogText = {
     engine: 'Engine model',
     alternator: 'Alternator model',
     tablesTitle: 'Generator model tables',
+    relay: 'Relay',
+    servoMotor: 'Servo motor',
+    static: 'Static',
+    hybrid: 'Hybrid',
+    onGrid: 'On Grid',
+    offGrid: 'Off Grid',
+    generalConverters: 'General converters',
+    solarInverter: 'Solar inverter',
+    solarBrands: 'Solar product brands',
+    faqTitle: 'Frequently asked questions about TBM products',
   },
   ar: {
     eyebrow: 'مجموعة TBM الصناعية',
@@ -149,6 +169,16 @@ const catalogText = {
     engine: 'طراز المحرك',
     alternator: 'طراز المولد',
     tablesTitle: 'جداول موديلات المولدات',
+    relay: 'ريليه',
+    servoMotor: 'سيرفو موتور',
+    static: 'استاتيكي',
+    hybrid: 'هجين',
+    onGrid: 'متصل بالشبكة (On Grid)',
+    offGrid: 'مستقل عن الشبكة (Off Grid)',
+    generalConverters: 'المحولات العامة',
+    solarInverter: 'العاكس الشمسي',
+    solarBrands: 'علامات المنتجات الشمسية',
+    faqTitle: 'الأسئلة الشائعة حول منتجات TBM',
   },
 } satisfies Record<Locale, Record<string, string | string[][]>>
 
@@ -278,8 +308,25 @@ function CatalogNodeView({
   return <div className={depth === 0 ? styles.branchNode : styles.nestedNode}>{content}</div>
 }
 
+const generatorRowLabels = {
+  fa: { custom: 'سفارشی', combined: 'قرارداد ترکیبی', stamfordCustom: 'Stamford سفارشی' },
+  en: { custom: 'Custom', combined: 'Combined contract', stamfordCustom: 'Stamford custom' },
+  ar: { custom: 'مخصص', combined: 'عقد مشترك', stamfordCustom: 'Stamford مخصص' },
+} satisfies Record<Locale, { custom: string; combined: string; stamfordCustom: string }>
+
+const localizeGeneratorRows = (locale: Locale, rows: string[][]): string[][] => {
+  const labels = generatorRowLabels[locale] ?? generatorRowLabels.fa
+  return rows.map((row) =>
+    row.map((cell) => {
+      if (cell === 'سفارشی') return labels.custom
+      if (cell === 'قرارداد ترکیبی') return labels.combined
+      if (cell === 'Stamford سفارشی') return labels.stamfordCustom
+      return cell
+    }),
+  )
+}
+
 function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof catalogText.fa): CatalogFamily[] {
-  const fa = locale === 'fa'
   const motorBrands = [
     { title: 'HONDA', items: capacitiesVA },
     { title: 'SENCI', items: capacitiesVA },
@@ -306,17 +353,17 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
     {
       title: copy.threePhase,
       children: [
-        { title: fa ? 'رله‌ای' : 'Relay', items: stabilizerThreePhase },
-        { title: fa ? 'سرووموتوری' : 'Servo motor', items: stabilizerThreePhase },
-        { title: fa ? 'استاتیک' : 'Static', items: stabilizerThreePhase },
-        { title: fa ? 'هایبرید' : 'Hybrid', items: stabilizerThreePhase },
+        { title: copy.relay, items: stabilizerThreePhase },
+        { title: copy.servoMotor, items: stabilizerThreePhase },
+        { title: copy.static, items: stabilizerThreePhase },
+        { title: copy.hybrid, items: stabilizerThreePhase },
       ],
     },
     {
       title: copy.singlePhase,
       children: [
-        { title: fa ? 'استاتیک' : 'Static', items: stabilizerSinglePhase },
-        { title: fa ? 'سرووموتوری' : 'Servo motor', items: stabilizerSinglePhase },
+        { title: copy.static, items: stabilizerSinglePhase },
+        { title: copy.servoMotor, items: stabilizerSinglePhase },
       ],
     },
   ]
@@ -336,12 +383,12 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
             {
               title: 'Stamford + Cummins',
               headers: [copy.power, copy.engine, copy.alternator],
-              rows: projectRows,
+              rows: localizeGeneratorRows(locale, projectRows),
             },
             {
               title: 'Stamford + Volvo',
               headers: [copy.power, copy.engine, copy.alternator],
-              rows: volvoRows,
+              rows: localizeGeneratorRows(locale, volvoRows),
             },
           ],
         },
@@ -349,23 +396,23 @@ function buildCatalog(locale: Locale, data: MarketingPageData, copy: typeof cata
           title: copy.solarProjects,
           children: [
             {
-              title: fa ? 'متصل به شبکه (On Grid)' : 'On Grid',
+              title: copy.onGrid,
               children: [
-                { title: fa ? 'مبدل‌های عمومی' : 'General converters', note: '20kW' },
-                { title: fa ? 'اینورتر خورشیدی' : 'Solar inverter', note: '500kW' },
+                { title: copy.generalConverters, note: '20kW' },
+                { title: copy.solarInverter, note: '500kW' },
               ],
             },
             {
-              title: fa ? 'مستقل از شبکه (Off Grid)' : 'Off Grid',
+              title: copy.offGrid,
               children: [
-                { title: fa ? 'مبدل‌های عمومی' : 'General converters', note: '20kW' },
-                { title: fa ? 'اینورتر خورشیدی' : 'Solar inverter', note: '500kW' },
+                { title: copy.generalConverters, note: '20kW' },
+                { title: copy.solarInverter, note: '500kW' },
               ],
             },
           ],
         },
         {
-          title: fa ? 'برندهای محصولات خورشیدی' : 'Solar product brands',
+          title: copy.solarBrands,
           note: 'LONGi Solar · Hi-MO 7 / Hi-MO X6 · Trina Solar · Vertex N / Vertex S+',
         },
       ],
@@ -478,16 +525,22 @@ function buildPageSchema(
   title: string,
   description: string,
   path: string,
-  options?: { pageType?: 'WebPage' | 'CollectionPage'; mainEntity?: Record<string, unknown> },
+  options?: {
+    pageType?: 'WebPage' | 'CollectionPage'
+    mainEntity?: Record<string, unknown>
+    faqs?: { question: string; answer: string }[]
+  },
 ) {
   const base = getServerSideURL()
+  const pageUrl = base + '/' + locale + path
+  const faqs = (options?.faqs ?? []).filter((faq) => Boolean(faq?.question && faq?.answer))
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': options?.pageType || 'WebPage',
-        '@id': base + '/' + locale + path + '#webpage',
-        url: base + '/' + locale + path,
+        '@id': pageUrl + '#webpage',
+        url: pageUrl,
         name: title,
         description,
         inLanguage: locale === 'fa' ? 'fa-IR' : locale,
@@ -499,9 +552,23 @@ function buildPageSchema(
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: locale === 'en' ? 'Home' : locale === 'ar' ? 'الرئيسية' : 'صفحه اصلی', item: base + '/' + locale },
-          { '@type': 'ListItem', position: 2, name: title, item: base + '/' + locale + path },
+          { '@type': 'ListItem', position: 2, name: title, item: pageUrl },
         ],
       },
+      ...(faqs.length
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': pageUrl + '#faq',
+              inLanguage: locale === 'fa' ? 'fa-IR' : locale,
+              mainEntity: faqs.map((faq) => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+              })),
+            },
+          ]
+        : []),
     ],
   }
 }
@@ -540,7 +607,10 @@ export function ProductCatalogPage({
         },
       })),
     },
+    faqs: data.faqs,
   })
+  const faqs = (data.faqs ?? []).filter((faq) => Boolean(faq?.question && faq?.answer))
+  const faqTitle = data.faqTitle || copy.faqTitle
   const icons = [Truck, Headphones, ShieldCheck, UserRound]
 
   return (
@@ -626,6 +696,23 @@ export function ProductCatalogPage({
           )
         })}
       </section>
+
+      {faqs.length ? (
+        <section className={styles.faqSection} aria-labelledby="products-faq-title">
+          <div className={styles.faqHeading}>
+            <span className={styles.catalogSupportIcon} aria-hidden="true"><Headphones size={22} /></span>
+            <h2 id="products-faq-title">{faqTitle}</h2>
+          </div>
+          <div className={styles.faqGrid}>
+            {faqs.map((faq) => (
+              <details className={styles.faqItem} key={faq.question}>
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.catalogSupport} data-motion="reveal">
         <div className={styles.catalogSupportHead}>

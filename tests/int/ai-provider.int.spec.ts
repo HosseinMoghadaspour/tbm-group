@@ -1,15 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const anthropicMocks = vi.hoisted(() => ({
-  isAnthropicConfigured: vi.fn(() => false),
-  getAnthropicClient: vi.fn(),
-}))
-
-vi.mock('@/lib/anthropic', () => ({
-  isAnthropicConfigured: anthropicMocks.isAnthropicConfigured,
-  getAnthropicClient: anthropicMocks.getAnthropicClient,
-}))
-
 import {
   analyzeImage,
   clearAiProviderCache,
@@ -27,22 +17,9 @@ const originalFetch = global.fetch
 const setOpenAiOnly = () => {
   delete process.env.ANTHROPIC_API_KEY
   process.env.OPENAI_API_KEY = 'sk-test-openai-key'
-  process.env.ANTHROPIC_BASE_URL = ''
   process.env.OPENAI_MODEL = 'gpt-4o'
   process.env.OPENAI_CHAT_MODEL = ''
   process.env.OPENAI_CONTENT_MODEL = ''
-  process.env.AI_PROVIDER = 'openai'
-  anthropicMocks.isAnthropicConfigured.mockReturnValue(false)
-  clearAiProviderCache()
-}
-
-const setAnthropicOnly = () => {
-  process.env.ANTHROPIC_API_KEY = 'sk-ant-test-key'
-  delete process.env.OPENAI_API_KEY
-  process.env.AI_PROVIDER = 'anthropic'
-  process.env.CONTENT_AI_MODEL = 'claude-sonnet-5'
-  process.env.CHAT_MODEL = ''
-  anthropicMocks.isAnthropicConfigured.mockReturnValue(true)
   clearAiProviderCache()
 }
 
@@ -54,10 +31,12 @@ const mockFetchJson = (json: unknown, status = 200) => {
 
 beforeEach(() => {
   process.env = { ...originalEnv, VITEST: 'true' }
-  process.env.AI_PROVIDER = 'auto'
+  delete process.env.ANTHROPIC_API_KEY
+  delete process.env.ANTHROPIC_BASE_URL
+  delete process.env.AI_PROVIDER
+  process.env.OPENAI_CHAT_MODEL = ''
+  process.env.OPENAI_CONTENT_MODEL = ''
   clearAiProviderCache()
-  anthropicMocks.isAnthropicConfigured.mockReturnValue(false)
-  anthropicMocks.getAnthropicClient.mockReset()
 })
 
 afterEach(() => {
@@ -67,64 +46,49 @@ afterEach(() => {
   clearAiProviderCache()
 })
 
-describe('AI provider selection', () => {
-  it('auto prefers Anthropic when configured, otherwise OpenAI', async () => {
-    process.env.ANTHROPIC_API_KEY = 'sk-ant-test-key'
+describe('ChatGPT (OpenAI) provider selection', () => {
+  it('always selects OpenAI when an OpenAI key is configured', async () => {
     process.env.OPENAI_API_KEY = 'sk-test-openai-key'
-    process.env.AI_PROVIDER = 'auto'
-    anthropicMocks.isAnthropicConfigured.mockReturnValue(true)
+    process.env.OPENAI_MODEL = 'gpt-4o'
 
-    const auto = await resolveAiSelection('chat')
-    expect(auto?.provider).toBe('anthropic')
-    expect(auto?.model).toBe('claude-sonnet-5')
-
-    anthropicMocks.isAnthropicConfigured.mockReturnValue(false)
-    const openai = await resolveAiSelection('chat')
-    expect(openai?.provider).toBe('openai')
-    expect(openai?.model).toBe('gpt-4o')
+    const selection = await resolveAiSelection('chat')
+    expect(selection?.provider).toBe('openai')
+    expect(selection?.model).toBe('gpt-4o')
   })
 
-  it('honors AI_PROVIDER=openai for chat and content models', async () => {
-    process.env.ANTHROPIC_API_KEY = 'sk-ant-test-key'
+  it('uses separate OpenAI models for chat and content when configured', async () => {
     process.env.OPENAI_API_KEY = 'sk-test-openai-key'
     process.env.OPENAI_CHAT_MODEL = 'gpt-4.1-mini'
     process.env.OPENAI_CONTENT_MODEL = 'gpt-4.1'
-    process.env.AI_PROVIDER = 'openai'
-    anthropicMocks.isAnthropicConfigured.mockReturnValue(true)
 
     expect((await resolveAiSelection('chat'))?.model).toBe('gpt-4.1-mini')
     expect((await resolveAiSelection('content'))?.model).toBe('gpt-4.1')
   })
 
-  it('falls back to the other configured provider when the selected key is missing', async () => {
+  it('ignores legacy Anthropic settings and requires an OpenAI key', async () => {
     process.env.ANTHROPIC_API_KEY = 'sk-ant-test-key'
     delete process.env.OPENAI_API_KEY
-    process.env.AI_PROVIDER = 'openai'
-    anthropicMocks.isAnthropicConfigured.mockReturnValue(true)
-
-    const selection = await resolveAiSelection('chat')
-    expect(selection?.provider).toBe('anthropic')
-    expect(selection?.fellBack).toBe(true)
-  })
-
-  it('treats placeholder keys as not configured', async () => {
-    process.env.ANTHROPIC_API_KEY = 'YOUR_ANTHROPIC_API_KEY'
-    process.env.OPENAI_API_KEY = 'YOUR_OPENAI_API_KEY'
-    process.env.AI_PROVIDER = 'auto'
-    anthropicMocks.isAnthropicConfigured.mockReturnValue(false)
 
     expect(await resolveAiSelection('chat')).toBeNull()
     expect(await isAiConfigured('chat')).toBe(false)
   })
 
-  it('maps provider models independently', () => {
-    process.env.CONTENT_AI_MODEL = 'claude-custom'
-    process.env.CHAT_MODEL = 'claude-chat'
+  it('treats placeholder keys as not configured', async () => {
+    process.env.OPENAI_API_KEY = 'YOUR_OPENAI_API_KEY'
+
+    expect(await resolveAiSelection('chat')).toBeNull()
+    expect(await isAiConfigured('chat')).toBe(false)
+  })
+
+  it('maps OpenAI models by task', () => {
     process.env.OPENAI_MODEL = 'gpt-custom'
-    expect(getModelForProvider('anthropic', 'chat')).toBe('claude-chat')
-    expect(getModelForProvider('anthropic', 'content')).toBe('claude-custom')
-    expect(getModelForProvider('openai', 'chat')).toBe('gpt-custom')
-    expect(getModelForProvider('openai', 'content')).toBe('gpt-custom')
+    expect(getModelForProvider('chat')).toBe('gpt-custom')
+    expect(getModelForProvider('content')).toBe('gpt-custom')
+
+    process.env.OPENAI_CHAT_MODEL = 'gpt-chat'
+    process.env.OPENAI_CONTENT_MODEL = 'gpt-content'
+    expect(getModelForProvider('chat')).toBe('gpt-chat')
+    expect(getModelForProvider('content')).toBe('gpt-content')
   })
 })
 
@@ -263,58 +227,5 @@ describe('OpenAI provider calls', () => {
 
     expect(connected).toBe(true)
     expect(events.join('')).toBe('سلام دنیا')
-  })
-})
-
-describe('Anthropic provider calls', () => {
-  it('generateText and generateStructured use the Anthropic SDK shape', async () => {
-    setAnthropicOnly()
-    const create = vi
-      .fn()
-      .mockResolvedValueOnce({
-        content: [
-          { type: 'text', text: 'بخش اول' },
-          { type: 'text', text: 'بخش دوم' },
-        ],
-      })
-      .mockResolvedValueOnce({
-        content: [{ type: 'tool_use', input: { ok: true } }],
-      })
-    anthropicMocks.getAnthropicClient.mockReturnValue({
-      messages: { create },
-    } as never)
-
-    const textResult = await generateText({
-      system: 'sys',
-      prompt: 'hello',
-      maxTokens: 150,
-      task: 'chat',
-    })
-    expect(textResult).toEqual({
-      text: 'بخش اول\nبخش دوم',
-      provider: 'anthropic',
-      model: 'claude-sonnet-5',
-    })
-    expect(create.mock.calls[0][0]).toMatchObject({
-      model: 'claude-sonnet-5',
-      max_tokens: 150,
-      system: 'sys',
-      messages: [{ role: 'user', content: 'hello' }],
-    })
-
-    const structured = await generateStructured({
-      prompt: 'extract',
-      maxTokens: 120,
-      tool: {
-        name: 'save_profile',
-        description: 'desc',
-        schema: { type: 'object', properties: {} },
-      },
-    })
-    expect(structured.input).toEqual({ ok: true })
-    expect(create.mock.calls[1][0]).toMatchObject({
-      tool_choice: { type: 'tool', name: 'save_profile' },
-      tools: [{ name: 'save_profile', input_schema: { type: 'object', properties: {} } }],
-    })
   })
 })
