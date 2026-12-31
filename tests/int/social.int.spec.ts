@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
   INSTAGRAM_POST_MAX_SECONDS,
+  checkPublicVideoUrl,
   postEligibility,
 } from '@/lib/marketing/instagram'
 import { channelConfigured, channelsConfigured } from '@/lib/marketing/channels'
@@ -15,6 +16,7 @@ const originalEnv = { ...process.env }
 
 beforeEach(() => {
   process.env.NEXT_PUBLIC_SERVER_URL = 'https://tbmgroup.ir'
+  delete process.env.SOCIAL_MEDIA_ALLOWED_HOSTS
 })
 
 afterEach(() => {
@@ -22,6 +24,32 @@ afterEach(() => {
     if (!(key in originalEnv)) delete process.env[key]
   }
   Object.assign(process.env, originalEnv)
+})
+
+describe('public media URL validation', () => {
+  it('accepts the site origin and public Vercel Blob URLs', () => {
+    expect(checkPublicVideoUrl('https://tbmgroup.ir/media/video.mp4').ok).toBe(true)
+    expect(
+      checkPublicVideoUrl(
+        'https://store-id.public.blob.vercel-storage.com/media/video.mp4',
+      ).ok,
+    ).toBe(true)
+  })
+
+  it('rejects private, insecure and lookalike Blob URLs', () => {
+    expect(checkPublicVideoUrl('http://localhost:3000/media/video.mp4').ok).toBe(false)
+    expect(
+      checkPublicVideoUrl(
+        'https://store-id.public.blob.vercel-storage.com.attacker.example/video.mp4',
+      ).ok,
+    ).toBe(false)
+    expect(checkPublicVideoUrl('https://unknown-cdn.example/video.mp4').ok).toBe(false)
+  })
+
+  it('allows explicitly configured HTTPS CDN hosts', () => {
+    process.env.SOCIAL_MEDIA_ALLOWED_HOSTS = 'cdn.example.com'
+    expect(checkPublicVideoUrl('https://cdn.example.com/video.mp4').ok).toBe(true)
+  })
 })
 
 describe('Instagram post checks', () => {
