@@ -28,6 +28,7 @@ import * as migration_20261228_120000_heygen_voice from './20261228_120000_heyge
 import * as migration_20261229_203000_media_blob_storage from './20261229_203000_media_blob_storage';
 import * as migration_20261229_203220_website_content_admin from './20261229_203220_website_content_admin';
 import * as migration_20261230_000000_restore_media_blob_columns from './20261230_000000_restore_media_blob_columns';
+import * as migration_20261231_063546_website_content_admin from './20261231_063546_website_content_admin';
 
 export const migrations = [
   {
@@ -173,11 +174,16 @@ export const migrations = [
   {
     up: migration_20261229_203220_website_content_admin.up,
     down: migration_20261229_203220_website_content_admin.down,
-    name: '20261229_203220_website_content_admin'
+    name: '20261229_203220_website_content_admin',
   },
   {
     up: migration_20261230_000000_restore_media_blob_columns.up,
     down: migration_20261230_000000_restore_media_blob_columns.down,
     name: '20261230_000000_restore_media_blob_columns',
+  },
+  {
+    up: migration_20261231_063546_website_content_admin.up,
+    down: migration_20261231_063546_website_content_admin.down,
+    name: '20261231_063546_website_content_admin'
   },
 ];

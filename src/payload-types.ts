@@ -3388,13 +3388,7 @@ export interface ContentAiSetting {
    * Emergency pause switch. When disabled, scheduled runs are not queued and manual runs stop before calling the AI provider.
    */
   enabled?: boolean | null;
-  /**
-   * Choose whether chat, content generation and image analysis use Claude (Anthropic) or ChatGPT (OpenAI). Both keys may stay configured in the admin panel or environment; if the selected provider key is missing, the app falls back to the other configured provider. The AI_PROVIDER environment variable sets the default.
-   */
   aiProvider?: ('auto' | 'anthropic' | 'openai') | null;
-  /**
-   * Stored encrypted and used only server-side for AI requests.
-   */
   anthropicApiKey?: string | null;
   /**
    * Stored encrypted and used for chat, content generation and image generation.
