@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import { promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import sharp from 'sharp'
 
 import { checkPublicMediaUrl } from './instagram'
 
@@ -841,6 +842,93 @@ async function publishWhatsApp(media: ChannelMedia): Promise<ChannelPublishResul
   return { published: true, messageId: messageIds.join(',') || undefined }
 }
 
+async function prepareTelegramStoryPhoto(file: {
+  blob: Blob
+  filename: string
+}): Promise<{ blob: Blob; filename: string }> {
+  const input = Buffer.from(await file.blob.arrayBuffer())
+  const output = await sharp(input)
+    .rotate()
+    .resize(1080, 1920, { fit: 'cover', position: 'attention' })
+    .jpeg({ quality: 90, mozjpeg: true })
+    .toBuffer()
+  return {
+    blob: new Blob([new Uint8Array(output)], { type: 'image/jpeg' }),
+    filename: 'story.jpg',
+  }
+}
+
+async function prepareTelegramStoryVideo(
+  file: { blob: Blob; filename: string },
+  duration: number | null | undefined,
+): Promise<{ blob: Blob; filename: string; hasAudio: boolean }> {
+  const ffmpegPath = await resolveFfmpegPath()
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tbm-tg-story-'))
+  const extension = file.filename.match(/\.[a-z0-9]+$/i)?.[0] || '.mp4'
+  const inputPath = path.join(tempDir, 'input' + extension)
+  const outputPath = path.join(tempDir, 'story.mp4')
+
+  try {
+    await fs.writeFile(inputPath, new Uint8Array(await file.blob.arrayBuffer()))
+    const probe = await runFfmpeg(ffmpegPath, ['-hide_banner', '-i', inputPath], 30000)
+    const hasAudio = /\bStream #\d+:\d+[^\n]*\bAudio:/.test(probe.stderr)
+    const encode = await runFfmpeg(
+      ffmpegPath,
+      [
+        '-y',
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-i',
+        inputPath,
+        '-vf',
+        'scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=black,fps=30',
+        '-c:v',
+        'libx265',
+        '-preset',
+        'veryfast',
+        '-b:v',
+        '1400k',
+        '-maxrate',
+        '2000k',
+        '-bufsize',
+        '4000k',
+        '-x265-params',
+        'keyint=30:min-keyint=30:scenecut=0',
+        '-tag:v',
+        'hvc1',
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '96k',
+        '-t',
+        String(Math.min(60, Math.max(1, Number(duration) || 60))),
+        '-movflags',
+        '+faststart',
+        outputPath,
+      ],
+      180000,
+    )
+    if (encode.code !== 0) {
+      throw new Error('Telegram story video conversion failed: ' + encode.stderr.slice(-400))
+    }
+    const stats = await fs.stat(outputPath)
+    if (!stats.isFile() || stats.size === 0 || stats.size > 30 * 1024 * 1024) {
+      throw new Error('Telegram story video is empty or exceeds 30 MB.')
+    }
+    const bytes = await fs.readFile(outputPath)
+    return {
+      blob: new Blob([new Uint8Array(bytes)], { type: 'video/mp4' }),
+      filename: 'story.mp4',
+      hasAudio,
+    }
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
+  }
+}
+
 async function publishTelegramStory(media: ChannelMedia): Promise<ChannelPublishResult> {
   const { token, businessConnectionId, activePeriod } = channelEnv['telegram-story']()
   if (!token || !businessConnectionId) {
@@ -849,6 +937,15 @@ async function publishTelegramStory(media: ChannelMedia): Promise<ChannelPublish
 
   try {
     const file = await downloadMedia(media)
+    let storyFile: { blob: Blob; filename: string } = file
+    let hasAudio = true
+    if (media.kind === 'image') {
+      storyFile = await prepareTelegramStoryPhoto(file)
+    } else {
+      const prepared = await prepareTelegramStoryVideo(file, media.duration)
+      storyFile = prepared
+      hasAudio = prepared.hasAudio
+    }
     const form = new FormData()
     form.append('business_connection_id', businessConnectionId)
     form.append(
@@ -862,16 +959,17 @@ async function publishTelegramStory(media: ChannelMedia): Promise<ChannelPublish
               ...(media.duration
                 ? { duration: Math.min(60, Math.max(0, Number(media.duration))) }
                 : {}),
+              ...(hasAudio ? {} : { is_animation: true }),
             },
       ),
     )
     form.append('active_period', String(activePeriod))
     if (media.caption) form.append('caption', media.caption.slice(0, 2048))
-    form.append('story_media', file.blob, file.filename)
+    form.append('story_media', storyFile.blob, storyFile.filename)
 
     const response = await fetch(
       'https://api.telegram.org/bot' + encodeURIComponent(token) + '/postStory',
-      { method: 'POST', body: form, signal: AbortSignal.timeout(60000) },
+      { method: 'POST', body: form, signal: AbortSignal.timeout(120000) },
     )
     const body = await jsonSafe(response)
     if (!response.ok || body.ok !== true) {
