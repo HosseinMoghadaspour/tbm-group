@@ -32,6 +32,14 @@ const splitIds = (value: string): string[] =>
     .map((entry) => entry.trim())
     .filter(Boolean)
 
+const normalizeTelegramChatId = (value: string): string => {
+  const trimmed = value.trim()
+  if (/^-?\d+$/.test(trimmed) || trimmed.startsWith('@')) return trimmed
+  const link = trimmed.match(/^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/([A-Za-z0-9_]+)\/?$/i)
+  if (link) return '@' + link[1]
+  return '@' + trimmed
+}
+
 export type ChannelMediaKind = 'video' | 'image'
 
 export type ChannelMedia = {
@@ -474,7 +482,8 @@ async function publishTelegram(media: ChannelMedia): Promise<ChannelPublishResul
     const messageIds: string[] = []
     const errors: string[] = []
 
-    for (const recipient of chatIds) {
+    for (const rawRecipient of chatIds) {
+      const recipient = normalizeTelegramChatId(rawRecipient)
       const form = new FormData()
       form.append('chat_id', recipient)
       if (media.caption) form.append('caption', media.caption.slice(0, 1024))
