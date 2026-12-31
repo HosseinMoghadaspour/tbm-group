@@ -47,8 +47,9 @@ export type PublicVideoCheck =
 
 /**
  * Only trusted media origins may be passed to third-party publishing APIs or
- * downloaded by this server. The site's public origin is allowed automatically;
- * additional CDN hostnames must be listed explicitly in SOCIAL_MEDIA_ALLOWED_HOSTS.
+ * downloaded by this server. The site's public origin and public Vercel Blob
+ * URLs are allowed automatically; other CDN hostnames must be listed in
+ * SOCIAL_MEDIA_ALLOWED_HOSTS.
  */
 function allowedSocialMediaHosts(): Set<string> {
   const hosts = new Set<string>()
@@ -84,8 +85,8 @@ function allowedSocialMediaHosts(): Set<string> {
 
 /**
  * Instagram and channel providers fetch these URLs independently. Restrict
- * them to the website origin or an explicitly configured CDN; HTTPS alone
- * does not make an arbitrary URL safe.
+ * them to the website origin, public Vercel Blob storage, or an explicitly
+ * configured CDN; HTTPS alone does not make an arbitrary URL safe.
  */
 export function checkPublicVideoUrl(value?: string | null): PublicVideoCheck {
   const raw = value?.trim()
@@ -113,7 +114,11 @@ export function checkPublicVideoUrl(value?: string | null): PublicVideoCheck {
 
   if (isIpLiteral || isLocalHostname) return { ok: false, reason: 'local' }
   if (url.port && url.port !== '443') return { ok: false, reason: 'not_https' }
-  if (!allowedSocialMediaHosts().has(hostname)) {
+
+  // Payload's public Vercel Blob adapter returns URLs on this exact provider
+  // suffix. Match a subdomain boundary so lookalike domains are not accepted.
+  const isPublicVercelBlob = hostname.endsWith('.public.blob.vercel-storage.com')
+  if (!isPublicVercelBlob && !allowedSocialMediaHosts().has(hostname)) {
     return { ok: false, reason: 'host_not_allowed' }
   }
 
