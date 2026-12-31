@@ -194,15 +194,17 @@ export async function POST(req: NextRequest) {
 
   const publicCheck = checkPublicVideoUrl(source.url)
   if (!publicCheck.ok) {
-    return Response.json(
-      {
-        error:
-          source.url
-            ? 'The media must be reachable at a public HTTPS address before publishing.'
-            : 'The media is missing a file or URL.',
-      },
-      { status: 422 },
-    )
+    const blobConfigured = Boolean(process.env.MEDIA_BLOB_READ_WRITE_TOKEN?.trim())
+    let error = source.url
+      ? 'The media must be reachable at a public HTTPS address before publishing.'
+      : 'The media is missing a file or URL.'
+
+    if (!blobConfigured && (publicCheck.reason === 'not_https' || publicCheck.reason === 'local')) {
+      error =
+        'این فایل روی فضای محلی ذخیره شده و از اینترنت قابل دسترسی نیست. برای انتشار از لوکال، مقدار MEDIA_BLOB_READ_WRITE_TOKEN را از تنظیمات Vercel در فایل .env.local قرار دهید، سپس سرور pnpm dev را مجدداً اجرا و ویدیو را دوباره آپلود کنید.'
+    }
+
+    return Response.json({ error }, { status: 422 })
   }
 
   if (target === 'instagram-story') {
