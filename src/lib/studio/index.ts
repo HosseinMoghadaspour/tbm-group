@@ -696,6 +696,7 @@ export async function listStudioItems(payload: Payload) {
     let postInfo: { status?: string | null; slug?: string | null } = {}
     let coverUrl: string | null = null
     let videoUrl: string | null = null
+    let videoMimeType: string | null = null
     if (kind === 'article' && doc.targetId) {
       try {
         const post = await payload.findByID({
@@ -732,10 +733,12 @@ export async function listStudioItems(payload: Payload) {
           depth: 0,
           overrideAccess: true,
           disableErrors: true,
-        })) as { url?: string | null } | null
+        })) as { url?: string | null; mimeType?: string | null } | null
         videoUrl = media?.url || null
+        videoMimeType = typeof media?.mimeType === 'string' ? media.mimeType : null
       } catch {
         videoUrl = null
+        videoMimeType = null
       }
     }
     items.push({
@@ -748,6 +751,7 @@ export async function listStudioItems(payload: Payload) {
       data: generated,
       coverUrl,
       videoUrl,
+      videoMimeType,
       videoDuration: typeof generated.videoDuration === 'number' ? generated.videoDuration : null,
       videoRecordId:
         typeof generated.videoRecordId === 'number' || typeof generated.videoRecordId === 'string'
@@ -1365,14 +1369,14 @@ export async function createUploadedVideoItem(
   },
 ) {
   const title = asText(input.title, 160)
-  if (!title) throw new StudioError('عنوان ویدیو را وارد کنید.')
+  if (!title) throw new StudioError('عنوان را وارد کنید.')
   const caption = asText(input.caption, 2000)
   if (
     input.mediaId === undefined ||
     input.mediaId === null ||
     String(input.mediaId).trim() === ''
   ) {
-    throw new StudioError('فایل ویدیو آپلود نشده است.')
+    throw new StudioError('فایل ویدیو یا عکس آپلود نشده است.')
   }
   const media = (await payload
     .findByID({
@@ -1383,17 +1387,24 @@ export async function createUploadedVideoItem(
       disableErrors: true,
     })
     .catch(() => null)) as { id: string | number; mimeType?: string | null } | null
-  if (!media) throw new StudioError('فایل ویدیوی آپلودشده پیدا نشد.')
+  if (!media) throw new StudioError('فایل آپلودشده پیدا نشد.')
   const mimeType = typeof media.mimeType === 'string' ? media.mimeType : ''
-  if (!mimeType.startsWith('video/')) {
-    throw new StudioError('فایل انتخاب‌شده باید ویدیو باشد.')
+  const mediaKind = mimeType.startsWith('image/')
+    ? 'image'
+    : mimeType.startsWith('video/')
+      ? 'video'
+      : null
+  if (!mediaKind) {
+    throw new StudioError('فایل انتخاب‌شده باید ویدیو یا عکس باشد.')
   }
-  const duration = Math.round(Number(input.duration) || 0)
-  if (!Number.isFinite(duration) || duration < 1) {
-    throw new StudioError('مدت‌زمان ویدیو مشخص نشد؛ فایل دیگری انتخاب کنید.')
-  }
-  if (duration > 600) {
-    throw new StudioError('مدت‌زمان ویدیو باید حداکثر ۱۰ دقیقه (۶۰۰ ثانیه) باشد.')
+  const duration = mediaKind === 'video' ? Math.round(Number(input.duration) || 0) : 0
+  if (mediaKind === 'video') {
+    if (!Number.isFinite(duration) || duration < 1) {
+      throw new StudioError('مدت‌زمان ویدیو مشخص نشد؛ فایل دیگری انتخاب کنید.')
+    }
+    if (duration > 600) {
+      throw new StudioError('مدت‌زمان ویدیو باید حداکثر ۱۰ دقیقه (۶۰۰ ثانیه) باشد.')
+    }
   }
   const aspectRatio =
     typeof input.aspectRatio === 'string' && ['9:16', '16:9', '1:1', '4:5'].includes(input.aspectRatio)
@@ -1414,6 +1425,7 @@ export async function createUploadedVideoItem(
     cta: '',
     coverId: null,
     videoMediaId: media.id,
+    mediaKind,
     videoDuration: duration,
     videoVoiceover: false,
     videoEngine: 'upload',

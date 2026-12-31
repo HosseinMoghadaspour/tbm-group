@@ -5,7 +5,11 @@ import {
   checkPublicVideoUrl,
   postEligibility,
 } from '@/lib/marketing/instagram'
-import { channelConfigured, channelsConfigured } from '@/lib/marketing/channels'
+import {
+  channelConfigured,
+  channelMediaUrlAllowed,
+  channelsConfigured,
+} from '@/lib/marketing/channels'
 import {
   TARGET_FIELD_BY_TARGET,
   isPublishTarget,
@@ -49,6 +53,20 @@ describe('public media URL validation', () => {
   it('allows explicitly configured HTTPS CDN hosts', () => {
     process.env.SOCIAL_MEDIA_ALLOWED_HOSTS = 'cdn.example.com'
     expect(checkPublicVideoUrl('https://cdn.example.com/video.mp4').ok).toBe(true)
+  })
+
+  it('allows local media paths for channel uploads only when the server runs locally', () => {
+    process.env.NEXT_PUBLIC_SERVER_URL = 'http://localhost:3000'
+    expect(channelMediaUrlAllowed('http://localhost:3000/api/media/file/studio.mp4')).toBe(true)
+    expect(channelMediaUrlAllowed('http://localhost:3000/media/studio.mp4')).toBe(true)
+    expect(channelMediaUrlAllowed('/media/studio.mp4')).toBe(true)
+    expect(channelMediaUrlAllowed('http://localhost:3000/other/studio.mp4')).toBe(false)
+    expect(channelMediaUrlAllowed('http://localhost:3000/media/../.env')).toBe(false)
+    expect(channelMediaUrlAllowed('http://localhost:3000/media/folder/studio.mp4')).toBe(false)
+
+    process.env.NEXT_PUBLIC_SERVER_URL = 'https://tbmgroup.ir'
+    expect(channelMediaUrlAllowed('http://localhost:3000/media/studio.mp4')).toBe(false)
+    expect(channelMediaUrlAllowed('https://tbmgroup.ir/media/studio.mp4')).toBe(true)
   })
 })
 

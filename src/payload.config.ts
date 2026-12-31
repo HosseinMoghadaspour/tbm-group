@@ -51,7 +51,7 @@ const privateAssetsBlobToken = process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN?
 // cannot be fetched by social platforms. Warn early so developers configure Blob.
 if (!serverlessDeployment && !mediaBlobToken) {
   console.warn(
-    '[media-storage] MEDIA_BLOB_READ_WRITE_TOKEN is not set. Media uploads will use local disk and cannot be published to external social platforms. Configure the Vercel Blob token in .env.local and restart the dev server.',
+    '[media-storage] MEDIA_BLOB_READ_WRITE_TOKEN is not set. Media uploads will use local disk; Eitaa, Bale, Rubika and Telegram uploads still work locally, but Instagram and WhatsApp need a public HTTPS URL via Vercel Blob.',
   )
 }
 

@@ -72,7 +72,9 @@ export const Videos: CollectionConfig = {
       relationTo: 'media',
       required: true,
       label: { fa: 'فایل ویدیو', en: 'Video file', ar: 'ملف الفيديو' },
-      filterOptions: { mimeType: { like: 'video' } },
+      filterOptions: {
+        or: [{ mimeType: { like: 'video' } }, { mimeType: { like: 'image' } }],
+      },
       admin: {
         description: {
           fa: 'فایل MP4 (H.264/AAC) بارگذاری کنید. برای استوری اینستاگرام، ویدیوی عمودی ۹:۱۶ و حداکثر ۶۰ ثانیه بهترین نتیجه را دارد.',

@@ -5,6 +5,8 @@ import config from '@payload-config'
 import {
   CHANNEL_IDS,
   channelConfigured,
+  channelMediaUrlAllowed,
+  channelUploadsMediaFile,
   publishToChannel,
   type ChannelId,
   type ChannelMediaKind,
@@ -104,12 +106,13 @@ export async function POST(req: NextRequest) {
       video.video && typeof video.video === 'object'
         ? (video.video as Record<string, unknown>)
         : null
+    const mediaMimeType = typeof media?.mimeType === 'string' ? media.mimeType : ''
     const rawUrl =
       (typeof video.instagramVideoUrl === 'string' && video.instagramVideoUrl.trim()) ||
       (typeof media?.url === 'string' ? media.url : '')
 
     source = {
-      kind: 'video',
+      kind: mediaMimeType.startsWith('image/') ? 'image' : 'video',
       url: absoluteUrl(rawUrl),
       caption:
         captionOverride !== null
@@ -193,7 +196,21 @@ export async function POST(req: NextRequest) {
   }
 
   const publicCheck = checkPublicVideoUrl(source.url)
-  if (!publicCheck.ok) {
+  const localUploadChannel = isChannel(target) && channelUploadsMediaFile(target)
+  if (localUploadChannel) {
+    if (!source.url) {
+      return Response.json({ error: 'The media is missing a file or URL.' }, { status: 422 })
+    }
+    if (!channelMediaUrlAllowed(source.url)) {
+      return Response.json(
+        {
+          error:
+            'The media must be stored in public/media, or reachable at a public HTTPS address, before publishing.',
+        },
+        { status: 422 },
+      )
+    }
+  } else if (!publicCheck.ok) {
     const blobConfigured = Boolean(process.env.MEDIA_BLOB_READ_WRITE_TOKEN?.trim())
     let error = source.url
       ? 'The media must be reachable at a public HTTPS address before publishing.'
@@ -201,7 +218,7 @@ export async function POST(req: NextRequest) {
 
     if (!blobConfigured && (publicCheck.reason === 'not_https' || publicCheck.reason === 'local')) {
       error =
-        'این فایل روی فضای محلی ذخیره شده و از اینترنت قابل دسترسی نیست. برای انتشار از لوکال، مقدار MEDIA_BLOB_READ_WRITE_TOKEN را از تنظیمات Vercel در فایل .env.local قرار دهید، سپس سرور pnpm dev را مجدداً اجرا و ویدیو را دوباره آپلود کنید.'
+        'این فایل روی فضای محلی ذخیره شده و برای اینستاگرام یا واتساپ باید از اینترنت قابل دسترسی باشد. مقدار MEDIA_BLOB_READ_WRITE_TOKEN را از تنظیمات Vercel در فایل .env.local قرار دهید، سپس سرور pnpm dev را مجدداً اجرا و ویدیو را دوباره آپلود کنید.'
     }
 
     return Response.json({ error }, { status: 422 })

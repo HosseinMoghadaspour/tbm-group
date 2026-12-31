@@ -60,6 +60,7 @@ type StudioItem = {
   data: Record<string, unknown>
   coverUrl?: string | null
   videoUrl?: string | null
+  videoMimeType?: string | null
   videoDuration?: number | null
   videoRecordId?: string | null
   postId?: string | null
@@ -89,6 +90,11 @@ const statusClass = (status: string) => {
   if (status === 'scheduled') return 'is-warn'
   if (status === 'discarded' || status === 'failed') return 'is-danger'
   return 'is-warn'
+}
+
+const aspectRatioFromSize = (width: number, height: number) => {
+  const ratio = width > 0 && height > 0 ? width / height : 0
+  return ratio >= 1.2 ? '16:9' : ratio >= 0.95 ? '1:1' : ratio >= 0.79 ? '4:5' : '9:16'
 }
 
 export default function AdminStudio() {
@@ -257,7 +263,10 @@ export default function AdminStudio() {
   }
 
   const remove = async (item: StudioItem) => {
-    const label = item.kind === 'article' ? 'مقاله' : 'ویدیو'
+    const isImage =
+      item.kind === 'video' &&
+      (item.videoMimeType?.startsWith('image/') || item.data?.mediaKind === 'image')
+    const label = item.kind === 'article' ? 'مقاله' : isImage ? 'عکس' : 'ویدیو'
     const confirmed = window.confirm(
       `${label} «${item.title}» برای همیشه از سایت و فهرست حذف شود؟ این کار قابل بازگشت نیست.`,
     )
@@ -289,12 +298,18 @@ export default function AdminStudio() {
     setUploadMetaError('')
     clearUploadFile()
     if (!file) return
-    if (!file.type.startsWith('video/')) {
-      setError('فایل انتخاب‌شده باید ویدیو باشد.')
+    const isVideo = file.type.startsWith('video/')
+    const isImage = file.type.startsWith('image/')
+    if (!isVideo && !isImage) {
+      setError('فایل انتخاب‌شده باید ویدیو یا عکس باشد.')
       return
     }
-    if (file.size > 500 * 1024 * 1024) {
+    if (isVideo && file.size > 500 * 1024 * 1024) {
       setError('حجم فایل ویدیو نباید بیشتر از ۵۰۰ مگابایت باشد.')
+      return
+    }
+    if (isImage && file.size > 50 * 1024 * 1024) {
+      setError('حجم فایل عکس نباید بیشتر از ۵۰ مگابایت باشد.')
       return
     }
     const url = URL.createObjectURL(file)
@@ -302,16 +317,27 @@ export default function AdminStudio() {
     setUploadFile(file)
     setUploadPreviewUrl(url)
     setUploadTitle((current) => (current.trim() ? current : file.name.replace(/\.[^.]+$/, '')))
+    if (isImage) {
+      const probe = new Image()
+      probe.onload = () => {
+        if (uploadObjectUrlRef.current !== url) return
+        setUploadAspectRatio(aspectRatioFromSize(probe.naturalWidth, probe.naturalHeight))
+        setUploadDuration(0)
+      }
+      probe.onerror = () => {
+        if (uploadObjectUrlRef.current !== url) return
+        setUploadMetaError('خواندن ابعاد عکس ممکن نشد؛ فایل دیگری انتخاب کنید.')
+      }
+      probe.src = url
+      return
+    }
     const probe = document.createElement('video')
     probe.preload = 'metadata'
     probe.onloadedmetadata = () => {
       if (uploadObjectUrlRef.current !== url) return
       const width = probe.videoWidth || 0
       const height = probe.videoHeight || 0
-      const ratio = width > 0 && height > 0 ? width / height : 0
-      const aspectRatio =
-        ratio >= 1.2 ? '16:9' : ratio >= 0.95 ? '1:1' : ratio >= 0.79 ? '4:5' : '9:16'
-      setUploadAspectRatio(aspectRatio)
+      setUploadAspectRatio(aspectRatioFromSize(width, height))
       const duration = Number.isFinite(probe.duration) ? probe.duration : 0
       setUploadDuration(duration)
       if (duration > 600) {
@@ -326,28 +352,31 @@ export default function AdminStudio() {
     probe.src = url
   }
 
-  const uploadVideo = async () => {
+  const uploadMedia = async () => {
     if (!uploadFile) {
-      setError('ابتدا فایل ویدیو را انتخاب کنید.')
+      setError('ابتدا فایل ویدیو یا عکس را انتخاب کنید.')
       return
     }
     const title = uploadTitle.trim()
     if (!title) {
-      setError('عنوان ویدیو را وارد کنید.')
+      setError('عنوان را وارد کنید.')
       return
     }
     if (uploadMetaError) {
       setError(uploadMetaError)
       return
     }
-    const duration = Math.round(uploadDuration)
-    if (!duration || duration < 1) {
-      setError('مدت‌زمان ویدیو مشخص نشد؛ فایل دیگری انتخاب کنید.')
-      return
-    }
-    if (duration > 600) {
-      setError('مدت‌زمان ویدیو باید حداکثر ۱۰ دقیقه (۶۰۰ ثانیه) باشد.')
-      return
+    const isImage = uploadFile.type.startsWith('image/')
+    const duration = isImage ? 0 : Math.round(uploadDuration)
+    if (!isImage) {
+      if (!duration || duration < 1) {
+        setError('مدت‌زمان ویدیو مشخص نشد؛ فایل دیگری انتخاب کنید.')
+        return
+      }
+      if (duration > 600) {
+        setError('مدت‌زمان ویدیو باید حداکثر ۱۰ دقیقه (۶۰۰ ثانیه) باشد.')
+        return
+      }
     }
     setBusy('upload')
     setError('')
@@ -367,7 +396,7 @@ export default function AdminStudio() {
           clientUploadContext,
           collectionSlug: 'media',
           filename,
-          mimeType: uploadFile.type || 'video/mp4',
+          mimeType: uploadFile.type || (isImage ? 'image/jpeg' : 'video/mp4'),
           size: uploadFile.size,
         })
       }
@@ -389,7 +418,7 @@ export default function AdminStudio() {
           : []
         throw new Error(
           errors[0]?.message ||
-            (typeof mediaJson.message === 'string' ? mediaJson.message : 'آپلود فایل ویدیو انجام نشد.'),
+            (typeof mediaJson.message === 'string' ? mediaJson.message : 'آپلود فایل انجام نشد.'),
         )
       }
       await post(
@@ -405,13 +434,13 @@ export default function AdminStudio() {
         },
         'upload',
       )
-      setNotice('ویدیو آپلود و منتشر شد و در بخش تاییدشده‌ها قرار گرفت.')
+      setNotice('محتوا آپلود و منتشر شد و در بخش تاییدشده‌ها قرار گرفت.')
       clearUploadFile()
       setUploadTitle('')
       setUploadCaption('')
       await load()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'آپلود ویدیو انجام نشد.')
+      setError(err instanceof Error ? err.message : 'آپلود فایل انجام نشد.')
     } finally {
       setBusy('')
     }
@@ -476,11 +505,15 @@ export default function AdminStudio() {
     const scenes = Array.isArray(data.scenes) ? (data.scenes as Record<string, unknown>[]) : []
     const hashtags = Array.isArray(data.hashtags) ? (data.hashtags as string[]) : []
     const localSchedule = scheduledAt
+    const isImageItem =
+      item.kind === 'video' &&
+      (item.videoMimeType?.startsWith('image/') || data.mediaKind === 'image')
+    const itemKindLabel = item.kind === 'article' ? 'مقاله' : isImageItem ? 'عکس' : 'ویدیو'
     return (
       <article className="tbm-studio__item" key={item.id}>
         <div className="tbm-studio__itemHead">
           <span className={item.kind === 'video' ? 'tbm-tool__badge is-warn' : 'tbm-tool__badge'}>
-            {item.kind === 'video' ? 'ویدیو' : 'مقاله'}
+            {itemKindLabel}
           </span>
           <strong>{item.title}</strong>
           <span className={'tbm-tool__badge ' + statusClass(item.status)}>{statusLabels[item.status] || item.status}</span>
@@ -513,7 +546,9 @@ export default function AdminStudio() {
                   {data.videoEngine === 'heygen'
                     ? 'آواتار HeyGen'
                     : data.videoEngine === 'upload'
-                      ? 'آپلود دستی ویدیو'
+                      ? isImageItem
+                        ? 'آپلود دستی عکس'
+                        : 'آپلود دستی ویدیو'
                       : 'اسلایدی'}
                   {data.videoVoiceEngine === 'elevenlabs'
                     ? ' — گوینده ElevenLabs'
@@ -532,20 +567,27 @@ export default function AdminStudio() {
             </>
           )}
           {item.kind === 'video' && item.videoUrl ? (
-            <div className="tbm-studio__video">
-              <video
-                controls
-                playsInline
-                preload="metadata"
-                poster={item.coverUrl || undefined}
-                src={item.videoUrl}
-              />
-              {item.videoDuration ? (
-                <span className="tbm-tool__muted">
-                  مدت فیلم: {Math.round(Number(item.videoDuration))} ثانیه
-                </span>
-              ) : null}
-            </div>
+            isImageItem ? (
+              <div className="tbm-studio__media">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.videoUrl} alt={item.title} />
+              </div>
+            ) : (
+              <div className="tbm-studio__video">
+                <video
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster={item.coverUrl || undefined}
+                  src={item.videoUrl}
+                />
+                {item.videoDuration ? (
+                  <span className="tbm-tool__muted">
+                    مدت فیلم: {Math.round(Number(item.videoDuration))} ثانیه
+                  </span>
+                ) : null}
+              </div>
+            )
           ) : item.coverUrl ? (
             <div className="tbm-studio__media">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -554,7 +596,7 @@ export default function AdminStudio() {
           ) : null}
           {item.kind === 'video' ? (
             <div className="tbm-studio__targets">
-              <span>این ویدیو برای کدام بخش‌ها ارسال شود؟</span>
+              <span>این محتوا برای کدام بخش‌ها ارسال شود؟</span>
               <div className="tbm-studio__targetList">
                 {DESTINATIONS.map((destination) => {
                   const checked = readDestinations(data.destinations).includes(destination.id)
@@ -698,7 +740,7 @@ export default function AdminStudio() {
                 onClick={() => void remove(item)}
               >
                 {busy === 'delete-' + item.id ? <Loader2 size={14} /> : <Trash2 size={14} />}
-                حذف {item.kind === 'article' ? 'مقاله' : 'ویدیو'}
+                حذف {itemKindLabel}
               </button>
             )}
           </div>
@@ -709,7 +751,7 @@ export default function AdminStudio() {
 
   const renderDestinationsPicker = () => (
     <div className="tbm-studio__targets">
-      <span>این ویدیو برای کدام بخش‌ها ارسال شود؟</span>
+      <span>این محتوا برای کدام بخش‌ها ارسال شود؟</span>
       <div className="tbm-studio__targetList">
         {DESTINATIONS.map((destination) => {
           const checked = destinations.includes(destination.id)
@@ -740,8 +782,8 @@ export default function AdminStudio() {
         <p className="tbm-admin-dashboard__eyebrow">TBM GROUP / CONTENT STUDIO</p>
         <h1>استودیو محتوا</h1>
         <p>
-          یک پرامپت بنویسید تا مقاله یا ویدیو ساخته شود، یا ویدیوی آماده را آپلود و منتشر کنید؛ بعد از
-          انتشار می‌توانید ویدیو را به مقاصد تیک‌خورده بفرستید یا مقاله/ویدیو را حذف کنید.
+          یک پرامپت بنویسید تا مقاله یا ویدیو ساخته شود، یا ویدیو/عکس آماده را آپلود و منتشر کنید؛ بعد از
+          انتشار می‌توانید محتوا را به مقاصد تیک‌خورده بفرستید یا مقاله/رسانه را حذف کنید.
         </p>
       </header>
 
@@ -766,41 +808,50 @@ export default function AdminStudio() {
             className={tab === 'upload' ? 'tbm-tool__tab is-active' : 'tbm-tool__tab'}
             onClick={() => setTab('upload')}
           >
-            <Upload size={14} /> آپلود ویدیو
+            <Upload size={14} /> آپلود ویدیو یا عکس
           </button>
         </div>
 
         {tab === 'upload' ? (
           <>
             <p className="tbm-tool__muted" style={{ marginTop: 14 }}>
-              ویدیوی آمادهٔ خود را انتخاب کنید تا بدون ساخت هوش مصنوعی مستقیم منتشر شود و در بخش
+              ویدیو یا عکس آمادهٔ خود را انتخاب کنید تا بدون ساخت هوش مصنوعی مستقیم منتشر شود و در بخش
               «تاییدشده‌ها» قرار بگیرد. بعد از انتشار می‌توانید همان‌جا آن را به مقصدهای تیک‌خورده ارسال
               یا حذف کنید.
             </p>
             <div className="tbm-tool__field" style={{ marginTop: 14 }}>
-              <label htmlFor="studio-upload-file">فایل ویدیو</label>
+              <label htmlFor="studio-upload-file">فایل ویدیو یا عکس</label>
               <input
                 id="studio-upload-file"
                 type="file"
-                accept="video/*"
+                accept="video/*,image/*"
                 onChange={(event) => pickUploadFile(event.target.files?.[0] || null)}
               />
               {uploadFile ? (
                 <span className="tbm-tool__muted">
                   {uploadFile.name} — {(uploadFile.size / (1024 * 1024)).toFixed(1)} مگابایت
-                  {uploadDuration ? ` — ${Math.round(uploadDuration)} ثانیه` : ''}
+                  {uploadFile.type.startsWith('video/') && uploadDuration
+                    ? ` — ${Math.round(uploadDuration)} ثانیه`
+                    : ''}
                   {uploadAspectRatio ? ` — نسبت ${uploadAspectRatio}` : ''}
                 </span>
               ) : null}
               {uploadMetaError ? <p className="tbm-tool__alert is-error">{uploadMetaError}</p> : null}
             </div>
             {uploadPreviewUrl ? (
-              <div className="tbm-studio__video tbm-studio__uploadPreview">
-                <video controls playsInline preload="metadata" src={uploadPreviewUrl} />
-              </div>
+              uploadFile?.type.startsWith('image/') ? (
+                <div className="tbm-studio__media tbm-studio__uploadPreview">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={uploadPreviewUrl} alt={uploadTitle || 'پیش‌نمایش عکس'} />
+                </div>
+              ) : (
+                <div className="tbm-studio__video tbm-studio__uploadPreview">
+                  <video controls playsInline preload="metadata" src={uploadPreviewUrl} />
+                </div>
+              )
             ) : null}
             <div className="tbm-tool__field">
-              <label htmlFor="studio-upload-title">عنوان ویدیو</label>
+              <label htmlFor="studio-upload-title">عنوان</label>
               <input
                 id="studio-upload-title"
                 type="text"
@@ -825,10 +876,10 @@ export default function AdminStudio() {
                 type="button"
                 className="tbm-tool__btn is-primary"
                 disabled={busy === 'upload' || !uploadFile || Boolean(uploadMetaError)}
-                onClick={() => void uploadVideo()}
+                onClick={() => void uploadMedia()}
               >
                 {busy === 'upload' ? <Loader2 size={14} /> : <Upload size={14} />}
-                {busy === 'upload' ? 'در حال آپلود و انتشار…' : 'آپلود و انتشار ویدیو'}
+                {busy === 'upload' ? 'در حال آپلود و انتشار…' : 'آپلود و انتشار'}
               </button>
               <button
                 type="button"
