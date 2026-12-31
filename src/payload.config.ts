@@ -49,6 +49,14 @@ const serverlessDeployment = process.env.VERCEL === '1'
 const mediaBlobToken = process.env.MEDIA_BLOB_READ_WRITE_TOKEN?.trim()
 const privateAssetsBlobToken = process.env.PRIVATE_ASSETS_BLOB_READ_WRITE_TOKEN?.trim()
 
+// Local development can still use Payload's disk storage, but those localhost URLs
+// cannot be fetched by social platforms. Warn early so developers configure Blob.
+if (!serverlessDeployment && !mediaBlobToken) {
+  console.warn(
+    '[media-storage] MEDIA_BLOB_READ_WRITE_TOKEN is not set. Media uploads will use local disk and cannot be published to external social platforms. Configure the Vercel Blob token in .env.local and restart the dev server.',
+  )
+}
+
 // Vercel instances have ephemeral filesystems. Fail closed if either durable
 // storage target is missing instead of silently falling back to local disk.
 if (serverlessDeployment && !mediaBlobToken) {
